@@ -1,0 +1,13 @@
+xHarbour Compiler build 0.99.50 (SimpLex)
+Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'vencim.prg'...
+ 100 200Lines 250, Functions/Procedures 8
+Generating C source output to 'obj/vencim.c'...
+Done.
+
+Building object module for 'obj/vencim.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/vencim.o obj/vencim.c
+Done.
+Deleting: "obj/vencim.c"
+Done.

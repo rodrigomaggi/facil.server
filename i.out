@@ -1,0 +1,13 @@
+xHarbour Compiler build 0.99.50 (SimpLex)
+Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'appwindow.prg'...
+ 100Lines 219, Functions/Procedures 6
+Generating C source output to 'obj/appwindow.c'...
+Done.
+
+Building object module for 'obj/appwindow.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/appwindow.o obj/appwindow.c
+Done.
+Deleting: "obj/appwindow.c"
+Done.

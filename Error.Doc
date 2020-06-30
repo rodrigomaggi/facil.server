@@ -1,0 +1,19 @@
+
+Fecha: 02/10/19 Hora: 04:00:58 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Error de apertura
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3992)  
+Llamado por NUSE(3875)  
+Llamado por XUSE(3759)  
+Llamado por DEFERROR(8294)  
+Llamado por (b)CARRED(313)  
+Llamado por MAIN(107)  
+--------------------------------------------------------------------------------

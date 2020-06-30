@@ -1,0 +1,283 @@
+
+Fecha: 23/08/11 Hora: 13:59:28 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: /datos/sistema/fuentes//sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por XUSE(3627)  
+Llamado por DEFERROR(8074)  
+Llamado por (b)CARRED(297)  
+Llamado por ABM_PLAN(148)  
+Llamado por (b)MENU_CREATE(87)  
+Llamado por TOPBARMENU:EXECUTE(1082)  
+Llamado por TOPBARMENU:MODAL(741)  
+Llamado por MENUMODAL(98)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 14:13:14 Estaci¢n: 
+Descripci¢n.: Abortar programa
+Operaci¢n...: Alt-C
+Proceso.....: MAIN
+Linea.......:         57
+Variable....: 
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 14:21:09 Estaci¢n: 
+Error N§....:         21
+DOS Error N§:          2
+Descripci¢n.: Open error
+Programa....: bases.DBF
+Operaci¢n...: 
+Da¤o posible: Grave
+SubC¢digo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(4114)  
+Llamado por NUSE(4004)  
+Llamado por XUSE(3916)  
+Llamado por DEFERROR(8516)  
+Llamado por (b)CARRED(206)  
+Llamado por ABM_PLAN(142)  
+Llamado por (b)MENU_CREAT(80)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 14:23:50 Estaci¢n: 
+Error N§....:         32
+DOS Error N§:          0
+Descripci¢n.: Corruption detected
+Programa....: 
+Operaci¢n...: 
+Da¤o posible: Grave
+SubC¢digo...:       1210
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBGOTO(0)  
+Llamado por VERCLAVE(7382)  
+Llamado por (b)ABMINPROPI(6806)  
+Llamado por GETPOSTVAL(0)  
+Llamado por GETREADER(0)  
+Llamado por READMODAL(0)  
+Llamado por ABMINPROPI(6807)  
+Llamado por CALLUSER(0)  
+Llamado por DBEDIT(0)  
+Llamado por ABMINSITU(6612)  
+Llamado por ZVERBASE(8343)  
+Llamado por VERBASE(8242)  
+Llamado por (b)CARRED(199)  
+Llamado por NINKEY(8753)  
+Llamado por ABMTABLA(185)  
+Llamado por ABM_PLAN(142)  
+Llamado por (b)MENU_CREAT(80)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 14:54:47 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: XDETALLE
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:       2151
+Llamado por __GET(0)  
+Llamado por INGEGR(143)  
+Llamado por (b)MENU_CREAT(83)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 15:16:44 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: HOTA
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:          1
+Llamado por INGEGR(162)  
+Llamado por (b)MENU_CREAT(83)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 15:23:51 Estaci¢n: 
+Error N§....:          2
+DOS Error N§:          0
+Descripci¢n.: Bound error
+Programa....: 
+Operaci¢n...: array access
+Da¤o posible: Grave
+SubC¢digo...:       1132
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por ABMTABLA(102)  
+Llamado por ARQUEO(200)  
+Llamado por (b)MENU_CREAT(86)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 16:01:57 Estaci¢n: 
+Error N§....:         36
+DOS Error N§:          0
+Descripci¢n.: Workarea not indexed
+Programa....: 
+Operaci¢n...: 
+Da¤o posible: Grave
+SubC¢digo...:       1019
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBSEEK(0)  
+Llamado por GETSALDOS(345)  
+Llamado por ARQUEO(256)  
+Llamado por (b)MENU_CREAT(86)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 17:22:14 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: XARQ
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:       2191
+Llamado por __GET(0)  
+Llamado por REIMPRIME(362)  
+Llamado por (b)MENU_CREAT(89)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 23/08/11 Hora: 17:29:29 Estaci¢n: 
+Error N§....:         32
+DOS Error N§:          0
+Descripci¢n.: Corruption detected
+Programa....: 
+Operaci¢n...: 
+Da¤o posible: Grave
+SubC¢digo...:       1210
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUNLOCK(0)  
+Llamado por ABMINPROPI(6812)  
+Llamado por CALLUSER(0)  
+Llamado por DBEDIT(0)  
+Llamado por ABMINSITU(6612)  
+Llamado por ZVERBASE(8343)  
+Llamado por VERBASE(8242)  
+Llamado por (b)CARRED(199)  
+Llamado por NINKEY(8753)  
+Llamado por MEMOBROW(1612)  
+Llamado por ENDPRN(1112)  
+Llamado por PRINTCAJA(484)  
+Llamado por REIMPRIME(371)  
+Llamado por (b)MENU_CREAT(90)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(58)  
+--------------------------------------------------------------------------------
+Fecha: 24/08/11 Hora: 12:49:20 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: XFEC1
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:          1
+Llamado por PRINTCAJA(436)  
+Llamado por PLANIFEC(386)  
+Llamado por (b)MENU_CREAT(92)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 24/08/11 Hora: 14:27:04 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: _SAP
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por LIBROMAYOR(637)  
+Llamado por (b)MENU_CREAT(95)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 24/08/11 Hora: 15:52:11 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: _SP
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:        180
+Llamado por PRINTCAJA(476)  
+Llamado por ARQUEO(360)  
+Llamado por (b)MENU_CREAT(86)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 30/08/11 Hora: 14:15:39 Estaci¢n: 
+Error N§....:          1
+DOS Error N§:          0
+Descripci¢n.: Argument error
+Programa....: 
+Operaci¢n...: ==
+Da¤o posible: Grave
+SubC¢digo...:       1070
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por (b)PLANILLA(235)  
+Llamado por ASCAN(0)  
+Llamado por PLANILLA(235)  
+Llamado por (b)MENU_CREAT(83)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 30/08/11 Hora: 14:37:43 Estaci¢n: 
+Error N§....:         14
+DOS Error N§:          0
+Descripci¢n.: Variable does not exist
+Programa....: 
+Operaci¢n...: TOTALP
+Da¤o posible: Grave
+SubC¢digo...:       1003
+Subsistema..: BASE
+Reintentos..:          1
+Llamado por PLANILLA(314)  
+Llamado por (b)MENU_CREAT(83)  
+Llamado por EXECUTE(0)  
+Llamado por MENUMODAL(0)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------

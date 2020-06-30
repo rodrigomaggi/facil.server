@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'prestamo.prg'...
+10010020030040010010020030040050060070080090010001100120013001400150016001700Lines 1735, Functions/Procedures 8
+Generating C source output to 'obj/prestamo.c'...
+Done.
+
+Building object module for 'obj/prestamo.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/prestamo.o obj/prestamo.c
+Done.
+Deleting: "obj/prestamo.c"
+Done.

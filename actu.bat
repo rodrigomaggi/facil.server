@@ -1,0 +1,12 @@
+copy f:\sistema\mae_diar.dbf .
+copy f:\sistema\mdasient.ntx .
+copy f:\sistema\mdfecha.ntx .
+copy f:\sistema\mdcuenta.ntx .
+copy f:\sistema\mdfecasi.ntx .
+copy f:\sistema\mae_cuen.dbf .
+copy f:\sistema\mccodigo.ntx .
+copy f:\sistema\mcdenom.ntx .
+copy f:\sistema\mccaja.ntx .
+copy f:\sistema\mae_emp.dbf .
+copy f:\sistema\em_codig.ntx .
+copy f:\sistema\em_denom.ntx .

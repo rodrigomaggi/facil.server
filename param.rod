@@ -1,0 +1,45 @@
+function parametro(aPar,p)
+local rta:= nil
+local xpos
+xpos:= ascan(aPar,{|x| alltrim(upper(x[1]))==alltrim(upper(p))})
+if xpos>0
+    rta:= aPar[xpos]
+endif
+return rta
+
+function leerparam(xarch)
+local xpar
+local aPar:= {}
+local xpos
+local i
+
+local buff:= memoread("qpr/"+xarch)
+
+//leer parametros
+while !empty(buff)
+    xpos:= at(chr(10),buff)
+    if xpos>0
+	xreng:= left(buff,xpos-1)
+	buff:= substr(buff,xpos+1)
+    else
+	xreng:= buff
+	buff:= ""
+    endif
+
+    if !empty(xreng)
+	aAdd(aPar,{})
+	i:= len(aPar)
+    endif    
+    while !empty(xreng)
+	xpos:= at(chr(9),xreng)
+	if xpos>0
+	    xpar:= left(xreng,xpos-1)
+	    xreng:= substr(xreng,xpos+1)
+	else
+	    xpar:= xreng
+	    xreng:= ""
+	endif
+	aAdd(aPar[i],xpar)
+    enddo
+enddo
+return aPar

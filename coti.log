@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'cotiza.prg'...
+1002003004001002003004005006007008009001000110012001300140015001600170018001900200021002200230024002500260027002800290030003100Lines 3115, Functions/Procedures 86
+Generating C source output to 'obj/cotiza.c'...
+Done.
+
+Building object module for 'obj/cotiza.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/cotiza.o obj/cotiza.c
+Done.
+Deleting: "obj/cotiza.c"
+Done.

@@ -1,0 +1,262 @@
+hp-check[11820]: info: :
+Initializing. Please wait...
+Ubuntu
+
+8.04
+
+el programa de planificación de tareas se está ejecutando
+
+Linux zeus 2.6.24-29-server #1 SMP Wed Aug 10 17:10:21 UTC 2011 i686 GNU/Linux
+
+warning: Invalid drv_dir value: /usr/share/cups/drv/hp/
+hp-check[11820]: info: :
+hp-check[11820]: info: :---------------
+hp-check[11820]: info: :| SYSTEM INFO |
+hp-check[11820]: info: :---------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mBasic system information:[0m
+hp-check[11820]: info: :Linux zeus 2.6.24-29-server #1 SMP Wed Aug 10 17:10:21 UTC 2011 i686 GNU/Linux
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mDistribution:[0m
+hp-check[11820]: info: :ubuntu 8.04
+hp-check[11820]: info: :[01m
+HPOJ running?[0m
+hp-check[11820]: info: :No, HPOJ is not running (OK).
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking Python version...[0m
+hp-check[11820]: info: :OK, version 2.5.2 installed
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking PyQt version...[0m
+error: NOT FOUND OR FAILED TO LOAD!
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking SIP version...[0m
+error: SIP not installed or version not found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for CUPS...[0m
+hp-check[11820]: info: :Status: el programa de planificación de tareas se está ejecutando
+error: Version: (Not available. CUPS may not be installed or not running.)
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+hp-check[11820]: info: :------------------------------------
+hp-check[11820]: info: :| COMPILE AND RUNTIME DEPENDENCIES |
+hp-check[11820]: info: :------------------------------------
+hp-check[11820]: info: :
+note: To check for compile-time only dependencies, re-run hp-check with the -c parameter (ie, hp-check -c).
+note: To check for run-time only dependencies, re-run hp-check with the -r parameter (ie, hp-check -r).
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: cups - Common Unix Printing System...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: cups-ddk - CUPS driver development kit...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: cups-devel- Common Unix Printing System development files...[0m
+error: NOT FOUND! This is a REQUIRED/COMPILE TIME ONLY dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libcupsys2-dev cupsys-bsd
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: gcc - GNU Project C and C++ Compiler...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: GhostScript - PostScript and PDF language interpreter and previewer...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libcrypto - OpenSSL cryptographic library...[0m
+error: NOT FOUND! This is a REQUIRED dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes openssl
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libjpeg - JPEG library...[0m
+error: NOT FOUND! This is a REQUIRED dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libjpeg62-dev
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libnetsnmp-devel - SNMP networking library development files...[0m
+error: NOT FOUND! This is a REQUIRED dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libsnmp-dev
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libpthread - POSIX threads library...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libtool - Library building support services...[0m
+error: NOT FOUND! This is a REQUIRED/COMPILE TIME ONLY dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libtool
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: libusb - USB library...[0m
+error: NOT FOUND! This is a REQUIRED dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libusb-dev
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: make - GNU make utility to maintain groups of programs...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: PIL - Python Imaging Library (required for commandline scanning with hp-scan)...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: ppdev - Parallel port support kernel module....[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: PyQt - Qt interface for Python...[0m
+error: NOT FOUND! This is a REQUIRED/RUNTIME ONLY dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python-qt3
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: python-devel - Python development files...[0m
+error: NOT FOUND! This is a REQUIRED/COMPILE TIME ONLY dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python2.5-dev
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: Python 2.3 or greater - Required for fax functionality...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: Python 2.2 or greater - Python programming language...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: Reportlab - PDF library for Python...[0m
+warning: NOT FOUND! This is an OPTIONAL/RUNTIME ONLY dependency. Some HPLIP functionality may not function properly.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python-reportlab
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: SANE - Scanning library...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: SANE - Scanning library development files...[0m
+error: NOT FOUND! This is a REQUIRED/COMPILE TIME ONLY dependency. Please make sure that this dependency is installed before installing or running HPLIP.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libsane-dev
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: scanimage - Shell scanning program...[0m
+warning: NOT FOUND! This is an OPTIONAL/RUNTIME ONLY dependency. Some HPLIP functionality may not function properly.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes sane-utils
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for dependency: xsane - Graphical scanner frontend for SANE...[0m
+warning: NOT FOUND! This is an OPTIONAL/RUNTIME ONLY dependency. Some HPLIP functionality may not function properly.
+hp-check[11820]: info: :To install this dependency, execute this command:
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes xsane
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+hp-check[11820]: info: :----------------------
+hp-check[11820]: info: :| HPLIP INSTALLATION |
+hp-check[11820]: info: :----------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mCurrently installed HPLIP version...[0m
+hp-check[11820]: info: :HPLIP 2.8.2 currently installed in '/usr/share/hplip'.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mCurrent contents of '/etc/hp/hplip.conf' file:[0m
+hp-check[11820]: info: :# hplip.conf.  Generated from hplip.conf.in by configure.
+
+[hpssd]
+# Note: hpssd does not support dynamic ports
+# Port 2207 is the IANA assigned port for hpssd
+port=2207
+
+[hplip]
+version=2.8.2
+
+[dirs]
+home=/usr/share/hplip
+run=/var/run
+ppd=/usr/share/ppd/hpijs/HP
+ppdbase=/usr/share/ppd/hpijs
+doc=/usr/share/doc/hplip-doc/HTML
+icon=no
+cupsbackend=/usr/lib/cups/backend
+cupsfilter=/usr/lib/cups/filter
+drv=/usr/share/cups/drv
+
+# Following values are determined at configure time and cannot be changed.
+[configure]
+network-build=yes
+pp-build=yes
+gui-build=yes
+scanner-build=yes
+fax-build=yes
+cups11-build=no
+doc-build=yes
+shadow-build=no
+foomatic-drv-install=yes
+foomatic-ppd-install=no
+foomatic-rip-hplip-install=no
+internal-tag=2.8.2.10
+
+hp-check[11820]: info: :
+hp-check[11820]: info: :-------------------------------
+hp-check[11820]: info: :| DISCOVERED PARALLEL DEVICES |
+hp-check[11820]: info: :-------------------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :No devices found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :--------------------------
+hp-check[11820]: info: :| DISCOVERED USB DEVICES |
+hp-check[11820]: info: :--------------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :No devices found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :---------------------------------
+hp-check[11820]: info: :| INSTALLED CUPS PRINTER QUEUES |
+hp-check[11820]: info: :---------------------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+warning: No queues found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :----------------------
+hp-check[11820]: info: :| SANE CONFIGURATION |
+hp-check[11820]: info: :----------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01m'hpaio' in '/etc/sane.d/dll.conf'...[0m
+error: Not found. SANE backend 'hpaio' NOT properly setup (needs to be added to /etc/sane.d/dll.conf).
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking output of 'scanimage -L'...[0m
+error: scanimage not found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :---------------------
+hp-check[11820]: info: :| PYTHON EXTENSIONS |
+hp-check[11820]: info: :---------------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking 'cupsext' CUPS extension...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking 'pcardext' Photocard extension...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking 'hpmudext' I/O extension...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking 'scanext' SANE scanning extension...[0m
+hp-check[11820]: info: :OK, found.
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+hp-check[11820]: info: :-----------------
+hp-check[11820]: info: :| USB I/O SETUP |
+hp-check[11820]: info: :-----------------
+hp-check[11820]: info: :
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mChecking for permissions of USB attached printers...[0m
+hp-check[11820]: info: :
+hp-check[11820]: info: :-----------
+hp-check[11820]: info: :| SUMMARY |
+hp-check[11820]: info: :-----------
+hp-check[11820]: info: :
+error: 16 errors and/or warnings.
+hp-check[11820]: info: :
+hp-check[11820]: info: :[01mSummary of needed commands to run to satisfy missing dependencies:[0m
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libcupsys2-dev cupsys-bsd
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes openssl
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libjpeg62-dev
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libsnmp-dev
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libtool
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libusb-dev
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python-qt3
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python2.5-dev
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes python-reportlab
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes libsane-dev
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes sane-utils
+hp-check[11820]: info: :sudo apt-get install --yes --force-yes xsane
+hp-check[11820]: info: :
+hp-check[11820]: info: :Please refer to the installation instructions at:
+hp-check[11820]: info: :http://hplip.sourceforge.net/install/index.html
+

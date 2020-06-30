@@ -1,0 +1,36 @@
+             if xtasavar
+                if aDatos[nPrimCuotAdeu()+I-1,10]>0
+                   cta_cte->(ndbAppend())
+                   reg:= cta_cte->(Recno())
+                   replace cta_cte->USERID  with "TAV"
+                   replace cta_cte->CODIGO  with mae_cred->codsolic
+                   replace cta_cte->DEBE    with aDatos[nPrimCuotAdeu()+I-1,10]
+                   replace cta_cte->HABER   with 0
+                   replace cta_cte->CODOP   with mae_Cred->codop
+                   replace cta_cte->NROCRED with mae_cred->nrocred
+                   replace cta_cte->CUOTA   with nPrimCuotAdeu()+I-1
+                   replace cta_cte->FECALT  with myDate()
+                   replace cta_cte->FECMOV  with myDate()
+                   replace cta_cte->CODINT  with 5
+                   replace cta_cte->RECIBO  with __Recibo //xLetra+AllTrim(GSUC)+'-'+AllTrim(Str(_numrec))
+                   cta_cte->(ndbunlock())
+                endif
+             endif
+             if mae_cred->seguro>0
+                if aDatos[nPrimCuotAdeu()+I-1,11]>0
+                   cta_cte->(ndbAppend())
+                   reg:= cta_cte->(Recno())
+                   replace cta_cte->USERID  with "SGV"
+                   replace cta_cte->CODIGO  with mae_cred->codsolic
+                   replace cta_cte->DEBE    with aDatos[nPrimCuotAdeu()+I-1,11]
+                   replace cta_cte->HABER   with 0
+                   replace cta_cte->CODOP   with mae_Cred->codop
+                   replace cta_cte->NROCRED with mae_cred->nrocred
+                   replace cta_cte->CUOTA   with nPrimCuotAdeu()+I-1
+                   replace cta_cte->FECALT  with myDate()
+                   replace cta_cte->FECMOV  with myDate()
+                   replace cta_cte->CODINT  with 5
+                   replace cta_cte->RECIBO  with __Recibo //xLetra+AllTrim(GSUC)+'-'+AllTrim(Str(_numrec))
+                   cta_cte->(ndbunlock())
+                endif
+             endif

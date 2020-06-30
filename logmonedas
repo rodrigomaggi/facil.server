@@ -1,0 +1,11 @@
+--15:32:34--  http://www.bna.com.ar/bp/bp_cotizaciones.asp?op=m
+           => `monedas'
+Resolviendo www.bna.com.ar... 200.47.131.157
+Conectando a www.bna.com.ar|200.47.131.157|:80... conectado.
+Petición HTTP enviada, esperando respuesta... 200 OK
+Longitud: 32.715 (32K) [text/html]
+
+    0K .......... .......... .......... .                    100%  232.87 KB/s
+
+15:32:34 (232.87 KB/s) - `monedas' guardado [32715/32715]
+

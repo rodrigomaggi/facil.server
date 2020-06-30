@@ -1,0 +1,13 @@
+xHarbour Compiler build 0.99.50 (SimpLex)
+Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'prnsev.prg'...
+Lines 68, Functions/Procedures 1
+Generating C source output to 'obj/prnsev.c'...
+Done.
+
+Building object module for 'obj/prnsev.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/prnsev.o obj/prnsev.c
+Done.
+Deleting: "obj/prnsev.c"
+Done.

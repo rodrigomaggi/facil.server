@@ -1,0 +1,13 @@
+opago->codint == 5 
+opago->detalle == EGRESO DE CH.TERC. POR VARIOS
+opago->fecha
+
+xcomp:= space(14)
+posicionarse en cheq_Ter
+ctaban->compid //es el cheque ver el largo en cheq_ter
+ctaban->nroop:= xid
+ctaban->codmov:= "DCT"
+ctaban->detalle:= "DEP.CH.TERC."+opago->compr
+xnota:= "DEP."+opago->compr+" CH.TERC. "+ctaban->compid+"-"+chcli()
+nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,xid,myDate(),.t.)
+CtaBan->NroInt := nInterno

@@ -1,0 +1,15 @@
+
+para el banco
+
+* por abogado.
+* no este cancelado.
+* que tengan cuenta.
+* que no me han informado saldo en lo que va del mes
+* si me informaron - de 5 pesos
+* y no me hayan registrado pagos en lo que va del mes.
+2
+//listado para el abogado
+//
+
+
+

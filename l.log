@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'lb.prg'...
+1001002003004001002003004005006007008009001000110012001300140015001600Lines 1676, Functions/Procedures 15
+Generating C source output to 'obj/lb.c'...
+Done.
+
+Building object module for 'obj/lb.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/lb.o obj/lb.c
+Done.
+Deleting: "obj/lb.c"
+Done.

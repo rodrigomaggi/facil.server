@@ -1,0 +1,291 @@
+arredebi.prg:         if xCompras-tarjetas->limcom>0
+arredebi.prg:            hExceso:= round((xCompras-tarjetas->limcom)*param->Exceso,2)
+arredebi.prg:            if liquida->(COMPRAS-LIMCOM)>0
+arredebi.prg:               replace liquida->EXCESO    with liquida->(COMPRAS-LIMCOM)*param->Exceso
+cartas.prg:            xCompras-= xDCompras
+compras.prg:                     xCta:= compras->tipogas
+compras.prg:		     xServPers:= compras->servpers
+compras.prg:            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8)+DTOS(xFEC),.f.))
+compras.prg:               if compras->saldo > compras->total
+compras.prg:                  aAdd(aCompras,{fecha,nrocomp,vto,compras->total,compras->opago,compras->(total-saldo),compras->saldo,recno(),compras->servpers})
+compras.prg:                  aAdd(aCompras,{fecha,nrocomp,vto,debe,nroop,haber,xsaldo,recno(),compras->servpers})
+compras.prg:            aAdd(aCompras,{fecha,nrocomp,vto,debe,nroop,haber,xsaldo,recno(),compras->servpers})
+compras.prg:         aAdd(aCompras,{fecha,xcomp,fecha,total,opago,total,0,recno(),compras->servpers})
+compras.prg:            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8)+DTOS(xFEC),.f.))
+compras.prg:               xfeccomp:= compras->fecha
+compras.prg:	       ximporte:= compras->total
+compras.prg:	       xvto    := compras->vto
+compras.prg:	       xservpers:= compras->servpers
+compras.prg:	       xpfd:= compras->pfd
+compras.prg:	       xpfh:= compras->pfh
+compras.prg:	       if compras->opago>xultnropago
+compras.prg:                  xultnropago:= compras->opago
+compras.prg:	          xultpago:= compras->date
+compras.prg:         compras->(ndbAppend())
+compras.prg:         compras->prov_id:=xprov
+compras.prg:         compras->razonsoc:= xfirma
+compras.prg:         compras->cuit:= xcuit
+compras.prg:         compras->tipogas:= xcta
+compras.prg:            compras->ctadev:= xcta2
+compras.prg:            compras->VTO:= xvto
+compras.prg:         compras->deta:= xconc
+compras.prg:         compras->PERIODO:= ctod("01/"+xperi)
+compras.prg:         compras->FECHA:= xfecha
+compras.prg:         compras->TIPOCOM_ID:= xtc
+compras.prg:         compras->LETRA:= xletra
+compras.prg:         compras->PREFIJO:= xsuc
+compras.prg:         compras->NROCOMP:= xnro
+compras.prg:         compras->NETO:= xneto*xsigno
+compras.prg:         compras->IVA:= xiva*xsigno
+compras.prg:         compras->IVA_ADI:= xivaadi*xsigno
+compras.prg:         compras->PERC_RET:= xperc*xsigno
+compras.prg:         compras->IMP_INT:= ximpint*xsigno
+compras.prg:         compras->EXENTO:= xexento*xsigno
+compras.prg:         compras->TOTAL:= xtotal*xsigno
+compras.prg:         compras->SALDO:= nSaldo*xsigno
+compras.prg:         compras->OPAGO:= xid
+compras.prg:         compras->USERID:= n_userid()
+compras.prg:	 compras->SERVPERS:= xServPers
+compras.prg:	 compras->PFD:= xpfd
+compras.prg:	 compras->PFH:= xpfh
+compras.prg:         compras->date:= myDate()
+compras.prg:         compras->time:= time()
+compras.prg:compras->(dbsetorder(5))
+compras.prg:if compras->(dbseek(s,.f.,.t.))
+compras.prg:   d:= compras->pfh+1
+compras.prg:compras->(dbsetorder(1))
+compras.prg:   @ 6,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.)))
+compras.prg:   @ 7,26 Get xnnro Picture "99999999" valid lastkey()==K_UP .or. (xnnro>0 .and. !compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,4)+str(xnnro,8),,1,.f.))) when !empty(xnletra)
+compras.prg:      if compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,4)+str(xnnro,8),,1,.f.))
+compras.prg:   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+compras.prg:   xtc:= compras->TIPOCOM_ID
+compras.prg:   xcta:= compras->tipogas
+compras.prg:   xconc:= compras->deta
+compras.prg:   xperi:= strtran(str(month(compras->PERIODO),2)+"/"+str(year(compras->PERIODO),4)," ","0")
+compras.prg:   xfecha:= compras->FECHA
+compras.prg:   xneto:= compras->NETO*xsigno
+compras.prg:   xiva:= compras->IVA*xsigno
+compras.prg:   xivaadi:= compras->IVA_ADI*xsigno
+compras.prg:   xperc:= compras->PERC_RET*xsigno
+compras.prg:   ximpint:= compras->IMP_INT*xsigno
+compras.prg:   xexento:= compras->EXENTO*xsigno
+compras.prg:   xtotal:= compras->TOTAL*xsigno
+compras.prg:      compras->(nrlock())
+compras.prg:      compras->LETRA:= xnletra
+compras.prg:      compras->PREFIJO:= xnsuc
+compras.prg:      compras->NROCOMP:= xnnro
+compras.prg:      compras->tipogas:= xcta
+compras.prg:      compras->deta:= xconc
+compras.prg:      compras->PERIODO:= ctod("01/"+xperi)
+compras.prg:      compras->FECHA:= xfecha
+compras.prg:      compras->TIPOCOM_ID:= xtc
+compras.prg:      compras->NETO:= xneto*xsigno
+compras.prg:      compras->IVA:= xiva*xsigno
+compras.prg:      compras->IVA_ADI:= xivaadi*xsigno
+compras.prg:      compras->PERC_RET:= xperc*xsigno
+compras.prg:      compras->IMP_INT:= ximpint*xsigno
+compras.prg:      compras->EXENTO:= xexento*xsigno
+compras.prg:      compras->TOTAL:= xtotal*xsigno
+compras.prg:      compras->USERID:= n_userid()
+compras.prg:      if compras->interno<>0
+compras.prg:         if fstday(compras->date)<>fstday(compras->periodo)
+compras.prg:            qfecha:= lstday(compras->periodo)
+compras.prg:            qfecha:= compras->date
+compras.prg:         ContraAsiento(compras->Interno,qfecha)
+compras.prg:         if fstday(myDate())<>fstday(compras->periodo)
+compras.prg:            afecha:= lstday(compras->periodo)
+compras.prg:         xnota:= compras->(LETRA+"-"+strzero(prefijo)+"-"+strzero(nrocomp)+"/"+razonsoc)
+compras.prg:         xActuCaja(compras->tipogas,afecha,0,compras->(neto+exento),xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(17,afecha,0,compras->iva,xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(17,afecha,0,compras->iva_adi,xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(382,afecha,0,compras->perc_ret,xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(903,afecha,0,compras->imp_int,xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(898,afecha,compras->(total-saldo),0,xnota,0,0,.F.,,,xInterno)
+compras.prg:         xActuCaja(compras->ctadev,afecha,compras->saldo,0,xnota,0,0,.F.,,,xInterno)
+compras.prg:         compras->interno:= xinterno
+compras.prg:      compras->date:= myDate()
+compras.prg:      compras->time:= time()
+compras.prg:   @ 6,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.)))
+compras.prg:   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+compras.prg:   if compras->OPAGO>0
+compras.prg:      error("para anular este comprobante","debe anular la orden","de pago Nº"+str(compras->OPAGO))
+compras.prg:   if compras->interno<>0
+compras.prg:      compras->(nrlock())
+compras.prg:      compras->(dbDelete())
+compras.prg:         compras->(ndbAppend())
+compras.prg:         compras->prov_id:=xprov
+compras.prg:         compras->razonsoc:= xfirma
+compras.prg:         compras->cuit:= xcuit
+compras.prg:         compras->tipogas:= xcta
+compras.prg:         compras->deta:= xconc
+compras.prg:         compras->PERIODO:= ctod("01/01/2000")
+compras.prg:         compras->FECHA:= xfecha
+compras.prg:         compras->TIPOCOM_ID:= xtc
+compras.prg:         compras->ctadev:= 980
+compras.prg:         compras->LETRA:= xletra
+compras.prg:         compras->PREFIJO:= xsuc
+compras.prg:         compras->NROCOMP:= xnro
+compras.prg:         compras->NETO:= xneto*xsigno
+compras.prg:         compras->IVA:= xiva*xsigno
+compras.prg:         compras->IVA_ADI:= xivaadi*xsigno
+compras.prg:         compras->PERC_RET:= xperc*xsigno
+compras.prg:         compras->IMP_INT:= ximpint*xsigno
+compras.prg:         compras->EXENTO:= xexento*xsigno
+compras.prg:         compras->TOTAL:= xtotal*xsigno
+compras.prg:         compras->SALDO:= nSaldo*xsigno
+compras.prg:         compras->OPAGO:= xid
+compras.prg:         compras->VTO:= xvto
+compras.prg:         compras->USERID:= n_userid()
+compras.prg:         compras->date:= ctod("01/01/2000")
+compras.prg:         compras->time:= "00:00:00"
+compras.prg:if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+compras.prg:if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+compras.prg:      While compras->(!Eof() .and. prov_id==xprov .and. letra==xletra .and. prefijo==xsuc .and. nrocomp==xnro)
+compras.prg:         if compras->cuit==xcuit
+compras.prg:            error("Comprobante ya registrado","con fecha "+dtoc(compras->fecha))
+compras.prg:         compras->(dbSkip())
+compras.prg:      error("Comprobante ya registrado","con fecha "+dtoc(compras->fecha))
+compras.prg:   xrecord:= compras->(recno())
+compras.prg:   xfecha:= compras->FECHA
+compras.prg:   xtc   :=  compras->TIPOCOM_ID
+compras.prg:   xletra:= compras->LETRA
+compras.prg:   xsuc:= compras->PREFIJO
+compras.prg:   xnro:= compras->NROCOMP
+compras.prg:   xneto:= compras->NETO*xsigno
+compras.prg:   xiva:= compras->IVA*xsigno
+compras.prg:   xivaadi:= compras->IVA_ADI*xsigno
+compras.prg:   xperc:= compras->PERC_RET*xsigno
+compras.prg:   ximpint:= compras->IMP_INT*xsigno
+compras.prg:   xexento:= compras->EXENTO*xsigno
+compras.prg:   xtotal:= compras->TOTAL*xsigno
+compras.prg:   compras->(dbSetOrder(2))
+compras.prg:   compras->(dbSeek(dtos(ctod("01/"+xperi)),.f.))
+compras.prg:   while compras->(!Eof() .and. periodo==ctod("01/"+xperi))
+compras.prg:      if compras->prov_id > 0 .and. compras->letra<>"L"
+compras.prg:         proveed->(dbSeek(compras->prov_id,.f.))
+compras.prg:              compras->fecha,vertc(compras->tipocom_id),compras->letra+"-"+strtran(str(compras->prefijo,4)," ","0")+"-"+strtran(str(compras->nrocomp,8)," ","0")
+compras.prg:            ?? "",compras->neto,compras->iva,compras->iva_adi,compras->perc_ret,compras->imp_int,compras->exento,compras->total
+compras.prg:            xFactura:= strzero(compras->prefijo,4)+strzero(compras->nrocomp,8)
+compras.prg:             +Right(dtos(compras->fecha),6);
+compras.prg:             +vertc3419(compras->tipocom_id,compras->letra);
+compras.prg:             +StrZero(compras->total*100,18);
+compras.prg:             +StrZero(compras->imp_int*100,18);
+compras.prg:             +StrZero(compras->neto*100,18);
+compras.prg:             +StrZero(compras->(round((iva+iva_adi)/neto,2))*100,4);
+compras.prg:             +StrZero(compras->(iva+iva_adi)*100,18);
+compras.prg:             +StrZero(compras->exento*100,18);
+compras.prg:             +StrZero(compras->perc_ret*100,18);
+compras.prg:             +Iif(compras->(iva+iva_adi)==0,'E',' ');
+compras.prg:         xneto += compras->neto
+compras.prg:         xiva += compras->iva
+compras.prg:         xiva_adi += compras->iva_adi
+compras.prg:         xperc_ret += compras->perc_ret
+compras.prg:         ximp_int += compras->imp_int
+compras.prg:         xexento += compras->exento
+compras.prg:         xtotal += compras->total
+compras.prg:      compras->(dbSkip())
+cupones.prg:               saldopesos+= liquida->compras-(totbonos+totpesos100)
+cupones.prg:            xCompras-= xDCompras
+lst.prg:            xCompras-= xDCompras
+lvarios.prg:            aDatos[4,xmes]:= xsr+xcompras-xpago
+prov.prg:            compras->(ndbAppend())
+prov.prg:            compras->(nrlock())
+prov.prg:            compras->(dbDelete())
+prov.prg:            compras->PROVID:=xprov
+prov.prg:            compras->FECIVA:= ctod("01/"+xperi)
+prov.prg:            compras->FECHA:= date()
+prov.prg:            compras->FECCOMP:= xfecha
+prov.prg:            compras->TIPOCOMP:= xtc
+prov.prg:            compras->NROCOMP:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+prov.prg:            compras->NETO:= xneto*xsigno
+prov.prg:            compras->IVA:= xiva*xsigno
+prov.prg:            compras->IVADIF:= xivaadi*xsigno
+prov.prg:            compras->PERCEP:= xperc*xsigno
+prov.prg:            compras->RETEN:= xreten*xsigno
+prov.prg:            compras->IMPINT:= ximpint*xsigno
+prov.prg:            compras->EXENTO:= xexento*xsigno
+prov.prg:            compras->TOTAL:= xtotal*xsigno
+prov.prg:         compras->(dbunlock())
+prov.prg:         compras->(dbCommit())
+prov.prg:local rn:= compras->(recno())
+prov.prg:if compras->(cmpreturn(str(xprov,5)+xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8),,1,.f.))
+prov.prg:   While compras->(!Eof() .and. provid==xprov .and. nrocomp==xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8))
+prov.prg:      if compras->(recno())<>xrecord
+prov.prg:         error("Comprobante ya registrado","con fecha "+dtoc(compras->feccomp))
+prov.prg:         if compras->feccomp==xfecha
+prov.prg:      compras->(dbSkip())
+prov.prg:compras->(dbGoto(rn))
+prov.prg:   xrecord:= compras->(recno())
+prov.prg:   xfecha:= compras->FECHA
+prov.prg:   xtc   :=  compras->TIPOCOMP
+prov.prg:   xletra:= left(compras->NROCOMP,1)
+prov.prg:   xsuc:=   val(substr(compras->NROCOMP,3,4))
+prov.prg:   xnro:= val(substr(compras->NROCOMP,8,8))
+prov.prg:   xneto:= compras->NETO*xsigno
+prov.prg:   xiva:= compras->IVA*xsigno
+prov.prg:   xivaadi:= compras->IVADIF*xsigno
+prov.prg:   xperc:= compras->PERCEP*xsigno
+prov.prg:   xreten:= compras->RETEN*signo
+prov.prg:   ximpint:= compras->IMPINT*xsigno
+prov.prg:   xexento:= compras->EXENTO*xsigno
+prov.prg:   xtotal:= compras->TOTAL*xsigno
+tcred.prg:          if compras->interno>0 .and. aScan(aInternos,compras->interno)>0
+tcred.prg:             compras->(nrlock())
+tcred.prg:             compras->interno:= 0
+tcred.prg:          if compras->interno>0 .and. aScan(aInternos,compras->interno)>0
+tcred.prg:             compras->(nrlock())
+tcred.prg:             compras->interno:= 0
+tcred.prg:   if periodo>ctod('01/01/2000') .and. compras->interno==0
+tcred.prg:      compras->(nrlock())
+tcred.prg:      xActuCaja(compras->tipogas,xfecha,0,compras->(neto+exento),xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(17,xfecha,0,compras->iva,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(17,xfecha,0,compras->iva_adi,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(382,xfecha,0,compras->perc_ret,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(903,xfecha,0,compras->imp_int,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(_cpp,xfecha,compras->(total-saldo),0,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      xActuCaja(compras->ctadev,xfecha,compras->saldo,0,xnota,0,0,.F.,,,xInterno)
+tcred.prg:      compras->interno:= xinterno
+varios.prg:	 compras->(dbsetorder(4))
+varios.prg:	 compras->(dbseek(str(opago->id),.f.))
+varios.prg:	 while compras->(!eof() .and. opago==opago->id)
+varios.prg:	    if compras->prov_id==opago->prov_id .and. ;
+varios.prg:	       alltrim(compras->(letra+"-"+strzero(prefijo,4)+"-"+strzero(nrocomp,8)))==alltrim(opago->compr)
+varios.prg:               compras->(nrlock())
+varios.prg:	       compras->tipogas:= xtipo	    
+varios.prg:	    compras->(dbskip())
+varios.prg:	 compras->(dbsetorder(1))
+varios.prg:   if compras->(cmpreturn(str(xid,10),,4,.f.))
+varios.prg:      xxFact:= compras->(str(prov_id)+letra+'-'+strzero(prefijo,4)+'-'+strzero(nrocomp,8))
+varios.prg:      if compras->(cmpreturn(str(xid,10),,4,.f.))
+varios.prg:         compras->(dbSetOrder(4))
+varios.prg:         compras->(dbSeek(str(xid,10),.f.))
+varios.prg:         while compras->(!eof() .and. opago==xid)
+varios.prg:            compras->(nrlock())
+varios.prg:            compras->(dbDelete())
+varios.prg:            compras->(dbSkip())
+varios.prg:         compras->(dbSetOrder(1))
+varios.prg:      compras->(ndbAppend())
+varios.prg:      compras->prov_id:= tab_banc->tb_proveed //90 //banco bisel    239 societe suquia 34 265 CORDOBA 266 NACION
+varios.prg:      compras->razonsoc:= proveed->nombre
+varios.prg:      compras->cuit:= proveed->cuit
+varios.prg:      compras->tipogas:= xcta
+varios.prg:      compras->banco:= xbanco
+varios.prg:      compras->deta:= xdeta
+varios.prg:      compras->PERIODO:= ctod("01/"+xperi)
+varios.prg:      compras->FECHA:= xfecha
+varios.prg:      compras->TIPOCOM_ID:= xtc
+varios.prg:      compras->LETRA:= "A"
+varios.prg:      compras->PREFIJO:= 0
+varios.prg:      compras->NROCOMP:= xcomp
+varios.prg:      compras->NETO:= xneto*xsigno
+varios.prg:      compras->IVA:= xiva*xsigno
+varios.prg:      compras->EXENTO:= xexento*xsigno
+varios.prg:      compras->IVA_ADI:= xivaadi*xsigno
+varios.prg:      compras->TOTAL:= (xmonto-xretgan)*xsigno
+varios.prg:      compras->USERID:= n_userid()
+varios.prg:      compras->date:= myDate()
+varios.prg:      compras->time:= time()
+varios.prg:      if fstday(compras->date)<>fstday(compras->periodo)
+varios.prg:         xfecha:= lstday(compras->periodo)
+varios.prg:      compras->interno:= nInterno
+varios.prg:         xCta:= compras->tipogas

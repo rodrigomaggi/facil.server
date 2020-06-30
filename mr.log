@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'modinrec.prg'...
+100200Lines 301, Functions/Procedures 2
+Generating C source output to 'obj/modinrec.c'...
+Done.
+
+Building object module for 'obj/modinrec.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/modinrec.o obj/modinrec.c
+Done.
+Deleting: "obj/modinrec.c"
+Done.

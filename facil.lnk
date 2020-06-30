@@ -1,0 +1,52 @@
+
+# Link script for project FACIL generated automatically
+# by WowMate - Project management utility (AJ Wos, 2003).
+
+OUTPUT f:\sistema\FACIL.Exe 
+
+FILE F:\vol2\SISTEMA\Obj\Prestamo.Obj
+FILE F:\vol2\SISTEMA\Obj\Informes.Obj
+FILE F:\vol2\SISTEMA\Obj\Abmprov.Obj
+FILE F:\vol2\SISTEMA\Obj\Ac_jud.Obj
+FILE F:\vol2\SISTEMA\Obj\Boletin.Obj
+FILE F:\vol2\SISTEMA\Obj\Browse.Obj
+FILE F:\vol2\SISTEMA\Obj\Carga.Obj
+FILE F:\vol2\SISTEMA\Obj\Cartas.Obj
+FILE F:\vol2\SISTEMA\Obj\Cartsev.Obj
+FILE F:\vol2\SISTEMA\Obj\Cobrador.Obj
+FILE F:\vol2\SISTEMA\Obj\Comercio.Obj
+FILE F:\vol2\SISTEMA\Obj\Compras.Obj
+FILE F:\vol2\SISTEMA\Obj\Consulta.Obj
+FILE F:\vol2\SISTEMA\Obj\Cupones.Obj
+FILE F:\vol2\SISTEMA\Obj\Debitos.Obj
+FILE F:\vol2\SISTEMA\Obj\Exo.Obj
+FILE F:\vol2\SISTEMA\Obj\Form.Obj
+FILE F:\vol2\SISTEMA\Obj\Fuera.Obj
+FILE F:\vol2\SISTEMA\Obj\Infoabog.Obj
+FILE F:\vol2\SISTEMA\Obj\Informe2.Obj
+FILE F:\vol2\SISTEMA\Obj\Abm.Obj
+FILE F:\vol2\SISTEMA\Obj\Menupri2.Obj
+FILE F:\vol2\SISTEMA\Obj\Menuprin.Obj
+FILE F:\vol2\SISTEMA\Obj\Vtarj.Obj
+FILE F:\vol2\SISTEMA\Obj\Lista.Obj
+FILE F:\vol2\SISTEMA\Obj\Listajud.Obj
+FILE F:\vol2\SISTEMA\Obj\Lst.Obj
+FILE F:\vol2\SISTEMA\Obj\Lvarios.Obj
+FILE F:\vol2\SISTEMA\Obj\Menusys.Obj
+FILE F:\vol2\SISTEMA\Obj\Pagoscom.Obj
+FILE F:\vol2\SISTEMA\Obj\Prinliq.Obj
+FILE F:\vol2\SISTEMA\Obj\Puntos.Obj
+FILE F:\vol2\SISTEMA\Obj\Rutinas.Obj
+FILE F:\vol2\SISTEMA\Obj\Seven.Obj
+FILE F:\vol2\SISTEMA\Obj\Soltarj.Obj
+FILE F:\vol2\SISTEMA\Obj\Tpase.Obj
+FILE F:\vol2\SISTEMA\Obj\Tvarios.Obj
+FILE F:\vol2\SISTEMA\Obj\Utils.Obj
+FILE F:\vol2\SISTEMA\Obj\Varios.Obj
+FILE F:\vol2\SISTEMA\Obj\Variosaj.Obj
+FILE F:\vol2\SISTEMA\Obj\Ivavta.Obj
+FILE F:\vol2\SISTEMA\Obj\Plazofij.Obj
+FILE F:\vol2\SISTEMA\Obj\Fp.Obj
+
+
+

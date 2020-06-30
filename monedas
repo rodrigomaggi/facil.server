@@ -1,0 +1,517 @@
+
+
+
+<html>
+
+	<head>
+		
+		<title>.:: Banco De La Naci&oacute;n Argentina ::.</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+		<script language="JavaScript" src="../js/funciones.js"></script>
+		<script language="JavaScript" src="../js/getCss.js"></script>
+	
+	</head>
+
+	<body bgcolor="#FFFFFF" text="#000000">
+		
+		<table width="767" border="0" cellspacing="0" cellpadding="0" align="center">
+			<tr> 
+				<td>
+<table width="767" border="0" cellspacing="0" cellpadding="0" height="74">
+  <tr> 
+    <td height="74" width="10" valign="bottom"><img src="../images/top_curva_izq.gif" width="10" height="74"></td>
+    <td width="18" valign="bottom"><img src="../images/top_fondo.gif" width="18" height="74"></td>
+    <td width="271" valign="bottom"><img src="../images/top_logo.gif" width="271" height="74"></td>
+    <td width="261" valign="bottom"><img src="../images/top_tabla_fondo.gif" width="261" height="74"></td>
+    <td align="right" valign="top" width="207"> 
+      <table width="207" border="0" cellspacing="0" cellpadding="0" height="74">
+        <tr align="right"> 
+          <td bgcolor="#0A5D9A" width="207"><img src="../images/top_curva_der.gif" width="11" height="5"></td>
+        </tr>
+        <tr bgcolor="#0A5D9A" align="center" valign="middle"> 
+          <td width="207"> 
+            <table width="200" border="0" cellspacing="0" cellpadding="0">
+        
+		  <tr>
+			  <td align="right"><IMG src="../images/trans.gif" width="10" height="13"></td>
+			  </tr>
+			  <tr valign="bottom">
+			  <td align="right" valign="bottom"><A href="../institucional/institucional.asp"><IMG src="../images/acerca_bna.gif" align="bottom" border="0" ></a></td>
+			  </tr>
+            </table>
+          </td>
+        </tr>
+        <tr> 
+          <td bgcolor="#0A5D9A" width="207"><img src="../images/trans.gif" width="1" height="4"></td>
+        </tr>
+        <tr> 
+          <td align="left" bgcolor="#0A5D9A" valign="top" width="207"> 
+            <table width="207" border="0" cellspacing="0" cellpadding="0" height="25">
+              <tr> 
+                <td bgcolor="#cccccc" width="8"><img src="../images/top_tabla_gris.gif" width="8" height="25"></td>
+                <td bgcolor="#cccccc" width="199"><img src="../images/trans.gif" width="1" height="6"><a href="../institucional/mapa.asp"><img src="../images/icono_mapa.gif" width="19" height="12" align="absmiddle" border="0"></a><a href="../institucional/mapa.asp" class="azul">mapa 
+                  del site</a><img src="../images/icono_linea.gif" width="5" height="12" align="absmiddle"><img src="../images/icono_contac.gif" width="19" height="12" align="absmiddle" border="0"><a href="../institucional/centro_contacto.asp" class="azul">cont&aacute;ctenos </a><img src="../images/trans.gif" width="8" height="7"></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</td>
+			</tr>
+		</table>
+		
+		<table width="767" border="0" cellspacing="0" cellpadding="0" align="center">
+		  <tr> 
+		    <td bgcolor="#cccccc" valign="top" align="left" width="4"><img src="../images/trans.gif" width="4" height="100%"></td>
+		    <td bgcolor="#ffffff" width="759" align="left" valign="top"> 
+		      <table width="759" border="0" cellspacing="0" cellpadding="0">
+		        <tr> 
+		          <td bgcolor="#FFFFFF" align="left" valign="top" height="18" width="555"> 
+		            <table width="555" border="0" cellspacing="0" cellpadding="0" height="18">
+		              <tr align="right"> 
+		                <td valign="top" bgcolor="#cccccc" height="18" width="545"> 
+		                  
+<table width="298" border="0" cellspacing="0" cellpadding="0">
+	<tr bgcolor="#cccccc"> 
+		<td align="right" valign="top"><a href="../default.asp"><img src="../images/fecha_icono.gif" width="67" height="18" align="absmiddle" border="0"></a><span class="texto">8 de Abril de 2010</span></td>
+	</tr>
+</table>
+
+		                </td>
+		                <td valign="top" bgcolor="#cccccc" height="18" width="10">&nbsp;</td>
+		              </tr>
+		            </table>
+		            <table width="555" border="0" cellspacing="0" cellpadding="0">
+		              <tr> 
+		                <td align="left" valign="top" width="13" height="9"><img src="../images/curva_der.gif" width="14" height="9"></td>
+						<td width="532">&nbsp;</td>
+						<td width="10"><img src="../images/trans.gif" width="10" height="8"></td>
+					  </tr>
+		              <tr> 
+		                <td width="13">&nbsp;</td>
+						<td align="left" valign="top" width="532"> 
+		                  <table width="524" border="0" cellspacing="0" cellpadding="0">
+		                    
+	<tr>
+    <td align="left" valign="top" width="215"><a href="banca_personal.asp"><img src="../images/banca_per_tit.gif" width="215" height="16" border="0"></a></td>
+    <td width="24" align="left" valign="top"><img src="../images/banca_per_top.gif" width="23" height="16"></td>
+    <td width="12" align="left" valign="top"><img src="../images/banca_per_top.gif" width="12" height="16"></td>
+    <td width="266"><img src="../images/banca_per_top.gif" width="266" height="16"></td>
+    <td width="8"><img src="../images/banca_per_curva2.gif" width="8" height="16"></td>
+  </tr>
+	<tr>
+    <td width="524" height="17" valign="top" colspan="5" id="azul2" bgcolor="#E5E5E5">
+			<img src="../images/banca_per_tit33.gif" width="32" height="13" border="0"><img src="../images/trans.gif" width="10" height="1" border="0"><img src="../images/bullet_flecha77.gif" width="6" height="7" valign="top" border="0">&nbsp;Cotizador
+    </td>
+  </tr>
+  <tr>
+    <td width="524" height="1" valign="top" colspan="5" id="azul2" bgcolor="#000000"><img src="../images/trans.gif" height="1" border="0"></td>
+  </tr>
+
+		                  </table>
+							<form name="frmBuscador" method="post" action="bp_busqueda_cajeros.asp">
+							<input type="hidden" name="hidBuscar">
+							<input type="hidden" name="hidNumeroPagina">
+							</form>
+							      <table width="478" border="0" cellspacing="0" cellpadding="0">
+							        <tr> 
+							          <td width="20"><img src="../images/trans.gif" width="20" height="40"></td>
+							            <td width="458" valign="top" align="left" bgcolor="#FFFFFF"> 
+							              <p><span class="linksazul"><b>Cotizaciones de las principales monedas</b></SPAN><br>
+							                <br>
+							                Cotizaciones de divisas en el Mercado Libre de Cambios "Valor Hoy"
+							                 al último cierre Operaciones:<br>
+							                <br></p>
+							          </td>
+							          <td width="20"><img src="../images/trans.gif" width="20" height="40"></td>
+							        </tr>
+							        
+							        <tr align="center">
+							          <td width="20"><img src="../images/trans.gif" width="20" height="40"></td>
+							          <td width="458" valign="top" bgcolor="#FFFFFF" align="center" class="linksazul"><table width="440" height="27" border="0" cellspacing="0" cellpadding="0"><tr><td background="../images/fondo_azul.gif" width="440" height="27" valign="middle" align="center"><font color="FFFFFF">8/4/2010</font></td></tr></table><table width="440" border="0" cellspacing="0" cellpadding="0" bgcolor="#9BBDDC"><tr><td bgcolor="#E6E6E6" width="3"><img src="../images/trans.gif" width="3"></td><td align="center"><font color="ffffff"><br><b>Cotizaciones de Divisas<br>en el Mercado Libre de Cambios<br>"Valor Hoy" al último cierre Operaciones:</b><br></font><br><table width="95%" border="0" cellpadding="0" cellspacing="0" bgcolor="#9BBDDC"><tr height="14"><td width="35%" align="left">Moneda</td><td width="25%" align="center"><font color="#009900">compra</font></td><td width="25%" align="center"><font color="#FF0000">venta</font></td><td width="15%" align="center"><font color="#000033">hist&oacute;rico</font></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="8"><td><img src="../images/trans.gif" width="1" height="8"></td></tr><tr><td class="linksazul" align="left">Dólar USA</td><td class="linksazul" align="center">3.836</td><td class="linksazul" align="center">3.8760</td><td class="linksazul" align="center"><a href="bp_cotizaciones_historico.asp?op=d&id=2"><img src="../images/historico.gif" width="17" height="18" border="0"></a></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Libra Esterlina</td><td class="linksazul" align="center">5.8518</td><td class="linksazul" align="center">5.9206</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Euro</td><td class="linksazul" align="center">5.1195</td><td class="linksazul" align="center">5.1733</td><td class="linksazul" align="center"><a href="bp_cotizaciones_historico.asp?op=d&id=23"><img src="../images/historico.gif" width="17" height="18" border="0"></a></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Franco Suizo(*)</td><td class="linksazul" align="center">356.9930</td><td class="linksazul" align="center">361.2324</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Yenes(*)</td><td class="linksazul" align="center">4.1041</td><td class="linksazul" align="center">4.1526</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Dólar Canadiense(*)</td><td class="linksazul" align="center">382.1854</td><td class="linksazul" align="center">386.9047</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Coronas Danesas(*)</td><td class="linksazul" align="center">68.7244</td><td class="linksazul" align="center">69.8010</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Coronas Noruegas(*)</td><td class="linksazul" align="center">64.2997</td><td class="linksazul" align="center">65.3737</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td class="linksazul" align="left">Coronas Suecas(*)</td><td class="linksazul" align="center">52.8921</td><td class="linksazul" align="center">53.8294</td><td class="linksazul" align="center"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr><tr><td colspan="4" background="../images/cotiz_linea.gif"><img src="../images/cotiz_linea.gif" width="178" height="1"></td></tr><tr height="3"><td><img src="../images/trans.gif" width="1" height="3"></td></tr></table></td><td bgcolor="#E6E6E6" width="3"><img src="../images/trans.gif" width="3"></td></tr></table><table width="440" border="0" cellspacing="0" cellpadding="0"><tr><td><img src="../images/borde-abajo-azul.gif" width="440" height="23"></td></tr><tr height="6"><td><img src="../images/trans.gif" width="1" height="6"></td></tr><tr><td>(*) cotización cada 100 unidades.</td></tr></table></td>
+							          <td width="20"><img src="../images/trans.gif" width="20" height="40"></td>
+							        </tr>					       
+							      </table>
+		                </td>
+						<td width="10">&nbsp;</td>
+					  </tr>
+					  
+						<tr>
+							<td colspan="2" align="center">
+								<br><br>
+								<object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000"  codebase="http://active.macromedia.com/flash2/cabs/swflash.cab#version=4,0,0,0" width="180" height="50" align="absmiddle" id=ShockwaveFlash1>
+								  <param name=movie value="../swf/Ne24.swf">
+								  <param name=menu value=false>
+								  <param name=quality value=high>
+								  <embed src="../swf/Ne24.swf" menu=false quality=high bgcolor="#00000" type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/shockwave/download/index.cgi?P1_Prod_Version=ShockwaveFlash" width="180" height="50" align="absmiddle"></embed> 
+								</object>						
+							</td>
+						</tr>					  
+		            </table>
+		          </td>
+		          <td align="left" valign="top" width="204"> 
+		            <table width="204" border="0" cellspacing="0" cellpadding="0" bgcolor="#cccccc">
+<tr>
+		<td width="4" rowspan="2"><img src="../images/trans.gif" width="4" height="8"></td>
+    <td><img src="../images/linea_GrupoBancoNacion.gif"></td>    		
+	</tr>
+	   
+	<tr>
+	  <td height="55" align="center"><a href="../institucional/institucional_grupo.asp"><img src="../images/grupo-nacion.jpg" width="193" height="37" border="0" /></a>&nbsp;</td>
+  </tr>
+	  
+</table>	
+
+<table width="204" border="0" cellspacing="0" cellpadding="0">  
+	<tr bgcolor="#cccccc"> 
+		<td>&nbsp;</td>
+		<td><a href="../pymes/py_empresa24.asp"><img src="../images/interpyme_banner.jpg" width="193" height="61" border="0"></a></td>
+		<td>&nbsp;</td>
+	</tr>
+	<tr bgcolor="#cccccc"> 
+		<td colspan="3"><img src="../images/homebanking_bott.gif" width="204" height="23"></td>
+  </tr>	
+</table>
+<script language="JavaScript" src="../js/funciones.js"></script>
+<script language="JavaScript" src="../js/exit.js"></script>
+
+
+
+<table width="197" border="0" cellspacing="0" cellpadding="0">
+  <tr>   
+    <td><a href="../bp/bp_cajeros_sucursales.asp"><img src="../images/bott_cajeros_sucursales.gif" width="197" height="24" 	border="0"></a></td>
+  </tr>
+
+  <tr>
+    <td><img src="../images/trans.gif" width="1" height="5"></td>
+  </tr>
+
+  <tr>
+    <td><img src="../images/trans.gif" width="1" height="5"></td>
+  </tr>  
+</table>
+
+
+
+<object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://active.macromedia.com/flash2/cabs/swflash.cab#version=4,0,0,0" name="flashBanner2" width="198" height="58" align="absmiddle" id="flashBanner2">
+  <param name="movie" value="../swf/banner_newsletter_198X50.swf" />
+  <param name="menu" value="false" />
+  <param name="quality" value="high" />
+  <embed src="../swf/banner_newsletter_198X50.swf"  width="198" height="58" align="absmiddle" menu="false" quality="high" bgcolor="#ffffff" type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/shockwave/download/index.cgi?P1_Prod_Version=ShockwaveFlash" name="flashBanner2"></embed>
+</object>
+
+
+
+
+
+<table width="196" border="0" cellspacing="0" cellpadding="0">
+  <tr> 
+    <td><a href="../bp/banca_personal.asp"><img src="../images/banca_per_layer3.gif" 
+	width="18" height="18" border="0"></a></td>
+    <td><a href="../bp/banca_personal.asp"><img src="../images/banca_per_layer.gif" width="159" 
+	height="18" border="0"></a><img src="../images/banca_layer_dw.gif" width="19" height="18"></td>
+  </tr>
+  
+	<tr bgcolor="#FFFFFF">
+	  <td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+	</tr>
+
+	<tr>
+		<td align="right" valign="top" colspan="2"><table width="179" border="0" cellspacing="0" cellpadding="0">
+			
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_cuentas.asp" class="linksgrislayer">Cuenta Nación</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_sueldos.asp" class="linksgrislayer">Nación Sueldo</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_CAND.asp" class="linksgrislayer">Caja de Ahorro en D&oacute;lares</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_cuenta_basica_ahorro.asp" class="linksgrislayer">Cuenta Básica de Ahorros</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_CCN.asp" class="linksgrislayer">Cuenta Corriente</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_tarjetas.asp" class="linksgrislayer">Tarjetas de Cr&eacute;dito</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_medios.asp" class="linksgrislayer">Otros Medios de Pago</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_electronicas.asp" class="linksgrislayer">Banca Electr&oacute;nica Personal</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_pago.asp" class="linksgrislayer">Pago Impuestos y Servicios</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_creditos.asp" class="linksgrislayer">Cr&eacute;ditos</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_inversiones.asp" class="linksgrislayer">Inversiones</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_intersucursales.asp" class="linksgrislayer">Operaciones Intersucursales</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_operaciones.asp" class="linksgrislayer">Operaciones con el exterior</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_seguros.asp" class="linksgrislayer">Seguros</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_otros.asp" class="linksgrislayer">Cajas de Seguridad</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_inmuebles3.asp" class="linksgrislayer">Inmuebles a la Venta</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB" width="16"><img src="../images/bullet_layer.gif" width="16" height="12" align="absmiddle"></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+				<td bgcolor="#EBEBEB"><a href="bp_programas_beneficios2.asp" class="linksgrislayer">Programa de Beneficios</a></td>
+				<td bgcolor="#D9D9D9" width="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr bgcolor="#D9D9D9">
+				<td colspan="5" height="1"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+
+			<tr>
+				<td colspan="5" height="5"><img src="../images/trans.gif" width="1" height="1"></td>
+			</tr>
+		</table></td>
+	</tr>
+
+  <tr> 
+    <td valign="top" bgcolor="#FFFFFF"><a href="../pymes/banca_py.asp"><img src="../images/banca_pyme_layer2.gif" 
+	width="18" height="18" border="0"></a></td>
+    <td><a href="../pymes/banca_py.asp"><img src="../images/banca_pyme_layer.gif" width="159" 
+	height="18" border="0"></a><img src="../images/banca_layer_dw.gif" width="19" height="18"></td>
+  </tr>
+  
+  <tr> 
+    <td valign="top" bgcolor="#FFFFFF"><a href="../agro/banca_agro.asp"><img src="../images/banca_agro_layer2.gif" 
+	width="18" height="18" border="0"></a></td>
+    <td><a href="../agro/banca_agro.asp"><img src="../images/banca_agro_layer.gif" width="159" 
+	height="18" border="0"></a><img src="../images/banca_layer_dw.gif" width="19" height="18"></td>
+  </tr>
+  
+  <tr> 
+    <td><a href="../grandes/banca_grandes.asp"><img src="../images/banca_empresa_layer2.gif" 
+	width="18" height="18" border="0"></a></td>
+    <td><a href="../grandes/banca_grandes.asp"><img src="../images/banca_empresa_layer.gif" width="159" 
+	border="0" height="18"></a><img src="../images/banca_layer_dw.gif" width="19" height="18"></td>
+  </tr>
+  
+</table>
+
+<br>
+<br>
+
+<a href="JavaScript:;" onClick="subExit('http://www.innovar.gov.ar/');"><img src="../images/innovar2009.jpg" width="195" height="50" border="0"></a>  
+		            
+		            <br>
+		            
+		            <a href="py_internacionales.asp"><img src="../images/comex.gif" border="0"></a>    
+		          </td>
+		        </tr>
+		      </table>
+		    </td>
+		    <td bgcolor="#cccccc" align="right" valign="top" width="4"><img src="../images/trans.gif" width="4" height="100%"></td>
+		  </tr>
+		</table>
+		
+		<table width="767" border="0" cellspacing="0" cellpadding="0" align="center">
+		  <tr> 
+		    <td><table width="767" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td align="left" valign="top" bgcolor="#cccccc" width="4"><img src="../images/trans.gif" width="4" height="16"></td>
+    <td width="759" bgcolor="#FFFFFF">&nbsp;</td>
+    <td align="right" valign="top" bgcolor="#cccccc" width="4"><img src="../images/trans.gif" width="4" height="16"></td>
+  </tr>
+</table>
+
+<table width="767" border="0" cellspacing="0" cellpadding="0">
+<tr> 
+<td width="21" rowspan="2" align="left" valign="top" background="../images/bot_fondo.gif" style="background-repeat:no-repeat; background-position: right;"><img src="../images/bot_curva_izq.gif" width="21" height="40"></td>
+<td colspan="3" align="center" valign="bottom" background="../images/bot_fondo.gif" class= "copyright2"><span class="copyright2"><a href="../institucional/aviso_legal.asp" class= "copyright2"><strong>
+Condiciones de Uso y Pol&iacute;tica de privacidad</strong></a> - © Banco de la Naci&oacute;n Argentina 2001 Todos los derechos reservados - Desarrollado por <a href="http://www.avatarLA.com/" class="copyright2" target="_blank"><b>Avatar</b></a> 
+</span> </td>
+<td width="20" rowspan="2" align="left" valign="top"><img src="../images/bot_curva_der.gif" width="21" height="40"></td>
+</tr>
+<tr>
+<td height="3" colspan="3" align="center" valign="bottom" bgcolor="CCCCCC" class= "copyright2"><img src="../images/trans.gif" width="725" height="1"></td>
+</tr>
+<tr> 
+<td rowspan="3">&nbsp;</td>
+<td width="1" rowspan="3" align="center" valign="middle" class="copyright"> <br> 
+</td>
+<td width="719" height="5" align="center" valign="middle" class="copyright"> <img src="../images/trans.gif" width="1" height="1"></td>
+<td width="1" rowspan="3" align="center" valign="middle" class="copyright">&nbsp;</td>
+<td rowspan="3">&nbsp;</td>
+</tr>
+<tr> 
+<td align="center" valign="middle" class="copyright"> <img src="../images/trans.gif" width="1" height="1">Es aconsejable visualizar este sitio con Explorer 5.0 o superior, en resoluci&oacute;n de 
+pantalla de 800 x 600 pixels, color verdadero (24 bits)</td>
+</tr>
+<tr> 
+<td height="5" valign="middle" class="copyright"><img src="../images/trans.gif" width="1" height="1"></td>
+</tr>
+</table>
+</td>
+		  </tr>
+		</table>
+
+	</body>
+</html>
+

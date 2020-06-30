@@ -1,0 +1,1 @@
+/home/rodrigo/firefox/firefox http://200.123.180.225/infdetallado.asp?d=$2\&s=$3\&t=fd\&u=2\&adh=1813\&suc=743

@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'arrestk.prg'...
+Lines 22, Functions/Procedures 1
+Generating C source output to 'obj/arrestk.c'...
+Done.
+
+Building object module for 'obj/arrestk.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/arrestk.o obj/arrestk.c
+Done.
+Deleting: "obj/arrestk.c"
+Done.

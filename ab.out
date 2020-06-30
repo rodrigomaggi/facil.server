@@ -1,0 +1,13 @@
+xHarbour Compiler build 0.99.50 (SimpLex)
+Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'abogado.prg'...
+ 100 200 300 400 500 600 700Lines 799, Functions/Procedures 13
+Generating C source output to 'obj/abogado.c'...
+Done.
+
+Building object module for 'obj/abogado.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/abogado.o obj/abogado.c
+Done.
+Deleting: "obj/abogado.c"
+Done.

@@ -1,0 +1,694 @@
+arrecd.prg:      xdni:= confdat->dni
+arrecd.prg:         if mae_cred->fecalta>=confdat->fecha
+arrecd.prg:         if mae_cred->fecalta>=confdat->fecha
+arrecd.prg:         confdat->codop:= xcod
+arrecd.prg:         confdat->nrocred:= xcre
+carga.prg:   confdat->(dbSetOrder(1))
+carga.prg:   confdat->(dbSeek(mae_Cred->codsolic,.f.))
+carga.prg:   while confdat->(!Eof() .and. dni==mae_Cred->codsolic)
+carga.prg:      if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
+carga.prg:         case confdat->opcion==1
+carga.prg:            if empty(confdat->userid)
+carga.prg:               if confdat->datosok=="S"
+carga.prg:               ? "    ",confdat->domicilio
+carga.prg:               ? "    ",confdat->barrio
+carga.prg:               ? "    ",confdat->localidad
+carga.prg:               ? "    ",confdat->telefono
+carga.prg:               if !empty(confdat->obs1)
+carga.prg:                  ? "    ",confdat->obs1
+carga.prg:               if !empty(confdat->obs2)
+carga.prg:                  ? "    ",confdat->obs2
+carga.prg:               if !empty(confdat->obs3)
+carga.prg:                  ? "    ",confdat->obs3
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:            if empty(confdat->useridemp)
+carga.prg:               if confdat->datosokemp=="S"
+carga.prg:               ? "    ",confdat->empresa
+carga.prg:               ? "    ",confdat->domiemp
+carga.prg:               ? "    ",confdat->barrioemp
+carga.prg:               ? "    ",confdat->locaemp
+carga.prg:               ? "    ",confdat->teleemp
+carga.prg:               if !empty(confdat->obs1emp)
+carga.prg:                  ? "    ",confdat->obs1emp
+carga.prg:               if !empty(confdat->obs2emp)
+carga.prg:                  ? "    ",confdat->obs2emp
+carga.prg:               if !empty(confdat->obs3emp)
+carga.prg:                  ? "    ",confdat->obs3emp
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:         case confdat->opcion==2
+carga.prg:            if empty(confdat->userid)
+carga.prg:               if confdat->datosok=="S"
+carga.prg:               ? "    ",confdat->domicilio
+carga.prg:               ? "    ",confdat->barrio
+carga.prg:               ? "    ",confdat->localidad
+carga.prg:               ? "    ",confdat->telefono
+carga.prg:               if !empty(confdat->obs1)
+carga.prg:                  ? "    ",confdat->obs1
+carga.prg:               if !empty(confdat->obs2)
+carga.prg:                  ? "    ",confdat->obs2
+carga.prg:               if !empty(confdat->obs3)
+carga.prg:                  ? "    ",confdat->obs3
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:         case confdat->opcion==3
+carga.prg:            if empty(confdat->useridemp)
+carga.prg:               if confdat->datosokemp=="S"
+carga.prg:               ? "    ",confdat->empresa
+carga.prg:               ? "    ",confdat->domiemp
+carga.prg:               ? "    ",confdat->barrioemp
+carga.prg:               ? "    ",confdat->locaemp
+carga.prg:               ? "    ",confdat->teleemp
+carga.prg:               if !empty(confdat->obs1emp)
+carga.prg:                  ? "    ",confdat->obs1emp
+carga.prg:               if !empty(confdat->obs2emp)
+carga.prg:                  ? "    ",confdat->obs2emp
+carga.prg:               if !empty(confdat->obs3emp)
+carga.prg:                  ? "    ",confdat->obs3emp
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:         case confdat->opcion==4
+carga.prg:         case confdat->opcion==5
+carga.prg:         case confdat->opcion==6
+carga.prg:         case confdat->opcion==7
+carga.prg:            if empty(confdat->userid)
+carga.prg:               if confdat->datosok=="S"
+carga.prg:               ? "    ",confdat->domicilio
+carga.prg:               ? "    ",confdat->barrio
+carga.prg:               ? "    ",confdat->localidad
+carga.prg:               ? "    ",confdat->telefono
+carga.prg:               if !empty(confdat->obs1)
+carga.prg:                  ? "    ",confdat->obs1
+carga.prg:               if !empty(confdat->obs2)
+carga.prg:                  ? "    ",confdat->obs2
+carga.prg:               if !empty(confdat->obs3)
+carga.prg:                  ? "    ",confdat->obs3
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:            if empty(confdat->useridemp)
+carga.prg:               if confdat->datosokemp=="S"
+carga.prg:               ? "    ",confdat->empresa
+carga.prg:               ? "    ",confdat->domiemp
+carga.prg:               ? "    ",confdat->barrioemp
+carga.prg:               ? "    ",confdat->locaemp
+carga.prg:               ? "    ",confdat->teleemp
+carga.prg:               if !empty(confdat->obs1emp)
+carga.prg:                  ? "    ",confdat->obs1emp
+carga.prg:               if !empty(confdat->obs2emp)
+carga.prg:                  ? "    ",confdat->obs2emp
+carga.prg:               if !empty(confdat->obs3emp)
+carga.prg:                  ? "    ",confdat->obs3emp
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:         case confdat->opcion==8
+carga.prg:            if empty(confdat->userid)
+carga.prg:               if confdat->datosok=="S"
+carga.prg:               ? "    ",confdat->domicilio
+carga.prg:               ? "    ",confdat->barrio
+carga.prg:               ? "    ",confdat->localidad
+carga.prg:               ? "    ",confdat->telefono
+carga.prg:               if !empty(confdat->obs1)
+carga.prg:                  ? "    ",confdat->obs1
+carga.prg:               if !empty(confdat->obs2)
+carga.prg:                  ? "    ",confdat->obs2
+carga.prg:               if !empty(confdat->obs3)
+carga.prg:                  ? "    ",confdat->obs3
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:         case confdat->opcion==9
+carga.prg:            if empty(confdat->useridemp)
+carga.prg:               if confdat->datosokemp=="S"
+carga.prg:               ? "    ",confdat->empresa
+carga.prg:               ? "    ",confdat->domiemp
+carga.prg:               ? "    ",confdat->barrioemp
+carga.prg:               ? "    ",confdat->locaemp
+carga.prg:               ? "    ",confdat->teleemp
+carga.prg:               if !empty(confdat->obs1emp)
+carga.prg:                  ? "    ",confdat->obs1emp
+carga.prg:               if !empty(confdat->obs2emp)
+carga.prg:                  ? "    ",confdat->obs2emp
+carga.prg:               if !empty(confdat->obs3emp)
+carga.prg:                  ? "    ",confdat->obs3emp
+carga.prg:            ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:      confdat->(dbSkip())
+carga.prg:      confdat->(dbSetOrder(1))
+carga.prg:      confdat->(dbSeek(mae_Cred->codgara,.f.))
+carga.prg:      while confdat->(!Eof() .and. dni==mae_Cred->codgara)
+carga.prg:         if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
+carga.prg:            case confdat->opcion==1
+carga.prg:               if empty(confdat->userid)
+carga.prg:                  if confdat->datosok=="S"
+carga.prg:                  ? "    ",confdat->domicilio
+carga.prg:                  ? "    ",confdat->barrio
+carga.prg:                  ? "    ",confdat->localidad
+carga.prg:                  ? "    ",confdat->telefono
+carga.prg:                  if !empty(confdat->obs1)
+carga.prg:                     ? "    ",confdat->obs1
+carga.prg:                  if !empty(confdat->obs2)
+carga.prg:                     ? "    ",confdat->obs2
+carga.prg:                  if !empty(confdat->obs3)
+carga.prg:                     ? "    ",confdat->obs3
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:               if empty(confdat->useridemp)
+carga.prg:                  if confdat->datosokemp=="S"
+carga.prg:                  ? "    ",confdat->empresa
+carga.prg:                  ? "    ",confdat->domiemp
+carga.prg:                  ? "    ",confdat->barrioemp
+carga.prg:                  ? "    ",confdat->locaemp
+carga.prg:                  ? "    ",confdat->teleemp
+carga.prg:                  if !empty(confdat->obs1emp)
+carga.prg:                     ? "    ",confdat->obs1emp
+carga.prg:                  if !empty(confdat->obs2emp)
+carga.prg:                     ? "    ",confdat->obs2emp
+carga.prg:                  if !empty(confdat->obs3emp)
+carga.prg:                     ? "    ",confdat->obs3emp
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:            case confdat->opcion==2
+carga.prg:               if empty(confdat->userid)
+carga.prg:                  if confdat->datosok=="S"
+carga.prg:                  ? "    ",confdat->domicilio
+carga.prg:                  ? "    ",confdat->barrio
+carga.prg:                  ? "    ",confdat->localidad
+carga.prg:                  ? "    ",confdat->telefono
+carga.prg:                  if !empty(confdat->obs1)
+carga.prg:                     ? "    ",confdat->obs1
+carga.prg:                  if !empty(confdat->obs2)
+carga.prg:                     ? "    ",confdat->obs2
+carga.prg:                  if !empty(confdat->obs3)
+carga.prg:                     ? "    ",confdat->obs3
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:            case confdat->opcion==3
+carga.prg:               if empty(confdat->useridemp)
+carga.prg:                  if confdat->datosokemp=="S"
+carga.prg:                  ? "    ",confdat->empresa
+carga.prg:                  ? "    ",confdat->domiemp
+carga.prg:                  ? "    ",confdat->barrioemp
+carga.prg:                  ? "    ",confdat->locaemp
+carga.prg:                  ? "    ",confdat->teleemp
+carga.prg:                  if !empty(confdat->obs1emp)
+carga.prg:                     ? "    ",confdat->obs1emp
+carga.prg:                  if !empty(confdat->obs2emp)
+carga.prg:                     ? "    ",confdat->obs2emp
+carga.prg:                  if !empty(confdat->obs3emp)
+carga.prg:                     ? "    ",confdat->obs3emp
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:            case confdat->opcion==4
+carga.prg:            case confdat->opcion==5
+carga.prg:            case confdat->opcion==6
+carga.prg:            case confdat->opcion==7
+carga.prg:               if empty(confdat->userid)
+carga.prg:                  if confdat->datosok=="S"
+carga.prg:                  ? "    ",confdat->domicilio
+carga.prg:                  ? "    ",confdat->barrio
+carga.prg:                  ? "    ",confdat->localidad
+carga.prg:                  ? "    ",confdat->telefono
+carga.prg:                  if !empty(confdat->obs1)
+carga.prg:                     ? "    ",confdat->obs1
+carga.prg:                  if !empty(confdat->obs2)
+carga.prg:                     ? "    ",confdat->obs2
+carga.prg:                  if !empty(confdat->obs3)
+carga.prg:                     ? "    ",confdat->obs3
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:               if empty(confdat->useridemp)
+carga.prg:                  if confdat->datosokemp=="S"
+carga.prg:                  ? "    ",confdat->empresa
+carga.prg:                  ? "    ",confdat->domiemp
+carga.prg:                  ? "    ",confdat->barrioemp
+carga.prg:                  ? "    ",confdat->locaemp
+carga.prg:                  ? "    ",confdat->teleemp
+carga.prg:                  if !empty(confdat->obs1emp)
+carga.prg:                     ? "    ",confdat->obs1emp
+carga.prg:                  if !empty(confdat->obs2emp)
+carga.prg:                     ? "    ",confdat->obs2emp
+carga.prg:                  if !empty(confdat->obs3emp)
+carga.prg:                     ? "    ",confdat->obs3emp
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:            case confdat->opcion==8
+carga.prg:               if empty(confdat->userid)
+carga.prg:                  if confdat->datosok=="S"
+carga.prg:                  ? "    ",confdat->domicilio
+carga.prg:                  ? "    ",confdat->barrio
+carga.prg:                  ? "    ",confdat->localidad
+carga.prg:                  ? "    ",confdat->telefono
+carga.prg:                  if !empty(confdat->obs1)
+carga.prg:                     ? "    ",confdat->obs1
+carga.prg:                  if !empty(confdat->obs2)
+carga.prg:                     ? "    ",confdat->obs2
+carga.prg:                  if !empty(confdat->obs3)
+carga.prg:                     ? "    ",confdat->obs3
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserID))
+carga.prg:            case confdat->opcion==9
+carga.prg:               if empty(confdat->useridemp)
+carga.prg:                  if confdat->datosokemp=="S"
+carga.prg:                  ? "    ",confdat->empresa
+carga.prg:                  ? "    ",confdat->domiemp
+carga.prg:                  ? "    ",confdat->barrioemp
+carga.prg:                  ? "    ",confdat->locaemp
+carga.prg:                  ? "    ",confdat->teleemp
+carga.prg:                  if !empty(confdat->obs1emp)
+carga.prg:                     ? "    ",confdat->obs1emp
+carga.prg:                  if !empty(confdat->obs2emp)
+carga.prg:                     ? "    ",confdat->obs2emp
+carga.prg:                  if !empty(confdat->obs3emp)
+carga.prg:                     ? "    ",confdat->obs3emp
+carga.prg:               ?? " por:",alltrim(n_Whoami(confdat->UserIDemp))
+carga.prg:         confdat->(dbSkip())
+carga.prg:      confdat->(dbSetOrder(1))
+carga.prg:      confdat->(dbSeek(mae_Cred->codsolic,.f.))
+carga.prg:      while confdat->(!Eof() .and. dni==mae_Cred->codsolic)
+carga.prg:         if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
+carga.prg:            if !empty(confdat->capuserid)
+carga.prg:               xuserauto:= confdat->capuserid
+carga.prg:         confdat->(dbSkip())
+carga.prg:      confdat->(dbSetOrder(1))
+carga.prg:      confdat->(dbSeek(mae_Cred->codsolic,.f.))
+carga.prg:      while confdat->(!Eof() .and. dni==mae_Cred->codsolic)
+carga.prg:         if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
+carga.prg:            ? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid))
+carga.prg:            if confsue->(cmpreturn(confdat->id,,1,.f.))
+carga.prg:            //if confdat->sueldo<>0
+carga.prg:            papelcd->(dbSeek(str(confdat->id),.f.))
+carga.prg:            while papelcd->(!eof() .and. conf_id==confdat->id)
+carga.prg:         confdat->(dbSkip())
+carga.prg:         confdat->(dbSetOrder(1))
+carga.prg:         confdat->(dbSeek(mae_Cred->codgara,.f.))
+carga.prg:         while confdat->(!Eof() .and. dni==mae_Cred->codgara)
+carga.prg:            if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
+carga.prg:               ? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid))
+carga.prg:               if confsue->(cmpreturn(confdat->id,,1,.f.))
+carga.prg:               papelcd->(dbSeek(str(confdat->id),.f.))
+carga.prg:               while papelcd->(!eof() .and. conf_id==confdat->id)
+carga.prg:            confdat->(dbSkip())
+carga.prg:                        confdat->(dbSetOrder(1))
+carga.prg:                        if confdat->(dbSeek(xdni,.f.,.t.))
+carga.prg:                           confdat->(nrlock())
+carga.prg:                           confdat->capauto:= xcapaux
+carga.prg:                           confdat->capuserid:= usernew
+carga.prg:                           confdat->(dbunlock())
+carga.prg:                           confdat->(dbCommit())
+carga.prg:                           xcapauto:= confdat->capauto
+carga.prg:                           xuserauto:= confdat->capuserid
+Coincidencia en el fichero binario informes.prg
+lista.prg:      confdat->(dbSetOrder(3))
+lista.prg:      confdat->(dbSeek(dtos(xfec1),.f.))
+lista.prg:      confdat->(dbSetOrder(1))
+lista.prg:   while confdat->(eval(bBloq))
+lista.prg:      ? "FECHA:",confdat->fecha,confdat->hora,"DOC.",confdat->dni,"NOMBRE:",confdat->nombre
+lista.prg:      if !empty(confdat->pedUserID)
+lista.prg:         ? "PEDIDO POR:",n_whoami(confdat->PedUserID)
+lista.prg:      ? "ESTADO:",confdat->(VerOpcion())
+lista.prg:      if !(confdat->opcion==3 .or. confdat->opcion==6 .or. confdat->opcion==9)
+lista.prg:         ? "DOMI.:",confdat->domicilio,"BARRIO:",confdat->barrio,"LOC.:",confdat->localidad
+lista.prg:         ? "TELE.:",confdat->telefono
+lista.prg:         if confdat->datosok$"NS"
+lista.prg:            if !empty(confdat->obs1)
+lista.prg:               ? "OBS:",confdat->obs1
+lista.prg:            if !empty(confdat->obs2)
+lista.prg:               ? "    ",confdat->obs2
+lista.prg:            if !empty(confdat->obs3)
+lista.prg:               ? "    ",confdat->obs3
+lista.prg:            if confdat->datosok=="S"
+lista.prg:            ? "USUARIO:",n_whoami(confdat->userid),"FECHA:",confdat->fecconf,confdat->horaconf
+lista.prg:      if !(confdat->opcion==2 .or. confdat->opcion==5 .or. confdat->opcion==8)
+lista.prg:         ? "EMPRESA:",confdat->empresa
+lista.prg:         ? "DOMI.:",confdat->domiemp,"BARRIO:",confdat->barrioemp,"LOC.:",confdat->locaemp
+lista.prg:         ? "TELE.:",confdat->teleemp
+lista.prg:         if confdat->datosokemp$"NS"
+lista.prg:            if !empty(confdat->obs1emp)
+lista.prg:               ? "OBS:",confdat->obs1emp
+lista.prg:            if !empty(confdat->obs2emp)
+lista.prg:               ? "    ",confdat->obs2emp
+lista.prg:            if !empty(confdat->obs3emp)
+lista.prg:               ? "    ",confdat->obs3emp
+lista.prg:            if confdat->datosokemp=="S"
+lista.prg:            ? "USUARIO:",n_whoami(confdat->useridemp),"FECHA:",confdat->fecconfemp,confdat->horaconfem
+lista.prg:      confdat->(dbSkip())
+lvarios.prg:   confdat->(dbsetorder(3))
+lvarios.prg:   confdat->(dbSeek(dtos(xfec1),.t.))
+lvarios.prg:   while confdat->(!eof() .and. fecha<=xfec2)
+lvarios.prg:      if confdat->status=="C" .and. empty(confdat->codop) .and. "S"$confdat->(datosok+datosokemp)
+lvarios.prg:         ? confdat->fecha,confdat->dni,confdat->nombre,confdat->datosok,confdat->datosokemp
+lvarios.prg:      confdat->(dbSkip())
+lvarios.prg:   confdat->(dbSetOrder(1))
+utils.prg:   confdat->(dbsetorder(1))
+utils.prg:   if confdat->(dbSeek(xdni,.f.))
+utils.prg:      while confdat->(!eof() .and. dni==xdni)
+utils.prg:         if confdat->datosokemp=="S"
+utils.prg:            ? "   EMPRESA..:",confdat->empresa
+utils.prg:            ? "   DIRECCION:",confdat->DOMIEMP
+utils.prg:            ? "   BARRIO...:",confdat->BARRIOEMP
+utils.prg:            ? "   TELEFONO.:",confdat->TELEEMP
+utils.prg:            ? "   COD.POST.:",confdat->LOCAEMP
+utils.prg:            ? "   FEC.CONF.:",confdat->FECCONFEMP
+utils.prg:            if !empty(confdat->OBS1EMP)
+utils.prg:               ? "   OBS.:",confdat->OBS1EMP
+utils.prg:            if !empty(confdat->OBS2EMP)
+utils.prg:               ? "        ",confdat->OBS2EMP
+utils.prg:            if !empty(confdat->OBS3EMP)
+utils.prg:               ? "        ",confdat->OBS3EMP
+utils.prg:         confdat->(dbSkip())
+utils.prg:                  confdat->(dbSetOrder(1))
+utils.prg:                  if confdat->(dbSeek(xdni,.f.,.t.))
+utils.prg:                     while confdat->(!bof() .and. dni==xdni)
+utils.prg:                           if !str(confdat->opcion,1)$"36" .and. confdat->fecha>=myDate()-180
+utils.prg:                              if confdat->datosok == "N"
+utils.prg:                                 if cobinfo->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:                              if confdat->datosok == "S"
+utils.prg:                              if confdat->datosok == " "
+utils.prg:                           if !str(confdat->opcion,1)$"25" .and. confdat->fecha>=myDate()-180
+utils.prg:                              if confdat->datosokemp == "N"
+utils.prg:                                 if cobinfo->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:                              if confdat->datosokemp == "S"
+utils.prg:                              if confdat->datosokemp == " "
+utils.prg:                        confdat->(dbskip(-1))
+utils.prg:                  confdat->(ndbappend())
+utils.prg:                  confdat->id       := xid
+utils.prg:                  confdat->opcion   := xop    //opciones "1 de domicilio y trabajo","2 de domicilio","3 de trabajo","4 a GESER"
+utils.prg:                  confdat->fecha    := myDate()
+utils.prg:                  confdat->hora     := time()
+utils.prg:                  confdat->dni      := xdni
+utils.prg:                  confdat->sexo     := xsexo
+utils.prg:                  confdat->nombre   := upper(xnombre)
+utils.prg:                  confdat->domicilio:= upper(xdomicilio)
+utils.prg:                  confdat->barrio   := upper(xbarrio)
+utils.prg:                  confdat->localidad:= upper(xlocalidad)
+utils.prg:                  confdat->telefono := xtelefono
+utils.prg:                  confdat->empresa  := upper(xempresa)
+utils.prg:                  confdat->domiemp  := upper(xdomiemp)
+utils.prg:                  confdat->barrioemp:= upper(xbarrioemp)
+utils.prg:                  confdat->locaemp  := upper(xlocaemp)
+utils.prg:                  //confdat->teleemp  := xteleemp
+utils.prg:                  confdat->peduserid:= n_UserId()
+utils.prg:                  confdat->comercio := comerc
+utils.prg:                  confdat->C_Codop  := cod
+utils.prg:                  confdat->Capital  := auxcap
+utils.prg:                  confdat->capauto  := -1
+utils.prg:                  confdat->Cuotas   := auxcuot
+utils.prg:                  confdat->status   := "V"
+utils.prg:		  confdat->porTel   := xTel
+utils.prg:                     confsue->id       :=  confdat->id
+utils.prg:                     cobinfo->id:= confdat->id
+utils.prg:                     movcaja->NROCOMP    := alltrim(str(confdat->id))
+utils.prg:                  confdat->(dbunlock())
+utils.prg:                  confdat->(dbCommit())
+utils.prg:   if confsue->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:   xsexo   := confdat->sexo
+utils.prg:   xdni    := confdat->dni
+utils.prg:      if confsue->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:         confsue->id := confdat->id
+utils.prg:      addsalario(confdat->dni,salario)
+utils.prg:   if Autorizado({"SUPER","SUPLENTE"}) .and. confdat->capauto<=0
+utils.prg:confdat->(abmTabla(8,,,,aDatos,2,{|| .f.},aIndices,{|| .f.},,bloq))
+utils.prg:   confdat->capuserid:= n_userid()
+utils.prg:   confdat->capuserid:= ""
+utils.prg:   comercio->(cmpreturn(confdat->comercio,,1,.f.))
+utils.prg:@ 4,45 Say "CAP.SOL.: "+str(confdat->capital,10,2)
+utils.prg:if mae_cli->(cmpreturn(confdat->dni,,1,.f.))
+utils.prg:   if mae_cred->(dbSeek(confdat->dni,.f.))
+utils.prg:      if mae_cred->(dbSeek(confdat->dni,.f.))
+utils.prg:      if tarjetas->(dbSeek(confdat->dni,.f.))
+utils.prg:      if tarjetas->(dbSeek(confdat->dni,.f.))
+utils.prg:@ 5,45 Say "Pedido de Informe: "+dtoc(confdat->fecimp)
+utils.prg:   if !(confdat->opcion==3 .or. confdat->opcion==6 .or. confdat->opcion==9)
+utils.prg:      @ 5,6 Say "DNI......: "+str(confdat->dni,8)      color nGetColor(6)
+utils.prg:      @ 6,6 Say "NOMBRE...: "+confdat->nombre          color nGetColor(6)
+utils.prg:      @ 7,6 Say "DOMICILIO: "+confdat->domicilio       color nGetColor(6)
+utils.prg:      @ 8,6 Say "BARRIO...: "+confdat->barrio          color nGetColor(6)
+utils.prg:      @ 9,6 Say "LOCALIDAD: "+confdat->localidad       color nGetColor(6)
+utils.prg:      @10,6 Say "TELEFONO.: "+confdat->telefono        color nGetColor(6)
+utils.prg:      if !(confdat->opcion>=4 .and. confdat->opcion<=6)
+utils.prg:   if !(confdat->opcion==2 .or. confdat->opcion==5 .or. confdat->opcion==8)
+utils.prg:      @15,6 Say "EMPRESA..:"+confdat->empresa         color nGetColor(6)
+utils.prg:      @16,6 Say "DOMICILIO:"+confdat->domiemp         color nGetColor(6)
+utils.prg:      @17,6 Say "BARRIO...:"+confdat->barrioemp       color nGetColor(6)
+utils.prg:      @18,6 Say "LOCALIDAD:"+confdat->locaemp         color nGetColor(6)
+utils.prg:      @19,6 Say "TELEFONO.:"+confdat->teleemp         color nGetColor(6)
+utils.prg:      if !(confdat->opcion>=4 .and. confdat->opcion<=6)
+utils.prg:            xteleemp:= confdat->teleemp
+utils.prg:   if !(confdat->opcion>=4 .and. confdat->opcion<=6)
+utils.prg:   if (lastkey()==K_ENTER .and. !empty(xdatook+xedatook)) .or. (confdat->opcion>=4 .and. confdat->opcion<=6)
+utils.prg:         if confdat->opcion>=4 .and. confdat->opcion<=6
+utils.prg:            confdat->opcion:= confdat->opcion+3
+utils.prg:               replace confdat->obs1 with xobs1
+utils.prg:               replace confdat->obs2 with xobs2
+utils.prg:               replace confdat->obs3 with xobs3
+utils.prg:               replace confdat->datosok with xdatook
+utils.prg:               replace confdat->userid with n_UserId()
+utils.prg:               replace confdat->fecconf with myDate()
+utils.prg:               replace confdat->horaconf with time()
+utils.prg:               replace confdat->teleemp with xteleemp
+utils.prg:               replace confdat->obs1emp with xeobs1
+utils.prg:               replace confdat->obs2emp with xeobs2
+utils.prg:               replace confdat->obs3emp with xeobs3
+utils.prg:               replace confdat->datosokemp with xedatook
+utils.prg:               replace confdat->useridemp with n_UserId()
+utils.prg:               replace confdat->fecconfemp with myDate()
+utils.prg:               replace confdat->horaconfem with time()
+utils.prg:               replace confdat->status with "C"
+utils.prg:   Confdat->(dbSetOrder(1))
+utils.prg:   if confdat->(dbSeek(xdni,.f.))
+utils.prg:      while confdat->(!Eof() .and. dni==xdni)
+utils.prg:         if confdat->(empty(codop) .and. (fecha>=myDate()-30 .or. confdat->datosok == "N" .or. confdat->datosokemp == "N"))
+utils.prg:            confdat->(aAdd(aConf,"PEDIDO: "+dtoc(fecha)+" - "+hora+if(!empty(peduserid)," x "+n_whoami(peduserid),"")))
+utils.prg:            confdat->(aAdd(aConf,"CLIENTE: "+Nombre))
+utils.prg:            if confdat->comercio>0
+utils.prg:               comercio->(cmpreturn(confdat->comercio,,1,.f.))
+utils.prg:               confdat->(aAdd(aConf,"COMERCIO: "+str(confdat->comercio)+" "+comercio->nombre))
+utils.prg:               confdat->(aAdd(aConf,"COD: "+C_CODOP+" CAP:"+alltrim(str(capital,10,2))+" CT:"+alltrim(str(cuotas,2,0))))
+utils.prg:               xcom:= confdat->comercio
+utils.prg:               xcap:= confdat->capital
+utils.prg:               xctas:= confdat->cuotas
+utils.prg:               xcod:= confdat->c_codop
+utils.prg:            xcapauto:= confdat->capauto
+utils.prg:            if !empty(confdat->capuserid)
+utils.prg:               xuserauto:= confdat->capuserid
+utils.prg:               xrecauto:= confdat->(recno())
+utils.prg:               if confdat->(recno()) > xrecauto2
+utils.prg:                  xrecauto2:= confdat->(recno())
+utils.prg:            aAdd(aConf,"MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid)))
+utils.prg:            if confsue->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:            papelcd->(dbSeek(str(confdat->id),.f.))
+utils.prg:            while papelcd->(!eof() .and. conf_id==confdat->id)
+utils.prg:            case confdat->opcion==1
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconf)+" - "+horaconf+" : "+n_whoami(userid)))
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->domicilio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->localidad))
+utils.prg:                  aAdd(aConf,alltrim(confdat->telefono))
+utils.prg:                  if !empty(alltrim(confdat->obs1))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1))
+utils.prg:                  if !empty(alltrim(confdat->obs2))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2))
+utils.prg:                  if !empty(alltrim(confdat->obs3))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3))
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconfemp)+" - "+horaconfem+" : "+n_whoami(useridemp)))
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->empresa))
+utils.prg:                  aAdd(aConf,alltrim(confdat->domiemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrioemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->locaemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->teleemp))
+utils.prg:                  if !empty(alltrim(confdat->obs1emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1emp))
+utils.prg:                  if !empty(alltrim(confdat->obs2emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2emp))
+utils.prg:                  if !empty(alltrim(confdat->obs3emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3emp))
+utils.prg:            case confdat->opcion==2
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconf)+" - "+horaconf+" : "+n_whoami(userid)))
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->domicilio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->localidad))
+utils.prg:                  aAdd(aConf,alltrim(confdat->telefono))
+utils.prg:                  if !empty(alltrim(confdat->obs1))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1))
+utils.prg:                  if !empty(alltrim(confdat->obs2))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2))
+utils.prg:                  if !empty(alltrim(confdat->obs3))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3))
+utils.prg:            case confdat->opcion==3
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconfemp)+" - "+horaconfem+" : "+n_whoami(useridemp)))
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->empresa))
+utils.prg:                  aAdd(aConf,alltrim(confdat->domiemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrioemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->locaemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->teleemp))
+utils.prg:                  if !empty(alltrim(confdat->obs1emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1emp))
+utils.prg:                  if !empty(alltrim(confdat->obs2emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2emp))
+utils.prg:                  if !empty(alltrim(confdat->obs3emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3emp))
+utils.prg:            case confdat->opcion==4
+utils.prg:            case confdat->opcion==5
+utils.prg:            case confdat->opcion==6
+utils.prg:            case confdat->opcion==7
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconf)+" - "+horaconf+" : "+n_whoami(userid)))
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->domicilio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->localidad))
+utils.prg:                  aAdd(aConf,alltrim(confdat->telefono))
+utils.prg:                  if !empty(alltrim(confdat->obs1))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1))
+utils.prg:                  if !empty(alltrim(confdat->obs2))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2))
+utils.prg:                  if !empty(alltrim(confdat->obs3))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3))
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconfemp)+" - "+horaconfem+" : "+n_whoami(useridemp) ))
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->empresa))
+utils.prg:                  aAdd(aConf,alltrim(confdat->domiemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrioemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->locaemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->teleemp))
+utils.prg:                  if !empty(alltrim(confdat->obs1emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1emp))
+utils.prg:                  if !empty(alltrim(confdat->obs2emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2emp))
+utils.prg:                  if !empty(alltrim(confdat->obs3emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3emp))
+utils.prg:            case confdat->opcion==8
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconf)+" - "+horaconf+" : "+n_whoami(userid)))
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->domicilio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrio))
+utils.prg:                  aAdd(aConf,alltrim(confdat->localidad))
+utils.prg:                  aAdd(aConf,alltrim(confdat->telefono))
+utils.prg:                  if !empty(alltrim(confdat->obs1))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1))
+utils.prg:                  if !empty(alltrim(confdat->obs2))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2))
+utils.prg:                  if !empty(alltrim(confdat->obs3))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3))
+utils.prg:            case confdat->opcion==9
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  confdat->(aAdd(aConf,"CONFIRM: "+dtoc(fecconfemp)+" - "+horaconfem+" : "+n_whoami(useridemp) ))
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:                  aAdd(aConf,alltrim(confdat->empresa))
+utils.prg:                  aAdd(aConf,alltrim(confdat->domiemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->barrioemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->locaemp))
+utils.prg:                  aAdd(aConf,alltrim(confdat->teleemp))
+utils.prg:                  if !empty(alltrim(confdat->obs1emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs1emp))
+utils.prg:                  if !empty(alltrim(confdat->obs2emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs2emp))
+utils.prg:                  if !empty(alltrim(confdat->obs3emp))
+utils.prg:                     aAdd(aConf,alltrim(confdat->obs3emp))
+utils.prg:         confdat->(dbSkip())
+utils.prg:         confdat->(dbGoto(xrecauto2))
+utils.prg:         Error("Maximo Autorizado: "+alltrim(Str(confdat->capauto,10,2)))
+utils.prg:            xcapaux:= confdat->capauto
+utils.prg:               if (xcapaux>=0 .or. xcapaux==-1) .and. xcapaux<>confdat->capauto
+utils.prg:                  confdat->(nrlock())
+utils.prg:                  confdat->capauto:= xcapaux
+utils.prg:                  confdat->capuserid:= usernew
+utils.prg:                  confdat->(dbunlock())
+utils.prg:                  confdat->(dbCommit())
+utils.prg:                  xcapauto:= confdat->capauto
+utils.prg:                  if !empty(confdat->capuserid)
+utils.prg:                     xuserauto:= confdat->capuserid
+utils.prg:               confdat->(dbGoto(xrecauto))
+utils.prg:               confdat->(nrlock())
+utils.prg:               confdat->capauto:= xcapaux
+utils.prg:               confdat->capuserid:= usernew
+utils.prg:               confdat->(dbunlock())
+utils.prg:               confdat->(dbCommit())
+utils.prg:               xcapauto:= confdat->capauto
+utils.prg:               if !empty(confdat->capuserid)
+utils.prg:                  xuserauto:= confdat->capuserid
+utils.prg:   Confdat->(dbSetOrder(1))
+utils.prg:   if confdat->(dbSeek(xdni,.f.))
+utils.prg:      while confdat->(!Eof() .and. dni==xdni)
+utils.prg:         if confdat->(empty(codop) .and. (fecha>=myDate()-30 .or. datosok=="N" .or. datosokemp=="N"))
+utils.prg:            confdat->(nrlock())
+utils.prg:            confdat->codop:= cod
+utils.prg:            confdat->nrocred:= nro
+utils.prg:            confdat->fecotor:= myDate()
+utils.prg:            confdat->horaotor:= time()
+utils.prg:            confdat->useridotor:= n_userid()
+utils.prg:         confdat->(dbSkip())
+utils.prg:   confdat->(dbunlockall())
+utils.prg:   confdat->(dbCommit())
+utils.prg:confdat->(dbSetOrder(1))
+utils.prg:if confdat->(dbSeek(infocome->dni,.f.,.t.))
+utils.prg:   if empty(confdat->empresa)
+utils.prg:      @ 1,1 Say "EMPRESA..: "+confdat->empresa
+utils.prg:      @ 2,1 Say "DOMICILIO: "+confdat->domiemp //+" TE: "+confdat->teleemp
+utils.prg:   if empty(confdat->domicilio)
+utils.prg:      @ 3,1 Say "DOMICILIO: "+confdat->domicilio+" TE: "+confdat->telefono
+utils.prg:      if mae_cli->(cmpreturn(confdat->dni,,1,.f.))
+utils.prg:         if mae_cred->(dbSeek(confdat->dni,.f.))
+utils.prg:            if mae_cred->(dbSeek(confdat->dni,.f.))
+utils.prg:            if tarjetas->(dbSeek(confdat->dni,.f.))
+utils.prg:            if tarjetas->(dbSeek(confdat->dni,.f.))
+utils.prg:   if forzado .or. (confdat->status == "V" .and. empty(confdat->fecimp) .and. !xes)
+utils.prg:      case confdat->opcion==1
+utils.prg:      case confdat->opcion==2
+utils.prg:      case confdat->opcion==3
+utils.prg:      case confdat->opcion==4
+utils.prg:      case confdat->opcion==5
+utils.prg:      case confdat->opcion==6
+utils.prg:      case confdat->opcion==7
+utils.prg:      case confdat->opcion==8
+utils.prg:      case confdat->opcion==9
+utils.prg:      ? nComprime(direcc+" - "+telef),"       Nº",alltrim(str(confdat->id))
+utils.prg:      if confdat->comercio>0
+utils.prg:         comercio->(cmpreturn(confdat->comercio,,1,.f.))
+utils.prg:         ? marg,nNegrita("COMERCIO: "+str(confdat->comercio)+" "+alltrim(COMERCIO->NOMBRE))
+utils.prg:      ? marg,Space(35),"CAPITAL SOLICITADO:",nNegrita(AllTrim(Str(confdat->capital,10,2)))
+utils.prg:      ? marg,nExpande("DNI:"+str(confdat->dni,8)+" "+alltrim(confdat->nombre))
+utils.prg:         ? marg,"DOMICILIO: "+confdat->domicilio
+utils.prg:         ? marg,"BARRIO...: "+confdat->barrio
+utils.prg:         ? marg,"LOCALIDAD: "+confdat->localidad
+utils.prg:         ? marg,"EMPRESA..: "+confdat->empresa
+utils.prg:         ? marg,"DOMICILIO: "+confdat->domiemp
+utils.prg:         ? marg,"BARRIO...: "+confdat->barrioemp
+utils.prg:         ? marg,"LOCALIDAD: "+confdat->locaemp
+utils.prg:      ? marg,"FECHA: "+Dtoc(confdat->fecha)+" - "+confdat->hora+" USUARIO: "+n_whoami(confdat->peduserid)
+utils.prg:      if cobinfo->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:         ? marg,"Recibi de: ",ncomprime(alltrim(confdat->nombre))," la suma de $"+alltrim(str(cobinfo->importe,10,2))+".-"
+utils.prg:         ? marg,"Recibi de: ",ncomprime(alltrim(confdat->nombre))," la suma de $"+alltrim(str(cobinfo->importe,10,2))+".-"
+utils.prg:      confdat->(nrlock())
+utils.prg:      confdat->fecimp:= myDate()
+utils.prg:      confdat->(ndbunlock())
+utils.prg:      confdat->(dbcommit())
+utils.prg:   Confdat->(dbSetOrder(1))
+utils.prg:   if confdat->(dbSeek(xcodigo,.f.))
+utils.prg:      while confdat->(!Eof() .and. dni==xcodigo)
+utils.prg:         if confdat->(empty(codop) .and. fecha>=myDate()-30)
+utils.prg:            case confdat->opcion==1
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:            case confdat->opcion==2
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:            case confdat->opcion==3
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:            case confdat->opcion==4
+utils.prg:            case confdat->opcion==5
+utils.prg:            case confdat->opcion==6
+utils.prg:            case confdat->opcion==7
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:            case confdat->opcion==8
+utils.prg:               if empty(confdat->userid)
+utils.prg:                  if confdat->datosok=="S"
+utils.prg:            case confdat->opcion==9
+utils.prg:               if empty(confdat->useridemp)
+utils.prg:                  if confdat->datosokemp=="S"
+utils.prg:         confdat->(dbSkip())
+utils.prg:      if confdat->(dbSeek(mae_cli->codigo,.f.,.t.))
+utils.prg:         while confdat->(!bof() .and. dni==mae_cli->codigo)
+utils.prg:            if confsue->(cmpreturn(confdat->id,,1,.f.))
+utils.prg:            confdat->(dbSkip(-1))

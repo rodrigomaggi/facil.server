@@ -1,0 +1,761 @@
+arqaux.prg:               aAdd(aTipoGas,{tipogas,opago->(efectivo+chterc+chprop+recgas),opago->dolar,opago->bonos,opago->lecop})
+arqaux.prg:               aTipoGas[xpos,2]+= opago->(efectivo+chterc+chprop+recgas)
+arqaux.prg:               aTipoGas[xpos,3]+= opago->dolar
+arqaux.prg:               aTipoGas[xpos,4]+= opago->bonos
+arqaux.prg:               aTipoGas[xpos,5]+= opago->lecop
+arqaux.prg:            opcheq2+= opago->chterc
+arqaux.prg:            opchp2+= opago->chprop
+arqaux.prg:            opgas2+= opago->recgas
+arqaux.prg:               xtotopa3+= opago->efectivo
+arqaux.prg:               opcheq1+= opago->chterc
+arqaux.prg:               opchp1+= opago->chprop
+arqaux.prg:               opgas1+= opago->recgas
+arqaux.prg:               xpag1dolar+= opago->dolar
+arqaux.prg:               xpag1bonos+= opago->bonos
+arqaux.prg:               xpag1lecop+= opago->lecop
+arqaux.prg:               xtotop+= opago->(efectivo+chterc+chprop+recgas)
+arqaux.prg:               opcheq2+= opago->chterc
+arqaux.prg:               opchp2+= opago->chprop
+arqaux.prg:               opgas2+= opago->recgas
+arqaux.prg:               xpag2dolar+= opago->dolar
+arqaux.prg:               xpag2bonos+= opago->bonos
+arqaux.prg:               xpag2lecop+= opago->lecop
+arqaux.prg:               xtot3+= opago->efectivo
+arqaux.prg:               opcheq3+= opago->chterc
+arqaux.prg:               opchp3+= opago->chprop
+arqaux.prg:               opgas3+= opago->recgas
+arqaux.prg:               xpag3dolar+= opago->dolar
+arqaux.prg:               xpag3bonos+= opago->bonos
+arqaux.prg:               xpag3lecop+= opago->lecop
+arqaux.prg:               tgast[opago->abogado]+= opago->(efectivo+chterc+chprop+recgas)
+arqaux.prg:               tdgast[opago->abogado]+= opago->dolar
+arqaux.prg:               tbgast[opago->abogado]+= opago->bonos
+arqaux.prg:               tbngast[opago->abogado]+= opago->lecop
+arqaux.prg:               xtot4+= opago->efectivo
+arqaux.prg:               opcheq4+= opago->chterc
+arqaux.prg:               opchp4+= opago->chprop
+arqaux.prg:               opgas4+= opago->recgas
+arqaux.prg:               opgas5+= opago->recgas
+arqaux.prg:               opcheq5+= opago->chterc
+arqaux.prg:               echtefec+= opago->ingefec
+arqaux.prg:               echtbono+= opago->ingbono
+arqaux.prg:               echtbanco+= opago->ingbanco
+arqaux.prg:               echtotros+= opago->ingotros
+arqaux.prg:               echtchqdev+= opago->ingchqdev
+arqaux.prg:               xtotop6+= opago->efectivo
+arqaux.prg:               opcheq6+= opago->chterc
+arqaux.prg:               opchp6+= opago->chprop
+arqaux.prg:               opgas6+= opago->recgas
+arqaux.prg:               xpag6dolar+= opago->dolar
+arqaux.prg:               xpag6bonos+= opago->bonos
+arqaux.prg:               xpag6lecop+= opago->lecop
+chter.prg:               opago->(dbSeek(cheq_ter->nro_op,.t.))
+chter.prg:               ?? AllTrim(opago->firma),AllTrim(opago->detalle)
+compras.prg:      opago->(ndbAppend())
+compras.prg:      opago->supervisor:= n_userid()
+compras.prg:      opago->codint:= 8 //orden de pago por gastos varios con factura (saldos)
+compras.prg:      opago->id:= xid
+compras.prg:      opago->compr:= ""
+compras.prg:      opago->fecha:= myDate()
+compras.prg:      opago->firma:= xfirma
+compras.prg:      opago->detalle:= xconc
+compras.prg:         opago->efectivo:= nEfec
+compras.prg:         opago->pesos := aFP[3]
+compras.prg:         opago->dolar := aFP[4]
+compras.prg:         opago->bonos := aFP[5]
+compras.prg:         opago->lecop := aFP[14]
+compras.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+compras.prg:      opago->anticipo:= nAnti
+compras.prg:      opago->descuento:= nDesc
+compras.prg:      opago->chprop:= nchprop
+compras.prg:      opago->chterc:= nChTerc
+compras.prg:      opago->saldocta:= 0
+compras.prg:      opago->tipogas:= xcta
+compras.prg:      opago->ctadev:= xcta2
+compras.prg:      if !empty(opago->pesos)
+compras.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+compras.prg:      if !empty(opago->dolar)
+compras.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+compras.prg:      if !empty(opago->bonos)
+compras.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+compras.prg:      if !empty(opago->lecop)
+compras.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+compras.prg:      ? "     Tira N�",Str(opago->numtira,10)
+compras.prg:            opago->(ndbAppend())
+compras.prg:            opago->supervisor:= n_userid()
+compras.prg:            opago->codint:= 7 //orden de pago por gastos varios con factura
+compras.prg:            opago->tipogas:= xcta
+compras.prg:            opago->id:= xid
+compras.prg:            opago->compr:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+compras.prg:            opago->fecha:= myDate()
+compras.prg:            opago->firma:= xfirma
+compras.prg:            opago->detalle:= xconc
+compras.prg:               opago->efectivo:= nEfec*xsigno
+compras.prg:               opago->pesos := aFP[3]*xsigno
+compras.prg:               opago->dolar := aFP[4]*xsigno
+compras.prg:               opago->bonos := aFP[5]*xsigno
+compras.prg:               opago->lecop := aFP[14]*xsigno
+compras.prg:               //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+compras.prg:            opago->chprop:= nchprop
+compras.prg:            opago->chterc:= nChTerc
+compras.prg:            opago->saldocta:= nSaldo*xsigno
+compras.prg:            opago->anticipo := nAnti*xsigno
+compras.prg:	    opago->prov_id:= xprov
+compras.prg:	    opago->servpers:= xservpers
+compras.prg:               if !empty(opago->pesos)
+compras.prg:                  ? "                         -> En Pesos:",str(opago->pesos,10,2)
+compras.prg:               if !empty(opago->dolar)
+compras.prg:                  ? "                         -> En Dolar:",str(opago->dolar,10,2)
+compras.prg:               if !empty(opago->bonos)
+compras.prg:                  ? "                         -> En LECOR:",str(opago->bonos,10,2)
+compras.prg:               if !empty(opago->lecop)
+compras.prg:                  ? "                         -> En LECOP:",str(opago->lecop,10,2)
+compras.prg:               ? "     Tira N�",Str(opago->numtira,10)
+compras.prg:                  opago->(dbSetOrder(1))
+compras.prg:                  opago->(dbSeek(xid,.f.))
+compras.prg:                  while opago->(!Eof() .and. id==xid)
+compras.prg:                     ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->efectivo,if(!empty(opago->servpers)," ID:"+opago->servpers,"")
+compras.prg:                     if !empty(opago->dolar)
+compras.prg:                        ? "                         -> En Dolar:",str(opago->dolar,10,2)
+compras.prg:                     if !empty(opago->bonos)
+compras.prg:                        ? "                         -> En LECOR:",str(opago->bonos,10,2)
+compras.prg:                     if !empty(opago->lecop)
+compras.prg:                        ? "                         -> En LECOP:",str(opago->lecop,10,2)
+compras.prg:                     xtotpesos+= opago->pesos
+compras.prg:                     xtotdolar+= opago->dolar
+compras.prg:                     xtotbonos+= opago->bonos
+compras.prg:                     xtotlecop+= opago->lecop
+compras.prg:                     xtotefe+= opago->efectivo
+compras.prg:                     opago->(dbSkip())
+informe2.prg:            if opago->codint<>5
+informe2.prg:               ? opago->id,opago->compr,opago->efectivo,opago->chprop,opago->chterc,opago->recgas
+informe2.prg:               if opago->pesos<>0
+informe2.prg:                  ?? " $",AllTrim(Str(opago->pesos))
+informe2.prg:               if opago->dolar<>0
+informe2.prg:                  ?? " U$S",AllTrim(Str(opago->dolar))
+informe2.prg:               if opago->bonos<>0
+informe2.prg:                  ?? " BONOS",AllTrim(Str(opago->bonos))
+informe2.prg:               if opago->lecop<>0
+informe2.prg:                  ?? " LECOP",AllTrim(Str(opago->lecop))
+informe2.prg:               xtotbonos+= opago->bonos
+informe2.prg:               xtotlecop+= opago->lecop
+informe2.prg:               xtotdolar+= opago->dolar
+informe2.prg:               xtotpesos+= opago->pesos
+informe2.prg:               ? "  ",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+informe2.prg:               if opago->numtira<>0
+informe2.prg:                  ? "Tira N�",AllTrim(str(opago->numtira))
+informe2.prg:               DetaCh(opago->id,@h,fec1)
+informe2.prg:               xtotop+= opago->efectivo
+informe2.prg:               xtotopcp+= opago->chprop
+informe2.prg:               xtotopct+= opago->chterc
+informe2.prg:               xtotoprg+= opago->recgas
+informe2.prg:            ? opago->id,"  ANULADO  "
+informe2.prg:            if opago->codint==5
+informe2.prg:               ? opago->id,opago->compr,opago->ingefec,opago->ingbono,opago->ingchqdev,opago->recgas,opago->ingbanco,opago->ingotros
+informe2.prg:               if opago->pesos<>0
+informe2.prg:                  ?? " $",AllTrim(Str(opago->pesos))
+informe2.prg:               if opago->dolar<>0
+informe2.prg:                  ?? " U$S",AllTrim(Str(opago->dolar))
+informe2.prg:               if opago->bonos<>0
+informe2.prg:                  ?? " BONOS",AllTrim(Str(opago->bonos))
+informe2.prg:               if opago->lecop<>0
+informe2.prg:                  ?? " LECOP",AllTrim(Str(opago->lecop))
+informe2.prg:               xtotbonos+= opago->bonos
+informe2.prg:               xtotlecop+= opago->lecop
+informe2.prg:               xtotdolar+= opago->dolar
+informe2.prg:               xtotpesos+= opago->pesos
+informe2.prg:               if opago->numtira<>0
+informe2.prg:                  ? "Tira N�",AllTrim(str(opago->numtira))
+informe2.prg:               DetaCh(opago->id,@h,fec1)
+informe2.prg:               xtot1+= opago->ingefec
+informe2.prg:               xtot6+= opago->ingbono
+informe2.prg:               xtot2+= opago->ingchqdev
+informe2.prg:               xtot3+= opago->ingbanco
+informe2.prg:               xtot4+= opago->ingotros
+informe2.prg:               xtot5+= opago->recgas
+informe2.prg:            ? opago->id,"  ANULADO  "
+informe2.prg:            xtotgas+= opago->(efectivo+chterc+chprop+recgas)
+informe2.prg:            ? opago->id,opago->fecegr,opago->firma,opago->detalle,opago->compr,str(opago->(efectivo+chterc+chprop+recgas),10,2)
+informe2.prg:         if opago->codint==5
+informe2.prg:            ? opago->fecegr,opago->id,opago->compr,opago->ingefec,opago->ingbono,opago->ingchqdev,opago->recgas,opago->ingbanco,opago->ingotros
+informe2.prg:            xtot1+= opago->ingefec
+informe2.prg:            xtot6+= opago->ingbono
+informe2.prg:            xtot2+= opago->ingchqdev
+informe2.prg:            xtot3+= opago->ingbanco
+informe2.prg:            xtot4+= opago->ingotros
+informe2.prg:            xtot5+= opago->recgas
+informe2.prg:         if opago->codint==1
+informe2.prg:            ? opago->fecegr,opago->id,opago->compr,opago->efectivo,opago->chprop,opago->chterc,opago->recgas
+informe2.prg:            ? "    +>",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+informe2.prg:            xtotop+= opago->efectivo
+informe2.prg:            xtotopcp+= opago->chprop
+informe2.prg:            xtotopct+= opago->chterc
+informe2.prg:            xtotoprg+= opago->recgas
+informe2.prg:         if opago->codint<>5 .and. opago->codint<>4 .and. opago->codint<>1
+informe2.prg:            ? opago->fecegr,opago->id,opago->compr,opago->efectivo,opago->chprop,opago->chterc,opago->recgas
+informe2.prg:            ? "    +>",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+informe2.prg:            xtotop+= opago->efectivo
+informe2.prg:            xtotopcp+= opago->chprop
+informe2.prg:            xtotopct+= opago->chterc
+informe2.prg:            xtotoprg+= opago->recgas
+informe2.prg:         if opago->codint==4
+informe2.prg:            ? opago->fecegr,opago->id,opago->compr,opago->efectivo,opago->chprop,opago->chterc,opago->recgas
+informe2.prg:            ? "    +>",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+informe2.prg:            xtotop+= opago->efectivo
+informe2.prg:            xtotopcp+= opago->chprop
+informe2.prg:            xtotopct+= opago->chterc
+informe2.prg:            xtotoprg+= opago->recgas
+informe2.prg:            aTotAbo[opago->abogado]+= opago->(efectivo+chprop+chterc+recgas)
+informe2.prg:      if opago->(dbSeek(cheq_Ter->nro_op,.f.))
+informe2.prg:         if empty(opago->fecegr)
+informe2.prg:                  opago->(dbSeek(cheq_ter->nro_op,.f.))
+informe2.prg:                  ?? AllTrim(opago->firma),AllTrim(opago->detalle)
+informe2.prg:         ? opago->fecha,opago->id,opago->compr,opago->efectivo,opago->chprop,opago->chterc,opago->recgas
+informe2.prg:         ? "    +>",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+informe2.prg:         xtotop+= opago->efectivo
+informe2.prg:         xtotopcp+= opago->chprop
+informe2.prg:         xtotopct+= opago->chterc
+informe2.prg:         xtotoprg+= opago->recgas
+Coincidencia en el fichero binario informes.prg
+tcred2.prg:         xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred2.prg:         if opago->codint==7
+tcred2.prg:            xActuCaja(opago->tipogas,fec1,opago->anticipo,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xActuCaja(_ap,fec1,opago->anticipo,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:         aCh:= DetaCh(opago->id,fec1)
+tcred2.prg:                  xnota:= "CH:"+cheq_Ter->nrocheque+" O.P."+alltrim(str(opago->Id))+"/"+alltrim(cheq_ter->depos_cta)
+tcred2.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred2.prg:                  xnota:= "REC.CH:"+cheq_Ter->nrocheque+" O.P."+alltrim(str(opago->id))
+tcred2.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred2.prg:                  xnota:= "A CTA.CH:"+chtpac->nrocheque+" O.P."+alltrim(str(opago->id))
+tcred2.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred2.prg:         mae_bank->(dbSeek(str(opago->id,5),.f.))
+tcred2.prg:         while mae_bank->(!Eof() .and. nroop==opago->id)
+tcred2.prg:            xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(opago->Id))+"/"+alltrim(mae_bank->firma)
+tcred2.prg:            xActuCaja(_chtr,fec1,mae_bank->importeche,0,xnota,opago->id,0,.F.,,mae_bank->vtocheque,xInterno)
+tcred2.prg:            ctaprov->(dbSeek(str(opago->id,10),.f.))
+tcred2.prg:            while ctaprov->(!Eof() .and. nroop==opago->id)
+tcred2.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/F."+alltrim(ctaprov->nrocomp)+"/"+alltrim(opago->firma)
+tcred2.prg:                  xActuCaja(opago->ctadev,fec1,0,ctaprov->haber,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)
+tcred2.prg:                  xActuCaja(_DPC,fec1,ctaprov->haber,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xnota:= "O.P."+alltrim(str(opago->Id))+"/F."+alltrim(opago->compr)+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred2.prg:            xActuCaja(_cpp,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->compr)
+tcred2.prg:            xActuCaja(tipogas,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            cambioch->(cmpreturn(opago->compr,,1,.f.))
+tcred2.prg:            xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->compr)+"/"+alltrim(opago->firma)
+tcred2.prg:            xActuCaja(_vad,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo)+cambioch->(NETO+IVAINS+IVANOINS),xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xActuCaja(_cgm,fec1,cambioch->neto,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xActuCaja(_ivadebito,fec1,cambioch->(IVAINS+IVANOINS),0,xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            if cheq_Ter->(cmpreturn(padr(alltrim(substr(opago->compr,4)),10),,2,.f.))
+tcred2.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->firma)
+tcred2.prg:                  xActuCaja(_vad,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred2.prg:            xabog:= ABOGADO->(cmpreturn(opago->abogado,{|| nombre },1,.f.))
+tcred2.prg:            xNota:= "O.P."+alltrim(str(opago->Id))+"/GTO JUD. "+xabog
+tcred2.prg:            xActuCaja(_gasjud[opago->abogado],fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xNota,0,0,.F.,,,xInterno)
+tcred2.prg:            if opago->ingotros<>0
+tcred2.prg:               xnota:= "EGR.CH.TER.  /OP."+alltrim(str(opago->id))
+tcred2.prg:               xActuCaja(_VAD,fec1,0,opago->ingotros,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred2.prg:            ctaban->(dbSeek(opago->id,.f.))
+tcred2.prg:            while ctaban->(!Eof() .and. nroop==opago->id)
+tcred2.prg:                  xnota:= "DEP.CH:"+ctaban->compid+"/OP."+alltrim(str(opago->id))
+tcred2.prg:                  xActuCaja(_movbco,fec1,0,ctaban->debe,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred2.prg:            ctaban->(dbSeek(opago->id,.f.))
+tcred2.prg:            while ctaban->(!Eof() .and. nroop==opago->id)
+tcred2.prg:                  xnota:= "CAM.CH:"+ctaban->compid+"/OP."+str(opago->id)
+tcred2.prg:                  xActuCaja(_movbco,fec1,0,ctaban->debe,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred2.prg:      xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred2.prg:      xActuCaja(_RecGas,fec1,opago->recgas,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:         xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred.prg:         if opago->codint==7
+tcred.prg:            xActuCaja(opago->tipogas,fec1,opago->anticipo,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xActuCaja(_ap,fec1,opago->anticipo,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:         aCh:= DetaCh(opago->id,fec1)
+tcred.prg:                  xnota:= "CH:"+cheq_Ter->nrocheque+" O.P."+alltrim(str(opago->Id))+"/"+alltrim(cheq_ter->depos_cta)
+tcred.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred.prg:                  xnota:= "REC.CH:"+cheq_Ter->nrocheque+" O.P."+alltrim(str(opago->id))
+tcred.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred.prg:                  xnota:= "A CTA.CH:"+chtpac->nrocheque+" O.P."+alltrim(str(opago->id))
+tcred.prg:                  xActuCaja(_vad,fec1,aCh[ggg,2],0,xnota,opago->id,0,.F.,,cheq_ter->VTOCHEQUE,xInterno)
+tcred.prg:         mae_bank->(dbSeek(str(opago->id,5),.f.))
+tcred.prg:         while mae_bank->(!Eof() .and. nroop==opago->id)
+tcred.prg:            xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(opago->Id))+"/"+alltrim(mae_bank->firma)
+tcred.prg:            xActuCaja(_chtr,fec1,mae_bank->importeche,0,xnota,opago->id,0,.F.,,mae_bank->vtocheque,xInterno)
+tcred.prg:            ctaprov->(dbSeek(str(opago->id,10),.f.))
+tcred.prg:            while ctaprov->(!Eof() .and. nroop==opago->id)
+tcred.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/F."+alltrim(ctaprov->nrocomp)+"/"+alltrim(opago->firma)
+tcred.prg:                  xActuCaja(opago->ctadev,fec1,0,ctaprov->haber,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)
+tcred.prg:                  xActuCaja(_DPC,fec1,ctaprov->haber,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xnota:= "O.P."+alltrim(str(opago->Id))+"/F."+alltrim(opago->compr)+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred.prg:            xActuCaja(_cpp,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:               if dev_fg->(dbSeek(opago->id,.f.))
+tcred.prg:                  while dev_fg->(!Eof() .and. op==opago->id)
+tcred.prg:                     xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)+"/"+alltrim(dev_fg->nrocheque)
+tcred.prg:                     xActuCaja(tipogas,fec1,0,dev_fg->importe,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->compr)
+tcred.prg:                  xActuCaja(tipogas,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:               xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->compr)
+tcred.prg:               xActuCaja(tipogas,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            cambioch->(cmpreturn(opago->compr,,1,.f.))
+tcred.prg:            xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->compr)+"/"+alltrim(opago->firma)
+tcred.prg:            xActuCaja(_vad,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo)+cambioch->(NETO+IVAINS+IVANOINS+FONDOGAR),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xActuCaja(_cgm,fec1,cambioch->neto,0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xActuCaja(_ivadebito,fec1,cambioch->(IVAINS+IVANOINS),0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xActuCaja(_fondogar ,fec1,cambioch->(FONDOGAR),0,xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            if cheq_Ter->(cmpreturn(padr(alltrim(substr(opago->compr,4)),10),,2,.f.))
+tcred.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->firma)
+tcred.prg:                  xActuCaja(_vad,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:                  xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->detalle)+"/"+alltrim(opago->firma)
+tcred.prg:                  xActuCaja(_vadpend,fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xnota,opago->id,0,.F.,,,xInterno)
+tcred.prg:            xabog:= ABOGADO->(cmpreturn(opago->abogado,{|| nombre },1,.f.))
+tcred.prg:            xNota:= "O.P."+alltrim(str(opago->Id))+"/GTO JUD. "+xabog
+tcred.prg:            xActuCaja(_gasjud[opago->abogado],fec1,0,opago->(efectivo+chterc+chprop+recgas+anticipo),xNota,0,0,.F.,,,xInterno)
+tcred.prg:            if opago->ingotros<>0
+tcred.prg:               xnota:= "EGR.CH.TER.  /OP."+alltrim(str(opago->id))
+tcred.prg:               xActuCaja(_VAD,fec1,0,opago->ingotros,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred.prg:            ctaban->(dbSeek(opago->id,.f.))
+tcred.prg:            while ctaban->(!Eof() .and. nroop==opago->id)
+tcred.prg:                  xnota:= "DEP.CH:"+ctaban->compid+"/OP."+alltrim(str(opago->id))
+tcred.prg:                  xActuCaja(_movbco,fec1,0,ctaban->debe,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred.prg:            ctaban->(dbSeek(opago->id,.f.))
+tcred.prg:            while ctaban->(!Eof() .and. nroop==opago->id)
+tcred.prg:                  xnota:= "CAM.CH:"+ctaban->compid+"/OP."+str(opago->id)
+tcred.prg:                  xActuCaja(_movbco,fec1,0,ctaban->debe,xnota,opago->id,0,.F.,,fec1,xInterno)
+tcred.prg:      xnota:= "O.P."+alltrim(str(opago->Id))+"/"+alltrim(opago->firma)+"/"+alltrim(opago->detalle)
+tcred.prg:      xActuCaja(_RecGas,fec1,opago->recgas,0,xnota,opago->id,0,.F.,,,xInterno)
+varios.prg:   @ 8,6 Say "O.Pago:" get xid Picture "9999999999" valid opago->(cmpreturn(xid,,1,.f.)) .and. xid>0 .and. !opago->anulada .and. !empty(opago->efectivo)
+varios.prg:   xrn:= opago->(recno())
+varios.prg:   opago->(dbsetorder(1))
+varios.prg:   opago->(dbSeek(xid,.f.))
+varios.prg:   while opago->(!eof() .and. id==xid)
+varios.prg:      xtotefe+= opago->efectivo
+varios.prg:      opago->(dbSkip())
+varios.prg:   opago->(dbgoto(xrn))
+varios.prg:   if opago->codint==5
+varios.prg:      @12,6 Say "Rec.Ch.Dev.: "+str(opago->ingchqdev,10,2)
+varios.prg:      @13,6 Say "Rec.Gastos.: "+str(opago->recgas,10,2)
+varios.prg:      @14,6 Say "Cob.en Efe.: "+str(opago->ingefec,10,2)
+varios.prg:      @15,6 Say "Cob.Bonos..: "+str(opago->ingbono,10,2)
+varios.prg:      @16,6 Say "Dep.en Bco.: "+str(opago->ingbanco,10,2)
+varios.prg:      @17,6 Say "Otros......: "+str(opago->ingotros,10,2)
+varios.prg:      @10,6 Say "Ch.Prop.: "+str(opago->chprop,10,2)
+varios.prg:      @11,6 Say "Ch.Terc.: "+str(opago->chterc,10,2)
+varios.prg:      opago->(nrlock())
+varios.prg:      opago->pesos := aFP[3]
+varios.prg:      opago->dolar := aFP[4]
+varios.prg:      opago->bonos := aFP[5]
+varios.prg:      opago->lecop := aFP[14]
+varios.prg:      opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:",,.t.)
+varios.prg:      Error("Tira Impresa N�"+Str(opago->numtira))
+varios.prg:   @ 8,6 Say "O.Pago:" get xid Picture "9999999999" valid opago->(cmpreturn(xid,,1,.f.)) .and. xid>0 .and. !opago->anulada .and. (empty(opago->fecegr) .or. opago->fecegr==myDate())
+varios.prg:   xrn:= opago->(recno())
+varios.prg:   if !empty(opago->fecegr)
+varios.prg:      opago->(dbsetorder(1))
+varios.prg:      opago->(dbSeek(xid,.f.))
+varios.prg:      while opago->(!eof() .and. id==xid)
+varios.prg:         opago->(nrlock())
+varios.prg:         opago->fecegr:= ctod("")
+varios.prg:         opago->cajero:= ""
+varios.prg:         opago->(dbSkip())
+varios.prg:      opago->(dbCommit())
+varios.prg:      opago->(dbunlock())
+varios.prg:   opago->(dbsetorder(1))
+varios.prg:   opago->(dbSeek(xid,.f.))
+varios.prg:   while opago->(!eof() .and. id==xid)
+varios.prg:      xtotefe+= opago->efectivo
+varios.prg:      opago->(dbSkip())
+varios.prg:   opago->(dbgoto(xrn))
+varios.prg:   if opago->codint==5
+varios.prg:      @12,6 Say "Rec.Ch.Dev.: "+str(opago->ingchqdev,10,2)
+varios.prg:      @13,6 Say "Rec.Gastos.: "+str(opago->recgas,10,2)
+varios.prg:      @14,6 Say "Cob.en Efe.: "+str(opago->ingefec,10,2)
+varios.prg:      @15,6 Say "Cob.Bonos..: "+str(opago->ingbono,10,2)
+varios.prg:      @16,6 Say "Dep.en Bco.: "+str(opago->ingbanco,10,2)
+varios.prg:      @17,6 Say "Otros......: "+str(opago->ingotros,10,2)
+varios.prg:      @10,6 Say "Ch.Prop.: "+str(opago->chprop,10,2)
+varios.prg:      @11,6 Say "Ch.Terc.: "+str(opago->chterc,10,2)
+varios.prg:      xrn:= opago->(recno())
+varios.prg:      opago->(dbsetorder(1))
+varios.prg:      opago->(dbSeek(xid,.f.))
+varios.prg:      while opago->(!eof() .and. id==xid)
+varios.prg:         opago->(nrlock())
+varios.prg:         opago->anulada:= .t.
+varios.prg:         opago->(dbSkip())
+varios.prg:      opago->(dbgoto(xrn))
+varios.prg:      while gastoscr->(dbSeek(opago->id,.f.))
+varios.prg:      while gastostr->(dbSeek(opago->id,.f.))
+varios.prg:      dev_fg->(dbSeek(opago->id,.f.))
+varios.prg:      while dev_fg->(!Eof() .and. op==opago->id)
+varios.prg:            if opago->codint==6 //orden de pago por cambio de cheque
+varios.prg:      if opago->codint==1 //orden de pago por operaciones a3
+varios.prg:         cambioch->(cmpreturn(opago->compr,,1,.f.))
+varios.prg:   @ 8,6 Say "O.Pago:" get xid Picture "9999999999" valid opago->(cmpreturn(xid,,1,.f.)) .and. xid>0 .and. !opago->anulada .and. empty(opago->fecegr)
+varios.prg:   xrn:= opago->(recno())
+varios.prg:   opago->(dbsetorder(1))
+varios.prg:   opago->(dbSeek(xid,.f.))
+varios.prg:   while opago->(!eof() .and. id==xid)
+varios.prg:      xtotefe+= opago->efectivo
+varios.prg:      opago->(dbSkip())
+varios.prg:   opago->(dbgoto(xrn))
+varios.prg:   if opago->codint==5
+varios.prg:      @12,6 Say "Rec.Ch.Dev.: "+str(opago->ingchqdev,10,2)
+varios.prg:      @13,6 Say "Rec.Gastos.: "+str(opago->recgas,10,2)
+varios.prg:      @14,6 Say "Cob.en Efe.: "+str(opago->ingefec,10,2)
+varios.prg:      @15,6 Say "Cob.Bonos..: "+str(opago->ingbono,10,2)
+varios.prg:      @16,6 Say "      Total: "+str(opago->(ingefec+ingbono+recgas+ingchqdev),10,2)
+varios.prg:      @17,6 Say "Dep.en Bco.: "+str(opago->ingbanco,10,2)
+varios.prg:      @18,6 Say "Otros......: "+str(opago->ingotros,10,2)
+varios.prg:      @10,6 Say "Ch.Prop.: "+str(opago->chprop,10,2)
+varios.prg:      @11,6 Say "Ch.Terc.: "+str(opago->chterc,10,2)
+varios.prg:      opago->(dbsetorder(1))
+varios.prg:      opago->(dbSeek(xid,.f.))
+varios.prg:      while opago->(!eof() .and. id==xid)
+varios.prg:         opago->(nrlock())
+varios.prg:         opago->fecegr:= myDate()
+varios.prg:         opago->cajero:= n_userid()
+varios.prg:         opago->(dbSkip())
+varios.prg:      opago->(dbCommit())
+varios.prg:      opago->(dbunlock())
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 5 //orden de pago por egreso de cheques
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= xComp
+varios.prg:      opago->fecha:= myDate()
+varios.prg:      opago->firma:= xfirma
+varios.prg:      opago->detalle:= xconc
+varios.prg:      opago->efectivo:= 0
+varios.prg:      opago->chprop:= 0
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      opago->recgas:= nGasto
+varios.prg:      opago->ingchqdev  :=  xingchqdev
+varios.prg:      opago->ingefec    :=  xingefec
+varios.prg:      opago->ingbono    :=  xingbono
+varios.prg:      opago->ingbanco   :=  xingbanco
+varios.prg:      opago->ingotros   :=  xingotros
+varios.prg:   @ 7,6 Say "N� Op.:" get nOP Picture "9999999999" valid opago->(cmpreturn(nop,,1,.f.)) .and. opago->codint==5 .and. empty(opago->fecegr)
+varios.prg:      oPago->(nrlock())
+varios.prg:      xFec:= oPago->fecha
+varios.prg:      opago->chterc     :=  nChTerc
+varios.prg:      opago->ingchqdev  :=  xingchqdev
+varios.prg:      opago->ingefec    :=  xingefec
+varios.prg:      opago->ingbono    :=  xingbono
+varios.prg:      opago->ingbanco   :=  xingbanco
+varios.prg:      opago->ingotros   :=  xingotros
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 4 //orden de pago por gastos varios judicales
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= cFact
+varios.prg:      opago->fecha:= myDate()
+varios.prg:      opago->firma:= xfirma
+varios.prg:      opago->detalle:= xconc
+varios.prg:         opago->efectivo:= nEfec
+varios.prg:         opago->pesos := aFP[3]
+varios.prg:         opago->dolar := aFP[4]
+varios.prg:         opago->bonos := aFP[5]
+varios.prg:         opago->lecop := aFP[14]
+varios.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:      opago->chprop:= nchprop
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      opago->abogado:= xabog
+varios.prg:      if !empty(opago->pesos)
+varios.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 6 //orden de pago cambio de ch
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= "CAMBIO CHEQUES"
+varios.prg:      opago->fecha:= myDate()
+varios.prg:      opago->firma:= xfirma
+varios.prg:      opago->detalle:= xconc
+varios.prg:         opago->efectivo:= nEfec
+varios.prg:         opago->pesos := aFP[3]
+varios.prg:         opago->dolar := aFP[4]
+varios.prg:         opago->bonos := aFP[5]
+varios.prg:         opago->lecop := aFP[14]
+varios.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:      opago->chprop:= nchprop
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      if !empty(opago->pesos)
+varios.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 2 //orden de pago por gastos varios
+varios.prg:      opago->tipogas:= xtipo
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= cFact
+varios.prg:      opago->monotrib:= esmt
+varios.prg:      opago->fecha:= myDate()
+varios.prg:      opago->firma:= xfirma
+varios.prg:      opago->detalle:= xconc
+varios.prg:         opago->efectivo:= nEfec
+varios.prg:         opago->pesos := aFP[3]
+varios.prg:         opago->dolar := aFP[4]
+varios.prg:         opago->bonos := aFP[5]
+varios.prg:         opago->lecop := aFP[14]
+varios.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:      opago->chprop:= nchprop
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      opago->descuento:= nDescuento
+varios.prg:      if !empty(opago->pesos)
+varios.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 2 //orden de pago por fondos de garantia
+varios.prg:      opago->tipogas:= xtipo
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= cFact
+varios.prg:      opago->monotrib:= esmt
+varios.prg:      opago->fecha:= myDate()
+varios.prg:      opago->firma:= xfirma
+varios.prg:      opago->detalle:= xconc
+varios.prg:         opago->efectivo:= nEfec
+varios.prg:         opago->pesos := aFP[3]
+varios.prg:         opago->dolar := aFP[4]
+varios.prg:         opago->bonos := aFP[5]
+varios.prg:         opago->lecop := aFP[14]
+varios.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:      opago->chprop:= nchprop
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      if !empty(opago->pesos)
+varios.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:            opago->(ndbAppend())
+varios.prg:            opago->supervisor:= n_userid()
+varios.prg:            opago->codint:= 3 //orden de pago por gastos de devol. cheque
+varios.prg:            opago->id:= xid
+varios.prg:            opago->compr:= "CH."+cCh
+varios.prg:            opago->fecha:= myDate()
+varios.prg:            opago->firma:= xfirma
+varios.prg:            opago->detalle:= "DEV.CH."+cCh
+varios.prg:               opago->efectivo:= nEfec
+varios.prg:               opago->pesos := aFP[3]
+varios.prg:               opago->dolar := aFP[4]
+varios.prg:               opago->bonos := aFP[5]
+varios.prg:               opago->lecop := aFP[14]
+varios.prg:               //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:            opago->recgas:= 0 //nGasto
+varios.prg:            opago->chprop:= nchprop
+varios.prg:            opago->chterc:= nChTerc
+varios.prg:            if !empty(opago->pesos)
+varios.prg:               ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:            if !empty(opago->dolar)
+varios.prg:               ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:            if !empty(opago->bonos)
+varios.prg:               ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:            if !empty(opago->lecop)
+varios.prg:               ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:            ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:         if !empty(cheq_ter->nro_op) .and. opago->(cmpreturn(cheq_ter->nro_op,,1,.f.))
+varios.prg:            xfirma:= opago->firma
+varios.prg:         opago->(ndbAppend())
+varios.prg:         opago->supervisor:= n_userid()
+varios.prg:         opago->codint:= 3 //orden de pago por gastos de devol. cheque
+varios.prg:         opago->id:= xid
+varios.prg:         opago->compr:= "CH."+cCh
+varios.prg:         opago->fecha:= myDate()
+varios.prg:         opago->firma:= xfirma
+varios.prg:         opago->detalle:= "DEV.CH."+cCh
+varios.prg:            opago->efectivo:= nEfec
+varios.prg:            opago->pesos := aFP[3]
+varios.prg:            opago->dolar := aFP[4]
+varios.prg:            opago->bonos := aFP[5]
+varios.prg:            opago->lecop := aFP[14]
+varios.prg:            //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:         opago->recgas:= 0 //nGasto
+varios.prg:         opago->chprop:= nchprop
+varios.prg:         opago->chterc:= nChTerc
+varios.prg:         if !empty(opago->pesos)
+varios.prg:            ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:         if !empty(opago->dolar)
+varios.prg:            ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:         if !empty(opago->bonos)
+varios.prg:            ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:         if !empty(opago->lecop)
+varios.prg:            ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:         ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:      opago->(ndbAppend())
+varios.prg:      opago->supervisor:= n_userid()
+varios.prg:      opago->codint:= 1 //orden de pago por operaciones a3
+varios.prg:      opago->id:= xid
+varios.prg:      opago->compr:= cFact
+varios.prg:      opago->firma:= cambioch->nombre
+varios.prg:      opago->fecha:= myDate()
+varios.prg:         opago->efectivo:= nEfec
+varios.prg:         opago->pesos := aFP[3]
+varios.prg:         opago->dolar := aFP[4]
+varios.prg:         opago->bonos := aFP[5]
+varios.prg:         opago->lecop := aFP[14]
+varios.prg:         //opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:")
+varios.prg:      opago->recgas:= nGasto
+varios.prg:      opago->chprop:= nchprop
+varios.prg:      opago->chterc:= nChTerc
+varios.prg:      if !empty(opago->pesos)
+varios.prg:         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:                     opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:                     opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:                     opago->(dbSeek(cheq_ter->dev_nroop,.t.))
+varios.prg:                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:                  opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:                  sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:                  opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:                  sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:                  opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:                  sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:               opago->(dbSeek(cheq_ter->dev_nroop,.t.))
+varios.prg:               sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:               opago->(dbSeek(cheq_ter->nro_op,.t.))
+varios.prg:               sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+varios.prg:   @ 6,6 Say "N� Orden de Pago" Get xop Picture "9999999999" valid opago->(cmpreturn(xop,,1,.f.))
+varios.prg:if !opago->(cmpreturn(xop,,1,.f.))
+varios.prg:if opago->anulada
+varios.prg:if !empty(opago->fecegr)
+varios.prg:   xuserid:= opago->supervisor
+varios.prg:   ? nNegrita("                                      Fecha "+dtoc(opago->fecha))
+varios.prg:   opago->(dbSetOrder(1))
+varios.prg:   opago->(dbSeek(xop,.f.))
+varios.prg:   while opago->(!Eof() .and. id==xop)
+varios.prg:      ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->efectivo
+varios.prg:      if !empty(opago->dolar)
+varios.prg:         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:      if !empty(opago->bonos)
+varios.prg:         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:      if !empty(opago->lecop)
+varios.prg:         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:      xtotpesos+= opago->pesos
+varios.prg:      xtotdolar+= opago->dolar
+varios.prg:      xtotbonos+= opago->bonos
+varios.prg:      xtotlecop+= opago->lecop
+varios.prg:      xtotefe+= opago->efectivo
+varios.prg:      opago->(dbSkip())
+varios.prg:xcodint:= opago->codint
+varios.prg:xuserid:= opago->supervisor
+varios.prg:xfecha := opago->fecha
+varios.prg:xconc := opago->detalle
+varios.prg:xcomp := opago->compr
+varios.prg:nchterc := opago->chterc
+varios.prg:nEfec := opago->efectivo
+varios.prg:nchprop := opago->chprop
+varios.prg:ngasto := opago->recgas
+varios.prg:xfirma := opago->firma
+varios.prg:xtipo := opago->tipogas
+varios.prg:xingchqdev := opago->ingchqdev
+varios.prg:xingefec := opago->ingefec
+varios.prg:xingbono := opago->ingbono
+varios.prg:xingbanco := opago->ingbanco
+varios.prg:xingotros := opago->ingotros
+varios.prg:cFact:= opago->compr
+varios.prg:xabog:= val(left(opago->nroint,3))
+varios.prg:xnroint:= val(substr(opago->nroint,5))
+varios.prg:cCh:= substr(opago->compr,4)
+varios.prg:cNroCH:= opago->compr
+varios.prg:nsaldo:= opago->saldocta
+varios.prg:if opago->numtira>0
+varios.prg:      aFP:= {opago->efectivo,0,opago->pesos,opago->dolar,opago->bonos,,,,,,,,,opago->lecop}
+varios.prg:      prntira(aFP,alltrim(str(opago->id)),opago->fecha,"OP:",opago->numtira)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   gastoscr->(dbSeek(opago->id,.f.))
+varios.prg:   while gastoscr->(!eof() .and. nroop==opago->id)
+varios.prg:   gastostr->(dbSeek(opago->id,.f.))
+varios.prg:   while gastostr->(!eof() .and. nroop==opago->id)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)
+varios.prg:   if !empty(opago->pesos)
+varios.prg:      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+varios.prg:   if !empty(opago->dolar)
+varios.prg:      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+varios.prg:   if !empty(opago->bonos)
+varios.prg:      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+varios.prg:   if !empty(opago->lecop)
+varios.prg:      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+varios.prg:   ? "     Tira N�",Str(opago->numtira,10)

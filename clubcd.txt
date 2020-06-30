@@ -1,0 +1,22 @@
+tener credito como solic o garante o tarjeta como solic o garante
+    o blucard como solic o garante (algo de eso)
+no estar en seven
+no estar en legales o haber estado en legales en tarjeta ni credito ni blue
+los creditos en credi rap o fama residual tienen que haber pagado las cuotas
+dentro del mes de vencimiento si las cuotas fueran anteriores al 31/03/99
+los creditos en facil tienen que haberse cancelado las cuotas dentro del mes
+de vencimiento
+si tiene creditos activos tiene que estar al dia (pero debe tener algun credito
+cancelado o tarjeta ok para poder evaluar los creditos)
+para los garantes de los creditos se hace el mismo control
+luego se controla si la tarjeta estuvo en legales
+y si no estuvo se verifica que tenga por lo menos un pago
+y si tuvo pagos se verifica que se haya pagado un monto superior al 30 % de
+cada resumen de cuenta
+y si no tuvo, se verifica que no haya tenido operaciones con tarjeta de credi-
+to por que si las tuviera tendria que tener un pago por lo menos
+se controla de la misma manera la blue card
+y luego si pasa todos los requisistos anteriores se verifica que haya tenido
+algun tipo de operacion. pues sino significa que es un cliente que nunca se
+atrazo pero que tampoco opero ni bien ni mal.
+

@@ -1,0 +1,886 @@
+
+Fecha: 07/09/11 Hora: 12:38:02 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:38:02 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:38:53 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: /sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:38:53 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: /sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:39:13 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: .//sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:39:42 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: /sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:40:06 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 12:41:00 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/ctabca.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(54)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:32:16 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/ctabca.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(54)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:33:26 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/bancos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(56)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:33:45 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/tocodban.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(56)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:01 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/denoban.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(56)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:16 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:28 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:29 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          2
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:30 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          3
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:39 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          4
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:40 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          5
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:34:48 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          6
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:35:05 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          7
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:35:09 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:36:44 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ctefec.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:36:56 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/mae_cli.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(55)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:37:23 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cheq_ter.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:38:00 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cheq.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:38:23 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/vencimto.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:38:37 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/egresoch.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:38:48 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/fechacar.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:39:00 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/opop.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:39:13 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cheq_te1.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:39:26 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cheq_te2.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:39:37 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cheq_te3.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(57)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:39:48 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/tab_banc.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(58)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:40:01 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/tabcod.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(58)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:40:13 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/tabcaja.ntx
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por ORDLISTADD(0)  
+Llamado por DBSETINDEX(64)  
+Llamado por NUSE(3759)  
+Llamado por MAIN(58)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:40:25 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/quiebras.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(59)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:41:41 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/empresas.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(60)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:41:52 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/sitempre.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(61)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:42:03 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/mae_cred.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(62)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:42:21 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/ctagjch.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(63)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:42:37 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/opago.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(64)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:42:53 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/entgj.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(65)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:06 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/abogado.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(66)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:18 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/infofin.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(72)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:31 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/obsif.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(73)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:42 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cambioch.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(74)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:54 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cambioch.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(74)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:43:56 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cambioch.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          2
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(74)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:44:32 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/recursos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(75)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:44:47 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/numauto.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(76)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:45:00 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cotiza.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(77)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:45:10 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__001.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(82)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:45:23 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__001.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(82)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:45:27 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__002.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(82)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:46:50 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__003.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(82)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:47:39 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__004.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(83)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:49:20 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/cot__005.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(83)  
+--------------------------------------------------------------------------------
+Fecha: 09/11/11 Hora: 11:50:26 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ../sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:19:04 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ../sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------

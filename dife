@@ -1,0 +1,204 @@
+Comparando archivos inventar.prg y INVENTAR.PR2
+***** inventar.prg
+
+Procedure Main()
+
+cls
+***** INVENTAR.PR2
+
+cls
+*****
+
+***** inventar.prg
+
+plaser:= GetPRN("LASER")
+prndef(plaser)
+
+***** INVENTAR.PR2
+
+pLaser:= "\\SERVER\LASER\"+upper(alltrim(netname()))+".PRN" //"LPT7"
+if upper(alltrim(netname()))=="WS3"
+   pContinuos:= "LPT1"
+else
+   pContinuos:= "\\WS3\LEXMARK\"+upper(alltrim(netname()))+".PRN" //"LPT8"
+endif
+prnDef(pContinuos)
+
+*****
+
+***** inventar.prg
+avto:= {}
+stope:= round(539876.06,2)
+Select mae_cred
+***** INVENTAR.PR2
+avto:= {}
+stope:= 0 //round(539876.06,2)
+Select mae_cred
+*****
+
+***** inventar.prg
+      if round(rta,2)>0.01
+         xdife:= round(stope-saldacum,2)
+         if abs(rta-xdife)<10
+            rta:= xdife
+         endif
+         if round(saldacum+rta,2)<=round(stope,2)
+            if !par
+***** INVENTAR.PR2
+      if round(rta,2)>0.01
+         if stope>0
+            xdife:= round(stope-saldacum,2)
+            if abs(rta-xdife)<10
+               rta:= xdife
+            endif
+         endif
+         if stope==0 .or. round(saldacum+rta,2)<=round(stope,2)
+            if !par
+*****
+
+***** inventar.prg
+            SAY("CREDITOS ACTIVOS:"+str(saldacum,12,2),20, 5)
+            if round(saldacum,2)>=round(stope,2)
+               exit
+            endif
+***** INVENTAR.PR2
+            SAY("CREDITOS ACTIVOS:"+str(saldacum,12,2),20, 5)
+            if stope>0
+               if round(saldacum,2)>=round(stope,2)
+                  exit
+               endif
+            endif
+*****
+
+***** inventar.prg
+local par:= .f.
+stope:= round(647122.22,2)
+avto:= {}
+***** INVENTAR.PR2
+local par:= .f.
+stope:= 0 //round(647122.22,2)
+avto:= {}
+*****
+
+***** inventar.prg
+      if round(rta,2)>0.01
+         xdife:= round(stope-saldacum,2)
+         if abs(rta-xdife)<10
+            rta:= xdife
+         endif
+         if round(saldacum+rta,2)<=round(stope,2)
+            Select mae_cred
+***** INVENTAR.PR2
+      if round(rta,2)>0.01
+         if stope>0
+            xdife:= round(stope-saldacum,2)
+            if abs(rta-xdife)<10
+               rta:= xdife
+            endif
+         endif
+         if stope==0 .or. round(saldacum+rta,2)<=round(stope,2)
+            Select mae_cred
+*****
+
+***** inventar.prg
+            SAY("CREDITOS LEGALES:"+str(saldacum,12,2)+"  CREDITOS EX.JUD:"+str(saldacumej,12,2),21, 5)
+            if round(saldacum,2)>=round(stope,2)
+               exit
+            endif
+***** INVENTAR.PR2
+            SAY("CREDITOS LEGALES:"+str(saldacum,12,2)+"  CREDITOS EX.JUD:"+str(saldacumej,12,2),21, 5)
+            if stope>0
+               if round(saldacum,2)>=round(stope,2)
+                  exit
+               endif
+            endif
+*****
+
+***** inventar.prg
+local par:= .f.
+local stope:= 155218.48
+Select Cierres
+***** INVENTAR.PR2
+local par:= .f.
+local stope:= 0 //155218.48
+Select Cierres
+*****
+
+***** inventar.prg
+      if round(rta,2)>0.01
+         xdife:= round(stope-saldacum,2)
+         if abs(rta-xdife)<10
+            rta:= xdife
+         endif
+         if round(saldacum+rta,2)<=round(stope,2)
+            if !par
+***** INVENTAR.PR2
+      if round(rta,2)>0.01
+         if stope>0
+            xdife:= round(stope-saldacum,2)
+            if abs(rta-xdife)<10
+               rta:= xdife
+            endif
+         endif
+         if stope==0 .or. round(saldacum+rta,2)<=round(stope,2)
+            if !par
+*****
+
+***** inventar.prg
+            SAY("TARJETAS ACTIVAS:"+str(saldacum,12,2),22, 5)
+            if round(saldacum,2)>=round(stope,2)
+               exit
+            endif
+***** INVENTAR.PR2
+            SAY("TARJETAS ACTIVAS:"+str(saldacum,12,2),22, 5)
+            if stope>0
+               if round(saldacum,2)>=round(stope,2)
+                  exit
+               endif
+            endif
+*****
+
+***** inventar.prg
+local par:= .f.
+local stope:= 383630.44
+select gastostr
+***** INVENTAR.PR2
+local par:= .f.
+local stope:= 0 //383630.44
+select gastostr
+*****
+
+***** inventar.prg
+   if round(rta,2)>0.01
+      xdife:= round(stope-saldacum,2)
+      if abs(rta-xdife)<10
+         rta:= xdife
+      endif
+      if round(saldacum+rta,2)<=round(stope,2)
+         tjtitinvent(@h)
+***** INVENTAR.PR2
+   if round(rta,2)>0.01
+      if stope>0
+         xdife:= round(stope-saldacum,2)
+         if abs(rta-xdife)<10
+            rta:= xdife
+         endif
+      endif
+      if stope==0 .or. round(saldacum+rta,2)<=round(stope,2)
+         tjtitinvent(@h)
+*****
+
+***** inventar.prg
+         SAY("TARJETAS LEGALES:"+str(saldacum,12,2)+"  TARJETAS EXT.JUD.:"+str(saldacumej,12,2),23, 5)
+         if round(saldacum,2)>=round(stope,2)
+            exit
+         endif
+***** INVENTAR.PR2
+         SAY("TARJETAS LEGALES:"+str(saldacum,12,2)+"  TARJETAS EXT.JUD.:"+str(saldacumej,12,2),23, 5)
+         if stope>0
+            if round(saldacum,2)>=round(stope,2)
+               exit
+            endif
+         endif
+*****
+

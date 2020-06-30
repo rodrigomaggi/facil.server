@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'reloj.prg'...
+Lines 71, Functions/Procedures 2
+Generating C source output to 'obj/reloj.c'...
+Done.
+
+Building object module for 'obj/reloj.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/reloj.o obj/reloj.c
+Done.
+Deleting: "obj/reloj.c"
+Done.

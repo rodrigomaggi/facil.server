@@ -1,0 +1,1 @@
+@optedit -EXTRAMIN 10240 -NOBANNER %1.exe

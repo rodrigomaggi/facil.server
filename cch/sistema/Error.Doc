@@ -1,0 +1,212 @@
+
+Fecha: 07/09/11 Hora: 13:49:46 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 07/09/11 Hora: 13:50:33 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 09/11/11 Hora: 12:16:13 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: .//sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 09/11/11 Hora: 12:16:57 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ./sistema/puertos.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por MAIN(39)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:22:26 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ../login/seg/n_user.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por N_PASS2ID(1515)  
+Llamado por (b)N_LOGIN(1285)  
+Llamado por HBGETLIST:GETPOSTVALIDATE(721)  
+Llamado por HBGETLIST:READER(220)  
+Llamado por READMODAL(141)  
+Llamado por N_LOGIN(1286)  
+Llamado por OPA3(2995)  
+Llamado por (b)ABMINPROPIA(6472)  
+Llamado por ABMINPROPIA(6473)  
+Llamado por (b)DBEDIT(386)  
+Llamado por DBE_CALLUDF(577)  
+Llamado por DBEDIT(458)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:24:13 Estación: :16.0
+Error Nº....:         14
+DOS Error Nº:          0
+Descripción.: Variable does not exist
+Programa....: 
+Operación...: CLIENTE
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por (b)DBEDIT(301)  
+Llamado por TDATACACHE:FILLROW(469)  
+Llamado por TDATACACHE:SYNCDATA(443)  
+Llamado por TDATACACHE:GETCELLVALUE(411)  
+Llamado por TBROWSE:DRAWROW(2710)  
+Llamado por TBROWSE:STABILIZE(2501)  
+Llamado por TBROWSE:FORCESTABLE(2405)  
+Llamado por DBEDIT(432)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:26:12 Estación: :16.0
+Error Nº....:         21
+DOS Error Nº:          2
+Descripción.: Open error
+Programa....: ../sistema/iva.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3860)  
+Llamado por NUSE(3743)  
+Llamado por NII(102)  
+Llamado por MAIN(233)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:28:37 Estación: :16.0
+Error Nº....:         12
+DOS Error Nº:          0
+Descripción.: Undefined function
+Programa....: 
+Operación...: CHPROP
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por CHPROP(0)  
+Llamado por (b)OPA3(3017)  
+Llamado por HBGETLIST:GETPOSTVALIDATE(721)  
+Llamado por HBGETLIST:READER(220)  
+Llamado por READMODAL(141)  
+Llamado por OPA3(3021)  
+Llamado por (b)ABMINPROPIA(6472)  
+Llamado por ABMINPROPIA(6473)  
+Llamado por (b)DBEDIT(386)  
+Llamado por DBE_CALLUDF(577)  
+Llamado por DBEDIT(458)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:31:04 Estación: :16.0
+Error Nº....:         14
+DOS Error Nº:          0
+Descripción.: Variable does not exist
+Programa....: 
+Operación...: CLIENTE
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por (b)DBEDIT(301)  
+Llamado por TDATACACHE:FILLROW(469)  
+Llamado por TDATACACHE:SYNCDATA(443)  
+Llamado por TDATACACHE:GETCELLVALUE(411)  
+Llamado por TBROWSE:DRAWROW(2710)  
+Llamado por TBROWSE:STABILIZE(2501)  
+Llamado por TBROWSE:FORCESTABLE(2405)  
+Llamado por DBEDIT(432)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:31:39 Estación: :16.0
+Error Nº....:         12
+DOS Error Nº:          0
+Descripción.: Undefined function
+Programa....: 
+Operación...: FORMAPAGO
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por FORMAPAGO(0)  
+Llamado por OPA3(3030)  
+Llamado por (b)ABMINPROPIA(6472)  
+Llamado por ABMINPROPIA(6473)  
+Llamado por (b)DBEDIT(386)  
+Llamado por DBE_CALLUDF(577)  
+Llamado por DBEDIT(458)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------
+Fecha: 10/11/11 Hora: 13:33:47 Estación: :16.0
+Error Nº....:         14
+DOS Error Nº:          0
+Descripción.: Variable does not exist
+Programa....: 
+Operación...: CLIENTE
+Daño posible: Grave
+SubCódigo...:       1003
+Subsistema..: BASE
+Reintentos..:          0
+Llamado por (b)DBEDIT(301)  
+Llamado por TDATACACHE:FILLROW(469)  
+Llamado por TDATACACHE:SYNCDATA(443)  
+Llamado por TDATACACHE:GETCELLVALUE(411)  
+Llamado por TBROWSE:DRAWROW(2710)  
+Llamado por TBROWSE:STABILIZE(2501)  
+Llamado por TBROWSE:FORCESTABLE(2405)  
+Llamado por DBEDIT(432)  
+Llamado por ABMINSITU(6422)  
+Llamado por MAIN(157)  
+--------------------------------------------------------------------------------

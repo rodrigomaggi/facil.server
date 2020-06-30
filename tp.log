@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'teleprom.prg'...
+100100200300400100100200300400500600700800900100011001200Lines 1282, Functions/Procedures 28
+Generating C source output to 'obj/teleprom.c'...
+Done.
+
+Building object module for 'obj/teleprom.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/teleprom.o obj/teleprom.c
+Done.
+Deleting: "obj/teleprom.c"
+Done.

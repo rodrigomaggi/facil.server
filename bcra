@@ -1,0 +1,14 @@
+carga.prg:      xtbcra:= cpparam->bcra
+consulta.prg:   xxt:= cpparam->bcra
+consulta.prg:   xxtm:= cpparam->bcram
+consulta.prg:      cpparam->(nrlock())
+consulta.prg:      cpparam->bcra:= xxt
+consulta.prg:      cpparam->bcram:= xxtm
+consulta.prg:      cpparam->(dbunlock())
+consulta.prg:      cpparam->(dbcommit())
+consulta.prg:      Error("Tasa Actual del BCRA:"+alltrim(str(cpparam->bcra,10,6)),;
+consulta.prg:      if cpparam->bcra > xtasaorig
+consulta.prg:         if cpparam->bcra>xtasaorig
+consulta.prg:            xtanual+= cpparam->bcra
+ppp.prg:      if cpparam->bcra > xtasaorig
+ppp.prg:         xvariacion := mae_cred->impcuota * ((cpparam->bcra/xtasaorig)-1)

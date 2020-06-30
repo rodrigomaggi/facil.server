@@ -1,0 +1,10 @@
+         xActuCaja(compras->tipogas,afecha,0,compras->(neto+exento),xnota,0,0,.F.,,,xInterno)
+         xActuCaja(17,afecha,0,compras->iva,xnota,0,0,.F.,,,xInterno)
+         xActuCaja(17,afecha,0,compras->iva_adi,xnota,0,0,.F.,,,xInterno)
+         xActuCaja(382,afecha,0,compras->perc_ret,xnota,0,0,.F.,,,xInterno)
+         xActuCaja(925,afecha,0,compras->perc_ib,xnota,0,0,.F.,,,xInterno)
+         xActuCaja(903,afecha,0,compras->imp_int,xnota,0,0,.F.,,,xInterno)
+         xActuCaja(898,afecha,compras->(total-saldo),0,xnota,0,0,.F.,,,xInterno)
+         //_av
+         xActuCaja(compras->ctadev,afecha,compras->saldo,0,xnota,0,0,.F.,,,xInterno)
+         compras->interno:= xinterno

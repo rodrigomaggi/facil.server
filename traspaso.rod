@@ -1,0 +1,131 @@
+function anulatrasp()
+fec1:= date()
+nrotrasp:= 0
+while .t.
+   nRecu(5,5,8,50)
+   @ 6,6 Say "Fecha:" Get fec1 valid !empty(fec1)
+   read
+   if lastkey()==27
+      exit
+   endif
+   ainternos:= {}
+   _error:= .t.
+   minfecha:= nil
+   select car_caja
+   dbsetorder(2)
+   dbseek(dtos(fec1),.f.)
+   while !eof() .and. fecha==fec1
+      if traspaso>0
+         _error:= .f.
+         nrlock()
+	 dbdelete()
+	 if interno>0
+   	    aAdd(aInternos,interno)
+         endif
+      endif
+      car_caja->(dbskip())
+   enddo
+   if _error
+      error("no se anulo nada")
+   else
+      select compras
+      dbSetOrder(3)
+      dbSeek(dtos(fec1),.f.)
+      while !Eof() .and. date<=fec1
+          if compras->interno>0 
+	     if aScan(aInternos,compras->interno)>0
+                compras->(nrlock())
+                compras->interno:= 0
+	     else
+                if compras->periodo>ctod('01/01/2000') 
+                   if fstday(date)<>fstday(compras->periodo)
+                      //hay que asentar la compra con fecha del periodo del libro iva compras
+                      xfecha:= lstday(compras->periodo)
+                   else
+                      xfecha:= compras->date
+                   endif
+		   if minfecha==nil
+		      minfecha:= xfecha
+		   else
+		      if xfecha<minfecha
+		         minfecha:= xfecha
+		      endif
+		   endif
+                endif
+		car_caja->(dbsetorder(2))
+		if car_caja->(dbseek(dtos(xfecha)+str(compras->interno,10),.f.))
+		   while car_caja->(!eof() .and. fecha==xfecha .and. interno==compras->interno)
+                      car_caja->(nrlock())
+	              car_caja->(dbdelete())
+	              car_caja->(dbskip())
+		   enddo
+                   compras->(nrlock())
+                   compras->interno:= 0		   
+		endif		
+	     endif
+          endif
+	  dbskip()
+      enddo
+      select car_caja 
+       if minfecha==nil
+         dbSEEK(DTOS(fec1),.t.)
+         fe:= fec1
+       else
+         dbSEEK(DTOS(minfecha),.t.)
+         fe:= minfecha
+       endif
+       While !Eof()
+          de:= ha:= 0
+          fe:= fecha
+          while !Eof() .and. fecha==fe
+             de+= debe
+             ha+= haber
+             skip
+          endDo
+          tot_caja->(dbSEEK(DTOS(fe),.t.))
+          IF tot_caja->(EOF())
+             tot_caja->(dbSKIP(-1))
+             salaldi=tot_Caja->saldoaldia
+             tot_caja->(ndbAppend())
+             REPLA tot_caja->fecha WITH fe,;
+                   tot_caja->impdebe WITH de,;
+                   tot_caja->imphaber WITH ha,;
+                   tot_caja->saldoaldia WITH salaldi+de-ha
+             tot_caja->(dbunlock())
+          ELSE
+             tot_caja->(dbSKIP(-1))
+             salaldi=tot_Caja->saldoaldia
+             tot_caja->(dbSKIP())
+             If tot_caja->fecha==Fe
+                tot_caja->(nRLOCK())
+             Else
+                tot_caja->(ndbAppend())
+             EndIf
+             REPLA tot_caja->Fecha With Fe,;
+                   tot_caja->impdebe WITH de,;
+                   tot_caja->imphaber WITH ha,;
+                   tot_caja->saldoaldia WITH salaldi+de-ha
+             tot_Caja->(dbunlock())
+          ENDIF
+       EndDo
+       tot_Caja->(dbSeek(fe+1,.t.))
+       While tot_caja->(!Eof())
+          tot_Caja->(nRLock())
+          tot_Caja->(dbDelete())
+          tot_Caja->(dbUnLock())
+          tot_Caja->(dbSkip())
+       EndDo
+       dbunlockall()
+       dbcommitall()
+       Error("Anulacion realizada")
+       close data
+       trcred(fec1)
+       Error("Nuevo traspaso realizado")
+       close data
+       lstcaja2(fec1)
+       Error("Traspaso impreso")
+       exit
+   endif
+enddo
+
+return

@@ -1,0 +1,1 @@
+xhblnk -o cotiza obj/cotiza.o obj/utils.o obj/getprn.o obj/browse.o obj/fuera.o obj/rutinas.o obj/form.o -Wl,--noinhibit-exec -static -gtcrs -mt  

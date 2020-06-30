@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'sf.prg'...
+100Lines 166, Functions/Procedures 6
+Generating C source output to 'obj/sf.c'...
+Done.
+
+Building object module for 'obj/sf.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/sf.o obj/sf.c
+Done.
+Deleting: "obj/sf.c"
+Done.

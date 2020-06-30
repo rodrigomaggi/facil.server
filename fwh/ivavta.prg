@@ -1,0 +1,900 @@
+#include "error.ch"
+#INCLUDE "inkey.ch"
+#INCLUDE "print.ch"
+
+Function Iva_Ventas()
+Local Pant:=SaveScreen()
+local aTD3419:= {89,90,96,00,94,99}
+Local xxop
+Local aRecImpu:= {}
+Local xi
+Private dMes:=Month(myDate())-1,dAno:=Year(myDate()),Hoja
+if dMes==0
+   dMes:= 12
+   dAno--
+endif
+if !n_Login()
+   Return
+endif
+if !(Autorizado("SUPER") .OR. Autorizado("AUDITOR"))
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+   Return
+EndIf
+While .t.
+   Hoja:= 1
+   xModo:= " "
+   fAJ:= myDate()
+   Cajas(7,10,12,50)
+   @ 8,11 Say 'Ingrese período:' Get dmes Picture '99' Range 1,12
+   @ 8,31 Say '/' Get dano Picture '9999' Valid dano>1990
+   xModo:= "P"
+   //@ 9,11 Say '[C]réditos/[P]unitorios/[A]mbos:' Get xModo Picture "!" valid xModo$"CPA"
+   @10,11 Say 'Hoja Inicial:' Get Hoja Picture "99999999"
+   //@11,11 Say 'Fecha tope A.J.:' Get fAj when {|| fAJ:= lstday(aTod({01,dmes,dano}))+14,.t.}
+   Read
+   If LastKey()=K_ESC
+      DbCloseAll()
+      Restore Screen From Pant
+      Return
+   EndIf
+   xxop:= Confirm("Formato ASCII Resol.3419?",{"No","Si"})
+   if xxop==0
+      Loop
+   endif
+   arecImpu:= {}
+   if xxop==1
+      StartPrn(,1)
+   endif
+   xFec1:= CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))
+   if xFec1 < FecIniAct
+      xFec1:= FecIniAct
+   endif
+   if xModo$"PA"
+      if xxOp==2
+         xcanreg:= 0
+         Set Console Off
+         Set Print On
+         Set Print to ("IV"+right(str(dAno,4),2)+left(tmes(dMes),3)+".COB")
+         Set Device To Printer
+         ?? '001';
+            +right(str(dAno,4),2)+strzero(dMes,2);
+            +right(str(dAno,4),2)+strzero(dMes,2);
+            +'30694291674';
+            +'FACIL S.A.                    ';
+            +'0002';
+            +SPACE(164)
+      EndIf
+      Select ImpuPago
+      ordSetFocus(2) // Por fecha de movimiento
+      DbSeek(DtoS(xFec1),.t.)
+      Tot_Puni:=Tot_Gasto:=0
+      aReci:= Array(31,12)
+      For i:= 1 to 31
+         aReci[i,1]:= 0
+         aReci[i,2]:= 0
+         aReci[i,3]:= 0
+         aReci[i,4]:= 0
+         aReci[i,5]:= 0
+         aReci[i,6]:= 0
+         aReci[i,7]:= 0
+         aReci[i,8]:= 0
+         aReci[i,9]:= 0
+         aReci[i,10]:= 0
+         aReci[i,11]:= 0
+         aReci[i,12]:= 0
+      Endfor
+      While !Eof() .and. Fecha<=lstDay(atod({01,dmes,dano}))
+         if left(Recibo,1)=='X'
+            xrecibo:= subStr(Recibo,2)
+         else
+            xrecibo:= Recibo
+         endif
+         if subStr(xrecibo,2,1)$"42"
+            if subStr(xrecibo,2,1)$"2"
+               xi:= 2
+            else
+               xi:= 1
+            endif
+            if Left(xRecibo,1)=="B" .and. (aReci[day(Fecha),xi]>Val(SubStr(xRecibo,4)) .or. aReci[day(Fecha),xi]==0)
+               aReci[day(Fecha),xi]:= Val(SubStr(xRecibo,4))
+            endif
+            if Left(xRecibo,1)=="B" .and. aReci[day(Fecha),xi+2]<Val(SubStr(xRecibo,4))
+               aReci[day(Fecha),xi+2]:= Val(SubStr(xRecibo,4))
+            endif
+            aReci[day(Fecha),xi+4]+= Punitorios
+            _descuento:= Descuentos
+            _interes:= 0
+            aReci[day(Fecha),xi+6]+= GastosRec
+            ///
+            if Interes<>0
+               mae_cred->(dbSetOrder(3))
+               if mae_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
+                  if mae_cred->exento<>"S"
+                     //ver si es sobre una cuota que vencio en enero de 2005 o mas
+                     xvenccta:= vencimcuot(cuota)
+                     if year(xvenccta)>=2005  //>lstDay(atod({01,dmes,dano}))
+                        _interes:= Interes
+                     endif
+                  endif     
+               endif
+            Endif
+            if _descuento>0
+               rec_fac->(dbseek(impupago->(dtos(fecha)+recibo),.f.))
+               if rec_Fac->gca > 0
+                   _Interes -= _Descuento 
+                   _Descuento := 0
+                   aReci[day(Fecha),xi+8]+= _Descuento
+                   aReci[day(Fecha),xi+10]+= _Interes
+               else
+                  aReci[day(Fecha),xi+10]+= _Interes
+                  aReci[day(Fecha),xi+8]+= _Descuento
+               endif   
+            else
+               aReci[day(Fecha),xi+10]+= _Interes
+               aReci[day(Fecha),xi+8]+= _Descuento
+            endif
+            
+            ///
+         endif
+         Work()
+         DbSkip()
+      EndDo
+
+      // esto es para ver si el numero de recibo de tarjetas es menor o mayor
+      // que los recibos de creditos
+      Select Cta_Tarj
+      ordSetFocus(4) // Por fecha de movimiento
+      DbSeek(DtoS(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))),.t.)
+      While !Eof() .and. FecAlt<=lstDay(atod({01,dmes,dano}))
+         if left(nroRec,1)=='X'
+            xNroRec:= subStr(NroRec,2)
+         else
+            xNrorec:= NroRec
+         endif
+         if subStr(xNroRec,2,1)$"24"
+            if subStr(xNroRec,2,1)$"2"
+               xi:= 2
+            else
+               xi:= 1
+            endif
+            if Left(xnroRec,1)=="B" .and. (aReci[day(FecAlt),xi]>Val(SubStr(xnrorec,4)) .or. aReci[day(FecAlt),xi]==0)
+               aReci[day(FecAlt),xi]:= Val(SubStr(xnrorec,4))
+            endif
+            if Left(xnrorec,1)=="B" .and. aReci[day(FecAlt),xi+2]<Val(SubStr(xnrorec,4))
+               aReci[day(FecAlt),xi+2]:= Val(SubStr(xnrorec,4))
+            endif
+         endif
+         Work()
+         DbSkip()
+      EndDo
+
+      //
+
+      if xxop==1
+         ?nExpande('LIBRO IVA VENTAS (INTERESES, PUNITORIOS,GASTOS Y DESCUENTOS)')
+         ?nNegrita(Empresa)
+         ?nNegrita(Direcc+' '+Telef+' C.U.I.T.:'+mCuit+' I.BRUTOS:'+mIngBru)
+         ?'Correspondiente al mes '+Str(dmes,2)+' del año '+Str(dano,4)+Space(5)+'Hoja:'+Str(Hoja++,8)
+         ?Replicate('-',80)
+         SetComp(.t.)
+         ? ' FECHA    RECIBO DESDE      RECIBO HASTA        INTERESES  PUNITORIOS     GASTOS DESCUENTOS        IVA      TOTAL'
+         SetComp(.f.)
+         ?Replicate('-',80)
+      endif
+      xNetoCA1:= xNetop1:= xNetog1:= xNetod1:= xIva1:= xNetoCA2:= xNetop2:= xNetog2:= xNetod2:= xIva2:= 0
+      For I:= 1 To Day(LstDay(atod({01,dmes,dano})))
+         if aReci[i,5]!=0 .or. aReci[i,7]!=0 .or. aReci[i,9]!=0 .or. aReci[i,11]!=0
+            xnetop:= (aReci[i,5])/(1+nII(atod({i,dmes,dano})))
+            xnetog:= (aReci[i,7])/(1+nII(atod({i,dmes,dano})))
+            xnetod:= (aReci[i,9])/(1+nII(atod({i,dmes,dano})))
+            xnetoCA:= (aReci[i,11])/(1+nII(atod({i,dmes,dano})))
+            xiva:= (xNetoCA+xNetop+xnetog-xnetod)*nII(atod({i,dmes,dano}))
+            if xxop==1
+               SetComp(.t.)
+               ? atod({i,dmes,dano}),"B-0004-"+StrTran(Str(aReci[i,1],8),' ','0'),'-',;
+                 "B-0004-"+StrTran(Str(aReci[i,3],8),' ','0'),'C.Final',;
+                 Transform(xNetoCA,'@E 999,999.99'),;
+                 Transform(xNetop,'@E 999,999.99'),;
+                 Transform(xNetog,'@E 999,999.99'),;
+                 Transform(-xNetod,'@E 999,999.99'),;
+                 Transform(xIva,'@E 999,999.99'),;
+                 Transform(xNetoCA+xNetop+xNetog-xNetod+xIva,'@E 999,999.99')
+               SetComp(.f.)
+            else
+               xCanReg++
+               ? '002';
+                +Right(dtos(atod({i,dmes,dano})),6);
+                +'88';
+                +'0004'+StrZero(aReci[i,3],8);
+                +'001';
+                +Space(30);
+                +'99';
+                +'00000000000';
+                +StrZero((xNetoCA+xNetop+xNetog-xNetod+xIva)*100,18);
+                +StrZero(0,18);
+                +StrZero((xNetoCA+xNetop+xNetog-xNetod)*100,18);
+                +StrZero((nII(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4)))*100)*100,4);
+                +StrZero(xIva*100,18);
+                +StrZero(0,18);
+                +StrZero(0,18);
+                +StrZero(0,18);
+                +'05';
+                +'01';
+                +StrZero(10000,10);
+                +' ';
+                +Iif(xIva==0,'E',' ');
+                +Space(5)
+            endif
+            xNetoCA1+= xNetoCA
+            xNetop1+= xNetop
+            xNetog1+= xNetog
+            xNetod1+= xNetod
+            xIva1+= xIva
+         endif
+         if aReci[i,6]!=0 .or. aReci[i,8]!=0 .or. aReci[i,10]!=0 .or. aReci[i,12]!=0
+            xnetop:= (aReci[i,6])/(1+nII(atod({i,dmes,dano})))
+            xnetog:= (aReci[i,8])/(1+nII(atod({i,dmes,dano})))
+            xnetod:= (aReci[i,10])/(1+nII(atod({i,dmes,dano})))
+            xnetoCA:= (aReci[i,12])/(1+nII(atod({i,dmes,dano})))
+            xiva:= (xNetoCA+xNetop+xnetog-xnetod)*nII(atod({i,dmes,dano}))
+            if xxop==1
+               SetComp(.t.)
+               ? atod({i,dmes,dano}),"B-0002-"+StrTran(Str(aReci[i,2],8),' ','0'),'-',;
+                 "B-0002-"+StrTran(Str(aReci[i,4],8),' ','0'),'C.Final',;
+                 Transform(xNetoCA,'@E 999,999.99'),;
+                 Transform(xNetop,'@E 999,999.99'),;
+                 Transform(xNetog,'@E 999,999.99'),;
+                 Transform(-xNetod,'@E 999,999.99'),;
+                 Transform(xIva,'@E 999,999.99'),;
+                 Transform(xNetoCA+xNetop+xNetog-xNetod+xIva,'@E 999,999.99')
+               SetComp(.f.)
+            else
+               xCanReg++
+               ? '002';
+                +Right(dtos(atod({i,dmes,dano})),6);
+                +'88';
+                +'0002'+StrZero(aReci[i,4],8);
+                +'001';
+                +Space(30);
+                +'99';
+                +'00000000000';
+                +StrZero((xNetoCA+xNetop+xNetog-xNetod+xIva)*100,18);
+                +StrZero(0,18);
+                +StrZero((xNetoCA+xNetop+xNetog-xNetod)*100,18);
+                +StrZero((nII(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4)))*100)*100,4);
+                +StrZero(xIva*100,18);
+                +StrZero(0,18);
+                +StrZero(0,18);
+                +StrZero(0,18);
+                +'05';
+                +'01';
+                +StrZero(10000,10);
+                +' ';
+                +Iif(xIva==0,'E',' ');
+                +Space(5)
+            endif
+            xNetoCA2+= xNetoCA
+            xNetop2+= xNetop
+            xNetog2+= xNetog
+            xNetod2+= xNetod
+            xIva2+= xIva
+         endif
+      endfor
+      if xxOp==1
+         ?Replicate('-',80)
+         SetComp(.t.)
+         ? 'TOTALES ->                                         '
+         ?? Transform(xNetoCA1+xNetoCA2,'@E 999,999.99'),;
+            Transform(xNetop1+xNetop2,'@E 999,999.99'),;
+            Transform(xNetog1+xNetog2,'@E 999,999.99'),;
+            Transform(-(xNetod1+xNetod2),'@E 999,999.99'),;
+            Transform(xIva1+xIva2,'@E 999,999.99'),;
+            Transform(xNetoCA1+xNetoCA2+xNetop1+xNetop2+xNetog1+xNetog2-(xNetod1+xNetod2)+xIva1+xIva2,'@E 999,999.99')
+         SetComp(.f.)
+         ?Replicate('-',80)
+         Eject
+      else
+         ? '003';
+           +right(str(dAno,4),2)+strzero(dMes,2);
+           +right(str(dAno,4),2)+strzero(dMes,2);
+           +strzero(xcanreg,18);
+           +space(191)
+         ?
+         Set Print Off
+         Set Printer To
+         Set Console On
+         Set Device To Screen
+         //EndPrint()
+         Set Console Off
+         Set Print On
+         Set Print to ("TO"+right(str(dAno,4),2)+left(tmes(dMes),3)+".COB")
+         Set Device To Printer
+         ?Replicate('-',80)
+         ? 'TOTALES ->                                         '
+         ?? Transform(xNetoCA1+xNetoCA2+xNetop1+xNetop2+xNetog1+xNetog2-(xNetod1+xNetod2),'@E 999,999.99'),;
+            Transform(xIva1+xIva2,'@E 999,999.99'),;
+            Transform(0,'@E 999,999.99'),;
+            Transform(xNetoCA1+xNetoCA2+xNetop1+xNetop2+xNetog1+xNetog2-(xNetod1+xNetod2)+xIva1+xIva2,'@E 999,999.99')
+         ?Replicate('-',80)
+         Set Print Off
+         Set Printer To
+         Set Console On
+         Set Device To Screen
+      endif
+   EndIf
+   if xxop==1
+      //Captura("CONTINUOS","2")
+      EndPrn(,,,,,pContinuos) //"LPT2")
+      //EndCap("2")
+      //graba asiento
+      if confirm("graba asiento en tesoreria",{"No","Si"})==2
+         xInterno:= ActRecurso(47)
+         xActuCaja(65 ,LstDay(atod({01,dmes,dano})),0,xIva1+xIva2,"ASIENTO DE IVA VENTAS DEL MES",0,0,.F.,,,xInterno)
+         xActuCaja(222 ,LstDay(atod({01,dmes,dano})),xIva1+xIva2,0,"ASIENTO DE IVA VENTAS DEL MES",0,0,.F.,,,xInterno)
+      endif
+      //fin asiento
+   endif
+EndDo
+Return
+
+**********
+
+Procedure Tit_LibIva()
+?nExpande('LIBRO IVA VENTAS (CREDITOS)')
+?nNegrita(Empresa)
+?nNegrita(Direcc+' '+Telef+' C.U.I.T.:'+mCuit+' I.BRUTOS:'+mIngBru)
+?'Correspondiente al mes '+Str(dmes,2)+' del año '+Str(dano,4)+Space(5)+'Hoja:'+Str(Hoja++,8)
+SetComp(.t.)
+?Replicate('-',130)
+?'Cód Crédito    Cliente                             Factura      Cuota Vence  Monto Cuot Int.Grav. Int.Exen. Iva Int. Tot.Cuota'
+//123 1234567890 12345678901234567890123401 C.Final a-1234-12341234 12 12345678 999999.99 999999.99 999999.99 99999.99 999999.99
+
+?Replicate('-',130)
+SetComp(.f.)
+Return
+
+*********
+
+Function LIva_Ventas()
+Local Pant:=SaveScreen()
+Private dMes:=Month(myDate())-1,dAno:=Year(myDate()),Hoja
+if !n_Login()
+   Return
+endif
+if !(Autorizado("SUPER") .OR. Autorizado("AUDITOR"))
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+   Return
+EndIf
+While .t.
+   Hoja:= 1
+   xModo:= " "
+   fAJ:= myDate()
+   Cajas(7,10,12,50)
+   @ 8,11 Say 'Ingrese período:' Get dmes Picture '99' Range 1,12
+   @ 8,31 Say '/' Get dano Picture '9999' Valid dano>1990
+   @10,11 Say 'Hoja Inicial:' Get Hoja Picture "99999999"
+   Read
+   If LastKey()=K_ESC
+      DbCloseAll()
+      Restore Screen From Pant
+      Return
+   EndIf
+   if CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))<ctod("01/09/2007")
+      __id:= 1
+   else
+      __id:= _id
+   endif
+   
+   xxop:= Confirm("Formato ASCII Resol.3419?",{"No","Si"})
+   if xxop==0
+      Loop
+   endif
+   if xxop==1
+      StartPrn(,1)
+   endif
+   gastosnotif:= 0
+   gastosjudi:= 0
+   Select ImpuPago
+   ordSetFocus(2) // Por fecha de movimiento
+   DbSeek(DtoS(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))),.t.)
+   Tot_Puni:=Tot_Gasto:=0
+   aReci:= Array(31,10)
+   For i:= 1 to 31
+      aReci[i,1]:= 0
+      aReci[i,2]:= 0
+      aReci[i,3]:= 0
+      aReci[i,4]:= 0
+      aReci[i,5]:= 0
+      aReci[i,6]:= 0
+      aReci[i,7]:= 0
+      aReci[i,8]:= 0
+      aReci[i,9]:= 0
+      aReci[i,10]:= 0
+   Endfor
+   a5Reci:= Array(31,10)
+   For i:= 1 to 31
+      a5Reci[i,1]:= 0
+      a5Reci[i,2]:= 0
+      a5Reci[i,3]:= 0
+      a5Reci[i,4]:= 0
+      a5Reci[i,5]:= 0
+      a5Reci[i,6]:= 0
+      a5Reci[i,7]:= 0
+      a5Reci[i,8]:= 0
+      a5Reci[i,9]:= 0
+      a5Reci[i,10]:= 0
+   Endfor
+   mae_Cred->(dbSetOrder(3))
+   While !Eof() .and. Fecha<=lstDay(atod({01,dmes,dano}))
+      if left(Recibo,1)=='X'
+         xrecibo:= subStr(Recibo,2)
+      else
+         xrecibo:= Recibo
+      endif
+      if subStr(xrecibo,2,1)$"3"
+         mae_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
+         CAJ_Cred->(cmpReturn(impupago->(codop+str(nrocred)),,1,.f.))
+         if Left(xRecibo,1)=="B" .and. (aReci[day(Fecha),1]>Val(SubStr(xRecibo,4)) .or. aReci[day(Fecha),1]==0)
+            aReci[day(Fecha),1]:= Val(SubStr(xRecibo,4))
+         endif
+         if Left(xRecibo,1)=="B" .and. aReci[day(Fecha),2]<Val(SubStr(xRecibo,4))
+            aReci[day(Fecha),2]:= Val(SubStr(xRecibo,4))
+         endif
+         //ver si esta en juicio
+         aReci[day(Fecha),3]+= Punitorios
+         aReci[day(Fecha),4]+= Descuentos
+         if Str(dano,4)+Str(dmes,2)>=xPuniMax
+            gastosjudi+= GastosRec
+         else
+            if empty(caj_cred->fec2) .or. caj_cred->fec2>Fecha
+               aReci[day(Fecha),5]+= GastosRec
+            else
+               gastosjudi+= GastosRec
+            endif
+         endif
+         // falta ver si no entro en libro iva normal
+         if Interes<>0 //.and. !cuotanti->(dbSeek(impupago->(codop+str(nrocred)+str(cuota)),.f.))
+            xvtocta:=VencimCuot(Cuota)
+	    if mae_cred->exento<>"S"
+               if lstDay(xvtocta)+14 > CAj_Cred->Fecha .OR. year(xvtocta)>=2005
+ 	          if str(caj_cred->abogado,2)$"^ 0^ 4^ 5^ 6^ 7^16^11^30^"
+	             ___id:= 1
+	          else
+	             ___id:= __id
+	          endif	
+                  aReci[day(Fecha),6]+= Interes*___id
+               endif
+	    endif   
+         endif
+      endif
+      if subStr(xrecibo,2,1)$"5"
+         mae_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
+         CAJ_Cred->(cmpReturn(impupago->(codop+str(nrocred)),,1,.f.))
+         if Left(xRecibo,1)=="B" .and. (a5Reci[day(Fecha),1]>Val(SubStr(xRecibo,4)) .or. a5Reci[day(Fecha),1]==0)
+            a5Reci[day(Fecha),1]:= Val(SubStr(xRecibo,4))
+         endif
+         if Left(xRecibo,1)=="B" .and. a5Reci[day(Fecha),2]<Val(SubStr(xRecibo,4))
+            a5Reci[day(Fecha),2]:= Val(SubStr(xRecibo,4))
+         endif
+         //ver si esta en juicio
+         a5Reci[day(Fecha),3]+= Punitorios
+         a5Reci[day(Fecha),4]+= Descuentos
+         if Str(dano,4)+Str(dmes,2)>=xPuniMax
+            gastosjudi+= GastosRec
+         else
+            if empty(caj_cred->fec2) .or. caj_cred->fec2>Fecha
+               a5Reci[day(Fecha),5]+= GastosRec
+            else
+               gastosjudi+= GastosRec
+            endif
+         endif
+         // falta ver si no entro en libro iva normal
+         if Interes<>0 //.and. !cuotanti->(dbSeek(impupago->(codop+str(nrocred)+str(cuota)),.f.))
+            xvtocta:=VencimCuot(Cuota)
+	    if mae_cred->exento<>"S"
+               if lstDay(xvtocta)+14 > CAj_Cred->Fecha .OR. year(xvtocta)>=2005
+ 	          if str(caj_cred->abogado,2)$"^ 0^ 4^ 5^ 6^ 7^16^11^30^"
+	             ___id:= 1
+	          else
+	             ___id:= __id
+	          endif	
+                  a5Reci[day(Fecha),6]+= Interes*___id
+               endif
+	    endif   
+         endif
+      endif
+      Work()
+      DbSkip()
+   EndDo
+
+   // esto es para ver si el numero de recibo de tarjetas es menor o mayor
+   // que los recibos de creditos
+   Select aj_Tarj
+   ordSetFocus(3) // Por fecha de movimiento + recibo
+   DbSeek(DtoS(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))),.t.)
+   While !Eof() .and. FecMov<=lstDay(atod({01,dmes,dano}))
+      if recibo>0 //solo sumo lo que sale por recibo
+         en_ajt(aj_tarj->titular)
+	if aj_tarj->sucursal==3
+         if (aReci[day(FecMov),1]>recibo .or. aReci[day(FecMov),1]==0)
+            aReci[day(FecMov),1]:= recibo
+         endif
+         if (aReci[day(FecMov),2]<recibo .or. aReci[day(FecMov),2]==0)
+            aReci[day(FecMov),2]:= recibo
+         endif
+         //sumar punitorios,descuentos y/o gastos
+         do case
+            case aj_tarj->codint==2
+               // pagos
+            case aj_tarj->codint==3
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // gastos judi
+                     aReci[day(FecMov),5]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+            case aj_tarj->codint==4
+               // descuentos
+               aReci[day(FecMov),4]+= abs(aj_tarj->(debe-haber))
+            case aj_tarj->codint==5
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // recargos
+                     aReci[day(FecMov),3]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+            case aj_tarj->codint==7
+               // intereses
+               aReci[day(FecMov),3]+= abs(aj_tarj->(debe-haber))
+            case aj_tarj->codint==9
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // gastos
+                     aReci[day(FecMov),5]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+         endcase
+	endif
+	if aj_tarj->sucursal==5	 
+         if (a5Reci[day(FecMov),1]>recibo .or. a5Reci[day(FecMov),1]==0)
+            a5Reci[day(FecMov),1]:= recibo
+         endif
+         if (a5Reci[day(FecMov),2]<recibo .or. a5Reci[day(FecMov),2]==0)
+            a5Reci[day(FecMov),2]:= recibo
+         endif
+         //sumar punitorios,descuentos y/o gastos
+         do case
+            case aj_tarj->codint==2
+               // pagos
+            case aj_tarj->codint==3
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // gastos judi
+                     a5Reci[day(FecMov),5]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+            case aj_tarj->codint==4
+               // descuentos
+               a5Reci[day(FecMov),4]+= abs(aj_tarj->(debe-haber))
+            case aj_tarj->codint==5
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // recargos
+                     a5Reci[day(FecMov),3]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+            case aj_tarj->codint==7
+               // intereses
+               a5Reci[day(FecMov),3]+= abs(aj_tarj->(debe-haber))
+            case aj_tarj->codint==9
+               if Str(dano,4)+Str(dmes,2)>=xPuniMax
+                  gastosjudi+= abs(aj_tarj->(debe-haber))
+               else
+                  if (empty(caj_tarj->fec2) .or. caj_tarj->fec2>FecMov)
+                     // gastos
+                     a5Reci[day(FecMov),5]+= abs(aj_tarj->(debe-haber))
+                  else
+                     gastosjudi+= abs(aj_tarj->(debe-haber))
+                  endif
+               endif
+         endcase
+        endif
+      endif
+      Work()
+      DbSkip()
+   EndDo
+
+   Select impuinte
+   ordSetFocus(2) // Por fecha de movimiento + recibo
+   DbSeek(DtoS(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4))),.t.)
+   While !Eof() .and. Fecha<=lstDay(atod({01,dmes,dano}))
+     if substr(recibo,2,1)="3"
+      if (aReci[day(Fecha),1]>val(substr(recibo,4)) .or. aReci[day(Fecha),1]==0)
+         aReci[day(Fecha),1]:= val(substr(recibo,4))
+      endif
+      if (aReci[day(Fecha),2]<val(substr(recibo,4)) .or. aReci[day(Fecha),2]==0)
+         aReci[day(Fecha),2]:= val(substr(recibo,4))
+      endif
+      // intereses
+      en_ajt(impuinte->titular)
+      if str(caj_tarj->abogado,2)$"^ 0^ 4^ 5^ 6^ 7^16^11^30^"
+         ___id:= 1
+      else
+         ___id:= __id
+      endif	
+      aReci[day(Fecha),7]+= impuinte->monto*___id
+     endif 
+     if substr(recibo,2,1)="5"
+      if (a5Reci[day(Fecha),1]>val(substr(recibo,4)) .or. a5Reci[day(Fecha),1]==0)
+         a5Reci[day(Fecha),1]:= val(substr(recibo,4))
+      endif
+      if (a5Reci[day(Fecha),2]<val(substr(recibo,4)) .or. a5Reci[day(Fecha),2]==0)
+         a5Reci[day(Fecha),2]:= val(substr(recibo,4))
+      endif
+      // intereses
+      en_ajt(impuinte->titular)
+      if str(caj_tarj->abogado,2)$"^ 0^ 4^ 5^ 6^ 7^16^11^30^"
+         ___id:= 1
+      else
+         ___id:= __id
+      endif	
+      a5Reci[day(Fecha),7]+= impuinte->monto*___id
+     endif 
+      Work()
+      DbSkip()
+   EndDo
+   //
+   if xxop==1
+      ?nNegrita('LIBRO IVA VENTAS LEGALES (INTERESES,PUNITORIOS,GASTOS Y DESCUENTOS)')
+      ?nNegrita(Empresa)
+      ?nNegrita(Direcc+' '+Telef+' C.U.I.T.:'+mCuit+' I.BRUTOS:'+mIngBru)
+      ?'Correspondiente al mes '+Str(dmes,2)+' del año '+Str(dano,4)+Space(5)+'Hoja:'+Str(Hoja++,8)
+      ?Replicate('-',80)
+      SetComp(.t.)
+      ? ' FECHA    RECIBO DESDE      RECIBO HASTA         NETO CUP.  NETO INT.  NETO PUN.  NETO GAS.  NETO DES.    IVA INSCR.    TOTAL'
+      SetComp(.f.)
+      ?Replicate('-',80)
+   else
+      xcanreg:= 0
+      Set Console Off
+      Set Print On
+      Set Print to ("IV"+right(str(dAno,4),2)+left(tmes(dMes),3)+".JUD")
+      Set Device To Printer
+      ?? '001';
+         +right(str(dAno,4),2)+strzero(dMes,2);
+         +right(str(dAno,4),2)+strzero(dMes,2);
+         +'30694291674';
+         +'FACIL S.A.                    ';
+         +'0003';
+         +SPACE(164)
+   endif
+   xNeto1:= xIva1:= xNeto2:= xIva2:= 0
+   xNetop1:= xNetog1:= xNetoi1:= xNetot1:= xNetod1:= 0
+   For I:= 1 To Day(LstDay(atod({01,dmes,dano})))
+      if aReci[i,3]!=0 .or. aReci[i,4]!=0 .or. aReci[i,5]!=0 .or. aReci[i,6]!=0 .or. aReci[i,7]!=0
+         xnetop:= ((aReci[i,3])/(1+nII(atod({i,dmes,dano}))))
+         xnetog:= ((aReci[i,5])/(1+nII(atod({i,dmes,dano}))))
+         xnetod:= ((aReci[i,4])/(1+nII(atod({i,dmes,dano}))))
+         xnetoi:= ((aReci[i,6])/(1+nII(atod({i,dmes,dano}))))
+         xnetot:= ((aReci[i,7])/(1+nII(atod({i,dmes,dano}))))
+         xiva:= (xNetop+xNetog+xNetoi+xNetot-xNetod)*nII(atod({i,dmes,dano}))
+         if xxop==1
+            SetComp(.t.)
+            ? atod({i,dmes,dano}),"B-0003-"+StrTran(Str(aReci[i,1],8),' ','0'),'-',;
+              "B-0003-"+StrTran(Str(aReci[i,2],8),' ','0'),'C.Final',;
+              Transform(xNetot,'@E 999,999.99'),;
+              Transform(xNetoi,'@E 999,999.99'),;
+              Transform(xNetop,'@E 999,999.99'),;
+              Transform(xNetog,'@E 999,999.99'),;
+              Transform(-xNetod,'@E 999,999.99'),;
+              Transform(xIva,'@E 999,999.99'),;
+              Transform(xNetop+xNetog+xNetoi+xNetot-xNetod+xIva,'@E 999,999.99')
+            SetComp(.f.)
+         else
+            xCanReg++
+            ? '002';
+             +Right(dtos(atod({i,dmes,dano})),6);
+             +'88';
+             +'0003'+StrZero(aReci[i,2],8);
+             +'001';
+             +Space(30);
+             +'99';
+             +'00000000000';
+             +StrZero((xNetop+xNetog+xNetoi+xNetot-xNetod+xIva)*100,18);
+             +StrZero(0,18);
+             +StrZero((xNetop+xNetog+xNetoi+xNetot-xNetod)*100,18);
+             +StrZero((nII(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4)))*100)*100,4);
+             +StrZero(xIva*100,18);
+             +StrZero(0,18);
+             +StrZero(0,18);
+             +StrZero(0,18);
+             +'05';
+             +'01';
+             +StrZero(10000,10);
+             +' ';
+             +Iif(xIva==0,'E',' ');
+             +Space(5)
+         endif
+         xNetop1+= xNetop
+         xNetog1+= xNetog
+         xNetoi1+= xNetoi
+         xNetot1+= xNetot
+         xNetod1+= xNetod
+         xIva1+= xIva
+      endif
+      if a5Reci[i,3]!=0 .or. a5Reci[i,4]!=0 .or. a5Reci[i,5]!=0 .or. a5Reci[i,6]!=0 .or. a5Reci[i,7]!=0
+         xnetop:= ((a5Reci[i,3])/(1+nII(atod({i,dmes,dano}))))
+         xnetog:= ((a5Reci[i,5])/(1+nII(atod({i,dmes,dano}))))
+         xnetod:= ((a5Reci[i,4])/(1+nII(atod({i,dmes,dano}))))
+         xnetoi:= ((a5Reci[i,6])/(1+nII(atod({i,dmes,dano}))))
+         xnetot:= ((a5Reci[i,7])/(1+nII(atod({i,dmes,dano}))))
+         xiva:= (xNetop+xNetog+xNetoi+xNetot-xNetod)*nII(atod({i,dmes,dano}))
+         if xxop==1
+            SetComp(.t.)
+            ? atod({i,dmes,dano}),"B-0005-"+StrTran(Str(a5Reci[i,1],8),' ','0'),'-',;
+              "B-0005-"+StrTran(Str(a5Reci[i,2],8),' ','0'),'C.Final',;
+              Transform(xNetot,'@E 999,999.99'),;
+              Transform(xNetoi,'@E 999,999.99'),;
+              Transform(xNetop,'@E 999,999.99'),;
+              Transform(xNetog,'@E 999,999.99'),;
+              Transform(-xNetod,'@E 999,999.99'),;
+              Transform(xIva,'@E 999,999.99'),;
+              Transform(xNetop+xNetog+xNetoi+xNetot-xNetod+xIva,'@E 999,999.99')
+            SetComp(.f.)
+         else
+            xCanReg++
+            ? '002';
+             +Right(dtos(atod({i,dmes,dano})),6);
+             +'88';
+             +'0005'+StrZero(a5Reci[i,2],8);
+             +'001';
+             +Space(30);
+             +'99';
+             +'00000000000';
+             +StrZero((xNetop+xNetog+xNetoi+xNetot-xNetod+xIva)*100,18);
+             +StrZero(0,18);
+             +StrZero((xNetop+xNetog+xNetoi+xNetot-xNetod)*100,18);
+             +StrZero((nII(CtoD('01/'+Str(dmes,2)+'/'+Str(dano,4)))*100)*100,4);
+             +StrZero(xIva*100,18);
+             +StrZero(0,18);
+             +StrZero(0,18);
+             +StrZero(0,18);
+             +'05';
+             +'01';
+             +StrZero(10000,10);
+             +' ';
+             +Iif(xIva==0,'E',' ');
+             +Space(5)
+         endif
+         xNetop1+= xNetop
+         xNetog1+= xNetog
+         xNetoi1+= xNetoi
+         xNetot1+= xNetot
+         xNetod1+= xNetod
+         xIva1+= xIva
+      endif
+   endfor
+   if xxop==1
+      ?Replicate('-',80)
+      SetComp(.t.)
+      ? 'TOTALES ->                                         '
+      ?? Transform(xNetot1,'@E 999,999.99'),;
+         Transform(xNetoi1,'@E 999,999.99'),;
+         Transform(xNetop1,'@E 999,999.99'),;
+         Transform(xNetog1,'@E 999,999.99'),;
+         Transform(-xNetod1,'@E 999,999.99'),;
+         Transform(xIva1,'@E 999,999.99'),;
+         Transform(0,'@E 999,999.99'),;
+         Transform(xNetop1+xNetog1+xNetoi1+xNetot1-xNetod1+xIva1,'@E 999,999.99')
+      SetComp(.f.)
+      ?Replicate('-',80)
+      Eject
+      //Captura("CONTINUOS","2")
+      EndPrn(,,,,,pContinuos) //"LPT2")
+      //EndCap("2")
+   else
+      ? '003';
+        +right(str(dAno,4),2)+strzero(dMes,2);
+        +right(str(dAno,4),2)+strzero(dMes,2);
+        +strzero(xcanreg,18);
+        +space(191)
+      ?
+      Set Print Off
+      Set Printer To
+      Set Console On
+      Set Device To Screen
+      //EndPrint()
+      Set Console Off
+      Set Print On
+      Set Print to ("TO"+right(str(dAno,4),2)+left(tmes(dMes),3)+".JUD")
+      Set Device To Printer
+      ?Replicate('-',80)
+      ? 'TOTALES ->                                         '
+      ?? Transform(xNetot1,'@E 999,999.99'),;
+         Transform(xNetoi1,'@E 999,999.99'),;
+         Transform(xNetop1,'@E 999,999.99'),;
+         Transform(xNetog1,'@E 999,999.99'),;
+         Transform(-xNetod1,'@E 999,999.99'),;
+         Transform(xIva1,'@E 999,999.99'),;
+         Transform(0,'@E 999,999.99'),;
+         Transform(xNetop1+xNetog1+xNetoi1+xNetot1-xNetod1+xIva1,'@E 999,999.99')
+      ?Replicate('-',80)
+      Set Print Off
+      Set Printer To
+      Set Console On
+      Set Device To Screen
+   endif
+EndDo
+Return
+
+Procedure CuotAnti()
+Local scr:= saveScreen()
+Local xPer:= "  /    "
+while .t.
+   nRecu(5,5,10,70)
+   @ 6,6 Say "Periodo:" Get xPer Picture "99/9999" valid !empty(ctod("01/"+xper))
+   Read
+   if lastkey()==27
+      exit
+   endif
+   startprn(,1)
+   h:= 1
+   tneto:= 0
+   tiva:= 0
+   cuotanti->(dbsetorder(2))
+   cuotanti->(dbSeek(ctod("01/"+xper),.t.))
+   while cuotanti->(!eof() .and. fecha<=lstday(ctod("01/"+xper)))
+      if h==1 .or. prow()>60
+         if h>1
+            eject
+         endif
+         ?nNegrita(Empresa)
+         ?nNegrita(Direcc+' '+Telef+' C.U.I.T.:'+mCuit+' I.BRUTOS:'+mIngBru)
+         ?'Correspondiente al mes '+xper+Space(5)+'Hoja:'+Str(H++,3)
+         ?Replicate('-',80)
+         ?'  Fecha  Recibo         Cód Crédito    Ct. Venc.         NETO        IVA      TOTAL'
+        // 12345678 12345678901234 123 1234567890 12 12345678 1234567890 1234567890 1234567890
+         ?Replicate('-',80)
+      endif
+      xneto:= round(cuotanti->interes/1.21,2)
+      xiva:= round(cuotanti->interes-xneto,2)
+      ? cuotanti->fecha,;
+        cuotanti->recibo,;
+        cuotanti->codop,;
+        cuotanti->nrocred,;
+        cuotanti->cuota,;
+        cuotanti->venc,;
+        str(xneto,10,2),;
+        str(xiva,10,2),;
+        str(xneto+xiva,10,2)
+        tneto+= xneto
+        tiva+= xiva
+      cuotanti->(dbskip())
+   enddo
+   ? "Total General ->                                  ",str(tneto,10,2),str(tiva,10,2),str(tneto+tiva,10,2)
+   eject
+   endprn()
+enddo
+restore Screen from scr
+Return
+

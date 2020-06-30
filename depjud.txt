@@ -1,0 +1,25 @@
+ F1        F2        F3        F4        F5        F6        F7        F8
+ Help      Open      Create    Save      Browse    Utility   Move      Set
+--------------------------------------------------------------------------------
+
+                                     Files
+                           ------------Ð------------
+                             DEPJUD    ¦
+
+                    i--------------------------------------©
+                    ¦ Structure of DEPJUD.DBF   Field 1    ¦
+                    ¦                                      ¦
+                    ¦ Field Name   Type        Width   Dec ¦
+                    ã------------Ð-----------Ð-------Ð-----Á
+                    ¦ CTABANC    ¦ Character ¦    15 ¦     ¦
+                    ¦ CODOP      ¦ Character ¦     3 ¦     ¦
+                    ¦ NROCRED    ¦ Numeric   ¦    10 ¦   0 ¦
+                    ¦ TITULAR    ¦ Numeric   ¦     8 ¦   0 ¦
+                    ¦ FECHA      ¦ Date      ¦     8 ¦     ¦
+                    ¦ IMPORTE    ¦ Numeric   ¦    10 ¦   2 ¦
+                    ¦ USERID     ¦ Character ¦     8 ¦     ¦
+                    ¦            ¦           ¦       ¦     ¦
+                    ¦            ¦           ¦       ¦     ¦
+                    ¦            ¦           ¦       ¦     ¦
+                    È------------¤-----------¤-------¤-----¥
+

@@ -1,0 +1,127 @@
+abmprov.prg:proveed->(abmTabla(,,,,aDatos,2,,aIndices))
+abmprov.prg:aAdd(aDatos,{"PROVEEDOR"           ,"V","PROV_ID"             ,"9999999999"         ,".T.",".T."  ,"PROVEED->ID"    })
+compras.prg:   ? nNegrita("        Apellido y Nombre o Denominacion: "+proveed->nombre)
+compras.prg:   ? nNegrita("        C.U.I.T. N: "+proveed->cuit)
+compras.prg:   ? nNegrita("        Domicilio: "+alltrim(proveed->domicilio)+" - "+alltrim(proveed->localidad)+" - "+alltrim(proveed->provincia))
+compras.prg:   ? nNegrita("        Apellido y Nombre o Denominacion: "+proveed->nombre)
+compras.prg:   ? nNegrita("        C.U.I.T. N: "+proveed->cuit)
+compras.prg:   ? nNegrita("          II.BB. N: "+proveed->ingbru)
+compras.prg:   ? nNegrita("        Domicilio: "+alltrim(proveed->domicilio)+" - "+alltrim(proveed->localidad)+" - "+alltrim(proveed->provincia))
+compras.prg:   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x}
+compras.prg:      xfirma:= proveed->nombre
+compras.prg:   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x} when xprov==0
+compras.prg:   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x}
+compras.prg:   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x}
+compras.prg:say("PROVEEDOR.:"+STR(proveed->id)+"-"+proveed->nombre,1,2)
+compras.prg:   r:= proveed->(cmpreturn(x,,3,.f.))
+compras.prg:      xprov:= proveed->id
+compras.prg:      xfirma:= proveed->nombre
+compras.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,14),x}
+compras.prg:      proveed->(nrlock())
+compras.prg:      proveed->cuit:= xcuit
+compras.prg:      proveed->(dbunlock())
+compras.prg:      proveed->(dbcommit())
+compras.prg:      xprovrn:= proveed->(recno())      
+compras.prg:      xord:= proveed->(indexord())
+compras.prg:      proveed->(dbsetorder(3)) //por cuit
+compras.prg:      proveed->(dbseek(xcuit,.f.))
+compras.prg:      while proveed->(!eof() .and. cuit==xcuit) 
+compras.prg:         aAdd(aID,proveed->id)
+compras.prg:         aAdd(aRec,proveed->(recno()))
+compras.prg:         aAdd(aProve,if(proveed->default=="S","*** ","    ")+proveed->(str(id)+" "+nombre+" "+cuit))
+compras.prg:	 if proveed->default=="S"
+compras.prg:         if xprov==proveed->id
+compras.prg:         proveed->(dbskip())
+compras.prg:      proveed->(dbsetorder(xord))
+compras.prg:      proveed->(dbgoto(xprovrn))
+compras.prg:  	             proveed->(dbgoto(aRec[i]))
+compras.prg:		     proveed->(nrlock())
+compras.prg:		        proveed->default := "S"
+compras.prg:		        proveed->default := "N"
+compras.prg:		     proveed->(dbunlock())
+compras.prg:		     proveed->(dbcommit())
+compras.prg:  	       proveed->(dbgoto(aRec[xop]))
+compras.prg:	       xprov:= proveed->id
+compras.prg:	       xfirma:= proveed->nombre
+compras.prg:  	             proveed->(dbgoto(aRec[i]))
+compras.prg:		     proveed->(nrlock())
+compras.prg:		        proveed->default := "S"
+compras.prg:		        proveed->default := "N"
+compras.prg:		     proveed->(dbunlock())
+compras.prg:		     proveed->(dbcommit())
+compras.prg:  	       proveed->(dbgoto(aRec[xop]))
+compras.prg:	       if alltrim(xfirma)<>alltrim(proveed->nombre)
+compras.prg:	          Error("Confirme la razon social del proveedor",xfirma,proveed->nombre)
+compras.prg:	          xfirma:= proveed->nombre
+compras.prg:		     proveed->(nrlock())
+compras.prg:		     proveed->nombre:= xfirma
+compras.prg:		     proveed->(dbunlock())
+compras.prg:		     proveed->(dbcommit())
+compras.prg:	       xprov:= proveed->id
+compras.prg:	       xfirma:= proveed->nombre
+compras.prg:		  xprov:= proveed->(nuevoid())
+compras.prg:		  proveed->(ndbappend())
+compras.prg:		  proveed->id:= xprov
+compras.prg:	          proveed->nombre:= xfirma
+compras.prg:	          proveed->cuit:= xcuit
+compras.prg:	          proveed->ingbru:= xingbru
+compras.prg:	          proveed->escliente:= .f.
+compras.prg:	          proveed->domicilio:= xdomicilio
+compras.prg:	          proveed->localidad:= xlocalidad
+compras.prg:	          proveed->provincia:= xprovincia
+compras.prg:	          proveed->tiporesp:= xtiporesp
+compras.prg:	          proveed->telefono:= xtelefono
+compras.prg:	          proveed->email:= xemail
+compras.prg:	    if !upper(left(alltrim(proveed->ingbru),1))$"E9"
+compras.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),xfirma:=proveed->nombre,xcuit:=proveed->cuit ,say(xfirma,4,15),x}
+compras.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),xfirma:=proveed->nombre,xcuit:=proveed->cuit ,say(xfirma,4,15),x}
+compras.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),xfirma:=proveed->nombre,xcuit:=proveed->cuit ,say(xfirma,4,15),x}
+compras.prg:      x:= proveed->id
+compras.prg:   if proveed->(cmpreturn(x,,1,.f.))
+compras.prg:   say(proveed->nombre,11,15)
+compras.prg:return proveed->(cmpreturn(x,{|| nombre},1,.f.))
+compras.prg:   proveed->(dbSetOrder(1))
+compras.prg:         proveed->(dbSeek(compras->prov_id,.f.))
+compras.prg:            ? marg,strzero(dmes,2)+"/"+strzero(dano,4),proveed->nombre,proveed->cuit,proveed->ingbru,VerTr(proveed->tiporesp),;
+compras.prg:   proveed->(dbSetOrder(1))
+compras.prg:         proveed->(dbSeek(compras->prov_id,.f.))
+compras.prg:            ? proveed->nombre,proveed->cuit,proveed->ingbru,VerTr(proveed->tiporesp),;
+compras.prg:             +Left(proveed->nombre,30);
+compras.prg:             +left(strtran(proveed->cuit,"-",""),11);
+obra.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,15),x}
+obra.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,15),x}
+obra.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,15),x}
+obra.prg:      x:= proveed->id
+obra.prg:   if proveed->(cmpreturn(x,,1,.f.))
+pagoscom.prg:   proveed->(dbsetorder(1))
+pagoscom.prg:            proveed->(dbseek(ctaprov->prov_id,.f.))
+pagoscom.prg:            proveed->(dbseek(opago->prov_id,.f.))
+pagoscom.prg: 	 ?? strzero(__r++,5)+sp+"1"+sp+"1"+sp+"0"+sp+padr(left(alltrim(strtran(proveed->cuit,"-","")),11),11)+sp+dtoc4(opago->fecha)+sp+strzero(_base,12,2)+sp+strzero(_alic,6,2)+sp+strzero(_reten,12,2)+sp+"001"+sp+"904"+sp+"1"+sp+dtoc4(opago->fecha)+sp+strzero(opago->id,12)+sp+"0000000000"+_RC
+pagoscom.prg:      proveed->(dbsetorder(1))
+pagoscom.prg:	       proveed->(dbseek(ctaprov->prov_id,.f.))
+pagoscom.prg:	       proveed->(dbseek(opago->prov_id,.f.))
+pagoscom.prg:            ? opago->fecha,str(opago->id,14),proveed->nombre,proveed->cuit,proveed->ingbru,opago->reten,opago->retiibb
+prov.prg:   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->proveedor,7,15),x}
+prov.prg:      x:= proveed->id
+prov.prg:   if PROVEED->(cmpreturn(x,,1,.f.))
+prov.prg:   say(proveed->proveedor,11,15)
+prov.prg:return proveed->(cmpreturn(x,{|| proveedor},1,.f.))
+varios.prg:   @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,15),x}
+varios.prg:      proveed->(cmpreturn(tab_banc->tb_proveed,,1,.f.))
+varios.prg:      compras->razonsoc:= proveed->nombre
+varios.prg:      compras->cuit:= proveed->cuit
+varios.prg:		        proveed->(cmpreturn(tab_banc->tb_proveed,,1,.f.))
+varios.prg:    			compras->razonsoc:= proveed->nombre
+varios.prg:    			compras->cuit:= proveed->cuit
+varios.prg:      proveed->(cmpreturn(opago->prov_id,,1,.f.))
+vencim.prg:eproveed->(abmTabla(,,,,aDatos,2,,aIndices))
+vencim.prg:aAdd(aDatos,{"PROVEEDOR"           ,"V","PROV_ID"             ,"9999999999"         ,".T.",".T."  ,"EPROVEED->ID"    })
+vencim.prg:      x:= eproveed->id
+vencim.prg:   if eproveed->(cmpreturn(x,,1,.f.))
+vencim.prg:   eproveed->(dbsetorder(1))
+vencim.prg:   eproveed->(dbgotop())
+vencim.prg:   while eproveed->(!eof())
+vencim.prg:      aAdd(aProv,{eproveed->id,.f.})
+vencim.prg:      eproveed->(dbskip())
+vencim.prg:      ? "Proveedor:",xprov,eproveed->(cmpreturn(xprov,{|| nombre},1,.f.))
+vencim.prg:         ? "Proveedor:",xprov,eproveed->(cmpreturn(xprov,{|| nombre},1,.f.))

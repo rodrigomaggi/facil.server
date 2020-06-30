@@ -1,0 +1,109 @@
+
+Fecha: 16/05/08 Hora: 11:54:47 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------
+Fecha: 16/05/08 Hora: 11:55:12 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------
+Fecha: 16/05/08 Hora: 11:55:42 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          0
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------
+Fecha: 16/05/08 Hora: 11:55:51 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          1
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------
+Fecha: 16/05/08 Hora: 11:55:53 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          2
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------
+Fecha: 16/05/08 Hora: 11:55:55 Estación: 
+Error Nº....:         21
+DOS Error Nº:          3
+Descripción.: Open error
+Programa....: /datos/sistema/bases.dbf
+Operación...: 
+Daño posible: Grave
+SubCódigo...:       1001
+Subsistema..: DBFNTX
+Reintentos..:          3
+Llamado por DBUSEAREA(0)  
+Llamado por NDBUSEAREA(3765)  
+Llamado por NUSE(3658)  
+Llamado por XUSE(3563)  
+Llamado por DEFERROR(7979)  
+Llamado por (b)CARRED(293)  
+Llamado por MAIN(99)  
+--------------------------------------------------------------------------------

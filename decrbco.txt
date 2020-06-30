@@ -1,0 +1,257 @@
+Function DelConc()
+Local xIntOrig:= car_caja->interno
+Local auxrn
+Local auxrn2:= car_caja->(recno())
+Local auxor:= car_caja->(indexord())
+Local ca:= select()
+local li
+local cont
+local xmovcaja
+local aParam:= {}
+
+decrbco->(dbsetorder(2))
+if decrbco->(dbseek(xIntOrig,.f.))
+   while decrbco->(!eof() .and. interori==xIntOrig)
+      xmovcaja:= decrbco->interno
+      if xmovcaja<>0
+	 select car_caja
+	 set filter to
+	 select (ca)
+         car_caja->(dbsetorder(6)) //por nro_rec el orden en bases es 5 pero se pone 6 por el abmintemp3 que crea un indice
+	 car_caja->(dbseek(str(xmovcaja,8),.f.))
+	 while car_caja->(!eof() .and. nro_rec==str(xmovcaja,8))
+	    //borrar movimiento
+	    auxrn:= car_caja->(recno())
+            if car_caja->Concilia=="S"
+               SaldoCon:= SaldoCon+car_caja->(debe-haber)
+	    endif 
+            ActuCaja(car_caja->codigo,car_caja->fecha,0,0,car_caja->nota,car_caja->nro_op,car_caja->(val(Nro_Rec)),.T.,.F.)
+	    select (ca)
+            car_caja->(dbsetorder(6)) //por nro_rec
+	    car_caja->(dbgoto(auxrn))
+	    car_caja->(dbskip())
+	 enddo
+	 select car_caja
+	 FiltraCon()
+	 select (ca)
+      endif
+      ctaban->(dbsetorder(2)) //ctabanc+dtos(fecemis)
+      ctaban->(dbseek(decrbco->(bco+dtos(fecha)),.f.))
+      while ctaban->(!eof() .and. ctabanc==decrbco->bco .and. fecemis==decrbco->fecha)
+         if ctaban->nromov==decrbco->id
+	    //borrar
+	    ctaban->(nrlock())
+	    ctaban->(dbdelete())
+	 endif
+         ctaban->(dbskip())
+      enddo
+      //borrar
+      decrbco->(nrlock())
+      decrbco->(dbdelete())
+      decrbco->(dbskip())
+   enddo
+   car_caja->(dbsetorder(auxor))
+   car_caja->(dbgoto(auxrn2))
+   dbunlockall()
+   dbcommitall()
+endif
+select (ca)
+Return
+
+Function add6xmil(xmonto,xnotaadi,signo)
+local xLeyChe:= abs(xmonto)*0.006
+local xrn
+local xor
+local aParam:= {}
+xLeyChe:= round(xLeyChe*signo,2)
+if xLeyChe<>0
+
+   SaldoFin=SaldoFin+xleyche
+
+   xrn:= car_caja->(recno())
+   xor:= car_caja->(indexord())
+   xbanco:= cod
+   if xnotaadi<>nil
+      xdeta:= xnotaadi
+   else
+      xdeta:= car_caja->nota
+   endif
+   /*
+   generar esto en el server
+   */
+   xid:= ActRecurso(43)
+   
+   aAdd(aParam,{"ID",xid})
+   aAdd(aParam,{"FECHA",date()})
+   aAdd(aParam,{"HORA",time()})
+   aAdd(aParam,{"MONTO",xleyche})
+   aAdd(aParam,{"BCO",xbanco})
+   if signo==1
+      aAdd(aParam,{"DETALLE","LCH.> "+xdeta})
+      aAdd(aParam,{"DEBCRE","D"})
+   else
+      aAdd(aParam,{"DETALLE","LCH.DEV.> "+xdeta})
+      aAdd(aParam,{"DEBCRE","C"})
+   endif
+   aAdd(aParam,{"INTERORI",car_caja->interno})
+   aAdd(aParam,{"CODMOV","LCH"})
+   
+   decrbco->(ndbAppend())
+   decrbco->ID         := xid
+   decrbco->FECHA      := date()
+   decrbco->HORA       := time()
+   decrbco->FECCOMP    := date()
+   decrbco->MONTO      := xleyche
+   decrbco->BCO        := xbanco
+   if signo==1
+      decrbco->DETALLE    := "LCH.> "+xdeta
+      decrbco->DEBCRE     := "D"
+   else
+      decrbco->DETALLE    := "LCH.DEV.> "+xdeta
+      decrbco->DEBCRE     := "C"
+   endif
+   decrbco->interori   := car_caja->interno
+   ctaban->(ndbAppend())
+   ctaban->nromov  := xID
+   ctaban->ctabanc := xBanco
+   ctaban->fecemis := date()
+   ctaban->fecacre := date()
+   ctaban->fecconf := date()
+   if signo==1
+      ctaban->detalle := "LCH.> "+xDeta
+      ctaban->codmov  := "LCH"
+      ctaban->haber   := xLeyChe
+      xnota:= "LCH.>"+xDeta
+      xhaber:= xLeyChe
+      xdebe:= 0
+   else
+      ctaban->detalle := "LCH.DEV.> "+xDeta
+      ctaban->codmov  := "LCH"
+      ctaban->debe    := -xLeyChe
+      xnota:= "LCH.DEV.>"+xDeta
+      xhaber:= 0
+      xdebe:= -xLeyChe
+   endif
+   xsigno:= 1
+   xtc:= 1
+   nInterno:= asiMovBco(xnota,xBanco,date(),xdebe,xhaber,0,date(),.f.,924,0,0,0)
+   aAdd(aParam,{"INTERNO",ninterno})
+   
+   CtaBan->NroInt := nInterno
+   decrbco->interno  := nInterno
+   
+   dbunlockall()
+   dbcommitall()
+   qpr("6XMIL",aParam)
+   select car_caja
+   if !xFiltraCon
+      set filter to codigo==CodCuenta
+   else
+      set filter to codigo==CodCuenta .and. ok()<>"A"
+   endif
+   dbsetOrder(xor)
+   dbgoto(xrn)
+endif
+return
+
+Function add49xmil(xmonto,signo)
+local xrn
+local xor
+local aParam:= {}
+local xIngBru:= 0 //paso del 0.0049 al 0.0050 al 0.01 al 0.02 si es el macro y al 0.025 si es el roela
+//810 macro 2%
+//840 roela 2.5%
+
+if car_caja->codigo==840
+   xIngBru:= abs(xmonto)*0.025
+else
+   xIngBru:= abs(xmonto)*0.02
+endif
+xIngBru:= round(xIngBru*signo,2)
+
+if xIngBru<>0
+
+   SaldoFin=SaldoFin+xIngBru
+
+   xrn:= car_caja->(recno())
+   xor:= car_caja->(indexord())
+   xbanco:= cod
+   xdeta:= car_caja->nota
+
+   /*
+   generar esto en el server
+   */
+   xid:= ActRecurso(43)
+   
+   aAdd(aParam,{"ID",xid})
+   aAdd(aParam,{"FECHA",date()})
+   aAdd(aParam,{"HORA",time()})
+   aAdd(aParam,{"MONTO",xingbru})
+   aAdd(aParam,{"BCO",xbanco})
+   if signo==1
+      aAdd(aParam,{"DETALLE","IBR.> "+xdeta})
+      aAdd(aParam,{"DEBCRE","D"})
+   else
+      aAdd(aParam,{"DETALLE","IBR.DEV.> "+xdeta})
+      aAdd(aParam,{"DEBCRE","C"})
+   endif
+   aAdd(aParam,{"INTERORI",car_caja->interno})
+   aAdd(aParam,{"CODMOV","IBR"})
+   
+   decrbco->(ndbAppend())
+   decrbco->ID         := xid
+   decrbco->FECHA      := date()
+   decrbco->HORA       := time()
+   decrbco->FECCOMP    := date()
+   decrbco->MONTO      := xingbru
+   decrbco->BCO        := xbanco
+   if signo==1
+      decrbco->DETALLE    := "IBR.> "+xdeta
+      decrbco->DEBCRE     := "D"
+   else
+      decrbco->DETALLE    := "IBR.DEV.> "+xdeta
+      decrbco->DEBCRE     := "C"
+   endif
+   decrbco->interori   := car_caja->interno
+   ctaban->(ndbAppend())
+   ctaban->nromov  := xID
+   ctaban->ctabanc := xBanco
+   ctaban->fecemis := date()
+   ctaban->fecacre := date()
+   ctaban->fecconf := date()
+   if signo==1
+      ctaban->detalle := "IBR.> "+xDeta
+      ctaban->codmov  := "IBR"
+      ctaban->haber   := xIngBru
+      xnota:= "IBR.>"+xDeta
+      xhaber:= xIngBru
+      xdebe:= 0
+   else
+      ctaban->detalle := "IBR.DEV.> "+xDeta
+      ctaban->codmov  := "IBR"
+      ctaban->debe    := -xIngBru
+      xnota:= "IBR.DEV.>"+xDeta
+      xhaber:= 0
+      xdebe:= -xIngBru
+   endif
+   xsigno:= 1
+   xtc:= 1
+   nInterno:= asiMovBco(xnota,xbanco,date(),xdebe,xhaber,0,date(),.f.,925,0,0,0)
+   aAdd(aParam,{"INTERNO",ninterno})
+   CtaBan->NroInt := nInterno
+   decrbco->interno  := nInterno
+   dbunlockall()
+   dbcommitall()
+   qpr("49XMIL",aParam)
+   select car_caja
+   dbsetOrder(xor)
+   dbgoto(xrn)
+
+   if alltrim(xbanco)<>"840"
+      //por que el roela no los cobra
+      add6xmil(xIngBru,xnota,signo)
+   endif
+
+endif
+return
+

@@ -1,0 +1,13 @@
+xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
+Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
+Compiling 'dolar.prg'...
+Lines 69, Functions/Procedures 1
+Generating C source output to 'obj/dolar.c'...
+Done.
+
+Building object module for 'obj/dolar.c'
+using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
+Exec: gcc  -c -I/usr/include/xharbour -oobj/dolar.o obj/dolar.c
+Done.
+Deleting: "obj/dolar.c"
+Done.
