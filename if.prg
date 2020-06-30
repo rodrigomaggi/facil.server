@@ -35,7 +35,7 @@ if !Autorizado({"EXTRASUP"})
 endif
 while .t.
     nRecu(5,5,10,70)
-    @ 6,6 Say "Factura Electronica N¦" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
+    @ 6,6 Say "Factura Electronica Nï¿½" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
     Read
     if lastkey()==27
 	exit
@@ -280,7 +280,7 @@ local auxop:= 0
 if !n_Login()
    return
 endif
-if !Autorizado({"SUPER","SUPLENTE"})
+if !Autorizado("EXTRASUP")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    return
 endif
@@ -991,8 +991,8 @@ local rta:= ''
 local l
 local c
 
-xnombre:= strtran(xnombre,chr(195)+chr(145),"¥")
-xnombre:= strtran(xnombre,chr(241),"¥")
+xnombre:= strtran(xnombre,chr(195)+chr(145),"ï¿½")
+xnombre:= strtran(xnombre,chr(241),"ï¿½")
 
 for l:= 1 to len(xnombre)
     c:= substr(xnombre,l,1)
@@ -1323,7 +1323,7 @@ while .t.
 		//es nota de credito
 			cmd+= ifcmd({chr(147),"1",xcomp})
 
-			cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+			cmd+= ifcmd({"ï¿½",if(xletra=="A","R","S"),"S",""})
 	
 	    endif
 
@@ -1343,7 +1343,7 @@ while .t.
 			xfactura:= ""
 			rta:= sndcmd(cmd,"FACVS",xcomp,@xfactura)
 	    else
-    		cmd+= ifcmd({"","3"})
+    		cmd+= ifcmd({"ï¿½","3"})
 			xfactura:= ""
 			rta:= sndcmd(cmd,"NC",xcomp,@xfactura)
 	    endif
@@ -1649,7 +1649,7 @@ while .t.
 
 	cmd+= ifcmd({chr(147),"1",xcomp})
 
-	cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+	cmd+= ifcmd({"ï¿½",if(xletra=="A","R","S"),"S",""})
 	
 	cmd+= ifcmd({"A",alltrim(xnota),"0"})
 
@@ -1659,7 +1659,7 @@ while .t.
 	if xexento>0
 	    cmd+= ifcmd({"B","MONTO EXENTO:","1.000",alltrim(str(xexento,12,2)),"0.00","M","0.00","0","B"})
 	endif
-	cmd+= ifcmd({"","3"})
+	cmd+= ifcmd({"ï¿½","3"})
 
 	xfactura:= ""
 	rta:= sndcmd(cmd,"NC",xcomp,@xfactura)
@@ -1856,7 +1856,7 @@ while .t.
 
 	cmd+= ifcmd({chr(147),"1",alltrim(xcod)+"-"+alltrim(str(xcred))})
 
-	cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+	cmd+= ifcmd({"ï¿½",if(xletra=="A","R","S"),"S",""})
 	
 	if !empty(xnota)
 	    cmd+= ifcmd({"A",alltrim(xnota),"0"})
@@ -1864,7 +1864,7 @@ while .t.
 
 	cmd+= ifcmd({"B","DESCUENTO:","1.000",alltrim(str(xdescuento,12,2)),"21.00","M","0.00","0","T"})
 
-	cmd+= ifcmd({"","2"})
+	cmd+= ifcmd({"ï¿½","2"})
 
 	xfactura:= ""
 	rta:= sndcmd(cmd,"NCD",alltrim(xcod)+"-"+alltrim(str(xcred)),@xfactura)
@@ -2055,9 +2055,9 @@ while .t.
     impfis->res:= resp
 
 
-    if impfis->cmd$"@E€" //es un comando de apertura o de cierre de comprobante
+    if impfis->cmd$"@Eï¿½ï¿½" //es un comando de apertura o de cierre de comprobante
 			  //@E factura y el 3 y 4 son nota de credito
-	if impfis->cmd$"€"
+	if impfis->cmd$"ï¿½"
 	    //es nota de credito //remito
 	    if aEnvio[2]=="R"
 		xtipo:= "C"
@@ -2104,7 +2104,7 @@ while .t.
     else
 	impfis->factura := xfactura
     endif
-    if impfis->cmd$"“"
+    if impfis->cmd$"ï¿½"
 	//imputado a...
 	if len(aEnvio)>=3
 	    ximputadoa:= aEnvio[3]
