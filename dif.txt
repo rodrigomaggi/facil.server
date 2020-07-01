@@ -1,0 +1,214 @@
+1,2c1,2
+< #include "print.ch"
+< #include "inkey.ch"
+---
+> #include "print.ch"
+> #include "inkey.ch"
+38c38
+<     @ 6,6 Say "Factura Electronica NÔøΩ" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
+---
+>     @ 6,6 Say "Factura Electronica N¶" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
+283c283
+< if !Autorizado("EXTRASUP")
+---
+> if !Autorizado({"SUPER","SUPLENTE"})
+321c321
+< if !Autorizado({"SUPER","SUPLENTE"})
+---
+> if !Autorizado({"SUPER","SUPLENTE"})
+994,995c994,995
+< xnombre:= strtran(xnombre,chr(195)+chr(145),"ÔøΩ")
+< xnombre:= strtran(xnombre,chr(241),"ÔøΩ")
+---
+> xnombre:= strtran(xnombre,chr(195)+chr(145),"•")
+> xnombre:= strtran(xnombre,chr(241),"•")
+1038,1044c1038,1044
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado({"SUPER","SUPLENTE"})
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado({"SUPER","SUPLENTE"})
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1095,1101c1095,1101
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado({"SUPER","SUPLENTE"})
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado({"SUPER","SUPLENTE"})
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1118,1124c1118,1124
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado("EXTRASUP")
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado("EXTRASUP")
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1132,1138c1132,1138
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado("EXTRASUP")
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado("EXTRASUP")
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1156,1162c1156,1162
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado("EXTRASUP")
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado("EXTRASUP")
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1183,1189c1183,1189
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado("EXTRASUP")
+<    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado("EXTRASUP")
+>    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>    return
+> endif
+1228,1234c1228,1234
+< if !n_Login()
+<    return
+< endif
+< if !Autorizado({"SUPER","SUPLENTE"})
+<     Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<     return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+> if !Autorizado({"SUPER","SUPLENTE"})
+>     Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>     return
+> endif
+1326c1326
+< 			cmd+= ifcmd({"ÔøΩ",if(xletra=="A","R","S"),"S",""})
+---
+> 			cmd+= ifcmd({"Ä",if(xletra=="A","R","S"),"S",""})
+1346c1346
+<     		cmd+= ifcmd({"ÔøΩ","3"})
+---
+>     		cmd+= ifcmd({"Å","3"})
+1368c1368
+< 	    GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+---
+> 	    GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+1592,1598c1592,1598
+<     if !n_Login()
+< 	return
+<     endif
+<     if !Autorizado({"SUPER","SUPLENTE"})
+< 	Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+< 	return
+<     endif
+---
+>     if !n_Login()
+> 	return
+>     endif
+>     if !Autorizado({"SUPER","SUPLENTE"})
+> 	Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+> 	return
+>     endif
+1652c1652
+< 	cmd+= ifcmd({"ÔøΩ",if(xletra=="A","R","S"),"S",""})
+---
+> 	cmd+= ifcmd({"Ä",if(xletra=="A","R","S"),"S",""})
+1662c1662
+< 	cmd+= ifcmd({"ÔøΩ","3"})
+---
+> 	cmd+= ifcmd({"Å","3"})
+1691c1691
+< 	GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+---
+> 	GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+1831,1833c1831,1833
+< if !n_Login()
+<    return
+< endif
+---
+> if !n_Login()
+>    return
+> endif
+1835,1836c1835,1836
+<     Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+<     return
+---
+>     Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+>     return
+1859c1859
+< 	cmd+= ifcmd({"ÔøΩ",if(xletra=="A","R","S"),"S",""})
+---
+> 	cmd+= ifcmd({"Ä",if(xletra=="A","R","S"),"S",""})
+1867c1867
+< 	cmd+= ifcmd({"ÔøΩ","2"})
+---
+> 	cmd+= ifcmd({"Å","2"})
+1915c1915
+< fClose(fh)
+---
+> fClose(fh)
+2058c2058
+<     if impfis->cmd$"@EÔøΩÔøΩ" //es un comando de apertura o de cierre de comprobante
+---
+>     if impfis->cmd$"@EÄÅ" //es un comando de apertura o de cierre de comprobante
+2060c2060
+< 	if impfis->cmd$"ÔøΩ"
+---
+> 	if impfis->cmd$"Ä"
+2107c2107
+<     if impfis->cmd$"ÔøΩ"
+---
+>     if impfis->cmd$"ì"

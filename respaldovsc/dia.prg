@@ -1,0 +1,7 @@
+? cdow(date())
+? cdow(date()+1)
+? cdow(date()+2)
+? cdow(date()+3)
+? cdow(date()+4)
+? cdow(date()+5)
+? cdow(date()+6)

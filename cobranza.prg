@@ -542,7 +542,6 @@ while .t.
 					//dbuff += '"'+_as+'" => "'+alltrim(str(totcobrado,16,2))+"<<<"+'",'+rc
 					dbuff += "['"+alltrim(cod)+"-"+alltrim(str(cre,10))+" $"+alltrim(str(totcobrado,16,2))+"','CAP','INT.','PUN','GTOS','DESC.','TOTAL','SEGURO'],"+rc
 					
-					
 					mae_cred->(nRLock())
 
 	                rec_fac->(ndbAppend())

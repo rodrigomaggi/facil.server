@@ -686,7 +686,7 @@ StartPrint(pFacturas,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Prestamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ?
@@ -1248,7 +1248,7 @@ EndText
 		if pcre==nil
 			xcarta := buscoCarta(mae_cred->codsolic,"GASTOS D","   ",0,mae_cred->codsolic,,.t.)
 			if xcarta > 0
-				Error("Carta de Gastos de Resumen Nº"+str(xcarta,8))
+				Error("Carta de Gastos de Resumen N§"+str(xcarta,8))
 			endif
 			verSolTarj(mae_cred->codsolic)
 			VerCheques(mae_cred->codsolic)
@@ -1997,9 +1997,9 @@ EndText
 	endif
 	if empty(Round(tSaldo,2)) .and. if(en_ajc(cod,cre),!Empty(caj_Cred->cancela),.t.)
 		if !en_ajc(cod,cre) .and. str(statusacta(),1)$"12"
-			@ 23,02 Say "*** FALTA CANCELAR ACTA ***  <F5> Cta.Cte Cr‚dito.  "
+			@ 23,02 Say "*** FALTA CANCELAR ACTA ***  <F5> Cta.Cte Credito.  "
 		else
-			@ 23,02 Say "*** CREDITO CANCELADO ***    <F5> Cta.Cte Cr‚dito.  "
+			@ 23,02 Say "*** CREDITO CANCELADO ***    <F5> Cta.Cte Credito.  "
 		endif
 		@ 24,02 Say "<F6> Ver Tarjeta Credito            <F8> Cobrador.  "
 		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.f.,@oldkey2,@oldkey7)
@@ -2008,8 +2008,8 @@ EndText
 		loop
 	endif
 	if pcre!=nil .or. mae_cred->Propio$NOPROPIO
-		@ 23,02 Say "<F5> Ver Cta.Cte Cr‚dito  <F8> Cobrador"
-		@ 24,02 Say "<F6> Ver Tarjeta Cr‚dito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
+		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
+		@ 24,02 Say "<F6> Ver Tarjeta Credito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
 		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.t.,@oldkey2,@oldkey7)
 		nInkey(0)
 		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7)
@@ -2244,8 +2244,8 @@ EndText
 				error("Tiene moratoria q vencio el: "+dtoc(rtamorato[9]))
 			endif
 		endif
-		@ 23,02 Say "<F5> Ver Cta.Cte Cr‚dito  <F8> Cobrador"
-		@ 24,02 Say "<F6> Ver Tarjeta Cr‚dito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
+		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
+		@ 24,02 Say "<F6> Ver Tarjeta Credito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
 		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,oldkey10,.t.,@oldkey2,@oldkey7)
 		oldkey4:= SetKey(K_F4)
 		oldkey9:= SetKey(K_F9)
@@ -3071,7 +3071,8 @@ EndText
 						descu:= tsaldo-abona
 						auddescu:= .t.
 						descauto:= descu
-						nu:= n_UserId()			
+						nu:= n_UserId()
+			
 					endif
 				else
 					//aca falta el control de lo que falta para cancelar
@@ -3094,7 +3095,8 @@ EndText
 						descu:= tsaldo-abona
 						auddescu:= .t.
 						descauto:= descu
-						nu:= n_UserId()		  
+						nu:= n_UserId()
+		  
 					else
 						if round(abona,2)>round(tSaldo-descu,2)
 							//poner recargo
@@ -3130,7 +3132,8 @@ EndText
 					//poner descuento
 					descu:= tsaldo-abona
 					descauto:= descu
-					nu:= n_UserId()		  
+					nu:= n_UserId()
+		  
 				endif
 			endif
 		endif
@@ -3311,7 +3314,8 @@ EndText
 		endif
 		aNaipes:= {}
 		aTeams:= {}
-	  xfp:= 0
+	
+  xfp:= 0
 		if lastkey()!=27 .and. (emiteanti .or. str(xfp := Confirm("SELECCIONE:",{"EFECTIVO","MACRO","ROELA","CANCELAR"},23),1)$"123")
 			if str(xfp,1)$"23"
 				if !n_Login()
@@ -3371,7 +3375,7 @@ EndText
 				GSUC:= __GESUC
 				if "/S"$upper(_param1)
 					_numrec:= 0
-					@ 1,1 Say "Recibo Nº" get _numrec Picture "99999999" valid _numrec>0
+					@ 1,1 Say "Recibo N§" get _numrec Picture "99999999" valid _numrec>0
 					Read
 					__Recibo:= xLetra+AllTrim(GSUC)+"-"+AllTrim(Str(_numrec))
 				else
@@ -3408,7 +3412,7 @@ EndText
 				if ImpreJu=='S'
 					if "/S"$upper(_param1)
 						_numrec:= 0
-						@ 1,1 Say "Recibo Nº" get _numrec Picture "99999999" valid _numrec>0
+						@ 1,1 Say "Recibo N§" get _numrec Picture "99999999" valid _numrec>0
 						Read
 					else
 						_numrec:= actRecurso(if(val(__GESUC)==4,65,34)) //
@@ -4889,7 +4893,7 @@ if !n_Login()
 endif
 while .t.
    nRecu(5,5,20,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Credito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -4951,7 +4955,7 @@ while .t.
       if xsupago==0
          xsupago:= xsalcta
       endif
-      @ 14+i,06 Say "Cuota Nº: "+str(i,2)+;
+      @ 14+i,06 Say "Cuota N§: "+str(i,2)+;
                     " $"+str(xdeuda/xcuotas,10,2)+;
                     " Vto."+dtoc(xvto)+;
                     " Saldo:"+str(xsalcta,10,2)
@@ -5010,7 +5014,7 @@ while .t.
          ?
          ?
          ? nExpande(empresa)
-         ? nNegrita("Préstamos personales")
+         ? nNegrita("Prestamos personales")
          ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
          ? nComprime(direcc+" - "+telef)
          ?
@@ -5020,7 +5024,7 @@ while .t.
             ? nNegrita("                                                Copia")
          endif
          ?
-         ? "                                             Recibo Nº:",StrZero(xrecibo,8)
+         ? "                                             Recibo N§:",StrZero(xrecibo,8)
          ? "                                                 Fecha:",myDate()
          ?
          ? "Recibi de:",mae_cli->(cmpReturn(mae_cred->codsolic,{|| nombre+' -'+Str(codigo) },1,.f.))
@@ -5028,12 +5032,12 @@ while .t.
          ? r2
          ? r3
          if round(xsaldo - xsupago,2) >= 0.001
-            ? "que ser  aplicado al pago a cuenta en concepto de Actualizaci¢n  por  Dife-"
-            ? "rencia de Cambio de acuerdo acta suscripta credito nø:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))+" de fecha"
+            ? "que sera aplicado al pago a cuenta en concepto de Actualizacion  por  Dife-"
+            ? "rencia de Cambio de acuerdo acta suscripta credito n§:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))+" de fecha"
             ? cardolar->fecacta
          else
-            ? "que ser  aplicado al pago total en concepto de Actualizaci¢n por Diferencia"
-            ? "de Cambio de acuerdo acta suscripta credito nø:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))+" de fecha",cardolar->fecacta
+            ? "que sera aplicado al pago total en concepto de Actualizacion por Diferencia"
+            ? "de Cambio de acuerdo acta suscripta credito n§:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))+" de fecha",cardolar->fecacta
          endif
          ?
          ? "                         Saldo anterior:",Str(xsaldo,10,2)
@@ -5041,7 +5045,7 @@ while .t.
          ? "                           Saldo actual:",Str(xsaldo-xsupago,10,2)
          ?
          ?
-         ? "      Tira Nø:",str(cobdolar->numtira)
+         ? "      Tira N§:",str(cobdolar->numtira)
          ?
          ?
          ? "                                       -----------------"
@@ -5124,7 +5128,7 @@ while .t.
    cod:= "   "
    cre:= 0
    nRecu(5,5,20,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Credito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -5260,7 +5264,7 @@ while .t.
             auditor(n_UserID(),"CAMBIO TIRA: "+AllTrim(str(xtira,10))+" x "+AllTrim(str(rec_dol->numtira)),rec_dol->recibo,rec_dol->codop,rec_dol->nrocred,0)
             dbUnLockAll()
             dbCommitAll()
-            Error("Tira Impresa Nº"+Str(rec_dol->numtira))
+            Error("Tira Impresa N§"+Str(rec_dol->numtira))
          endif
          Loop
       endif
@@ -5589,7 +5593,7 @@ while .t.
       dbUnLockAll()
       dbCommitAll()
       if !nolog
-         Error("Tira Impresa Nº"+Str(rec_fac->numtira))
+         Error("Tira Impresa N§"+Str(rec_fac->numtira))
       endif
    endif
 
@@ -5617,7 +5621,7 @@ local srecibo:= Space(14)
 local xok
 while .t.
    nRecu(5,5,23,70)
-   @ 6,6 Say "Recibo Nº" Get srecibo Picture "!9-99999999"
+   @ 6,6 Say "Recibo N§" Get srecibo Picture "!9-99999999"
    read
    if lastkey()==27
       exit
@@ -6123,17 +6127,17 @@ Function verActaCred(lprinter,aMSG)
             endif
             do case
             case lprinter==0
-               @ 14+i,06 Say "Cuota Nº: "+str(i,2)+;
+               @ 14+i,06 Say "Cuota N§: "+str(i,2)+;
                              " $"+str(xdeuda/xcuotas,10,2)+;
                              " Vto."+dtoc(xvto)+;
                              " Saldo:"+str(xsalcta,10,2)
             case lprinter==1
-               ? "     Cuota Nº: "+str(i,2)+;
+               ? "     Cuota N§: "+str(i,2)+;
                  " $"+str(xdeuda/xcuotas,10,2)+;
                  " Vto."+dtoc(xvto)+;
                  " Saldo:"+str(xsalcta,10,2)
             case lprinter==2
-               aAdd(aMsg[len(aMsg)],"     Cuota Nº: "+str(i,2)+;
+               aAdd(aMsg[len(aMsg)],"     Cuota N§: "+str(i,2)+;
                                     " $"+str(xdeuda/xcuotas,10,2)+;
                                     " Vto."+dtoc(xvto)+;
                                     " Saldo:"+str(xsalcta,10,2))
@@ -6250,7 +6254,7 @@ local _numrec
    copi:= 1
    For III:= 1 to copi
       ?
-      ? Space(50),myDate(),'Nº:'+_numrec
+      ? Space(50),myDate(),'N§:'+_numrec
       ?
       ?
       ?
@@ -6299,7 +6303,7 @@ local _numrec
       ? nComprime("SU DEUDA SERA PESIFICADA Y ACTUALIZADA SEGUN COEFICIENTE DE ESTABILIZACION DE REFERENCIA (CER).-")
       ? nComprime("DEJANDO CONSTANCIA QUE EL PRESENTE ES DE CARACTER MERAMENTE FORMAL Y AL SOLO EFECTO  DE  ADECUAR")
       ? nComprime("EL PAGO CON LAS EXIGENCIAS LEGALES VIGENTES; SIN PERJURIO DE LA REPETICION, COMPENSACION O MAYO-")
-      ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DAÑOS  Y")
+      ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DA¥OS  Y")
       ? nComprime("PERJUICIOS QUE LA PESIFICACION CAUSA A LA FINANCIERA SIN REPARACION DE NINGUNA NATURALEZA.")
       ? nComprime("DENTRO DEL MARCO DE LA IMPREVISION CONTRACTUAL.-")
       Eject
@@ -6430,7 +6434,7 @@ For copia:= 1 to 2
       ? nNegrita("                                                Copia")
    endif
    ?
-   ? "                                             Recibo Nº:",StrZero(rechono,8)
+   ? "                                             Recibo N§:",StrZero(rechono,8)
    ? "                                                 Fecha:",myDate()
    ?
    ? "Recibi de:",mae_cli->(cmpReturn(mae_cred->codsolic,{|| nombre+' -'+Str(codigo) },1,.f.))
@@ -6441,11 +6445,11 @@ For copia:= 1 to 2
       ? "Descuento de Honorarios:",str(deschono,10,2)
    endif
    if thono - (phono+deschono) >= 0.01
-      ? "que será aplicado al pago a cuenta en concepto de honorarios profesionales,"
-      ? "por gestiones extrajudiciales del credito nº:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
+      ? "que sera aplicado al pago a cuenta en concepto de honorarios profesionales,"
+      ? "por gestiones extrajudiciales del credito n§:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
    else
-      ? "que será aplicado al pago total en concepto de honorarios profesionales,"
-      ? "por gestiones extrajudiciales del credito nº:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
+      ? "que sera aplicado al pago total en concepto de honorarios profesionales,"
+      ? "por gestiones extrajudiciales del credito n§:",alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
    endif
    ? "cuyo acreedor es FACIL S.A."
    ?
@@ -6468,9 +6472,9 @@ For copia:= 1 to 2
    ? "                                       (Sello de Caja)"
    endif
    ?
-   ? "Abog Nº",abohono
+   ? "Abog N§",abohono
    if tirahono>0
-      ? "Tira Nº",alltrim(str(tirahono,10))
+      ? "Tira N§",alltrim(str(tirahono,10))
    endif
    Eject
 endfor
@@ -8907,538 +8911,555 @@ if num_rec==nil
     @ 6,5 Say "Fecha:" Get fecrec
     read
     if lastkey()==27
-	return ""
+		return ""
     endif
     xabog:= 0
 endif
 if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
-if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
-    // una parte es con credito
-    // recibo de credito
-    fecRec:= cta_cte->FecMov
-    dDni:= cta_Cte->codigo
-    xcred:= cta_cte->nrocred
-    xcod:= cta_cte->codop
-    xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'Dolares ',if(moneda==3,'Bonos ','Pesos '))},1,.f.))
-    xMon   := mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'USD ',if(moneda==3,'BON ',' $  '))},1,.f.))
-    if !mae_cred->(cmpReturn(xCod+Str(xCred,10),,3,.f.))
-        error("Error en indices (mae_cred)")
-        Return ""
-    endif
+	if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
+		// una parte es con credito
+		// recibo de credito
+		fecRec:= cta_cte->FecMov
+		dDni:= cta_Cte->codigo
+		xcred:= cta_cte->nrocred
+		xcod:= cta_cte->codop
+		xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'Dolares ',if(moneda==3,'Bonos ','Pesos '))},1,.f.))
+		xMon   := mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'USD ',if(moneda==3,'BON ',' $  '))},1,.f.))
+		if !mae_cred->(cmpReturn(xCod+Str(xCred,10),,3,.f.))
+			error("Error en indices (mae_cred)")
+			Return ""
+		endif
 
-    mae_cli->(cmpreturn(dDni,,1,.f.))
-    if tarjetas->(cmpReturn(mae_cli->codigo,,1,.f.)) //buscar por dni
-	_ntarj:= "Facil Card: "+alltrim(tarjetas->ntarj)
-    else
-	_ntarj:= alltrim(xcod)+"-"+alltrim(str(xcred,10))
-    endif
+		mae_cli->(cmpreturn(dDni,,1,.f.))
+		if tarjetas->(cmpReturn(mae_cli->codigo,,1,.f.)) //buscar por dni
+			_ntarj:= "Facil Card: "+alltrim(tarjetas->ntarj)
+		else
+			_ntarj:= alltrim(xcod)+"-"+alltrim(str(xcred,10))
+		endif
 
-    buff += "$dni = '"+alltrim(str(ddni,8))+"';"+rc
-    buff += "$nombre = "+comillas+ctrlchar(alltrim(mae_cli->nombre))+comillas+";"+rc
-    buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
+		buff += "$dni = '"+alltrim(str(ddni,8))+"';"+rc
+		buff += "$nombre = "+comillas+ctrlchar(alltrim(mae_cli->nombre))+comillas+";"+rc
+		buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
 
-    buff += "$tipo = 'RECIBO';"+rc
-    buff += "$fecha = '"+dtoc(date())+"';"+rc
-    buff += "$credito = '"+_ntarj+"';"+rc 
+		buff += "$tipo = 'RECIBO';"+rc
+		buff += "$fecha = '"+dtoc(date())+"';"+rc
+		buff += "$credito = '"+_ntarj+"';"+rc 
 
-	do case
-	case xformapago==2
-		buff += "$formapago = 'Efectivo';"+rc
-	case xformapago==3
-		buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
-	case xformapago==4
-		buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
-	endcase
+		do case
+		case xformapago==2
+			buff += "$formapago = 'Efectivo';"+rc
+		case xformapago==3
+			buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
+		case xformapago==4
+			buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+		endcase
 
 
-    //credito de referencia y recibo de referencia
-    if xabog==0
-	buff += "$recibo2 = '"+alltrim(num_rec)+"';"+rc
-    else
-        abogado->(cmpreturn(xabog,,1,.f.))
-	buff += "$recibo2 = '"+alltrim(num_rec)+"';"+rc
-    endif
+		//credito de referencia y recibo de referencia
+		if xabog==0
+			buff += "$recibo2 = '"+alltrim(num_rec)+"';"+rc
+		else
+			abogado->(cmpreturn(xabog,,1,.f.))
+			buff += "$recibo2 = '"+alltrim(num_rec)+"';"+rc
+		endif
 
-    if escancelacion<>nil
-	if escancelacion
-	    buff += "$enconcepto = 'CANCELACION';"+rc
-	else
-	    buff += "$enconcepto = 'PAGO A CUENTA';"+rc
-        endif
-    endif
-
-    dbuff += '"--------------------------------------------------------------------------------" => "------------------",'+rc
-    _as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))
-    dbuff += '"'+_as+'" => "",'+rc
-    dbuff += '"---------------------------------------------------------------------------------" => "------------------",'+rc
-
-    cta_cte->(ordSetFocus(3))
-    While cta_cte->(!Eof() .and. AllTrim(Recibo)==AllTrim(Num_Rec))
-        if alltrim(cta_cte->userid)=="SEG"
-			if cta_cte->codint==5
-				xtotseg+= cta_cte->debe
-				aAdd(aSeguro,{cta_cte->cuota,cta_cte->debe,0})
-			endif
-        else
-            x:= aScan(aDatos,{|x| x[1]==cta_cte->cuota})
-            if x==0
-				aAdd(aDatos,Array(11))
-				rr:= cta_cte->(recno())
-				sc:= Round(SaldoCuota(cta_cte->cuota,fecrec,Num_Rec),2)
-				cta_cte->(ordSetFocus(3))
-				cta_Cte->(dbGoto(rr))
-				x:= len(aDatos)
-				aDatos[x,1]:=cta_cte->cuota
-				if mae_cred->diavenc2==0
-            	    aDatos[x,2]:=VencimCuot(cta_cte->cuota)
-				else
-            	    aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+mae_cred->diavenc2-1 //vencimiento de cuota
-				endif	      
-				aDatos[x,3]:=mae_cred->impcuota //Importe de cuota
-				aDatos[x,4]:=0 //Punitorios
-				aDatos[x,5]:=0 //gastos
-				aDatos[x,6]:=0 //Descuento
-				aDatos[x,7]:=sc //Saldo
-				aDatos[x,8]:=0 //Abonado
-				aDatos[x,9]:=sc //Saldo Cuota
-				aDatos[x,10]:=0 //capital
-				aDatos[x,11]:=0 //interes
-            endif
-            do case
-            case cta_cte->codint==2
-				aDatos[x,8]+= cta_cte->Haber  //Pagos
-				aDatos[x,7]-= cta_cte->Haber  //resto del saldo de cuota
-            EndCase
-        endif
-        cta_cte->(dbSkip())
-    EndDo
-    cta_cte->(ordSetFocus(1))
-    sseguro:= {}
-    if xtotseg>0
-        for ss:= 1 to len(aSeguro)
-            aSeguro[ss,3]:= Saldoseguro(aSeguro[ss,1])
-			xxsuma:= 0 //cambiado el 2/8/17 a media ma¤ana hasta el 10/8
-			if mae_cred->fecalta>=ctod("13/03/2013")
-				xxsuma:= 1
+		if escancelacion<>nil
+			if escancelacion
+				buff += "$enconcepto = 'CANCELACION';"+rc
 			else
-				xxsuma:= 0
-            endif
-            if aSeguro[ss,3]<=0.001
-                aAdd(sSeguro,{"SEGURO CUOTA "+alltrim(str(aSeguro[ss,1]+xxsuma,2)),aSeguro[ss,2]})
-            else
-                aAdd(sSeguro,{"A CUENTA SEGURO CUOTA "+alltrim(str(aSeguro[ss,1]+xxsuma,2)),aSeguro[ss,2]})
-            endif
-        endfor
-    endif
-    impuPago->(ordSetFocus(2))
-    ImpuPago->(cmpReturn(DtoS(fecRec)+AllTrim(Num_Rec),,2,.f.))
-    While ImpuPago->(!Eof() .and. AllTrim(Recibo)==AllTrim(Num_Rec).and. Fecha==fecRec)
-        x:= aScan(aDatos,{|x| x[1]==ImpuPago->cuota})
-        if x>0
-            aDatos[x,6]+= ImpuPago->Descuentos  //Descuentos
-            aDatos[x,7]-= ImpuPago->Descuentos  //Descuentos
-	    if xabog==0
-    		aDatos[x,5]+= ImpuPago->GastosRec   //Gastos
-	    else
-    		aDatos[x,10]+= ImpuPago->GastosRec   //Gastos Judiciales los paso a capital
-	    endif
-	    _capital:= Impupago->capital   //capital
-	    _interes:= ImpuPago->Interes   //Interes
-            if _Interes<>0
-        	if mae_cred->exento<>"S"
-            	    //ver si es sobre una cuota que vencio en enero de 2005 o mas
-            	    if year(aDatos[x,2])<2005
-			//si es exento el interes lo paso al capital
-			_capital+= _interes
-			_interes:= 0
-            	    endif
+				buff += "$enconcepto = 'PAGO A CUENTA';"+rc
+			endif
+		endif
+
+    	dbuff += '"--------------------------------------------------------------------------------" => "------------------",'+rc
+    	_as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))
+    	dbuff += '"'+_as+'" => "",'+rc
+    	dbuff += '"---------------------------------------------------------------------------------" => "------------------",'+rc
+
+		if !empty(rec_fac->provisioro)
+			dbufaux:= dbuff
+		endif
+
+		cta_cte->(ordSetFocus(3))
+		While cta_cte->(!Eof() .and. AllTrim(Recibo)==AllTrim(Num_Rec))
+			if alltrim(cta_cte->userid)=="SEG"
+				if cta_cte->codint==5
+					xtotseg+= cta_cte->debe
+					aAdd(aSeguro,{cta_cte->cuota,cta_cte->debe,0})
+				endif
+			else
+				x:= aScan(aDatos,{|x| x[1]==cta_cte->cuota})
+				if x==0
+					aAdd(aDatos,Array(11))
+					rr:= cta_cte->(recno())
+					sc:= Round(SaldoCuota(cta_cte->cuota,fecrec,Num_Rec),2)
+					cta_cte->(ordSetFocus(3))
+					cta_Cte->(dbGoto(rr))
+					x:= len(aDatos)
+					aDatos[x,1]:=cta_cte->cuota
+					if mae_cred->diavenc2==0
+						aDatos[x,2]:=VencimCuot(cta_cte->cuota)
+					else
+						aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+mae_cred->diavenc2-1 //vencimiento de cuota
+					endif	      
+					aDatos[x,3]:=mae_cred->impcuota //Importe de cuota
+					aDatos[x,4]:=0 //Punitorios
+					aDatos[x,5]:=0 //gastos
+					aDatos[x,6]:=0 //Descuento
+					aDatos[x,7]:=sc //Saldo
+					aDatos[x,8]:=0 //Abonado
+					aDatos[x,9]:=sc //Saldo Cuota
+					aDatos[x,10]:=0 //capital
+					aDatos[x,11]:=0 //interes
+				endif
+				do case
+				case cta_cte->codint==2
+					aDatos[x,8]+= cta_cte->Haber  //Pagos
+					aDatos[x,7]-= cta_cte->Haber  //resto del saldo de cuota
+				EndCase
+			endif
+			cta_cte->(dbSkip())
+		EndDo
+    	cta_cte->(ordSetFocus(1))
+		sseguro:= {}
+		if xtotseg>0
+			for ss:= 1 to len(aSeguro)
+				aSeguro[ss,3]:= Saldoseguro(aSeguro[ss,1])
+				xxsuma:= 0 //cambiado el 2/8/17 a media ma¤ana hasta el 10/8
+				if mae_cred->fecalta>=ctod("13/03/2013")
+					xxsuma:= 1
+				else
+					xxsuma:= 0
+				endif
+				if aSeguro[ss,3]<=0.001
+					aAdd(sSeguro,{"SEGURO CUOTA "+alltrim(str(aSeguro[ss,1]+xxsuma,2)),aSeguro[ss,2]})
+				else
+					aAdd(sSeguro,{"A CUENTA SEGURO CUOTA "+alltrim(str(aSeguro[ss,1]+xxsuma,2)),aSeguro[ss,2]})
+				endif
+			endfor
+		endif
+		impuPago->(ordSetFocus(2))
+		ImpuPago->(cmpReturn(DtoS(fecRec)+AllTrim(Num_Rec),,2,.f.))
+		While ImpuPago->(!Eof() .and. AllTrim(Recibo)==AllTrim(Num_Rec).and. Fecha==fecRec)
+			x:= aScan(aDatos,{|x| x[1]==ImpuPago->cuota})
+			if x>0
+				aDatos[x,6]+= ImpuPago->Descuentos  //Descuentos
+				aDatos[x,7]-= ImpuPago->Descuentos  //Descuentos
+				if xabog==0
+					aDatos[x,5]+= ImpuPago->GastosRec   //Gastos
+				else
+					aDatos[x,10]+= ImpuPago->GastosRec   //Gastos Judiciales los paso a capital
+				endif
+				_capital:= Impupago->capital   //capital
+				_interes:= ImpuPago->Interes   //Interes
+	            if _Interes<>0
+    		    	if mae_cred->exento<>"S"
+						//ver si es sobre una cuota que vencio en enero de 2005 o mas
+						if year(aDatos[x,2])<2005
+							//si es exento el interes lo paso al capital
+							_capital+= _interes
+							_interes:= 0
+            	    	endif
+					else
+		    			//si es exento el interes lo paso al capital
+		    			_capital+= _interes
+		    			_interes:= 0
+        			endif     
+            	Endif
+    	    	aDatos[x,4]+= ImpuPago->Punitorios  //Punitorios
+    	    	aDatos[x,10]+= _Capital   //Capital
+    	    	aDatos[x,11]+= _Interes   //Interes
+        	endif
+        	ImpuPago->(dbSkip())
+    	EndDo
+    	for ss:= 1 to len(aSeguro)
+	        x:= aScan(aDatos,{|x| x[1]==aSeguro[ss,1]})
+    	    if x>0
+    		    aDatos[x,5]-= aSeguro[ss,2]
+			endif
+    	endfor
+    	impuPago->(ordSetFocus(1))
+
+
+    	For x:= 1 to len(aDatos)
+
+			xcapital:= aDatos[x,10]
+			xipyo:= round(aDatos[x,11]+aDatos[x,4]+aDatos[x,5]-aDatos[x,6],2)
+
+			xtotal+= max(xcapital+xipyo,0)
+
+        	if Round(aDatos[x,7],2)<=0
+
+		    	//cmd+= ifcmd({"B","CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
+				if xcapital<>0
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					_texento+= xcapital
+				endif
+
+				if xipyo>0
+					//cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					_tneto+= xipyo
+				else
+					if xipyo<0
+						//ojo el descuento no puede ser mayor al monto del capital
+						if (-xipyo)>xcapital
+							//ojo el descuento no puede ser mayor al monto del capital
+							//guardar el monto no descontado por exeder en xdescugral
+							xdescugral+= (-xipyo)-xcapital
+							//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							_texento-= xcapital
+						else
+							//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							_texento-= -xipyo
+						endif
+					endif
+				endif
+        	else
+				//cmd+= ifcmd({"B","A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
+				if xcapital<>0
+					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					_texento+= xcapital
+				endif
+				if xipyo>0
+					//cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					_tneto+= xipyo
+				else
+					if xipyo<0
+						if (-xipyo)>xcapital
+							//ojo el descuento no puede ser mayor al monto del capital
+							//guardar el monto no descontado por exeder en xdescugral
+							xdescugral+= (-xipyo)-xcapital
+							//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							_texento-= xcapital
+						else
+							//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							_texento-= -xipyo
+						endif
+					endif
+				endif
+			endif
+	    EndFor
+		For x:= 1 to len(sseguro)
+			//cmd+= ifcmd({"B",sseguro[x,1],"1.000",alltrim(str(sseguro[x,2],12,2)),"21.00","M","0.00","0","T"})
+			dbuff += '"'+sseguro[x,1]+'" => "'+alltrim(str(sseguro[x,2],16,2))+'",'+rc
+			xtotal+= sSeguro[x,2]
+			_tneto+= sSeguro[x,2]
+		endfor
+
+		if xdescugral>0
+			//poner descuento general
+			//cmd+= ifcmd({"T","DESCUENTO GENERAL",alltrim(str(xdescugral,12,2)),"m","0","T"})
+			dbuff += '"DESCUENTO GENERAL" => "'+alltrim(str(-xdescugral,16,2))+'",'+rc
+			_tneto-= xdescugral
+		endif
+
+		if !empty(rec_fac->provisioro)
+			dbuff:= dbufaux
+		endif
+
+		//cmd:= auxcmd+ifcmd({"A",doble+">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+":"+alltrim(str(xtotal,12,2)),"0"})+ifcmd({"A",".","0"})+cmd
+		_as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))
+		dbuff += '"'+_as+'" => "'+alltrim(str(xtotal,16,2))+'",'+rc
+
+	EndIf
+
+	if cta_tarj->(cmpReturn(Num_Rec,,3,.f.))
+
+		__auxdni:= cta_tarj->titular
+		__numtarj:= cta_tarj->ntarj
+		fecRec:= cta_tarj->FecMov
+
+		tResult:= {0,0,0,0}
+		if !impu_pag_liq(cta_tarj->titular,cta_tarj->nroliq,cta_tarj->nrorec,@tResult)
+			error("Error en archivo de tarjeta")
+			return ""
 		else
-		    //si es exento el interes lo paso al capital
-		    _capital+= _interes
-		    _interes:= 0
-        	endif     
-            Endif
-    	    aDatos[x,4]+= ImpuPago->Punitorios  //Punitorios
-    	    aDatos[x,10]+= _Capital   //Capital
-    	    aDatos[x,11]+= _Interes   //Interes
-        endif
-        ImpuPago->(dbSkip())
-    EndDo
-    for ss:= 1 to len(aSeguro)
-        x:= aScan(aDatos,{|x| x[1]==aSeguro[ss,1]})
-        if x>0
-    	    aDatos[x,5]-= aSeguro[ss,2]
+			if ddni==0
+				ddni:= __auxdni
+				mae_cli->(cmpreturn(dDni,,1,.f.))
+		
+				buff += "$dni = '"+alltrim(str(ddni,8))+"';"+rc
+				buff += "$nombre = "+comillas+ctrlchar(alltrim(mae_cli->nombre))+comillas+";"+rc
+				buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
+		
+				buff += "$tipo = 'RECIBO';"+rc
+				buff += "$fecha = '"+dtoc(date())+"';"+rc
+
+				//cmd+= ifcmd({"b",alltrim(mae_cli->nombre),alltrim(str(ddni,8)),"C","2",alltrim(mae_cli->Domicilio)})
+				//cmd+= ifcmd({"@","B","S"})
+				//credito de referencia y recibo de referencia
+				if xabog==0
+					//cmd+= ifcmd({"A",doble+"RECIBO:"+num_rec,"0"})
+					buff += "$recibo2 = '"+num_rec+"';"+rc
+				else
+					abogado->(cmpreturn(xabog,,1,.f.))
+					//cmd+= ifcmd({"A",doble+"RECIBO:"+num_rec+" "+alltrim(str(xabog))+" "+alltrim(Abogado->nombre),"0"})
+					buff += "$recibo2 = '"+num_rec+"';"+rc
+				endif
+
+				if escancelacion<>nil
+					if escancelacion
+						//cmd+= ifcmd({"A",doble+"CANCELACION","0"})
+						buff += "$obs = 'CANCELACION';"+rc
+					else
+						//cmd+= ifcmd({"A",doble+"PAGO A CUENTA","0"})
+						buff += "$obs = 'PAGO A CUENTA';"+rc
+					endif
+				endif
+
+			endif
+
+			buff += "$tarjeta = '"+__numtarj+"';"+rc 
+
+			//cmd+= ifcmd({"A",doble+"TARJ.:"+__numtarj,"0"})
+			//cmd+= ifcmd({"A",doble+">>>TOT.TARJ:"+alltrim(str(tResult[1],10,2)),"0"})
+			dbuff += '"----------------------------------------------------------------------------------" => "------------------",'+rc
+			dbuff += '">>>TARJETA FACIL CARD '+alltrim(__numtarj)+'" => "'+alltrim(str(tResult[1],12,2))+'",'+rc
+			dbuff += '"-----------------------------------------------------------------------------------" => "------------------",'+rc
+
+
+			xtotal+= tResult[1]   //su pago de tarjeta
+			xtotalant:= 0
+
+			if tResult[2]>0 //si hay pago anticipado de tarjeta
+					//desgloso el pago actual del pago anticipado
+				_tg:= tResult[3]
+				_te:= tResult[4]
+				_ta:= tResult[2]
+		
+				if _te>0
+					if _ta>_te
+						_ta-= _te
+						_te:= 0
+					else
+						_te-= _ta
+						_ta:= 0
+					endif
+				endif
+				if _tg>0
+					if _ta>_tg
+						_ta-= _tg
+						_tg:= 0
+					else
+						_tg-= _ta
+						_ta:= 0
+					endif
+				endif
+		
+				if round(_tg,2)>0 //monto gravado
+					//gravado tarjeta
+					//cmd+= ifcmd({"B","TARJETA FACIL CARD GRAVADO","1.000",alltrim(str(_tg,12,2)),"21.00","M","0.00","0","T"})
+					dbuff += '"TARJETA FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(_tg,16,2))+'",'+rc
+					_tneto += _tg
+				endif
+				if round(_te,2)>0 //monto exento
+					//exento tarjeta
+					//cmd+= ifcmd({"B","TARJETA FACIL CARD EXENTO","1.000",alltrim(str(_te,12,2)),"00.00","M","0.00","0","T"})
+					dbuff += '"TARJETA FACIL CARD CAPITAL" => "'+alltrim(str(_te,16,2))+'",'+rc
+					_texento += _te
+				endif
+				if round(tResult[3]-_tg,2)>0 //monto gravado
+					//cmd+= ifcmd({"A",".","0"})
+					//cmd+= ifcmd({"A",doble+"ANTICIPO MES ANTERIOR","0"})
+					//gravado tarjeta
+					//cmd+= ifcmd({"B","ANTICIPO FACIL CARD GRAVADO","1.000",alltrim(str(tResult[3]-_tg,12,2)),"21.00","M","0.00","0","T"})
+		
+					dbuff += '"ANTICIPO FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(tResult[3]-_tg,16,2))+'",'+rc
+		
+					_tneto += tResult[3]-_tg
+					if tResult[3]-_tg<=_texento
+						dbuff += '"NC ANTICIPO FACIL CARD CAPITAL" => "'+alltrim(str(-(tResult[3]-_tg),16,2))+'",'+rc
+						_texento -= tResult[3]-_tg
+					else
+						if _texento>0
+							dbuff += '"NC ANTICIPO FACIL CARD CAPITAL" => "'+alltrim(str(-(_texento),16,2))+'",'+rc
+						else
+							xtotalant:= (tResult[3]-_tg)-_texento
+							_texento:= 0
+						endif
+					endif
+				endif
+			else
+				if tResult[3]>0 //monto gravado
+					//gravado tarjeta
+					//cmd+= ifcmd({"B","TARJETA FACIL CARD GRAVADO","1.000",alltrim(str(tResult[3],12,2)),"21.00","M","0.00","0","T"})
+					dbuff += '"TARJETA FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(tResult[3],16,2))+'",'+rc
+					_tneto += tResult[3]
+				endif
+				if tResult[4]>0 //monto exento
+					//exento tarjeta
+					//cmd+= ifcmd({"B","TARJETA FACIL CARD EXENTO","1.000",alltrim(str(tResult[4],12,2)),"00.00","M","0.00","0","T"})
+					dbuff += '"TARJETA FACIL CARD CAPITAL" => "'+alltrim(str(tResult[4],16,2))+'",'+rc
+					_texento += tResult[4]
+				endif
+			endif
+		endif
 	endif
-    endfor
-    impuPago->(ordSetFocus(1))
 
+	if xtotal==0
+		//cmd+= ifcmd({"B","AJUSTE 1 CENTAVO","1.000","0.01","00.00","M","0.00","0","T"})
+		dbuff += '"AJUSTE 1 CENTAVO" => "'+alltrim(str(0.01,12,2))+'",'+rc
+		xtotal:= 0.01
+		_texento := 0.01
+	endif
+	if xtotalant>0
+		//cmd+= ifcmd({"D","Tomo anticipo de Tarjeta",alltrim(str(xtotalant,12,2)),"T","0"})
+		dbuff += '"Pago anticipo de Tarjeta" => "'+alltrim(str(-xtotalant,16,2))+'",'+rc
 
-    For x:= 1 to len(aDatos)
+		buff += "$totalant = '$"+alltrim(str(xtotalant,16,2))+"';"+rc
+		buff += "$totalfac = '$"+alltrim(str(xtotal+xtotalant,16,2))+"';"+rc
+		
+	endif
+	//cmd+= ifcmd({"D","Su Pago",alltrim(str(xtotal,12,2)),"T","0"})
+	//dbuff += '"Su pago" => "'+alltrim(str(xtotal,12,2))+'",'+rc
 
-	xcapital:= aDatos[x,10]
-	xipyo:= round(aDatos[x,11]+aDatos[x,4]+aDatos[x,5]-aDatos[x,6],2)
+	//cmd+= ifcmd({"E","2"})
+	dbuff += ");"+rc
 
-	xtotal+= max(xcapital+xipyo,0)
+	buff += dbuff
 
-        if Round(aDatos[x,7],2)<=0
+	buff += "$total = '$"+alltrim(str(xtotal,16,2))+"';"+rc
 
-	    //cmd+= ifcmd({"B","CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
-	    if xcapital<>0
-		_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-		dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
-		_texento+= xcapital
-	    endif
+	r1:= r2:= r3:= ""
+	GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+	buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
+	buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
+	buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
 
-	    if xipyo>0
-		//cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
-		_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-		dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
-		_tneto+= xipyo
-	    else
-		if xipyo<0
-		    //ojo el descuento no puede ser mayor al monto del capital
-		    if (-xipyo)>xcapital
-			//ojo el descuento no puede ser mayor al monto del capital
-			//guardar el monto no descontado por exeder en xdescugral
-			xdescugral+= (-xipyo)-xcapital
-			//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
-			_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-			dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
-			_texento-= xcapital
-		    else
-			//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
-			_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-			dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
-			_texento-= -xipyo
-		    endif
-		endif
-	    endif
-        else
-	    //cmd+= ifcmd({"B","A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
-	    if xcapital<>0
-		_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-    		dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
-		_texento+= xcapital
-	    endif
-	    if xipyo>0
-		//cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
-		_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-		dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
-		_tneto+= xipyo
-	    else
-		if xipyo<0
-		    if (-xipyo)>xcapital
-			//ojo el descuento no puede ser mayor al monto del capital
-			//guardar el monto no descontado por exeder en xdescugral
-			xdescugral+= (-xipyo)-xcapital
-			//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
-			_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-			dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
-			_texento-= xcapital
-		    else
-			//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
-			_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-			dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
-			_texento-= -xipyo
-		    endif
-		endif
-	    endif
-        endif
-    EndFor
-    For x:= 1 to len(sseguro)
-	//cmd+= ifcmd({"B",sseguro[x,1],"1.000",alltrim(str(sseguro[x,2],12,2)),"21.00","M","0.00","0","T"})
-	dbuff += '"'+sseguro[x,1]+'" => "'+alltrim(str(sseguro[x,2],16,2))+'",'+rc
-	xtotal+= sSeguro[x,2]
-	_tneto+= sSeguro[x,2]
-    endfor
+	_tiva:= round(round(_tneto/1.21,2)*.21,2)
+	if _tiva<0.01 .and. _tneto>0
+		_tiva:= 0
+		_texento+= _tneto
+		_tneto:= 0
+	else
+		_tneto:= round(_tneto-_tiva,2)
+	endif
 
-    if xdescugral>0
-	//poner descuento general
-	//cmd+= ifcmd({"T","DESCUENTO GENERAL",alltrim(str(xdescugral,12,2)),"m","0","T"})
-	dbuff += '"DESCUENTO GENERAL" => "'+alltrim(str(-xdescugral,16,2))+'",'+rc
-	_tneto-= xdescugral
-    endif
+	buff += "$neto = '"+str(_tneto,16,2)+"';"+rc
+	buff += "$iva = '"+str(_tiva,16,2)+"';"+rc
+	buff += "$exento = '"+str(_texento,16,2)+"';"+rc
 
-    //cmd:= auxcmd+ifcmd({"A",doble+">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+":"+alltrim(str(xtotal,12,2)),"0"})+ifcmd({"A",".","0"})+cmd
-    _as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))
-    dbuff += '"'+_as+'" => "'+alltrim(str(xtotal,16,2))+'",'+rc
+	_letra:= "B"
+	_cuit:= '30694291674'
+	if left(num_rec,2)=="B2"
+		_pvta:= '0008'
+		_provrec:= 83
+	else
+		_pvta:= '0009'
+		_provrec:= 84
+	endif
+	_tipocomp:= '06' //por ahora son todos B
+	_dni:= alltrim(str(ddni))
+	_tipodoc:= '96'
+	_interno:= alltrim(num_rec)
 
-EndIf
+	__fescr:= savescreen()
+	__fer:= row()
+	__fec:= col()
 
-if cta_tarj->(cmpReturn(Num_Rec,,3,.f.))
+	@ 5,1 Say _interno+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))
+	@ 6,1 Say ""
 
-    __auxdni:= cta_tarj->titular
-    __numtarj:= cta_tarj->ntarj
-    fecRec:= cta_tarj->FecMov
+	if internet_conectado()
+		bloqueafe()
+		__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
+		desbloqueafe()
 
-    tResult:= {0,0,0,0}
-    if !impu_pag_liq(cta_tarj->titular,cta_tarj->nroliq,cta_tarj->nrorec,@tResult)
-        error("Error en archivo de tarjeta")
-		return ""
-    else
-		if ddni==0
-		    ddni:= __auxdni
-		    mae_cli->(cmpreturn(dDni,,1,.f.))
-	
-		    buff += "$dni = '"+alltrim(str(ddni,8))+"';"+rc
-		    buff += "$nombre = "+comillas+ctrlchar(alltrim(mae_cli->nombre))+comillas+";"+rc
-		    buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
-	
-		    buff += "$tipo = 'RECIBO';"+rc
-		    buff += "$fecha = '"+dtoc(date())+"';"+rc
+		//esperar respuesta
+		_arch:= "/srv/sistema/fe/"+_interno+".fe"
+		while !file(_arch)
+		enddo
+		inkey(1)
+		//leer respuesta
 
-    	    //cmd+= ifcmd({"b",alltrim(mae_cli->nombre),alltrim(str(ddni,8)),"C","2",alltrim(mae_cli->Domicilio)})
-    	    //cmd+= ifcmd({"@","B","S"})
-		    //credito de referencia y recibo de referencia
-		    if xabog==0
-				//cmd+= ifcmd({"A",doble+"RECIBO:"+num_rec,"0"})
-				buff += "$recibo2 = '"+num_rec+"';"+rc
-		    else
-	    		abogado->(cmpreturn(xabog,,1,.f.))
-				//cmd+= ifcmd({"A",doble+"RECIBO:"+num_rec+" "+alltrim(str(xabog))+" "+alltrim(Abogado->nombre),"0"})
-				buff += "$recibo2 = '"+num_rec+"';"+rc
-		    endif
+		_rec:= ""
 
-		    if escancelacion<>nil
-				if escancelacion
-				    //cmd+= ifcmd({"A",doble+"CANCELACION","0"})
-				    buff += "$obs = 'CANCELACION';"+rc
-				else
-				    //cmd+= ifcmd({"A",doble+"PAGO A CUENTA","0"})
-				    buff += "$obs = 'PAGO A CUENTA';"+rc
-	    		endif
-		    endif
+		_ferta:= memoread(_arch)
+		_resultado:= leerfe(_ferta,"Resultado")
+		_code:= leerfe(_ferta,"Code")
+		_msg:= leerfe(_ferta,"Msg")
+	else
+		_resultado:= nil
+	endif
+	if _resultado<>nil
+		if _resultado=="A"
+			_Cuit:= leerfe(_ferta,"Cuit")
+			_CAE:= leerfe(_ferta,"CAE")
+			_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
+			_FchProceso:= leerfe(_ferta,"FchProceso")
+			_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
+		
+			_CbteDesde:= leerfe(_ferta,"CbteDesde")
+			_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
+			_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
 
-		endif
+			buff += "$cae = '"+_CAE+"';"+rc
+			buff += "$vtocae = '"+_CAEFchVto+"';"+rc
+			buff += "$codbar = '"+_codbar+"';"+rc
+			buff += "$recibo = '"+alltrim(_rec)+"';"+rc //ojo aca va el oficial
+		
 
-		buff += "$tarjeta = '"+__numtarj+"';"+rc 
+			librovta->(ndbappend())
+			librovta->REF:= left(num_rec,2)
+			librovta->COMPROB:= num_rec
+			librovta->id:= 0
+			librovta->fecha:= ctod(left(_FchProceso,10))
+			librovta->hora:= substr(_FchPRoceso,12)
+			librovta->tipo:= "F"
+			librovta->factura:= _rec
+			librovta->letra:= _letra
+			librovta->nombre:= mae_cli->nombre
+			librovta->cuit:= alltrim(str(ddni))
+			librovta->tc:= "C" //I insc M monto C cf E exento
+			librovta->td:= "2" //C cuit 2 dni
+			librovta->domicilio:= mae_cli->domicilio
+			librovta->neto0:= _texento
+			librovta->neto21:= _tneto
+			librovta->iva21:= _tiva
+			librovta->cae:= _cae
+			librovta->caevto:= _caefchvto
+			librovta->fechaproc:= _FchProceso
+			librovta->codbar:= _codbar
 
-		//cmd+= ifcmd({"A",doble+"TARJ.:"+__numtarj,"0"})
-		//cmd+= ifcmd({"A",doble+">>>TOT.TARJ:"+alltrim(str(tResult[1],10,2)),"0"})
-		dbuff += '"----------------------------------------------------------------------------------" => "------------------",'+rc
-		dbuff += '">>>TARJETA FACIL CARD '+alltrim(__numtarj)+'" => "'+alltrim(str(tResult[1],12,2))+'",'+rc
-		dbuff += '"-----------------------------------------------------------------------------------" => "------------------",'+rc
+			librovta->(dbunlock())
+			librovta->(dbcommit())
 
-
-		xtotal+= tResult[1]   //su pago de tarjeta
-		xtotalant:= 0
-
-		if tResult[2]>0 //si hay pago anticipado de tarjeta
-				//desgloso el pago actual del pago anticipado
-		    _tg:= tResult[3]
-		    _te:= tResult[4]
-		    _ta:= tResult[2]
-	
-		    if _te>0
-				if _ta>_te
-				    _ta-= _te
-				    _te:= 0
-				else
-				    _te-= _ta
-				    _ta:= 0
-				endif
-		    endif
-		    if _tg>0
-				if _ta>_tg
-				    _ta-= _tg
-				    _tg:= 0
-				else
-				    _tg-= _ta
-				    _ta:= 0
-				endif
-		    endif
-	
-			if round(_tg,2)>0 //monto gravado
-				//gravado tarjeta
-				//cmd+= ifcmd({"B","TARJETA FACIL CARD GRAVADO","1.000",alltrim(str(_tg,12,2)),"21.00","M","0.00","0","T"})
-				dbuff += '"TARJETA FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(_tg,16,2))+'",'+rc
-				_tneto += _tg
-			endif
-		    if round(_te,2)>0 //monto exento
-	    		//exento tarjeta
-	        	//cmd+= ifcmd({"B","TARJETA FACIL CARD EXENTO","1.000",alltrim(str(_te,12,2)),"00.00","M","0.00","0","T"})
-				dbuff += '"TARJETA FACIL CARD CAPITAL" => "'+alltrim(str(_te,16,2))+'",'+rc
-				_texento += _te
-		    endif
-			if round(tResult[3]-_tg,2)>0 //monto gravado
-				//cmd+= ifcmd({"A",".","0"})
-				//cmd+= ifcmd({"A",doble+"ANTICIPO MES ANTERIOR","0"})
-				//gravado tarjeta
-	    		//cmd+= ifcmd({"B","ANTICIPO FACIL CARD GRAVADO","1.000",alltrim(str(tResult[3]-_tg,12,2)),"21.00","M","0.00","0","T"})
-	
-				dbuff += '"ANTICIPO FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(tResult[3]-_tg,16,2))+'",'+rc
-	
-				_tneto += tResult[3]-_tg
-				if tResult[3]-_tg<=_texento
-				    dbuff += '"NC ANTICIPO FACIL CARD CAPITAL" => "'+alltrim(str(-(tResult[3]-_tg),16,2))+'",'+rc
-				    _texento -= tResult[3]-_tg
-				else
-				    if _texento>0
-						dbuff += '"NC ANTICIPO FACIL CARD CAPITAL" => "'+alltrim(str(-(_texento),16,2))+'",'+rc
-				    else
-						xtotalant:= (tResult[3]-_tg)-_texento
-						_texento:= 0
-				    endif
-				endif
-			endif
+			rec_fac->(nrlock())
+			rec_fac->FISCAL:= _rec
+			rec_fac->CAE:= _cae
+			rec_fac->FECHAPROC:= _FchProceso
+			rec_fac->CAEVTO:= _CAEFchVto
+			rec_fac->CODBAR:= _codbar
+			rec_fac->NETO:= _tneto
+			rec_fac->IVA:= _tiva
+			rec_fac->EXENTO:= _texento
+			rec_fac->(dbunlock())
+			rec_fac->(dbcommit())
+			rta:= .t.
 		else
-			if tResult[3]>0 //monto gravado
-				//gravado tarjeta
-	    		//cmd+= ifcmd({"B","TARJETA FACIL CARD GRAVADO","1.000",alltrim(str(tResult[3],12,2)),"21.00","M","0.00","0","T"})
-				dbuff += '"TARJETA FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(tResult[3],16,2))+'",'+rc
-				_tneto += tResult[3]
-			endif
-		    if tResult[4]>0 //monto exento
-	    		//exento tarjeta
-	        	//cmd+= ifcmd({"B","TARJETA FACIL CARD EXENTO","1.000",alltrim(str(tResult[4],12,2)),"00.00","M","0.00","0","T"})
-				dbuff += '"TARJETA FACIL CARD CAPITAL" => "'+alltrim(str(tResult[4],16,2))+'",'+rc
-				_texento += tResult[4]
-		    endif
+			_provisorio:= "P"+_pvta+"-"+strzero(actrecurso(_provrec),8)
+			buff += "$recibo = '"+alltrim(_provisorio)+"';"+rc //ojo aca va el oficial
+			buff += "?>"
+			rec_fac->(nrlock())
+			rec_fac->PROVISORIO:= _provisorio
+			rec_fac->(dbunlock())
+			rec_fac->(dbcommit())
 		endif
-    endif
-endif
-
-if xtotal==0
-    //cmd+= ifcmd({"B","AJUSTE 1 CENTAVO","1.000","0.01","00.00","M","0.00","0","T"})
-    dbuff += '"AJUSTE 1 CENTAVO" => "'+alltrim(str(0.01,12,2))+'",'+rc
-    xtotal:= 0.01
-    _texento := 0.01
-endif
-if xtotalant>0
-    //cmd+= ifcmd({"D","Tomo anticipo de Tarjeta",alltrim(str(xtotalant,12,2)),"T","0"})
-    dbuff += '"Pago anticipo de Tarjeta" => "'+alltrim(str(-xtotalant,16,2))+'",'+rc
-
-    buff += "$totalant = '$"+alltrim(str(xtotalant,16,2))+"';"+rc
-    buff += "$totalfac = '$"+alltrim(str(xtotal+xtotalant,16,2))+"';"+rc
-    
-endif
-//cmd+= ifcmd({"D","Su Pago",alltrim(str(xtotal,12,2)),"T","0"})
-//dbuff += '"Su pago" => "'+alltrim(str(xtotal,12,2))+'",'+rc
-
-//cmd+= ifcmd({"E","2"})
-dbuff += ");"+rc
-
-buff += dbuff
-
-buff += "$total = '$"+alltrim(str(xtotal,16,2))+"';"+rc
-
-r1:= r2:= r3:= ""
-GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
-buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
-buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
-buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
-
-_tiva:= round(round(_tneto/1.21,2)*.21,2)
-if _tiva<0.01 .and. _tneto>0
-    _tiva:= 0
-    _texento+= _tneto
-    _tneto:= 0
-else
-    _tneto:= round(_tneto-_tiva,2)
-endif
-
-buff += "$neto = '"+str(_tneto,16,2)+"';"+rc
-buff += "$iva = '"+str(_tiva,16,2)+"';"+rc
-buff += "$exento = '"+str(_texento,16,2)+"';"+rc
-
-_letra:= "B"
-_cuit:= '30694291674'
-if left(num_rec,2)=="B2"
-    _pvta:= '0008'
-	_provrec:= 83
-else
-    _pvta:= '0009'
-	_provrec:= 84
-endif
-_tipocomp:= '06' //por ahora son todos B
-_dni:= alltrim(str(ddni))
-_tipodoc:= '96'
-_interno:= alltrim(num_rec)
-
-__fescr:= savescreen()
-__fer:= row()
-__fec:= col()
-
-@ 5,1 Say _interno+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))
-@ 6,1 Say ""
-
-if internet_conectado()
-	bloqueafe()
-	__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
-	desbloqueafe()
-
-	//esperar respuesta
-	_arch:= "/srv/sistema/fe/"+_interno+".fe"
-	while !file(_arch)
-	enddo
-	inkey(1)
-	//leer respuesta
-
-	_rec:= ""
-
-	_ferta:= memoread(_arch)
-	_resultado:= leerfe(_ferta,"Resultado")
-	_code:= leerfe(_ferta,"Code")
-	_msg:= leerfe(_ferta,"Msg")
-else
-	_resultado:= nil
-endif
-if _resultado<>nil
-    if _resultado=="A"
-		_Cuit:= leerfe(_ferta,"Cuit")
-		_CAE:= leerfe(_ferta,"CAE")
-		_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
-		_FchProceso:= leerfe(_ferta,"FchProceso")
-		_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
-	
-		_CbteDesde:= leerfe(_ferta,"CbteDesde")
-		_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
-		_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
-
-		buff += "$cae = '"+_CAE+"';"+rc
-		buff += "$vtocae = '"+_CAEFchVto+"';"+rc
-		buff += "$codbar = '"+_codbar+"';"+rc
-		buff += "$recibo = '"+alltrim(_rec)+"';"+rc //ojo aca va el oficial
-	
-
-		librovta->(ndbappend())
-		librovta->REF:= left(num_rec,2)
-		librovta->COMPROB:= num_rec
-		librovta->id:= 0
-		librovta->fecha:= ctod(left(_FchProceso,10))
-		librovta->hora:= substr(_FchPRoceso,12)
-		librovta->tipo:= "F"
-		librovta->factura:= _rec
-		librovta->letra:= _letra
-		librovta->nombre:= mae_cli->nombre
-		librovta->cuit:= alltrim(str(ddni))
-		librovta->tc:= "C" //I insc M monto C cf E exento
-        librovta->td:= "2" //C cuit 2 dni
-		librovta->domicilio:= mae_cli->domicilio
-		librovta->neto0:= _texento
-		librovta->neto21:= _tneto
-		librovta->iva21:= _tiva
-		librovta->cae:= _cae
-		librovta->caevto:= _caefchvto
-		librovta->fechaproc:= _FchProceso
-		librovta->codbar:= _codbar
-
-		librovta->(dbunlock())
-        librovta->(dbcommit())
-
-		rec_fac->(nrlock())
-		rec_fac->FISCAL:= _rec
-		rec_fac->CAE:= _cae
-		rec_fac->FECHAPROC:= _FchProceso
-		rec_fac->CAEVTO:= _CAEFchVto
-		rec_fac->CODBAR:= _codbar
-		rec_fac->NETO:= _tneto
-		rec_fac->IVA:= _tiva
-		rec_fac->EXENTO:= _texento
-		rec_fac->(dbunlock())
-		rec_fac->(dbcommit())
-		rta:= .t.
-    else
+	else
 		_provisorio:= "P"+_pvta+"-"+strzero(actrecurso(_provrec),8)
 		buff += "$recibo = '"+alltrim(_provisorio)+"';"+rc //ojo aca va el oficial
 		buff += "?>"
@@ -9446,47 +9467,38 @@ if _resultado<>nil
 		rec_fac->PROVISORIO:= _provisorio
 		rec_fac->(dbunlock())
 		rec_fac->(dbcommit())
-    endif
-else
-	_provisorio:= "P"+_pvta+"-"+strzero(actrecurso(_provrec),8)
-	buff += "$recibo = '"+alltrim(_provisorio)+"';"+rc //ojo aca va el oficial
+	endif
+
 	buff += "?>"
-	rec_fac->(nrlock())
-	rec_fac->PROVISORIO:= _provisorio
-	rec_fac->(dbunlock())
-	rec_fac->(dbcommit())
-endif
 
-buff += "?>"
+	if !rta
+		ferase('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
+		fh:= fcreate('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
+		fwrite(fh,buff)
+		fclose(fh)
+		__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_provisorio)+'.php')
+		if file('/srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
+			__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
+		else
+			Error("ocurrio un error","no se genero el pdf",_provisorio)
+		endif
+		xfactura:= ""
+	else
+		ferase('/srv/sistema/fe/'+alltrim(_rec)+'.php')
+		fh:= fcreate('/srv/sistema/fe/'+alltrim(_rec)+'.php')
+		fwrite(fh,buff)
+		fclose(fh)
 
-if !rta
-    ferase('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
-    fh:= fcreate('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
-    fwrite(fh,buff)
-    fclose(fh)
-    __run('php -f /srv/sistema/fe/recibo.php '+alltrim(_provisorio)+'.php')
-    if file('/srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
-		__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
-    else
-		Error("ocurrio un error","no se genero el pdf",_provisorio)
-    endif
-    xfactura:= ""
-else
-    ferase('/srv/sistema/fe/'+alltrim(_rec)+'.php')
-    fh:= fcreate('/srv/sistema/fe/'+alltrim(_rec)+'.php')
-    fwrite(fh,buff)
-    fclose(fh)
-
-    __run('php -f /srv/sistema/fe/recibo.php '+alltrim(_rec)+'.php')
-    if file('/srv/sistema/fe/'+alltrim(_rec)+'.pdf')
-		__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
-    else
-		Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
-    endif
-    xfactura:= _rec
-endif
-restore screen from __fescr
-setpos(__fer,__fec)
+		__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_rec)+'.php')
+		if file('/srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+			__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+		else
+			Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
+		endif
+		xfactura:= _rec
+	endif
+	restore screen from __fescr
+	setpos(__fer,__fec)
 
 else
     xfactura := ""
@@ -9670,61 +9682,61 @@ if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
 
     For x:= 1 to len(aDatos)
 
-	xcapital:= aDatos[x,10]
-	xipyo:= round(aDatos[x,11]+aDatos[x,4]+aDatos[x,5]-aDatos[x,6],2)
+		xcapital:= aDatos[x,10]
+		xipyo:= round(aDatos[x,11]+aDatos[x,4]+aDatos[x,5]-aDatos[x,6],2)
 
-	xtotal+= max(xcapital+xipyo,0)
+		xtotal+= max(xcapital+xipyo,0)
 
-	if test
-	    error(str(xcapital),str(xipyo),str(xtotal))
-	    ERROR(str(aDatos[x,10]),str(aDatos[x,11]),str(+aDatos[x,4]))
-	    Error(str(aDatos[x,5]),str(aDatos[x,6]))
-	endif
-
-        if Round(aDatos[x,7],2)<=0
-	    cmd+= ifcmd({"B","CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
-	    if xipyo>0
-		cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
-	    else
-		if xipyo<0
-		    //ojo el descuento no puede ser mayor al monto del capital
-		    if (-xipyo)>xcapital
-			//ojo el descuento no puede ser mayor al monto del capital
-			//guardar el monto no descontado por exeder en xdescugral
-			xdescugral+= (-xipyo)-xcapital
-			cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
-		    else
-			cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
-		    endif
+		if test
+			error(str(xcapital),str(xipyo),str(xtotal))
+			ERROR(str(aDatos[x,10]),str(aDatos[x,11]),str(+aDatos[x,4]))
+			Error(str(aDatos[x,5]),str(aDatos[x,6]))
 		endif
-	    endif
-        else
-	    cmd+= ifcmd({"B","A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
-	    if xipyo>0
-		cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
-	    else
-		if xipyo<0
-		    //cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
-		    if (-xipyo)>xcapital
-			//ojo el descuento no puede ser mayor al monto del capital
-			//guardar el monto no descontado por exeder en xdescugral
-			xdescugral+= (-xipyo)-xcapital
-			cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
-		    else
-			cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
-		    endif
+
+		if Round(aDatos[x,7],2)<=0
+			cmd+= ifcmd({"B","CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
+			if xipyo>0
+				cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
+			else
+				if xipyo<0
+					//ojo el descuento no puede ser mayor al monto del capital
+					if (-xipyo)>xcapital
+						//ojo el descuento no puede ser mayor al monto del capital
+						//guardar el monto no descontado por exeder en xdescugral
+						xdescugral+= (-xipyo)-xcapital
+						cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
+					else
+						cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
+					endif
+				endif
+			endif
+		else
+			cmd+= ifcmd({"B","A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL","1.000",alltrim(str(xcapital,12,2)),"00.00","M","0.00","0","T"}) //T incluye iva //B no incluye iva
+			if xipyo>0
+				cmd+= ifcmd({"B","INTERESES, PUNITORIOS Y OTROS","1.000",alltrim(str(xipyo,12,2)),"21.00","M","0.00","0","T"})
+			else
+				if xipyo<0
+					//cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
+					if (-xipyo)>xcapital
+						//ojo el descuento no puede ser mayor al monto del capital
+						//guardar el monto no descontado por exeder en xdescugral
+						xdescugral+= (-xipyo)-xcapital
+						cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(xcapital,12,2)),"m","0","T"})
+					else
+						cmd+= ifcmd({"U","DESCUENTO SOBRE MONTOS NO GRAVADOS",alltrim(str(-xipyo,12,2)),"m","0","T"})
+					endif
+				endif
+			endif
 		endif
-	    endif
-        endif
     EndFor
     For x:= 1 to len(sseguro)
-	cmd+= ifcmd({"B",sseguro[x,1],"1.000",alltrim(str(sseguro[x,2],12,2)),"21.00","M","0.00","0","T"})
-	xtotal+= sSeguro[x,2]
+		cmd+= ifcmd({"B",sseguro[x,1],"1.000",alltrim(str(sseguro[x,2],12,2)),"21.00","M","0.00","0","T"})
+		xtotal+= sSeguro[x,2]
     endfor
 
     if xdescugral>0
-	//poner descuento general
-	cmd+= ifcmd({"T","DESCUENTO GENERAL",alltrim(str(xdescugral,12,2)),"m","0","T"})
+		//poner descuento general
+		cmd+= ifcmd({"T","DESCUENTO GENERAL",alltrim(str(xdescugral,12,2)),"m","0","T"})
     endif
 
     cmd:= auxcmd+ifcmd({"A",doble+">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+":"+alltrim(str(xtotal,12,2)),"0"})+ifcmd({"A",doble+_ntarj+".","0"})+cmd
@@ -10459,7 +10471,7 @@ SetPageL(51)
 copi:= 1
 For III:= 1 to copi
    ?
-   ? Space(50),fecRec,'Nº:'+num_rec
+   ? Space(50),fecRec,'N§:'+num_rec
    ?
    ?
    ?
@@ -10614,7 +10626,7 @@ For III:= 1 to copi
             ? nComprime("RECIBI PESOS POR DEUDA EN DOLARES DE ACUERDO LO REGLAMENTADO EN DECRETO 214/2002 ART.8.-")
             ? nComprime("DEJANDO CONSTANCIA QUE EL PRESENTE ES DE CARACTER MERAMENTE FORMAL Y AL SOLO EFECTO  DE  ADECUAR")
             ? nComprime("EL PAGO CON LAS EXIGENCIAS LEGALES VIGENTES; SIN PERJURIO DE LA REPETICION, COMPENSACION O MAYO-")
-            ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DAÑOS  Y")
+            ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DA¥OS  Y")
             ? nComprime("PERJUICIOS QUE LA PESIFICACION CAUSA A LA FINANCIERA SIN REPARACION DE NINGUNA NATURALEZA.")
             ? nComprime("DENTRO DEL MARCO DE LA IMPREVISION CONTRACTUAL.-")
          else
@@ -10622,7 +10634,7 @@ For III:= 1 to copi
                ? nComprime("RECIBI PESOS POR DEUDA EN DOLARES DE ACUERDO LO REGLAMENTADO EN DECRETO 214/2002 ART.8.-")
                ? nComprime("DEJANDO CONSTANCIA QUE EL PRESENTE ES DE CARACTER MERAMENTE FORMAL Y AL SOLO EFECTO  DE  ADECUAR")
                ? nComprime("EL PAGO CON LAS EXIGENCIAS LEGALES VIGENTES; SIN PERJURIO DE LA REPETICION, COMPENSACION O MAYO-")
-               ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DAÑOS  Y")
+               ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DA¥OS  Y")
                ? nComprime("PERJUICIOS QUE LA PESIFICACION CAUSA A LA FINANCIERA SIN REPARACION DE NINGUNA NATURALEZA.")
                ? nComprime("DENTRO DEL MARCO DE LA IMPREVISION CONTRACTUAL.-")
             endif
@@ -10782,7 +10794,7 @@ local xd:= .f.
    copi:= 1
    For III:= 1 to copi
       ?
-      ? Space(50),fecRec,'Nº:'+num_rec
+      ? Space(50),fecRec,'N§:'+num_rec
       ?
       ?
       ?
@@ -10856,9 +10868,9 @@ local xd:= .f.
          ? Space(43),"               BON",Str(aMon[6]+aMon[9],10,2)
       endif
       if dPorAnt==100
-         ? "      PAGO DE IMPUESTOS Y SERVICIOS CUPON Nº:",dNroCup
+         ? "      PAGO DE IMPUESTOS Y SERVICIOS CUPON N§:",dNroCup
       else
-         ? "      ANTICIPO DE IMPUESTOS Y SERVICIOS CUPON Nº:",dNroCup
+         ? "      ANTICIPO DE IMPUESTOS Y SERVICIOS CUPON N§:",dNroCup
          ? "      SALDO EN:",str(xctas,2),"CUOTAS DE $",Str(xImpCuota,10,2),"= $",Str(xImpCuota*xctas,10,2)
       endif
       Eject
@@ -11013,7 +11025,7 @@ SetPageL(51)
 copi:= 1
 For III:= 1 to copi
    ?
-   ? Space(50),fecRec,'Nº:'+num_rec
+   ? Space(50),fecRec,'N§:'+num_rec
    ?
    ?
    ?
@@ -11051,7 +11063,7 @@ For III:= 1 to copi
    xdifcambio:= 0
    xcecor:= GetCecor(num_rec,fecrec,@xdifcambio,@bdifcambio,@bcecor)
    if round(xdifcambio+bdifcambio,2)<>0
-      ? Space(5),"Dif. por Cotización: "
+      ? Space(5),"Dif. por Cotizacion: "
       if round(xdifcambio,2)<>0
          ?? "(Serie C "+AllTrim(Str(xdifcambio,10,2))+") "
       endif
@@ -11064,7 +11076,7 @@ For III:= 1 to copi
    ?? Space(66-pcol())
    ?? Str(tAbona+xDifCambio+bDifCambio,10,2)
    if round(xdifcambio+bdifcambio,2)<>0
-      ? Space(5),"Cotización Cecor: "
+      ? Space(5),"Cotizacion Cecor: "
       if round(xdifcambio,2)<>0
          ?? "(Serie C "+AllTrim(Str((xcecor - xDifCambio) / xcecor,10,4))+") "
       endif
@@ -11355,7 +11367,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
    SetPageL(51)
    ?
    ?
-   ? Space(50),fecRec,'Nº:'+num_rec
+   ? Space(50),fecRec,'N§:'+num_rec
    ?
    ?
    ?
@@ -11486,7 +11498,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
          ? nComprime("RECIBI PESOS POR DEUDA EN DOLARES DE ACUERDO LO REGLAMENTADO EN DECRETO 214/2002 ART.8.-")
          ? nComprime("DEJANDO CONSTANCIA QUE EL PRESENTE ES DE CARACTER MERAMENTE FORMAL Y AL SOLO EFECTO  DE  ADECUAR")
          ? nComprime("EL PAGO CON LAS EXIGENCIAS LEGALES VIGENTES; SIN PERJURIO DE LA REPETICION, COMPENSACION O MAYO-")
-         ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DAÑOS  Y")
+         ? nComprime("RES COSTOS QUE FACIL S.A. PODRA RECLAMAR AL DEUDOR Y ESTADO NACIONAL, EN RECLAMO DE LOS DA¥OS  Y")
          ? nComprime("PERJUICIOS QUE LA PESIFICACION CAUSA A LA FINANCIERA SIN REPARACION DE NINGUNA NATURALEZA.")
          ? nComprime("DENTRO DEL MARCO DE LA IMPREVISION CONTRACTUAL.-")
       endif
@@ -11507,7 +11519,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
    ?
    if rechono>0
       ?
-      ? "RECIBO DE HONORARIOS Nº",Str(rechono,10)
+      ? "RECIBO DE HONORARIOS N§",Str(rechono,10)
    else
       ?
       ?
@@ -12324,7 +12336,7 @@ if en_ajc(cod,cre)
             endif
             // juicio
             xFec:= caj_cred->fec2
-            @ 18,11 Say "Acción Judicial:" color ngetcolor(6) Get xFec
+            @ 18,11 Say "Accion Judicial:" color ngetcolor(6) Get xFec
             Read
             if lastKey()!=27
                caj_cred->(nrLock())
@@ -12406,7 +12418,7 @@ if en_ajc(cod,cre)
             endif
             // cancela
             xFec:= caj_cred->cancela
-            @ 18,11 Say "Cancelación:" color ngetcolor(6) Get xFec
+            @ 18,11 Say "Cancelacion:" color ngetcolor(6) Get xFec
             Read
             if lastKey()!=27
                caj_cred->(nrLock())
@@ -12421,7 +12433,7 @@ if en_ajc(cod,cre)
             endif
             // extra judicial
             xFec:= caj_cred->fec1
-            @ 18,11 Say "Acción Judicial:" color ngetcolor(6) Get xFec
+            @ 18,11 Say "Accion Judicial:" color ngetcolor(6) Get xFec
             Read
             if lastKey()!=27
                caj_cred->(nrLock())
@@ -12856,8 +12868,8 @@ Function Cal_Cred(cod,cre)
 * calcula el saldo de las cuotas a la fecha del dia
 * con recargos a la fecha del dia f, si f es empty calcula saldo total
 /*           +-------------------- saldo del credito
-             ³ +------------------ punitorios
-             ³ ³                                           */
+                +------------------ punitorios
+                                                    */
 local rta:= {0,0}
 local condescu:= .f. //ci_desc->(cmpReturn(cod+str(cre,10),,1,.f.)) 07/04/2004
 f:= myDate()
@@ -12917,7 +12929,7 @@ Return Round(xdebe-xhaber,2)
 
 *************************************
 *
-* Anulación de comprobantes
+* Anulacion de comprobantes
 *
 Function Anula_Rec()
 local dRec:= Space(14),scr:= saveScreen(),rtarj,rcred,fecrec
@@ -12950,7 +12962,7 @@ while .t.
    endif
    auxerror:= .f.
    if ALLTRIM(DREC)=="B2" .or. ALLTRIM(DREC)=="B3" .or. ALLTRIM(DREC)=="B4" .or. ALLTRIM(DREC)=="B5"
-      If Confirm("Carga Anulado y saltea numeración?",{"No","Si"})==2
+      If Confirm("Carga Anulado y saltea numeracion?",{"No","Si"})==2
          Start_TTS()
 	 do case
 	 case ALLTRIM(DREC)=="B2"
