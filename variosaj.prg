@@ -2037,7 +2037,7 @@ While .t.
                 endif
 
                 if xAgrega
-                   aAdd(aStr,Str(aDatos[i,1],2)+'|'+DtoC(aDatos[i,2])+'|'+DtoC(aDatos[i,3])+'|'+Str(aDatos[i,4],4)+'|'+Str(aDatos[i,5],7,2)+'|'+Str(aDatos[i,6],7,2))
+                   aAdd(aStr,Str(aDatos[i,1],2)+'|'+DtoC(aDatos[i,2])+'|'+DtoC(aDatos[i,3])+'|'+Str(aDatos[i,4],4)+'|'+Str(aDatos[i,5],9,2)+'|'+Str(aDatos[i,6],9,2)) //aca 01/072020
                    do case
                    case !empty(aDatos[i,6]) .and. aDatos[i,2]<myDate()
                         //cuota vencida
@@ -2068,11 +2068,11 @@ While .t.
                 tSaldo+= aDatos[i,6]
             EndFor
             if cImp>0
-               aAdd(aStr,"Restan "+Str(cimp,3)+" cuotas por            |"+Str(cimp*(mae_cred->impcuota*(1+xCER+xCVS)),7,2))
+               aAdd(aStr,"Restan "+Str(cimp,3)+" cuotas por              |"+Str(cimp*(mae_cred->impcuota*(1+xCER+xCVS)),9,2))
                aAdd(aColor,{12,bg})
             endif
             ? "Fecha:",Mae_Cred->FecAlta
-            ?? space(34-pcol()),"CT| VENCIM.|ULT.PAGO|DIAS|PUNITO.| SALDO "
+            ?? space(34-pcol()),"CT| VENCIM.|ULT.PAGO|DIAS|  PUNITO.|   SALDO "
             For i:= 1 to max(len(aStr)+1,5)
                 do case
                 case i==1
@@ -2094,7 +2094,7 @@ While .t.
                 else
                    if i==len(aStr)+1
                       ?? space(34-pcol()),""
-                      ?? space(20),str(tDias,4),Str(tPunit,7,2),Str(tSaldo,7,2)
+                      ?? space(20),str(tDias,4),Str(tPunit,9,2),Str(tSaldo,9,2)
                    endif
                 endif
             endfor
@@ -2269,7 +2269,7 @@ While .t.
                 endif
 
                 if xAgrega
-                   aAdd(aStr,Str(aDatos[i,1],2)+'|'+DtoC(aDatos[i,2])+'|'+DtoC(aDatos[i,3])+'|'+Str(aDatos[i,4],4)+'|'+Str(aDatos[i,5],7,2)+'|'+Str(aDatos[i,6],7,2))
+                   aAdd(aStr,Str(aDatos[i,1],2)+'|'+DtoC(aDatos[i,2])+'|'+DtoC(aDatos[i,3])+'|'+Str(aDatos[i,4],4)+'|'+Str(aDatos[i,5],9,2)+'|'+Str(aDatos[i,6],9,2))  //aca 01/072020
                    do case
                    case !empty(aDatos[i,6]) .and. aDatos[i,2]<myDate()
                         //cuota vencida
@@ -2300,11 +2300,11 @@ While .t.
                 tSaldo+= aDatos[i,6]
             EndFor
             if cImp>0
-               aAdd(aStr,"Restan "+Str(cimp,3)+" cuotas por            |"+Str(cimp*mae_cred->impcuota,7,2))
+               aAdd(aStr,"Restan "+Str(cimp,3)+" cuotas por              |"+Str(cimp*mae_cred->impcuota,9,2))  //aca 01/072020
                aAdd(aColor,{12,bg})
             endif
             ? "Fecha:",Mae_Cred->FecAlta
-            ?? space(34-pcol()),"CT| VENCIM.|ULT.PAGO¦DIAS|PUNITO.| SALDO "
+            ?? space(34-pcol()),"CT| VENCIM.|ULT.PAGO|DIAS|  PUNITO.|   SALDO "
             For i:= 1 to max(len(aStr)+1,5)
                 do case
                 case i==1
@@ -2326,7 +2326,7 @@ While .t.
                 else
                    if i==len(aStr)+1
                       ?? space(34-pcol()),""
-                      ?? space(20),str(tDias,4),Str(tPunit,7,2),Str(tSaldo,7,2)
+                      ?? space(20),str(tDias,4),Str(tPunit,9,2),Str(tSaldo,9,2)  //aca 01/072020
                    endif
                 endif
             endfor

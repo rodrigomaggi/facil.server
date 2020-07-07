@@ -8976,7 +8976,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
     	dbuff += '"'+_as+'" => "",'+rc
     	dbuff += '"---------------------------------------------------------------------------------" => "------------------",'+rc
 
-		if !empty(rec_fac->provisioro)
+		if !empty(rec_fac->provisorio)
 			dbufaux:= dbuff
 		endif
 
@@ -9167,7 +9167,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			_tneto-= xdescugral
 		endif
 
-		if !empty(rec_fac->provisioro)
+		if !empty(rec_fac->provisorio)
 			dbuff:= dbufaux
 		endif
 
