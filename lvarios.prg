@@ -1401,6 +1401,51 @@ restore scree from pa
 select (sl)
 return
 
+Procedure infCompFiscales(cod,cred)
+   local barg:=cod+str(cred,10)
+   local h
+   local aRecCta
+   rec_fac->(dbsetorder(1))
+   cta_cte->(dbsetorder(1))
+   if !cta_cte->(cmpreturn(barg,,1,.f.))
+      if mae_cred->(codop+str(cred))==barg .and. !Empty(mae_cred->cancelado)
+         error("Cuenta con saldo 0 !!!")
+      else
+         error("Posible error en Indices, verifique...")
+      endif
+      return
+   endif
+   h:= 1
+   StartPrn(,1)
+   ? "FACTURAS ELECTRONICAS"
+   ? "Credito",cod,cred
+   ? "-----------------------------------------------------------------"
+   ? "     Fecha    Comprobante            Importe"
+   ? "-----------------------------------------------------------------"
+   aRecCta:= {}
+   while cta_cte->(!EOF() .and.((codop+str(nrocred))=barg))
+      if cta_cte->codint==2 .and. !empty(cta_cte->recibo)
+         if rec_fac->(dbseek(cta_cte->(dtos(fecmov)+recibo),.f.))
+            if !empty(rec_fac->fiscal)
+               jj:= aScan(aRecCta,{|x| x[2]==rec_fac->fiscal})
+               if jj==0
+                  aAdd(aRecCta,{cta_cte->fecmov,rec_fac->fiscal,cta_cte->(haber-debe)})
+               else
+                  aRecCta[jj,3]+= cta_cte->(haber-debe)
+               endif
+            endif
+         endif
+      endif
+      cta_cte->(dbskip())
+   enddo
+   aRecCta:= aSort(aRecCta,,,{|x,y| dtos(x[1])+x[2]<dtos(y[1])+y[2]})
+   for jj:= 1 to len(aRecCta)
+      ? "    ",aRecCta[jj,1],aRecCta[jj,2],str(aRecCta[jj,3],15,2)
+   end for
+   EJECT
+   Endprn()
+Return
+
 
 Procedure InfCueCor(cod,cred)
 local pa,abimpr,osel,iord,oreg,dfound,barg
@@ -1429,7 +1474,7 @@ if !dfound
     if mae_cred->(codop+str(cred))==barg .and. !Empty(mae_cred->cancelado)
        error("Cuenta con saldo 0 !!!")
     else
-       error("Posible error en índices, verifique...")
+       error("Posible error en Indices, verifique...")
     endif
     rest scree from pa
     select cta_cte
@@ -1438,7 +1483,6 @@ if !dfound
     select (osel)
     return
 endif
-// atencion, las fechas dentro de una cuota pueden estar desordenadas.. 28/11
 StartPrn(,1)
 imtitanic(@h,,cod,cred)
 aRecCta:= {}
@@ -1453,7 +1497,6 @@ mHaber=0
 abimpr=.f.
 aResumen:={}
 for jj:= 1 to len(aRecCta)
-//while (!EOF()).and.(!Abimpr).and.((codop+str(nrocred))=barg)
     cta_cte->(dbgoto(aRecCta[jj,1]))
     xpos:= aScan(aResumen,{|x| x[1]==cta_cte->codint})
     if xpos==0
@@ -1463,7 +1506,7 @@ for jj:= 1 to len(aRecCta)
     aResumen[xpos,2]+= cta_cte->debe
     aResumen[xpos,3]+= cta_cte->haber
     xcyo:= .f.
-    ?dtoc(fecmov)+" "
+    ? dtoc(fecmov)+" "
     if USERID="SEG"
        if codint==2
           des:= "PAGO SEG... "
@@ -1481,29 +1524,29 @@ for jj:= 1 to len(aRecCta)
         case codint=1
              des+=" (F. "+alltrim(mae_cred->(cmpreturn(barg,{||factura},3,,.f.)))+")"
         case codint>=2
-	     if USERID="SEG" .and. mae_cred->fecalta>=ctod("13/03/2013")
-                des+=" "+alltrim(str(cuota+1))+" "+alltrim(recibo)
-	     else
-                des+=" "+alltrim(str(cuota))+" "+alltrim(recibo)
-	     endif
-             if !empty(recibo2) .and. recibo<>recibo2
-                des+="/"+alltrim(recibo2)
-             endif
-	     if rec_fac->(dbseek(cta_cte->(dtos(fecmov)+recibo),.f.))
-	        if rec_fac->aboco==-1
-		   xcyo:= .t.		   
-		endif
-	     endif
+            if USERID="SEG" .and. mae_cred->fecalta>=ctod("13/03/2013")
+                     des+=" "+alltrim(str(cuota+1))+" "+alltrim(recibo)
+            else
+                     des+=" "+alltrim(str(cuota))+" "+alltrim(recibo)
+            endif
+            if !empty(recibo2) .and. recibo<>recibo2
+               des+="/"+alltrim(recibo2)
+            endif
+            if rec_fac->(dbseek(cta_cte->(dtos(fecmov)+recibo),.f.))
+               if rec_fac->aboco==-1
+                  xcyo:= .t.		   
+               endif
+            endif
     endcase
     ?? PadR(AllTrim(des),36)
     if round(debe,3)<>0.000
-           ??Transform(debe,"9999999.99")+space(11)
-           msald=msald+debe
-           t[codint]+=debe
-         else
-           ??space(11)+Transform(haber,"9999999.99")
-           msald=msald-haber
-           t[codint]-=haber
+      ??Transform(debe,"9999999.99")+space(11)
+      msald=msald+debe
+      t[codint]+=debe
+    else
+      ??space(11)+Transform(haber,"9999999.99")
+      msald=msald-haber
+      t[codint]-=haber
     endif
     mDebe+=debe
     mhaber+=haber
@@ -1511,10 +1554,7 @@ for jj:= 1 to len(aRecCta)
     if xcyo
        ?? " ADRIANA BLANCO"
     endif
-    //skip
     imtitanic(@H,ObtUltLin()-2,cod,cred)
-    //if(lastkey()=27,abimpr:=.t.,0)
-//enddo
 endfor
 If abimpr
    ClosePrn()

@@ -132,7 +132,11 @@ if _superv
 else
 	aAdd(aDatos,{"AUTORIZADO","V","v_autorizar()" ,"@!",".T.",".T.",Nil   })
 endif
-aAdd(aDatos,{"TOMADO","V","TOMADO" ,"9999999.99",".T.",".T.",Nil   })
+if _superv
+	aAdd(aDatos,{"TOMADO","F","fcancelar()" ,"@!","wcancelar()",".T.",Nil   })
+else
+	aAdd(aDatos,{"TOMADO","V","TOMADO" ,"9999999.99",".T.",".T.",Nil   })
+endif
 aAdd(aDatos,{"REF","M","REF" ,"@!",".T.",".T.",Nil   })
 aAdd(aDatos,{"CONC","M","CONC" ,"@!",".T.",".T.",Nil   })
 aAdd(aDatos,{"OBS","M","OBS" ,"@!",".T.",".T.",Nil   })
@@ -154,6 +158,54 @@ else
 	return "   "+left(n_whoami(autorizado)+space(6),6)
 endif
 
+function fcancelar()
+Return str(Tomado)
+	
+function wcancelar()
+	local xop
+	if n_WhoAmI()<>"MATILDE"
+		Error("NO AUTORIZADO")
+		Return .f.
+	endif
+	if auto_bco->tomado>0 .and. auto_bco->tomado<auto_bco->importe .and. auto_bco->(dni+abog)<>0
+		if confirm("Saldo Pendiente "+alltrim(str(auto_bco->(importe-tomado))),{"Dejar Pendiente","Tomar"})==2
+			saldo_pend:= auto_bco->(importe-tomado)
+
+			if auto_bco->abog<>0
+				_aju:= left(abogado->(cmpreturn(auto_bco->abog,{|| nombre },1,.f.)),8)
+			else
+				_aju= str(auto_bco->dni,8)
+			endif
+			
+			xformapago:= 4 //roela
+			if auto_bco->bco=="810"
+				xformapago:= 3 //macro
+			endif
+			grabarbanco(xformapago, "AJ"+_aju, auto_bco->dni, saldo_pend, auto_bco->abog)
+
+			xid:= ActRecurso(42)
+			movcaja->(ndbAppend())
+			movcaja->ID         := xid
+			movcaja->CAJA       := 1
+			movcaja->TIPOGAS    := 423 
+			movcaja->FECHA      := myDate()
+			movcaja->HORA       := time()
+			movcaja->INGEGR     := "I"
+			movcaja->NROCOMP    := "AJ"+_aju
+			movcaja->DESCRIP    := "AJ"+_aju
+			movcaja->MONTO      := saldo_pend
+			movcaja->pesos := saldo_pend
+			movcaja->dolar := 0
+			movcaja->bonos := 0
+			movcaja->lecop := 0
+			movcaja->userid:= n_userid()
+			movcaja->(dbunlock())
+			movcaja->(dbcommit())
+
+		endif
+	endif
+	return .f.
+	
 
 function fautorizar()
 if empty(autorizado)
@@ -1045,7 +1097,7 @@ Local I,ADatos:= {},aStr:= {},aColor:= {},punitAux:= 0,tDias:= tPunit:= tSaldo:=
 Local aSeguro:= {},abonaseg:= 0,saldoseg:= 0,pnv:= .t.
 Local tarje:= 0,dtarje:= 0,rechono:= phono:= thono:= 0,abona:= 0,descu:= 0,gasto:= 0,descuTarj:= gastotarj:=0,_numrec,xMarti:= ImpreJu:= " ",totalAux,gastoAux,descuAux,abonaAux,aAux,xCancela:= " ",xPuniJ:= 0
 Local nDS3:= 0, xdescds3:= 0
-local oldkey2,oldkey3,oldkey5,oldkey6,oldkey7,oldkey8,okaf8,oldkey9,oldkey10,oldkeyas,fin:= .f.,wTarje,xInteres,xSalGast,xIntCob,xNroLiq,xCartas
+local oldkey2,oldkey3,oldkey5,oldkeya5,oldkey6,oldkey7,oldkey8,okaf8,oldkey9,oldkey10,oldkeyas,fin:= .f.,wTarje,xInteres,xSalGast,xIntCob,xNroLiq,xCartas
 local capiant:= inteant:= 0,xmodo:= 0,smora:= .t.,pvez:= .t.,stmora:= 0,rtamorato:= {.f.}
 Local xDInteres,xDIntCob,wDTarje
 Local dCierreAnt
@@ -2001,18 +2053,18 @@ EndText
 		else
 			@ 23,02 Say "*** CREDITO CANCELADO ***    <F5> Cta.Cte Credito.  "
 		endif
-		@ 24,02 Say "<F6> Ver Tarjeta Credito            <F8> Cobrador.  "
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.f.,@oldkey2,@oldkey7)
+		@ 24,02 Say "<CTRL+F5> Comp.Fiscales      <F8> Cobrador.  "
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.f.,@oldkey2,@oldkey7,@oldkeya5)
 		nInkey(0)
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
 		loop
 	endif
 	if pcre!=nil .or. mae_cred->Propio$NOPROPIO
 		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
-		@ 24,02 Say "<F6> Ver Tarjeta Credito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.t.,@oldkey2,@oldkey7)
+		@ 24,02 Say "<CTRL+F5> Comp.Fiscales   <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5)
 		nInkey(0)
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
 		//////////////////////////////////////////
 		rtamorato:= EnMoratoria(cod,cre,nil,,tsaldo)
 		if en_AJC(cod,cre)
@@ -2245,8 +2297,8 @@ EndText
 			endif
 		endif
 		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
-		@ 24,02 Say "<F6> Ver Tarjeta Credito  <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,oldkey10,.t.,@oldkey2,@oldkey7)
+		@ 24,02 Say "<CTRL-F5> Compr. Fiscales <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5)
 		oldkey4:= SetKey(K_F4)
 		oldkey9:= SetKey(K_F9)
 		SetKey(K_F4,{|| xx:= SetKey(K_F4,oldkey4),verCam(),SetKey(K_F4,xx)})
@@ -2795,7 +2847,7 @@ EndText
 			keyboard chr(13)
 			inkey(0)
 		endif
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
 		SetKey(K_F4,oldKey4)
 		SetKey(K_F9,oldKey9)
 		@ 23,02 Clear to 24,49
@@ -4414,11 +4466,12 @@ enddo
 detadeb->(dbsetorder(1))
 return rta
 
-Procedure SK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,cod,cre,cobdni,oldkey10,lk10,oldkey2,oldkey7)
+Procedure SK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,cod,cre,cobdni,oldkey10,lk10,oldkey2,oldkey7,oldkeya5)
 oldkey2:= SetKey(K_F2)
 oldkey3:= SetKey(K_F3)
 oldkey10:= SetKey(K_F10)
 oldkey5:= SetKey(K_F5)
+oldkeya5:= SetKey(K_CTRL_F5)
 oldkey6:= SetKey(K_F6)
 oldkey8:= SetKey(K_F8)
 okaf8:= SetKey(K_ALT_F8)
@@ -4429,6 +4482,7 @@ if lk10
 endif
 SetKey(K_F3,{|| xx:= SetKey(K_F3,oldkey3),infLegales(cod,cre),SetKey(K_F3,xx)})
 SetKey(K_F5,{|| xx:= SetKey(K_F5,oldkey5),infcuecor(cod,cre),SetKey(K_F5,xx)})
+SetKey(K_CTRL_F5,{|| xx:= SetKey(K_CTRL_F5,oldkeya5),infCompFiscales(cod,cre),SetKey(K_CTRL_F5,xx)})
 SetKey(K_F6,{|| xx:= SetKey(K_F6,oldkey6),consu_tarj(tarjetas->(cmpReturn(Mae_cred->codsolic,{|| NTarj },2,.f.))),SetKey(K_F6,xx)})
 if mae_cred->codgara<>0 .and. mae_cred->codgara<>mae_cred->codsolic
     SetKey(K_F8,{|| xx:= SetKey(K_F8,oldkey8),cobrador({str(mae_cred->codsolic),str(mae_cred->codgara)}),SetKey(K_F8,xx)})
@@ -4708,10 +4762,11 @@ descauto->(dbsetorder(1))
 restore screen from scr
 return 
 
-Procedure RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7)
+Procedure RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
 SetKey(K_F2,oldKey2)
 SetKey(K_F3,oldKey3)
 SetKey(K_F5,oldKey5)
+SetKey(K_CTRL_F5,oldKeya5)
 SetKey(K_F6,oldKey6)
 SetKey(K_F8,oldKey8)
 SetKey(K_F10,oldKey10)
