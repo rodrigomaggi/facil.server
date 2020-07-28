@@ -1533,7 +1533,8 @@ function statustarj(xtitu,xfec)
                   endif
                   if cam_abo->fecha == xfec
                       xjpase:= .t.
-                  endif			   
+                  endif
+			   
   	       endif
             else
                if caj_tarj->fecabog <= xfec
@@ -1587,7 +1588,8 @@ function statustarj(xtitu,xfec)
                            endif
                            if cam_abo->fecha == xfec
                               xjpase:= .t.
-                           endif			   
+                           endif
+			   
 			endif
                      else
                         if haj_tarj->fecabog <= xfec
@@ -5647,7 +5649,7 @@ xbanco:= space(10)
 nOp:= 0
 while .t.
    nRecu(5,5,20,70)
-   @ 7,6 Say "Nº Op.:" get nOP Picture "9999999999" valid opago->(cmpreturn(nop,,1,.f.)) .and. opago->codint==5 .and. empty(opago->fecegr)
+   @ 7,6 Say "N§ Op.:" get nOP Picture "9999999999" valid opago->(cmpreturn(nop,,1,.f.)) .and. opago->codint==5 .and. empty(opago->fecegr)
    read
    if lastkey()==27
       exit
@@ -5659,20 +5661,22 @@ while .t.
       FACIL:= "/datos/sistema/facil/"
       nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
    endif
-   cheq_ter->(ordSetFocus("OPOP.NTX"))
+   cheq_ter->(dbsetorder(6))
+   //cheq_ter->(ordSetFocus("opop.ntx")) //6
    cheq_ter->(dbSeek(str(nOp,5),.f.))
    while cheq_Ter->(!Eof() .and. NRO_OP==nOp)
 
-      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),DEPOS_CTA,.f.}))
+      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),DEPOS_CTA,.f.,0}))
 
       cheq_Ter->(dbSkip())
    enddo
 
-   cheq_ter->(ordSetFocus("CHEQ_TE3.NTX"))
+   cheq_ter->(dbsetorder(8))
+   //cheq_ter->(ordSetFocus("cheq_te3.ntx")) //8
    cheq_ter->(dbSeek(nOp,.f.))
    while cheq_Ter->(!Eof() .and. dev_NROOP==nOp)
 
-      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),"",.f.}))
+      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),"",.f.,0}))
 
       cheq_Ter->(dbSkip())
    enddo
@@ -5689,6 +5693,7 @@ while .t.
    endfor
    if xcontcamb>0 .and. confirm("Confirma operacion:",{"Si","No"})==1
       oPago->(nrlock())
+      ngasto:= 0
       xingchqdev:= 0
       xingefec:= 0
       xingbono:= 0
@@ -5749,7 +5754,7 @@ while .t.
 
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                     Modificacion O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                     Modificacion O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(xfec))
       ?
       ? "En concepto:",alltrim(xconc)
