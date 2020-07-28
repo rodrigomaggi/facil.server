@@ -7608,7 +7608,7 @@ local xtotalant:= 0
 local aseguro:= {}
 local ddni:= 0
 local doble:= chr(244)   
-local fecrec:= date()
+local fecrec:= mydate() //date 21/07/2020
 local xfactura:= ""
 local _recibo:= 0
 local _suc:= 0
@@ -7671,7 +7671,7 @@ if !rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	return ""
 endif
 buff += "$tipo = 'RECIBO';"+rc
-buff += "$fecha = '"+dtoc(date())+"';"+rc
+buff += "$fecha = '"+dtoc(fecrec)+"';"+rc //date()
 if es_exj
 	xcod:= rec_fac->codop
 	xcred:= rec_fac->nrocred
@@ -8179,7 +8179,7 @@ local xtotalant:= 0
 local aseguro:= {}
 local ddni:= 0
 local doble:= chr(244)   
-local fecrec:= date()
+local fecrec:= mydate()
 local xfactura:= ""
 local _recibo:= 0
 local _suc:= 0
@@ -8221,7 +8221,7 @@ if !rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	return ""
 endif
 buff += "$tipo = 'RECIBO';"+rc
-buff += "$fecha = '"+dtoc(date())+"';"+rc
+buff += "$fecha = '"+dtoc(mydate())+"';"+rc
 
 abogado->(cmpreturn(xabog,,1,.f.))
 if empty(abogado->cuit)
@@ -8741,7 +8741,7 @@ for xposrec:= 1 to len(aRec)
 	
 		ibuff:= "<?php"+rc
 		ibuff += "$tipo = 'RECIBO';"+rc
-		ibuff += "$fecha = '"+dtoc(date())+"';"+rc
+		ibuff += "$fecha = '"+dtoc(mydate())+"';"+rc
 		
 		ibuff += "$dni = '"+_dni+"';"+rc
 		ibuff += "$nombre = "+comillas+ctrlchar(alltrim(mae_cli->nombre))+comillas+";"+rc
@@ -8940,7 +8940,7 @@ local xtotalant:= 0
 local aseguro:= {}
 local ddni:= 0
 local doble:= chr(244)   
-local fecrec:= date()
+local fecrec:= mydate()
 local xfactura:= ""
 local xdescugral:= 0
 local rc:= chr(10)
@@ -8997,7 +8997,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 		buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
 
 		buff += "$tipo = 'RECIBO';"+rc
-		buff += "$fecha = '"+dtoc(date())+"';"+rc
+		buff += "$fecha = '"+dtoc(mydate())+"';"+rc
 		buff += "$credito = '"+_ntarj+"';"+rc 
 
 		do case
@@ -9252,7 +9252,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 				buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
 		
 				buff += "$tipo = 'RECIBO';"+rc
-				buff += "$fecha = '"+dtoc(date())+"';"+rc
+				buff += "$fecha = '"+dtoc(mydate())+"';"+rc
 
 				//cmd+= ifcmd({"b",alltrim(mae_cli->nombre),alltrim(str(ddni,8)),"C","2",alltrim(mae_cli->Domicilio)})
 				//cmd+= ifcmd({"@","B","S"})
@@ -9571,7 +9571,7 @@ local xtotalant:= 0
 local aseguro:= {}
 local ddni:= 0
 local doble:= chr(244)   
-local fecrec:= date()
+local fecrec:= mydate()
 local xfactura:= ""
 local xdescugral:= 0
 local _ntarj:= ""
