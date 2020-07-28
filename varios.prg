@@ -5411,12 +5411,12 @@ while .t.
             xpagoacta:= .f.
             cheq_Ter->(dbGoto(aChTerc[i,3]))
             cheq_ter->(nrlock())
-	    chst:= chtstatus()
+	         chst:= chtstatus()
             xPAC:= 0
-	    if left(alltrim(aChTerc[i,6]),1)<>"8" .or. cheq_ter->dev_che
+	         if left(alltrim(aChTerc[i,6]),1)<>"8" .or. cheq_ter->dev_che
                if abs(aChTerc[i,2]-aChTerc[i,8])<=0.01
-  	          aChTerc[i,8]:= 0
-	       endif
+  	               aChTerc[i,8]:= 0
+	            endif
                if aChTerc[i,8]<>0 //pago a cuenta
                   ximpo:= aChTerc[i,8]
                   xpagoacta:= Round(aChTerc[i,8],2)<Round(aChTerc[i,2],2)
@@ -5437,7 +5437,7 @@ while .t.
                   chtpac->pagosant  := cheq_ter->pagoacta
                   cheq_ter->pagoacta:= cheq_ter->pagoacta + xPAC
                endif
-	    endif   
+      	   endif   
             if cheq_ter->dev_che
                if !xpagoacta
                   cheq_ter->dev_fecout:= myDate()
@@ -5458,7 +5458,7 @@ while .t.
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
                   ctaban->debe    := cheq_ter->importe_ch
-		  //aca123
+		            //aca123
                   xNota:= "DEP."+xcomp+" CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
                   nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,xid,myDate(),.t.)
                   CtaBan->NroInt := nInterno
@@ -5691,7 +5691,29 @@ while .t.
          xcontcamb++
       endif
    endfor
-   if xcontcamb>0 .and. confirm("Confirma operacion:",{"Si","No"})==1
+   aCambios:= {}
+   if xcontcamb>0 
+      xopc:= confirm("Confirma operacion:",{"Si","No"})
+      if xopc==1
+         for i:= 1 to len(aChTerc)
+            if aChTerc[i,7]
+               cheq_Ter->(dbGoto(aChTerc[i,3]))
+               auxcta:= cheq_Ter->depos_cta
+               nRecu(5,5,10,70)
+               @ 6,6 Say "Cheque: "+cheq_Ter->nrocheque+" $"+str(cheq_Ter->importe_ch)
+               @ 7,6 Say "Cuenta:" Get auxcta Picture "999" valid auxcta$"^810^840^EFE^ANU^" .and. auxcta<>cheq_Ter->depos_cta
+               @ 8,6 Say "en cuenta escribir 810/840/EFE o ANU para anular el egreso"
+               Read
+               if lastkey()==13 .and. auxcta<>"ANU"
+                  aAdd(aCambios,{cheq_ter->(recno()),auxcta})
+               end if
+            endif
+         endfor
+      endif
+   else 
+      xopc:= 0
+   endif
+   if xopc==1
       oPago->(nrlock())
       ngasto:= 0
       xingchqdev:= 0
@@ -5707,23 +5729,125 @@ while .t.
          if aChTerc[i,7]
             cheq_Ter->(dbGoto(aChTerc[i,3]))
             cheq_ter->(nrlock())
-            ch_audit->(ndbAppend())
-            ch_audit->nrocheque:= cheq_Ter->nrocheque
-            ch_audit->importe_ch:= cheq_Ter->importe_ch
-            if cheq_ter->dev_che
-               ch_audit->dev_che:= .t.
-               ch_audit->dev_fecout:= cheq_Ter->dev_fecout
-               ch_audit->dev_nroop:= cheq_Ter->dev_nroop
-               cheq_ter->dev_fecout:= ctod('')
-               cheq_Ter->dev_nroop:= 0
+            auxpos:= ascan(aCambios,{|x| x[1] == cheq_ter->(recno()) })
+            if auxpos<>0
+               //modifica cuenta
+               auxcta:= cheq_Ter->depos_cta
+               cheq_Ter->depos_cta := aCambios[auxpos,2]
+               newcuenta:= cheq_Ter->depos_cta
+
+               if left(auxcta,1)=="8"
+
+                  ctaban->(ndbAppend())
+                  ctaban->nroop   := nop
+                  ctaban->codmov  := "ACT"
+                  ctaban->detalle := "ANULA DEP."+cheq_Ter->nrocheque
+                  ctaban->ctabanc := auxcta
+                  ctaban->fecemis := myDate()
+                  ctaban->fecacre := myDate()
+                  ctaban->compid  := cheq_Ter->nrocheque
+                  ctaban->haber   := cheq_ter->importe_ch
+                  //aca123
+
+                  if select("FCLI")==0
+                     FACIL:= "/datos/sistema/facil/"
+                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  endif
+                  
+                  xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                  CtaBan->NroInt := nInterno
+
+                  fcli->(nuse())
+               endif
+
+               if left(newcuenta,1)=="8"
+
+                  ctaban->(ndbAppend())
+                  ctaban->nroop   := nop
+                  ctaban->codmov  := "DCT"
+                  ctaban->detalle := "DEP."+cheq_Ter->nrocheque
+                  ctaban->ctabanc := newcuenta
+                  ctaban->fecemis := myDate()
+                  ctaban->fecacre := myDate()
+                  ctaban->compid  := cheq_Ter->nrocheque
+                  ctaban->debe    := cheq_ter->importe_ch
+                  //aca123
+
+                  if select("FCLI")==0
+                     FACIL:= "/datos/sistema/facil/"
+                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  endif
+                  
+                  xNota:= "DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                  CtaBan->NroInt := nInterno
+
+                  fcli->(nuse())
+               endif
+
+               if cheq_ter->dev_che
+                  xingchqdev+= cheq_ter->importe_ch
+               else
+                  do case
+                  case alltrim(cheq_ter->depos_cta)=="EFE"
+                     xingefec+= cheq_ter->importe_ch
+                  case alltrim(cheq_ter->depos_cta)=="BONOS"
+                     xingbono+= cheq_ter->importe_ch
+                  case left(alltrim(cheq_ter->depos_cta),1)=="8"
+                     xingbanco+= cheq_ter->importe_ch
+                  otherwise
+                     xingotros+= cheq_ter->importe_ch
+                  endcase
+               endif
+   
+
             else
-               ch_audit->dev_che:= .f.
-               ch_audit->egreso_che:= cheq_Ter->egreso_che
-               ch_audit->nro_op:= cheq_Ter->nro_op
-               ch_audit->depos_cta:= cheq_Ter->depos_cta
-               cheq_ter->depos_cta:= ""
-               cheq_Ter->egreso_che:= ctod('')
-               cheq_ter->nro_op:= 0
+               //es baja
+               auxcta:= cheq_Ter->depos_cta
+               ch_audit->(ndbAppend())
+               ch_audit->nrocheque:= cheq_Ter->nrocheque
+               ch_audit->importe_ch:= cheq_Ter->importe_ch
+               if cheq_ter->dev_che
+                  ch_audit->dev_che:= .t.
+                  ch_audit->dev_fecout:= cheq_Ter->dev_fecout
+                  ch_audit->dev_nroop:= cheq_Ter->dev_nroop
+                  cheq_ter->dev_fecout:= ctod('')
+                  cheq_Ter->dev_nroop:= 0
+               else
+                  ch_audit->dev_che:= .f.
+                  ch_audit->egreso_che:= cheq_Ter->egreso_che
+                  ch_audit->nro_op:= cheq_Ter->nro_op
+                  ch_audit->depos_cta:= cheq_Ter->depos_cta
+                  cheq_ter->depos_cta:= ""
+                  cheq_Ter->egreso_che:= ctod('')
+                  cheq_ter->nro_op:= 0
+               endif
+
+               if left(auxcta,1)=="8"
+
+                  ctaban->(ndbAppend())
+                  ctaban->nroop   := nop
+                  ctaban->codmov  := "ACT"
+                  ctaban->detalle := "ANULA DEP."+cheq_Ter->nrocheque
+                  ctaban->ctabanc := auxcta
+                  ctaban->fecemis := myDate()
+                  ctaban->fecacre := myDate()
+                  ctaban->compid  := cheq_Ter->nrocheque
+                  ctaban->haber   := cheq_ter->importe_ch
+                  //aca123
+
+                  if select("FCLI")==0
+                     FACIL:= "/datos/sistema/facil/"
+                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  endif
+                  
+                  xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                  CtaBan->NroInt := nInterno
+
+                  fcli->(nuse())
+               endif
             endif
          else
             cheq_Ter->(dbGoto(aChTerc[i,3]))
