@@ -234,7 +234,7 @@ endif
 if !esadelanto
     @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,2),Space(18)),.f.}
     xSV:= "N"
-    @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999.99" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),0.01,0.007))/(cuot-1),2),.f.}
+    @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999.99" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),mae_oper->tasasegj,mae_oper->tasaseg))/(cuot-1),2),.f.}
     @24,40 Say "SEGURO DE VIDA:" Color nGetColor(6) Get xSV Picture "!" valid xSV$"SN" when {|| xSV:= if(mae_oper->jubilado .or. esjubilado(sdni),"S"," "),!(mae_oper->jubilado .or. esjubilado(sdni))}
 endif
 Read

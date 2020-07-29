@@ -1005,6 +1005,8 @@ aAdd(aDatos,{"DESC.;PUNT."                ,"M","DESCPUNT" ,"99999.9999",".T."  ,
 aAdd(aDatos,{"DESC.;PUNT.VIP"             ,"M","DESCPUNTVP","99999.9999",".T."  ,".T.",Nil   })
 aAdd(aDatos,{"DESC.;PUNT."                ,"F","'ENTER'"  ,"@!"      ,"TasPun(CODOP)",".T.",Nil   })
 aAdd(aDatos,{"CARGO;OTORG."               ,"F","'ENTER'"  ,"@!"      ,"CargOt(CODOP)",".T.",Nil   })
+aAdd(aDatos,{"SEG.VIDA"                   ,"M","TASASEG" ,"99999.9999"   ,"wmo()","RANGOS(TASASEG,0) .and. vmo()",Nil   })
+aAdd(aDatos,{"SEG.VIDA;JUB"                   ,"M","TASASEGJ" ,"99999.9999"   ,"wmo()","RANGOS(TASASEGJ,0) .and. vmo()",Nil   })
 
 aAdd(aIndices,{"NOMBRE:",2,'',.t.    ,.t.})
 aAdd(aIndices,{"CODIGO:",1,'',.t.    ,.t.})
