@@ -8042,7 +8042,7 @@ __fec:= col()
 @ 5,1 Say _interno+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))
 @ 6,1 Say ""
 
-if internet_conectado()
+if internet_conectado() .or. xformapago>=3
 	bloqueafe()
 	__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
 	desbloqueafe()
@@ -8584,7 +8584,7 @@ for xposrec:= 1 to len(aRec)
 		@ 6,1 Say ""
 		
 		
-		if internet_conectado()
+		if internet_conectado() .or. xformapago>=3
 			bloqueafe()
 			__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
 			desbloqueafe()
@@ -9429,7 +9429,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	@ 5,1 Say _interno+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))
 	@ 6,1 Say ""
 
-	if internet_conectado()
+	if internet_conectado() .or. xformapago>=3
 		bloqueafe()
 		__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
 		desbloqueafe()

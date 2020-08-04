@@ -1051,7 +1051,7 @@ while .t.
 			@ 6,1 Say ""
 
 			if fe_conectada()
-				if internet_conectado()
+				if internet_conectado() .or. xformapago>=3 //internet conectado o es por banco
 					bloqueafe()
 					__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
 					desbloqueafe()
