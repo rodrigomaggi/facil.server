@@ -3367,7 +3367,7 @@ EndText
 		aNaipes:= {}
 		aTeams:= {}
 	
-  xfp:= 0
+		xfp:= 0
 		if lastkey()!=27 .and. (emiteanti .or. str(xfp := Confirm("SELECCIONE:",{"EFECTIVO","MACRO","ROELA","CANCELAR"},23),1)$"123")
 			if str(xfp,1)$"23"
 				if !n_Login()
@@ -3389,9 +3389,12 @@ EndText
 				if round(xpesos+abonaseg+tarje+gastotarj+dtarje,2) > __saldodepo
 					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 					loop
-				endif
-				
+				endif		
 
+				if !servidores_afip()
+					Error("Si el servicio de afip no esta ok","no se puede cobrar por banco","Reintente mas tarde")
+					Loop
+				endif
 
 			endif
 			xformapago:= xfp+1

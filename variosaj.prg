@@ -71,7 +71,13 @@ if xformapago>=3
 	if _totabona>__saldodepo
 		Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 		xformapago:= 0 //para cancelar la cobranza
-	endif
+   endif
+
+   if !servidores_afip()
+      Error("Si el servicio de afip no esta ok","no se puede cobrar por banco","Reintente mas tarde")
+      xformapago:= 0
+   endif
+
 endif
 
 
@@ -992,16 +998,20 @@ __Recibo:= ""
 
 xformapago:= confirm("Emite recibo $"+alltrim(str(_totabona,15,2)),{"No","Efectivo","Macro","Roela"},15,40,"B")
 
-/*
 if xformapago>=3
 	//controlar banco
 	__saldodepo:= get_saldo_depos(0,rabo,if(xformapago==3,"810","840"))
 	if _totabona>__saldodepo
 		Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 		xformapago:= 0 //para cancelar la cobranza
-	endif
+   endif
+
+   if !servidores_afip()
+      Error("Si el servicio de afip no esta ok","no se puede cobrar por banco","Reintente mas tarde")
+      xformapago:= 0
+   endif
+   
 endif
-*/
 
 if xformapago>=2
 

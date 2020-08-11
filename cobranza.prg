@@ -501,6 +501,11 @@ while .t.
 					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 					loop
 				endif
+
+				if !servidores_afip()
+					Error("Si el servicio de afip no esta ok","no se puede cobrar por banco","Reintente mas tarde")
+					Loop
+				endif
 				
 			else
 				NU:= "CI" //11/05/2020

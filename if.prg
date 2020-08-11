@@ -24,6 +24,42 @@ return file(factelect)
 function internet_conectado()
 return !file(sininternet)
 
+function servidores_afip()
+
+	local _interno:= dtos(date())+strtran(time(),":","")
+	local _ferta:= ''
+	local _resultado:= ''
+	local _code:= ''
+	local _msg:= ''
+	local _arch:= ''
+
+	menDesde("Espere un momento","Chequeando servidores de afip",_interno)
+
+	bloqueafe()
+	__run('php -f /srv/sistema/fe/fe.php 0 0 0 0 0 0 0 '+_interno)
+	desbloqueafe()
+
+	//esperar respuesta
+	_arch:= "/srv/sistema/fe/"+_interno+".es"
+	while !file(_arch)
+	enddo
+	inkey(1)
+	//leer respuesta
+
+	_ferta:= memoread(_arch)
+	_resultado:= leerfe(_ferta,"Error")
+	_code:= leerfe(_ferta,"Code")
+	_msg:= leerfe(_ferta,"Msg")
+
+	menHasta()
+
+	if val(_resultado)==0
+		//0 es error ---- 1 es ok
+		Error(_resultado,_code,_msg)
+	endif
+
+return val(_resultado)<>0 //devuelve verdadero si los servidores de afip estan ok
+
 procedure reimprime_fe()
 local xfact:= space(14)
 if !n_Login()

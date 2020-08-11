@@ -137,6 +137,7 @@ While .T.
 	//ctrlincob()
 	//citiventas2()
 	//mailscobranzas()
+	servidores_afip()
   Case op==998811
     MenuTit("Planilla de Depositos")
 	planilla_depositos()
