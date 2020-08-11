@@ -5505,9 +5505,11 @@ while .t.
       opago->ingbono    :=  xingbono
       opago->ingbanco   :=  xingbanco
       opago->ingotros   :=  xingotros
+      dbunlockall()
+      dbcommitall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "En concepto:",alltrim(xconc)
@@ -5612,8 +5614,6 @@ while .t.
       ? "      Cheques Egresados por valor de:",str(xegresoch,12,2)
       eject
       EndPrn(1,.f.)
-      dbunlockall()
-      dbcommitall()
    else
       if Confirm("Seleccione:",{"Continuar","Salir"})==1
          Loop
