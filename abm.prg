@@ -6,7 +6,7 @@ Local aDatos:= {}, aIndices:= {}
 
 if !n_Login()
    Return
-endif
+endif 
 
 aAdd(aDatos,{"NOMBRE/R.S.","M","RAZONSOC" ,"@!@S20",".T.",".T.",Nil   })
 aAdd(aDatos,{"DNI","M","DNI" ,"99999999",".T.",".T.",Nil   })
@@ -953,7 +953,8 @@ aAdd(aIndices,{"CODIGO:",1,'',.t.,.t.})
 tipocar->(abmTabla(,,,,aDatos,1,,aIndices))
 
 Return
-
+
+
 
 Procedure ABM_Estados()
 Local aDatos:= {}, aIndices:= {}
