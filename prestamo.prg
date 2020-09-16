@@ -147,6 +147,13 @@ pFactE:= GetPrn("FE")
 
 StrFec :=Str(Day(myDate()),2)+' de '+AllTrim(tMes(Month(myDate())))+' de '+Str(year(myDate()),4)+'.'
 
+if "/P"$upper(param1)
+	//mails de cobranzas del dia ... se envian tipo 19:30 horas
+	//ver en el crontab
+	mailscobranzas(date())
+   return
+endif
+
 if "/9"$upper(param1)
    GetCAnt()
    if cierres->fecvenc-1==mydate()
@@ -930,6 +937,8 @@ oPopUp:AddItem( oItem)
    oItem :=_MenuItem( "&Cartas a Empresas              ",{|| menu1pr(50671)},,"Cartas a Empresas")
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "&Estadisticas de Cartas         ",{|| menu1pr(50672)},,"Estadisticas de Cartas")
+   oPopUp1:AddItem( oItem)
+   oItem :=_MenuItem( "&Estadisticas de Mailing        ",{|| menu1pr(50673)},,"Estadisticas de Cartas")
    oPopUp1:AddItem( oItem)
 
 oPopUp1:= popup()

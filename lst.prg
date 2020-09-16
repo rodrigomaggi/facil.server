@@ -2,23 +2,27 @@
 #include "inkey.ch"
 
 
-Procedure MailsCobranzas()
+Procedure MailsCobranzas(xfec)
 Local xtope:= ctod("")
 Local xsexo
 local mdni
 local xseven
 local cantseven
 local xmodo:= " "
-nRecu(5,5,10,70)
-@ 6,6 Say "Cobranzas del dia:" Get xtope valid !empty(xtope)
-read
-if lastkey()==27
-   return
-endif
-if confirm("Confirma envio de Mails?",{"Si","No"})<>1
-   Return
+if xfec<>nil
+   xtope:= xfec
 else
-   mendesde("Procesando mails")
+   nRecu(5,5,10,70)
+   @ 6,6 Say "Cobranzas del dia:" Get xtope valid !empty(xtope)
+   read
+   if lastkey()==27
+      return
+   endif
+   if confirm("Confirma envio de Mails?",{"Si","No"})<>1
+      Return
+   else
+      mendesde("Procesando mails")
+   endif
 endif
 rec_fac->(dbseek(dtos(xtope),.f.))
 while rec_fac->(!eof() .and. fecha==xtope)
@@ -42,7 +46,9 @@ while rec_fac->(!eof() .and. fecha==xtope)
 	endif
 	rec_fac->(dbskip())
 enddo
-menhasta()
+if xfec==nil
+   menhasta()
+endif
 Return
 
 
@@ -462,7 +468,8 @@ while tarjetas->(!eof())
             enddo
          else
             xxok:= .t.
-         endif         
+         endif
+         
       endif
       if xxok
          //primero veo accion judicial

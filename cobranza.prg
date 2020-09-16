@@ -59,8 +59,10 @@ while .t.
 	*/
 	NU:= "CI" //11/05/2020
 	xtotalant:= 0
-
-	@ 1,1 Say "DNI:" Get xdni valid ayucli(@xdni) Picture "99999999"
+	_montobco:= 0
+	_bco:= 0
+	@ 0,1 Say "[-1 VER DEPOSITOS]"
+	@ 1,1 Say "DNI:" Get xdni valid {|| if(xdni==-1,ayu_depositos(@xdni,@_montobco,@_bco),.t.), ayucli(@xdni)} Picture "99999999"
     Read
     if lastkey()==27
 		exit

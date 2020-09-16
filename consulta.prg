@@ -1,6 +1,32 @@
 #include "print.ch"
 #include "inkey.ch"
 
+function ayu_depositos(xdni,_monto,_bco)
+local ca:= select()
+local rta:= .f.
+
+select auto_bco
+set filter to empty(completado) .and. dni<>0 .and. !empty(autorizado)
+dbgotop()
+if !eof()
+	if Ayuda2("  DNI   |APELIDO Y NOMBR|BCO|     IMPORTE|       SALDO","STR(DNI)+'³'+NOMB()+'|'+BCO+'|'+STR(IMPORTE,12,2)+'|'+STR(IMPORTE-TOMADO,12,2)",,"AUTO_BCO",{{"DNI:",2}})
+		xdni:= auto_bco->dni
+		_UltDni:= auto_bco->dni
+		_monto:= importe-tomado
+		_bco:= bco
+	endif
+endif
+select auto_bco
+set filter to
+
+select (ca)
+
+if xdni == -1
+	xdni:= 0
+endif
+
+return rta
+
 function planilla_depositos()
 local scr:= savescreen()
 xfecha:= date()
@@ -1175,7 +1201,7 @@ While .t.
 	aColor:= {}
 	SetPos(0,0)
 Text
- ÚDNI:            ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿                 
+ ÚDNI:            Ä[-1 VER DEPOSITOS]ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿                 
  ³CODIGO:    CREDITO:                 DESCRIPCION:                               ³                 
  ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´                 
  ³SOLICITANTE:                                         TE:                       ³                 
@@ -1200,9 +1226,11 @@ Text
  ³                                                TOTAL ³     ³       ³          ³                 
  À                                                      ÀÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ                 
 EndText
+	_montobco:= 0
+	_bco:= ''
 	if pCre==Nil
 		xdni:= _UltDni
-		@ 1,10 Get xDni  Valid {|| AyuCli(@xdni), verCredito(xDni,@Cre,@Cod), .t. } Picture "99999999"
+		@ 1,10 Get xDni  Valid {|| if(xdni==-1,ayu_depositos(@xdni,@_montobco,@_bco),.t.), AyuCli(@xdni), verCredito(xDni,@Cre,@Cod), .t. } Picture "99999999"
 		@ 2,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
 		@ 2,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
 		Read

@@ -136,8 +136,11 @@ While .T.
 	//arrefoto()
 	//ctrlincob()
 	//citiventas2()
-	//mailscobranzas()
-	servidores_afip()
+	mailscobranzas()
+	//servidores_afip()
+  Case op==50673
+    MenuTit("Estaditicas de Mailing")
+	EstMailing()
   Case op==998811
     MenuTit("Planilla de Depositos")
 	planilla_depositos()

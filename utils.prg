@@ -4480,6 +4480,9 @@ if clubpref->(cmpreturn(x,,1,.f.))
 endif
 return rta
 
+function actrecurso2()
+return 
+
 *********************
 Function ActRecurso(x,lpt,tprn)
 Local rta

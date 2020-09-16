@@ -1,6 +1,40 @@
 #include "print.ch"
 #include "inkey.ch"
 
+
+Procedure EstMailing()
+xfec1:= xfec2:= mydate()
+while .t.
+	nrecu(5,5,10,70)
+	@ 6,6 Say "Desde:" Get xfec1
+	@ 7,6 Say "Hasta:" Get xfec2 valid xfec2>=xfec1
+	Read
+	if lastkey()==27
+		exit
+	endif
+	aResu:= {}
+	ctrlcart->(dbsetorder(1))
+	ctrlcart->(dbseek(dtos(xfec1),.t.))
+	while ctrlcart->(!eof() .and. fecha<=xfec2)
+		if alltrim(ctrlcart->adj)=="MAILING"
+			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha})
+			if xpos==0
+				aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0})
+				xpos:= len(aResu)
+			endif
+			aResu[xpos,3]++
+		endif
+		ctrlcart->(dbskip())
+	enddo
+	startprn(,1)
+	? "Resumen de mailing, periodo:",xfec1,xfec2
+	for xpos:= 1 to len(aResu)
+		? aResu[xpos,1],aResu[xpos,2],aResu[xpos,3]
+	endfor
+	endprn()
+enddo
+Return
+
 Procedure Caja2()
 
 if !n_Login()
