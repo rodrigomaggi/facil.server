@@ -24,7 +24,7 @@ return file(factelect)
 function internet_conectado()
 return !file(sininternet)
 
-function servidores_afip()
+function servidores_afip(mostrar)
 
 	local _interno:= dtos(date())+strtran(time(),":","")
 	local _ferta:= ''
@@ -56,6 +56,12 @@ function servidores_afip()
 	if val(_resultado)==0
 		//0 es error ---- 1 es ok
 		Error(_resultado,_code,_msg)
+	else
+		if mostrar<>nil
+			if mostrar==.t.
+				Error("Estado de Servidores Afip OK",_code,_msg)
+			endif
+		endif
 	endif
 
 return val(_resultado)<>0 //devuelve verdadero si los servidores de afip estan ok

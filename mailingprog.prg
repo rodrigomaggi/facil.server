@@ -4,6 +4,18 @@ procedure main()
    use mae_cli index mae_cli1,mae_cli2 new shared
    use ctrlcart index ctrlcar1,ctrlcar2,ctrlcar3 new shared
    dbsetorder(1)
+
+   bloq:= memoread('/var/www/phpmailer/mailsprog/bloqueado.txt')
+   if !empty(bloq)
+      if bloq>dtos(date())+time()
+         return
+      endif
+   endif
+
+   //bloqueo el proceso cada ves que ingreso a este programa
+   //y lo desbloqueo a las 24 horas y solo permito 450 mails por vez
+   //por que gmail permite 500 mails diarios
+   memowrit('/var/www/phpmailer/mailsprog/bloqueado.txt',dtos(date()+1)+time())
    
    topemails:= 450
    finmails:= .f.
@@ -85,5 +97,6 @@ procedure main()
       ctrlcart->(dbcommit())
    endfor
 
+   ? 'fin'
 
 Return

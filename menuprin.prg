@@ -136,8 +136,8 @@ While .T.
 	//arrefoto()
 	//ctrlincob()
 	//citiventas2()
-	mailscobranzas()
-	//servidores_afip()
+	//mailscobranzas()
+
   Case op==50673
     MenuTit("Estaditicas de Mailing")
 	EstMailing()
@@ -156,6 +156,8 @@ While .T.
   Case op==50071
     MenuTit("Reimprime factura electronica")
     reimprime_fe()
+  Case op==500712
+	servidores_afip(.t.)
   Case op==1106
     MenuTit("Imprime Solicitud de Tarjeta")
     ImprimeSolTarj()

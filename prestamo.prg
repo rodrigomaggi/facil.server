@@ -1728,6 +1728,8 @@ oTopBar:AddItem( _MenuItem ( "&CF",oPopUp) )
     oPopUp:AddItem( oItem)
     oItem :=_MenuItem( "&Reimprime Fact.Electronica",{|| menu1pr(50071) },,"Reimprime Factura Electronica")
     oPopUp:AddItem( oItem)
+    oItem :=_MenuItem( "&Control Servidor AFIP",{|| menu1pr(500712) },,"Control Servidor AFIP")
+    oPopUp:AddItem( oItem)
 
    return ( oTopBar)
 
