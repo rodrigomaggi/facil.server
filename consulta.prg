@@ -13659,20 +13659,23 @@ while .t.
 			endif
 			imp_bco->(dbsetorder(2)) //por recibo char 14
 			if imp_bco->(dbseek(rec_fac->recibo,.f.))
-				if empty(imp_bco->anulado)
-					imp_bco->(nrlock())
-					imp_bco->anulado:= mydate()
-					imp_bco->(dbunlock())
-					imp_bco->(dbcommit())
-					auto_bco->(dbsetorder(1))
-					if auto_bco->(dbseek(imp_bco->autobco_id,.f.)) .and. imp_bco->importe>0
-						auto_bco->(nrlock())
-						auto_bco->tomado := auto_bco->tomado - imp_bco->importe
-						auto_bco->completado:= ctod("")
-						auto_bco->(dbunlock())
-						auto_bco->(dbcommit())
+				while imp_bco->(!eof() .and. alltrim(recibo)==alltrim(rec_fac->recibo))
+					if empty(imp_bco->anulado)
+						imp_bco->(nrlock())
+						imp_bco->anulado:= mydate()
+						imp_bco->(dbunlock())
+						imp_bco->(dbcommit())
+						auto_bco->(dbsetorder(1))
+						if auto_bco->(dbseek(imp_bco->autobco_id,.f.)) .and. imp_bco->importe>0
+							auto_bco->(nrlock())
+							auto_bco->tomado := auto_bco->tomado - imp_bco->importe
+							auto_bco->completado:= ctod("")
+							auto_bco->(dbunlock())
+							auto_bco->(dbcommit())
+						endif
 					endif
-				endif
+					imp_bco->(dbskip())
+				enddo
 			endif
             rec_fac->(dbDelete())
             rec_fac->(ndbunlock())
