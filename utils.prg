@@ -6332,7 +6332,7 @@ if rlock()
   	       //de trabajo
 	       xenviamail:= confdat->datosokemp=="S"
 	    endcase
-		/*
+		
 	    if xenviamail
 	       Error("Enviando Email",confdat->email)
 	       
@@ -6389,7 +6389,7 @@ if rlock()
 
                Error("OK")	       
 	    endif
-		*/
+		
 	 endif
 	 //fin de enviar el mail
       endif
