@@ -7091,7 +7091,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-		    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+		      aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma

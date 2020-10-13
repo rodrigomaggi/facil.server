@@ -3414,7 +3414,7 @@ EndText
 				// aca control banco
 				__saldodepo:= get_saldo_depos(if(rabo==0,cobdni,0),rabo,if(xfp==2,"810","840"))
 
-				if round(xpesos+abonaseg+tarje+gastotarj+dtarje,2) > __saldodepo
+				if round(xpesos+abonaseg+tarje+gastotarj+dtarje,2) > round(__saldodepo,2)
 					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 					loop
 				endif		

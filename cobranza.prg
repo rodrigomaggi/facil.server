@@ -499,8 +499,8 @@ while .t.
 				// aca control banco
 				//validar que este autorizado
 				__saldodepo:= get_saldo_depos(cobdni,0,if(xformapago==3,"810","840"))
-				if totalabona>__saldodepo
-					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
+				if round(totalabona,2)>round(__saldodepo,2)
+					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado "+alltrim(str(totalabona,15,2))+", es mayor")
 					loop
 				endif
 
