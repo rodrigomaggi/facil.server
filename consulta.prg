@@ -6615,7 +6615,7 @@ else
 				//el descuento es igual al beneficio puntual...
 				return .t.
 			else
-	return CtrlPuntual(@abona,@descu,tsaldo,@beneficio,aDatos,@aBenefxCuota,.t.,abonaxca,descuxca)
+				return CtrlPuntual(@abona,@descu,tsaldo,@beneficio,aDatos,@aBenefxCuota,.t.,abonaxca,descuxca)
 			endif
 		else
 			return .t.
@@ -6730,7 +6730,7 @@ else
 		if !en_AJC(mae_cred->codop,mae_cred->nrocred)
 			for i:= 1 to len(aDatos)
 				if aDatos[I,6]>0 //cuota con saldo
-					if auxpago>0.01
+					if auxpago>=0.01 //antes > 0.01 6/10/2020
 						if myDate()<=aDatos[I,2]
 							ben:= round(mae_cred->impcuota*(mae_cred->descpunt/100),2)
 							if aDatos[i,6]<ben

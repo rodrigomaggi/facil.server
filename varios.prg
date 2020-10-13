@@ -7022,10 +7022,10 @@ while .t.
    @ 6,6 Say "Firma:" get xfirma Picture "@!" valid !Empty(xfirma)
    @ 6,40 Say "Tipo:" get xTipo Picture "99999" valid {|| xx:= ayugastos(xTipo,"E"), xconc:= padr(tipogas->descrip,25),xx}
    @ 7,6 Say "Concepto:" get xconc Picture "@!" valid !Empty(xconc)
-   @ 8,6 Say "Nº Compr.:" get cFact Picture "@!" valid !Empty(cFact)
+   @ 8,6 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact)
    @ 8,40 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0
    @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc+nDescuento),.t.} valid nChProp>=0
-   @ 9,40 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+   @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
    @10,40 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
    @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp+nDescuento),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
    @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp+nDescuento),.t.}
@@ -7081,7 +7081,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-	    aParam:= {}
+		    aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,xfirma})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -7091,7 +7091,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-	    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+		    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma
@@ -7151,7 +7151,7 @@ while .t.
       dbcommitall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
@@ -7213,7 +7213,7 @@ while .t.
          endfor
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
