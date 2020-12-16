@@ -45,6 +45,7 @@ datos:= "<?php"+lf
 datos+= "$email  = 'matisusana@gmail.com';"+lf
 if len(ProceMal)>0
 	datos+= "$mail->AddCC('rodrigomaggi@gmail.com', 'Rodrigo Maggi');"+lf
+	datos+= "$mail->AddCC('facilcardsa@gmail.com', 'Facil Card SA');"+lf
 endif
 datos+= "$tema   = '"+xtema+"';"+lf
 xprocemal:= ""
@@ -54,6 +55,7 @@ if len(ProceMal)>0
 	for i:= 1 to len(ProceMal)
 		xprocemal+= "<tr><td>"+ProceMal[i]+"</td></tr>"
 	endfor
+	xprocemal+= "<tr><td>Avisar a Matilde</td></tr>"
 	xprocemal+= "</table>"
 endif
 datos+= "$procemal = '"+xprocemal+"';"+lf

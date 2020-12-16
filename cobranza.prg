@@ -67,6 +67,11 @@ while .t.
     if lastkey()==27
 		exit
 	endif
+
+	if _montobco<>0
+		@ 0,20 Say "Bco: "+_bco+" "+str(_montobco,15,2)
+	endif
+
 	xCancelar:= .f. //activar esto si quiero cancelar la cuenta .. poniendo el descuento luego de haber pagado
 	_ultdni:= xdni
 	cobdni:= xdni
@@ -1242,7 +1247,8 @@ endcase
    transval->USERID     := n_userid()
    transval->SUCURSAL   := 2
    transval->DESTINO    := 0
-   prnTransVal(xid1,transval->FECHA,"E",totalabona,0,0,0,0,0,0,0,0,xComp,transval->USERID,2,0)
+   prnTransVal(xid1,transval->FECHA,"E",totalabona,0,0,0,0,0,0,0,0,xComp,transval->USERID,2,0,,.f.) //13/10/2020 .f. es para que no se imprima
+
    dbunlockall()
    dbcommitall()
 

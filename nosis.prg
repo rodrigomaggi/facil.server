@@ -6,7 +6,7 @@ local btarj:= {|| !PROPIO$NOPROPIO}
 if !n_Login()
    Return
 endif
-if !Autorizado("EXTRASUP")
+if !Autorizado("SUPER")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
@@ -110,6 +110,7 @@ if nosis->(dbseek(dtos(date()),.f.))
 	__run("libreoffice --nologo --calc "+__x2+".txt")
 	__run("chmod 777 "+__x2+".xlsx")
 	__arch:= __x2+".xlsx"
+	Error("Primero armar el excell")
 	if file(__arch) .and. confirm("Envia Referencias comerciales a Nosis",{"Si","No"})==1
 		addproceso('NOSIS RC','NOSIS RC facil_'+left(dtos(date()),6)+'.xlsx enviado a ffernandez@nosis.com.ar desde facilcardsa@gmail.com')
 		_xp:= procesos->(recno())

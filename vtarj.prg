@@ -1736,9 +1736,14 @@ while .t.
 enddo
 Return
 
-function spooler_tira(__tiraaux,__tira)
+function spooler_tira(__tiraaux,__tira,imprime)
 local __t:= __tira+"tkt"+dtos(date())+strtran(time(),":","")+".txt"
-frename(__tiraaux,__t)
+ifnil(@imprime,.t.)
+if imprime
+	frename(__tiraaux,__t)
+else
+	ferase(__tiraaux)
+endif
 return __t
 
 Function rectarst(xrec,xrepartidor,xobs,xfecha)

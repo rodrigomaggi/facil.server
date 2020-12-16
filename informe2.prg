@@ -3902,15 +3902,15 @@ While .t.
          while plazofij->(!EOF() .and. fecha==fec1)
             titMovCaj(@h,fec1)
             setcomp(.t.)
-	    if plazofij->moneda=="D"
+	    	if plazofij->moneda=="D"
                ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
                ?? "",Str(0,12,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
                sald-= plazofij->importe
-	    else
+	    	else
                ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
                ?? "",Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
                salp-= plazofij->importe
-	    endif
+		    endif
             setcomp(.f.)
             plazofij->(dbSkip())
          enddo
@@ -3919,15 +3919,15 @@ While .t.
          while plazofij->(!EOF() .and. feccob==fec1)
             titMovCaj(@h,fec1)
             setcomp(.t.)
-	    if plazofij->moneda=="D"
+	    	if plazofij->moneda=="D"
                ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
                ?? "",Str(0,12,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
                sald+= plazofij->(importe+intgan-retgan)
-	    else
+	    	else
                ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
                ?? "",Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
                salp+= plazofij->(importe+intgan-retgan)
-	    endif
+	    	endif
             setcomp(.f.)
             plazofij->(dbSkip())
          enddo

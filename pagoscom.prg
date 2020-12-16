@@ -1590,27 +1590,26 @@ if !(Autorizado("SUPER") .OR. Autorizado("AUDITOR") .OR. Autorizado("SUPLENTE"))
    Return
 endif
 dComercio:= 99999
+dProveedor:= 99999
 While .t.
    h:= 1
    nRecu(10,10,20,70)
    @ 11,11 Say "FECHA DE PAGO DESDE.....:" Color nGetColor(6) Get DFecPago1 Valid !Empty(DFecPago1)
    @ 12,11 Say "FECHA DE PAGO HASTA.....:" Color nGetColor(6) Get DFecPago2 Valid DFecPago2>=dFecPago1
    @ 13,11 Say "COMERCIO.(99999 - TODOS):" Color nGetColor(6) Get DCOMERCIO Picture "99999" valid {|| xx:= (dcomercio==99999 .or. ayuComercios(@DCOMERCIO)),Say(if(dcomercio==99999,"TODOS LOS COMERCIOS   ",COMERCIO->NOMBRE),13,45),xx}
-   @ 14,11 Say "CORTE POR FECHA DE PRESENTACION [S/N]:" Color nGetColor(6) Get Dcorte Picture "!" valid dcorte$"SN"
-   @ 15,11 Say "DETALLADO ..................... [S/N]:" Color nGetColor(6) Get Detalla Picture "!" valid detalla$"SN"
-   @ 16,11 Say "[R]etenciones/[S]in Ret./[A]mbos?     " Color nGetColor(6) Get xModoRet Picture "!" valid xModoRet$"RSA"
+   @ 14,11 Say "PROVEEDOR(99999 - TODOS):" Color nGetColor(6) Get DPROVEEDOR Picture "99999" valid {|| xx:= (dproveedor==99999 .or. ayuProv(@DPROVEEDOR)),Say(if(dPROVEEDOR==99999,"TODOS LOS PROVEEDORES   ",PROVEED->NOMBRE),14,45),xx}
+   @ 15,11 Say "CORTE POR FECHA DE PRESENTACION [S/N]:" Color nGetColor(6) Get Dcorte Picture "!" valid dcorte$"SN"
+   @ 16,11 Say "DETALLADO ..................... [S/N]:" Color nGetColor(6) Get Detalla Picture "!" valid detalla$"SN"
+   @ 17,11 Say "[R]etenciones/[S]in Ret./[A]mbos?     " Color nGetColor(6) Get xModoRet Picture "!" valid xModoRet$"RSA"
    Read
    if lastkey()==27
       exit
    endif
+if dproveedor==99999
    xkey:= dtos(dFecPago1)
    select pagos
    ordSetFocus(2)
    cmpreturn(xkey,,2,.t.)
-   if Eof()
-      Error("Sin datos para listar en ese periodo")
-      //Loop
-   endif
    ntxaux:= getnomdbfaux("pag",".ntx")
    auxi:= "'"+dtos(dFecPago2)+"'"
    if dcomercio==99999
@@ -1650,6 +1649,7 @@ While .t.
          endif
    EndCase
    go top
+endif
    TtotalE:= TcomisionE:= TivainscE:= TivaniE:= TimpabonaE:= TR_GanE:= TR_IvaE:= TR_IBRE:= TR_ICHE:=TCuponesE:= 0
    TtotalC:= TcomisionC:= TivainscC:= TivaniC:= TimpabonaC:= TR_GanC:= TR_IvaC:= TR_IBRC:= TR_ICHC:=TCuponesC:= 0
 
@@ -1665,6 +1665,7 @@ While .t.
    else
         _xp:= 0
    endif
+if dproveedor==99999
    while !Eof()
       ttpagos_com(dfecpago1,dfecpago2,@h,detalla)
       dtotalE:= dcomisionE:= divainscE:= divaniE:= dimpabonaE:= dR_GanE:= dR_IvaE:= dR_IBRE:= dR_ICHE:= dCuponesE:= 0
@@ -1785,6 +1786,7 @@ While .t.
       tR_IBRC+= dR_IBRC
       tCuponesC+= dCuponesC
    endDo
+endif
    ? replicate("Í",70)
    if detalla=="S"
       setComp(.t.)
@@ -1802,6 +1804,7 @@ While .t.
    totrete:= 0
    totretib:= 0
    if xModoRet$"RA"
+		if dproveedor==99999
       ? replicate("Í",70)
       ? "RETENCIONES POR OPERACIONES A3"
       setComp(.t.)
@@ -1815,12 +1818,13 @@ While .t.
             setComp(.t.)
             ? cambioch->fecha,cambioch->compr,cambioch->nombre,cambioch->cuit,cambioch->ingbru,cambioch->rete,cambioch->retib
             setComp(.f.)
-	    totrete+= cambioch->rete
-	    totretib+= cambioch->retib
-	 endif
+		    totrete+= cambioch->rete
+		    totretib+= cambioch->retib
+		 endif
          cambioch->(dbskip())
       enddo
       cambioch->(dbsetorder(1))
+		endif
       ? replicate("Í",70)
       ? "RETENCIONES POR PAGOS A PROVEDORES"
       setComp(.t.)
@@ -1833,18 +1837,20 @@ While .t.
       opago->(dbseek(dtos(dfecpago1),.t.))
       while opago->(!eof() .and. fecha<=dfecpago2)
          if (opago->reten<>0 .or. opago->retiibb<>0) .and. !opago->anulada
-	    if opago->prov_id==0
-	       ctaprov->(dbseek(str(opago->id),.f.))
-	       proveed->(dbseek(ctaprov->prov_id,.f.))
-	    else
-	       proveed->(dbseek(opago->prov_id,.f.))
-	    endif
-            setComp(.t.)
-            ? opago->fecha,str(opago->id,14),proveed->nombre,proveed->cuit,proveed->ingbru,opago->reten,opago->retiibb
-            setComp(.f.)
-	    totrete+= opago->reten
-	    totretib+= opago->retiibb
-	 endif
+		    if opago->prov_id==0
+		       ctaprov->(dbseek(str(opago->id),.f.))
+	    	   proveed->(dbseek(ctaprov->prov_id,.f.))
+		    else
+		       proveed->(dbseek(opago->prov_id,.f.))
+		    endif
+			if dproveedor==99999 .or. dproveedor==proveed->id
+	            setComp(.t.)
+    	        ? opago->fecha,str(opago->id,14),proveed->nombre,proveed->cuit,proveed->ingbru,opago->reten,opago->retiibb
+        	    setComp(.f.)
+		    	totrete+= opago->reten
+		    	totretib+= opago->retiibb
+			endif
+		 endif
          opago->(dbskip())
       enddo
       opago->(dbsetorder(1))
@@ -1873,10 +1879,12 @@ While .t.
    endif      
    select pagos
    close index
-   ferase(ntxaux)
-   for i:= 1 to len(li)
-      ldbSetindex(li[i])
-   endfor
+	if dproveedor==99999
+	   ferase(ntxaux)
+	   for i:= 1 to len(li)
+    	  ldbSetindex(li[i])
+	   endfor
+	endif
 EndDo
 Restore Screen From Scr
 Return

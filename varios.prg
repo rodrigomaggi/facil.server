@@ -69,147 +69,6 @@ eject
 endprn()
 return
 
-procedure retrasmitirop()
-//opcion para retrasmitir movimentos de banco que se hacen directo desde la orden
-//de pago
-
-if select("FCLI")==0
-   FACIL:= "/datos/sistema/facil/"
-   nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
-endif
-
-xop:= 0
-while .t.
-    nRecu(5,5,10,70)
-    @ 6,6 Say "Op:" Get xOP Picture "9999999999" valid xop > 0
-    read
-    if lastkey()==27
-	exit
-    endif
-    if opago->(cmpreturn(xop,,1,.f.))
-	xfecha:= opago->fecha
-	xcomp:= left(opago->compr,14)
-	ctaban->(cmpreturn(xop,,1,.f.))
-	while ctaban->(!eof() .and. nroop==xop)
-	    if ctaban->codmov=="CHQ"
-	        //cheque propio
-	        aParam:= {}
-    	        aAdd(aParam,{"CHEQUE",ctaban->ctabanc,left(ctaban->compid,10),ctaban->fecacre,xfecha,ctaban->haber,xop,ctaban->detalle})
-		aAdd(aParam,{"CTABAN",xop,ctaban->detalle,ctaban->ctabanc,xfecha,ctaban->fecacre,"CHQ",left(ctaban->compid,10),ctaban->haber})
-
-        	xnota:= "CH:"+left(ctaban->compid,10)+" O.P."+alltrim(str(xop))+"/"+alltrim(ctaban->detalle)
-        	nInterno:= asiBco(xnota,ctaban->ctabanc,xfecha,ctaban->haber,xop,ctaban->fecacre,,aParam)
-		CtaBan->(nrlock())
-        	CtaBan->NroInt := nInterno
-	    endif
-	    if ctaban->codmov=="DCT"
-		xcheq:= left(ctaban->compid,10)
-		if cheq_ter->(cmpreturn(xcheq,,2,.f.))
-		    //posicionarse en cheq_Ter
-		    xnota:= "DEP."+opago->compr+" CH.TERC. "+xcheq+"-"+chcli()
-		    nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,xop,xfecha,.t.)
-		    CtaBan->(nrlock())
-	    	    CtaBan->NroInt := nInterno
-	        endif
-	    endif
-	    ctaban->(dbskip())
-	enddo
-    endif
-enddo
-
-return
-
-procedure xarrebcra()
-//rutina utilizada para hacer el ajuste de los intereses mal cobrados
-//o cobrados de mas en las liquidaciones del a¤o 2014...
-select bcraxcc
-dbgotop()
-while bcraxcc->(!eof())
-      xajuste:= -bcraxcc->monto
-      xdni:= bcraxcc->titular
-      dntarj:= bcraxcc->tarj
-
-      cta_tarj->(ndbAppend())
-      replace cta_Tarj->USERID  with "AJUBCRA"
-      replace cta_Tarj->TITULAR with xdni
-      replace cta_Tarj->DNI     with xdni
-      replace cta_Tarj->NTARJ   with dNTarj
-      replace cta_Tarj->FECALT  with myDate()
-      replace cta_Tarj->FECMOV  with myDate()
-      replace cta_Tarj->CODINT  with 13
-      if xAjuste>0
-         replace cta_Tarj->DEBE    with xAjuste
-      else
-         replace cta_Tarj->HABER   with abs(xAjuste)
-      endif
-      imputarj->(ndbappend())
-      imputarj->titular := xdni
-      imputarj->ntarj := dntarj
-      imputarj->codint:= 7
-      imputarj->fecha:= myDate()
-      imputarj->venc:= myDate()
-      imputarj->ajustes:= -xAjuste
-      ImputaMov(xdni,dnTarj,0,"","",0)
-    error(str(xdni)+str(xAjuste))
-    bcraxcc->(dbskip())
-enddo
-return
-
-procedure xxarrebcra()
-select bcraxx
-dbgotop()
-while !eof()
-    xtarj:= tarj
-    xmonto:= 0
-    rr:= recno()
-    while !eof() .and. tarj==xtarj
-	xmonto+= monto
-	nrlock()
-	bcraxx->monto:= 0
-	dbskip()
-    enddo
-    rrr:= recno()
-    dbgoto(rr)
-    nrlock()
-    bcraxx->monto:= xmonto
-    dbgoto(rrr)
-enddo
-dbgotop()
-while !eof()
-    if monto==0
-	nrlock()
-	dbdelete()
-    endif
-    dbskip()
-enddo
-dbunlockall()
-dbcommitall()
-return
-
-
-procedure ctrlbb1()
-use bb1 new exclusive
-go top
-while bb1->(!eof())
-    docu:= bb1->titular
-    mae_cli->(dbseek(docu,,1,.f.))
-    if mae_cli->dni<>0
-	docu:= mae_cli->dni
-    endif
-    xsexo:= mae_cli->sexo
-    fh:= ctod("")
-    mrta:= nil
-    frta:= nil
-    cantseven:= iSeven(docu,xsexo,myDate(),,20,.t.,,@fh,.t.,@mrta,@frta)
-    rta:= cantseven[1]<0 .or. cantseven[1]+cantseven[2]>0
-    bb1->sm:= cantseven[1]
-    bb1->smf:= cantseven[3]
-    bb1->sf:= cantseven[2]
-    bb1->sff:= cantseven[4]
-    bb1->(dbskip())
-enddo
-return
-
 procedure infochter()
 local rn
 if !n_Login()
@@ -3725,7 +3584,7 @@ while .t.
    prnTransVal(xid,transval->FECHA,xie,xp,xd,xe,xb,xbn,xCH,xVP,xVD,xVB,xo,transval->USERID,xsuc,xdes)
    dbunlockall()
    dbcommitall()
-   Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+   Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
 enddo
 restore Screen From Scr
 Return
@@ -3742,7 +3601,7 @@ if !Autorizado("EXTRASUP")
 endif
 while .t.
    nRecu(5,5,20,70)
-   @ 6,6 Say "Nº Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
+   @ 6,6 Say "N§ Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
    @ 7,6 Say "Fecha:" Get dFec
    read
    if lastkey()==27
@@ -3762,61 +3621,61 @@ enddo
 Return
 
 
-Function prnTransVal(xid,fec,xie,xp,xd,xe,xb,xbn,xCH,xVP,xVD,xVB,sMotivo,xui,xsuc,xdes,reimpresion)
+Function prnTransVal(xid,fec,xie,xp,xd,xe,xb,xbn,xCH,xVP,xVD,xVB,sMotivo,xui,xsuc,xdes,reimpresion,imprime)
 local fh
-dbcommitall()
-menDesde("Aguarde hasta que se imprima la tira")
-while file(__tiraaux)
-   hb_idlestate()
-enddo
-fh:= fCreate(__tiraaux)
-ifnil(@reimpresion,.f.)
-if reimpresion
-   fWrite(fh,"Reimpresion de tira"+chr(13)+chr(10))
-endif
-fWrite(fh,"Tira: "+Str(xid,10)+""+chr(13)+chr(10))
-fWrite(fh,"PASES  Fecha:"+dtoc(fec)+" SUC:"+str(xsuc,2)+""+chr(13)+chr(10))
-fWrite(fh,"                      DES:"+str(xdes,2)+""+chr(13)+chr(10))
-If !empty(sMotivo)
-   fWrite(fh,sMotivo+""+chr(13)+chr(10))
-endif
-if xie=="I"
-   fWrite(fh,"INGRESO Pesos: "+Str(xp,10,2)+""+chr(13)+chr(10))
-else
-   fWrite(fh,"EGRESO  Pesos: "+Str(xp,10,2)+""+chr(13)+chr(10))
-endif
-fWrite(fh,"        Dolar: "+Str(xd,10,2)+""+chr(13)+chr(10))
-fWrite(fh,"        Euros: "+Str(xe,10,2)+""+chr(13)+chr(10))
-//fWrite(fh,"        Bonos: "+Str(xb,10,2)+""+chr(13)+chr(10))
-//fWrite(fh,"        LECOP: "+Str(xbn,10,2)+""+chr(13)+chr(10))
-fWrite(fh,"      Cheques: "+Str(xCH,10,2)+""+chr(13)+chr(10))
-fWrite(fh,"   Vale Pesos: "+Str(xVP,10,2)+""+chr(13)+chr(10))
-fWrite(fh,"   Vale Dolar: "+Str(xVD,10,2)+""+chr(13)+chr(10))
-//fWrite(fh,"   Vale Bonos: "+Str(xVB,10,2)+""+chr(13)+chr(10))
-fWrite(fh,"Cargado Por: "+n_whoami(xui)+""+chr(13)+chr(10))
-fWrite(fh," "+chr(13)+chr(10))
-fWrite(fh," "+chr(13)+chr(10))
-fWrite(fh," "+chr(13)+chr(10))
-fWrite(fh," "+chr(13)+chr(10))
-fWrite(fh," "+chr(13)+chr(10))
-if xie=="I"
-   fWrite(fh,"-----------------------"+chr(13)+chr(10))
-   fWrite(fh," Firma y Sello de Caja"+chr(13)+chr(10))
-else
-   fWrite(fh,"-----------------------"+chr(13)+chr(10))
-   fWrite(fh,"  Por Administracion  "+chr(13)+chr(10))
-   fWrite(fh," "+chr(13)+chr(10))
-   fWrite(fh," "+chr(13)+chr(10))
-   fWrite(fh," "+chr(13)+chr(10))
-   fWrite(fh," "+chr(13)+chr(10))
-   fWrite(fh,"-----------------------"+chr(13)+chr(10))
-   fWrite(fh," Firma y Sello de Caja"+chr(13)+chr(10))
-endif
-fClose(fh)
-grabatira(__tiraaux)
-__t:= spooler_tira(__tiraaux,__tira)
-menhasta()
-
+	ifnil(@imprime,.t.)
+	dbcommitall()
+	menDesde("Aguarde hasta que se imprima la tira")
+	while file(__tiraaux)
+	   hb_idlestate()
+	enddo
+	fh:= fCreate(__tiraaux)
+	ifnil(@reimpresion,.f.)
+	if reimpresion
+		fWrite(fh,"Reimpresion de tira"+chr(13)+chr(10))
+	endif
+	fWrite(fh,"Tira: "+Str(xid,10)+""+chr(13)+chr(10))
+	fWrite(fh,"PASES  Fecha:"+dtoc(fec)+" SUC:"+str(xsuc,2)+""+chr(13)+chr(10))
+	fWrite(fh,"                      DES:"+str(xdes,2)+""+chr(13)+chr(10))
+	If !empty(sMotivo)
+		fWrite(fh,sMotivo+""+chr(13)+chr(10))
+	endif
+	if xie=="I"
+		fWrite(fh,"INGRESO Pesos: "+Str(xp,10,2)+""+chr(13)+chr(10))
+	else
+		fWrite(fh,"EGRESO  Pesos: "+Str(xp,10,2)+""+chr(13)+chr(10))
+	endif
+	fWrite(fh,"        Dolar: "+Str(xd,10,2)+""+chr(13)+chr(10))
+	fWrite(fh,"        Euros: "+Str(xe,10,2)+""+chr(13)+chr(10))
+	//fWrite(fh,"        Bonos: "+Str(xb,10,2)+""+chr(13)+chr(10))
+	//fWrite(fh,"        LECOP: "+Str(xbn,10,2)+""+chr(13)+chr(10))
+	fWrite(fh,"      Cheques: "+Str(xCH,10,2)+""+chr(13)+chr(10))
+	fWrite(fh,"   Vale Pesos: "+Str(xVP,10,2)+""+chr(13)+chr(10))
+	fWrite(fh,"   Vale Dolar: "+Str(xVD,10,2)+""+chr(13)+chr(10))
+	//fWrite(fh,"   Vale Bonos: "+Str(xVB,10,2)+""+chr(13)+chr(10))
+	fWrite(fh,"Cargado Por: "+n_whoami(xui)+""+chr(13)+chr(10))
+	fWrite(fh," "+chr(13)+chr(10))
+	fWrite(fh," "+chr(13)+chr(10))
+	fWrite(fh," "+chr(13)+chr(10))
+	fWrite(fh," "+chr(13)+chr(10))
+	fWrite(fh," "+chr(13)+chr(10))
+	if xie=="I"
+		fWrite(fh,"-----------------------"+chr(13)+chr(10))
+		fWrite(fh," Firma y Sello de Caja"+chr(13)+chr(10))
+	else
+		fWrite(fh,"-----------------------"+chr(13)+chr(10))
+		fWrite(fh,"  Por Administracion  "+chr(13)+chr(10))
+		fWrite(fh," "+chr(13)+chr(10))
+		fWrite(fh," "+chr(13)+chr(10))
+		fWrite(fh," "+chr(13)+chr(10))
+		fWrite(fh," "+chr(13)+chr(10))
+		fWrite(fh,"-----------------------"+chr(13)+chr(10))
+		fWrite(fh," Firma y Sello de Caja"+chr(13)+chr(10))
+	endif
+	fClose(fh)
+	grabatira(__tiraaux)
+	t:= spooler_tira(__tiraaux,__tira,imprime)
+	menhasta()
 Return
 
 Procedure Pedidos()
@@ -4059,7 +3918,7 @@ endif
 While .t.
    nRecu(4,5,20,70)
    @ 5,6 Say "Fecha:" Get xfec
-   @ 6,6 Say "Nº Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
+   @ 6,6 Say "N§ Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
    @ 7,6 Say "    Tipo Mov.:"
    @ 8,20,15,40 Get tmov LISTBOX aTMov SCROLLBAR
    
@@ -4663,8 +4522,8 @@ while .t.
    xrn:= opago->(recno())
    while opago->(!eof() .and. id==xid)
       if !opago->anulada 
-	 aadd(astr,opago->compr)
-	 aadd(arec,opago->(recno()))
+		aadd(astr,opago->compr)
+		aadd(arec,opago->(recno()))
       endif
       opago->(dbskip())
    enddo
@@ -5185,7 +5044,7 @@ While .t.
    difmon->MONTO      := xmonto
    dbunlockall()
    dbcommitall()
-   Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+   Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
 enddo
 restore Screen From Scr
 Return
@@ -6076,7 +5935,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-	    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+	         aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma
@@ -6391,7 +6250,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-	    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+	         aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma
@@ -6750,7 +6609,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-	    aParam:= {}
+	         aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,xfirma})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -6760,7 +6619,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-	    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+	         aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma
@@ -7350,7 +7209,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := xfirma
-	    aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+	         aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := xfirma
@@ -8256,7 +8115,7 @@ while .t.
                   mae_bank->IMPORTECHE      := aChProp[i,3]
                   mae_bank->NROOP           := xid
                   mae_bank->FIRMA           := xfirma
-   	          aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+   	            aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
                   ctaban->(ndbAppend())
                   ctaban->nroop   := xid
                   ctaban->detalle := xfirma
@@ -8442,7 +8301,7 @@ while .t.
                mae_bank->IMPORTECHE      := aChProp[i,3]
                mae_bank->NROOP           := xid
                mae_bank->FIRMA           := xfirma
-  	       aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+  	            aAdd(aParam,{"CTABAN",xid,xfirma,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
                ctaban->(ndbAppend())
                ctaban->nroop   := xid
                ctaban->detalle := xfirma
@@ -8729,7 +8588,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-		    aParam:= {}
+		      aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,cambioch->nombre})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -8739,7 +8598,7 @@ while .t.
             mae_bank->IMPORTECHE      := aChProp[i,3]
             mae_bank->NROOP           := xid
             mae_bank->FIRMA           := cambioch->nombre
-		    aAdd(aParam,{"CTABAN",xid,cambioch->nombre,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
+		      aAdd(aParam,{"CTABAN",xid,cambioch->nombre,aChProp[i,2],mydate(),aChProp[i,4],"CHQ",aChProp[i,1],aChProp[i,3]})
             ctaban->(ndbAppend())
             ctaban->nroop   := xid
             ctaban->detalle := cambioch->nombre
