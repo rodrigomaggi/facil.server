@@ -2799,6 +2799,7 @@ EndText
 																descu:=if(smora,;
 																if(abona==stmora,descu,0),; //else
 																if(CtrlPuntual(@abona,@descu,tsaldo,@beneficio,aDatos,@aBenefxCuota,.f.),descu,descu)),;
+																if(descu<>0,say("("+alltrim(str(descu))+")",18,10),''),;
 																!smora};
 															valid ValiDescu(@descu,tsaldo,gasto,abona,@beneficio,aDatos,@aBenefxCuota,abonaxca,descuxca)
 														//descu==0 .or. (rangos(descu,0,round(tsaldo+gasto-abona,2))) // .and. if(abs(round(descu,2)-round(tsaldo+gasto-abona,2))<0.001 .and. descu>0,CtrlPuntual(@abona,@descu,tsaldo,@beneficio,aDatos,@aBenefxCuota,.t.),.t.))

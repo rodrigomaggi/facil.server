@@ -1395,44 +1395,6 @@ endfor
 return
 
 
-Function viecinco(xcred)
-local xcambio:= ""
-local xsen:= .t.
-local srn:= seven->(recno())
-xcred:= padr(xcred,12)
-xcred2:= padr(alltrim(xcred)+".",12)
-seven->(dbSetOrder(2))
-if seven->(dbSeek(xcred2,.f.,.t.))
-   xcambio:= "."
-else
-   if seven->(dbSeek(xcred,.f.,.t.))
-      while seven->(!bof() .and. nro_credit==xcred)
-         if seven->codigo_act=="0"
-            if seven->fecha_ingr<myDate()-(350*5)
-               xcambio:= "."
-            endif
-            xsen:= .f.
-            exit
-         endif
-         seven->(dbSkip(-1))
-      enddo
-   endif
-   if xsen
-      arn:= altas->(recno())
-      altas->(dbSetOrder(2))
-      if altas->(dbSeek(xcred,.f.,.t.))
-         if altas->vigencia<myDate()-(350*5)
-            xcambio:= "."
-         endif
-      endif
-      altas->(dbSetOrder(1))
-      altas->(dbGoTo(arn))
-   endif
-endif
-seven->(dbSetOrder(1))
-seven->(dbGoTo(srn))
-Return padr(alltrim(xcred)+xcambio,12)
-
 Procedure SevenCompleto()
 Local scr:= saveScreen()
 if !n_Login()
@@ -1571,21 +1533,22 @@ endif
 Return
 
 Procedure mailseven(xmodo)
-
-/*
-attach:= '"attachment='
-attach+= "'file:///datos/seven/novedad.dbf,file:///datos/seven/modseven.dbf'"
-attach+= '"'
-to:= '"to='
-to+= "'datos@seven.com.ar,mpereyra@seven.com.ar'"
-to+= '"'
-__run(_mail+" -compose "+to+",subject=Seven de Facil S.A. "+dtoc(mydate())+",body=ver archivo adjunto,"+attach)
-*/
-
-@ 1,1 Say ""
-__run('php -f /var/www/phpmailer/mailseven.php')
-
-
+if !xmodo
+	if !n_Login()
+		Return
+	endif
+	if !Autorizado("EXTRASUP")
+		Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+		Return
+	endif
+	rta:= confirm("Envia Informacion al seven",{"Si","No"})==1
+else
+	rta:= .t.
+endif
+if rta
+	@ 1,1 Say ""
+	__run('php -f /var/www/phpmailer/mailseven.php')
+endif
 return
 
 

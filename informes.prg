@@ -11,15 +11,19 @@ while .t.
 	Read
 	if lastkey()==27
 		exit
-	endif
+   endif
+   aimg:= {}
 	aResu:= {}
 	ctrlcart->(dbsetorder(1))
 	ctrlcart->(dbseek(dtos(xfec1),.t.))
 	while ctrlcart->(!eof() .and. fecha<=xfec2)
 		if alltrim(ctrlcart->adj)=="MAILING"
-			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha})
+			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha .and. x[4]==ctrlcart->imagen})
 			if xpos==0
-				aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0})
+            aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema})
+            if !empty(ctrlcart->imagen)
+               aAdd(aimg,alltrim(ctrlcart->imagen))
+            endif
 				xpos:= len(aResu)
 			endif
 			aResu[xpos,3]++
@@ -29,9 +33,19 @@ while .t.
 	startprn(,1)
 	? "Resumen de mailing, periodo:",xfec1,xfec2
 	for xpos:= 1 to len(aResu)
-		? aResu[xpos,1],aResu[xpos,2],aResu[xpos,3]
+      ? aResu[xpos,1],aResu[xpos,2],aResu[xpos,3],aResu[xpos,4],aResu[xpos,5]
 	endfor
-	endprn()
+   endprn()
+   if !empty(aImg)
+      while .t.
+         xpos:= confirm("Ver",aImg)
+         if xpos>0
+            __run("firefox http://localhost/phpmailer/contador/"+aImg[xpos])
+         else
+            exit
+         endif
+      enddo
+   endif
 enddo
 Return
 
@@ -6361,7 +6375,8 @@ If lastkey()!=27
 				?? nNegrita(" Operador:"+Operador)
             endif
             setlpi(12)
-            SetComp(.t.)                                                                                                                                         
+            SetComp(.t.)
+                                                                                                                                         
             ? '+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+'
             ? '|PER.|  LIQUIDADO |  PERCIBIDO |  PENDIENTE |%PERCIB| %PEND.| %TRAS.| TRASPASADO |  PERCIBIDO |  PENDIENTE |EXTRAJUDI.|   ABOGADO|INCOBRABLE|%PERCIB| %PEND.|%EXTRA.|%ABOGA.| %INCOB|%PEN.II|'
             ? '|----+------------+------------+------------+-------+-------+-------+------------+------------+------------+----------+----------+----------+-------+-------+-------+-------+-------+-------|'
@@ -8082,7 +8097,8 @@ While !Eof()
                   endif
                   if cam_abo->fecha == fec1
                       xjpase:= .t.
-                  endif			   
+                  endif
+			   
   	       endif
             else
                if caj_tarj->fecabog <= fec1
@@ -8146,7 +8162,8 @@ While !Eof()
                            endif
                            if cam_abo->fecha == fec1
                               xjpase:= .t.
-                           endif			   
+                           endif
+			   
 			endif
                      else
                         if haj_tarj->fecabog <= fec1
