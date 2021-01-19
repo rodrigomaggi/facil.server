@@ -5012,21 +5012,21 @@ While .t.
    dbSeek(dtos(fec1),.T.)
    titIngCaj(@h,fec1,fec2)
    ? "INGRESOS VARIOS"
-   ? "-----------------------------------------------------------------------------"
-   ? "FECHA       MOV. COMPROBANTE    DESCRIPCION                  INGRESO  VALORES"
-   ? "-----------------------------------------------------------------------------"
-    //12345678 1234567 12345678901234 1234567890123456789012345 1234567890
+   ? "----------------------------------------------------------------------------------"
+   ? "FECHA       MOV. COMPROBANTE    DESCRIPCION                    INGRESO     VALORES"
+   ? "----------------------------------------------------------------------------------"
+    //12345678 1234567 12345678901234 1234567890123456789012345 123456789012 123456789012
    while !Eof() .and. Fecha<=fec2
       if ingegr=="I" .and. tipogas<>21
          titIngCaj(@h,fec1,fec2)
-         ? movcaja->fecha,movcaja->id,movcaja->nrocomp,movcaja->descrip,str(movcaja->monto,10,2),str(movcaja->valores,10,2)
+         ? movcaja->fecha,movcaja->id,movcaja->nrocomp,movcaja->descrip,str(movcaja->monto,12,2),str(movcaja->valores,12,2)
          xing+= monto
          xval+= valores
       endif
       dbSkip()
       work()
    Enddo
-   ? "TOTAL GRL.                                              ",str(xing,10,2),str(xval,10,2)
+   ? "TOTAL GRL.                                              ",str(xing,12,2),str(xval,12,2)
     //1234567 12345678901234 1234567890123456789012345
    eject
    h:= 1
@@ -5037,10 +5037,10 @@ While .t.
    dbSetOrder(1)
    dbSeek(dtos(fec1),.t.)
    ? "EXTRACCIONES"
-   ? "-----------------------------------------------------"
-   ? "FECHA       Mov. Comprob.       Banco    Extracciones"
-   ? "-----------------------------------------------------"
-    //12345678 1234567 12345678901234 1234567890 1234567890
+   ? "---------------------------------------------------------"
+   ? "FECHA       Mov. Comprob.             Banco  Extracciones"
+   ? "---------------------------------------------------------"
+    //12345678 1234567 12345678901234 123456789012 123456789012
    while !Eof() .and. Fecha<=fec2
       if depext=="E"
          titIngCaj(@h,fec1,fec2)
@@ -5050,7 +5050,7 @@ While .t.
       dbSkip()
       work()
    Enddo
-   ? "TOTAL GRL.                                ",Str(xextr,10,2)
+   ? "TOTAL GRL.                                ",Str(xextr,12,2)
     //1234567 12345678901234 1234567890 1234567890
    eject
    h:= 1
@@ -5060,10 +5060,10 @@ While .t.
    dbSeek(dtos(fec1),.t.)
    titIngCaj(@h,fec1,fec2)
    ? "DIFERENCIA DE MONEDA EXTRANJERA"
-   ? "------------------------------------------"
-   ? "FECHA       MOV. COMPROBANTE         MONTO"
-   ? "------------------------------------------"
-   // 12345678 1234567 12345678901234 1234567890
+   ? "--------------------------------------------"
+   ? "FECHA       MOV. COMPROBANTE           MONTO"
+   ? "--------------------------------------------"
+   // 12345678 1234567 12345678901234 123456789012
    while !Eof() .and. Fecha<=fec2
       titIngCaj(@h,fec1,fec2)
       ? Fecha,id,nrocomp,monto
@@ -5071,7 +5071,7 @@ While .t.
       dbSkip()
       work()
    Enddo
-   ? "TOTAL GRL.                     ",str(xdifmon,10,2)
+   ? "TOTAL GRL.                     ",str(xdifmon,12,2)
    eject
    h:= 1
    titIngCaj(@h,fec1,fec2)
@@ -5100,43 +5100,43 @@ While .t.
             if auxpesos<>0
                titIngCaj(@h,fec1,fec2)
                tsob+= auxpesos
-               ? arqueos->fecha," $ ",str(auxpesos,10,2)
+               ? arqueos->fecha," $ ",str(auxpesos,12,2)
             endif
             if auxdolar<>0
                titIngCaj(@h,fec1,fec2)
                tdsob+= auxdolar
-               ? arqueos->fecha,"U$S",str(auxdolar,10,2)
+               ? arqueos->fecha,"U$S",str(auxdolar,12,2)
             endif
             if auxbonos<>0
                titIngCaj(@h,fec1,fec2)
                tbsob+= auxbonos
-               ? arqueos->fecha,"BON",str(auxbonos,10,2)
+               ? arqueos->fecha,"BON",str(auxbonos,12,2)
             endif
             if auxlecop<>0
                titIngCaj(@h,fec1,fec2)
                tbnsob+= auxlecop
-               ? arqueos->fecha,"B.N",str(auxlecop,10,2)
+               ? arqueos->fecha,"B.N",str(auxlecop,12,2)
             endif
          endif
          if codint==51
             titIngCaj(@h,fec1,fec2)
             tsob+= debe-haber
-            ? arqueos->fecha," $ ",str(debe-haber,10,2)
+            ? arqueos->fecha," $ ",str(debe-haber,12,2)
          endif
          if codint==53
             titIngCaj(@h,fec1,fec2)
             tDsob+= debe-haber
-            ? arqueos->fecha,"U$S",str(debe-haber,10,2)
+            ? arqueos->fecha,"U$S",str(debe-haber,12,2)
          endif
          if codint==55
             titIngCaj(@h,fec1,fec2)
             tBsob+= debe-haber
-            ? arqueos->fecha,"BON",str(debe-haber,10,2)
+            ? arqueos->fecha,"BON",str(debe-haber,12,2)
          endif
          if codint==57
             titIngCaj(@h,fec1,fec2)
             tBNsob+= debe-haber
-            ? arqueos->fecha,"B.N",str(debe-haber,10,2)
+            ? arqueos->fecha,"B.N",str(debe-haber,12,2)
          endif
          dbSkip()
       enddo
@@ -5145,10 +5145,10 @@ While .t.
    enddo
    dbsetorder(1)
    select mcdeta
-   ? "Total de Sobrantes: $ ",str(tsob,10,2)
-   ? "                   U$S",str(tDsob,10,2)
-   ? "                   BON",str(tBsob,10,2)
-   ? "                   B.N",str(tBNsob,10,2)
+   ? "Total de Sobrantes: $ ",str(tsob,12,2)
+   ? "                   U$S",str(tDsob,12,2)
+//   ? "                   BON",str(tBsob,12,2)
+  // ? "                   B.N",str(tBNsob,12,2)
    eject
    h:= 1
    xefe:= 0
@@ -5159,10 +5159,10 @@ While .t.
    if !Eof()
       titIngCaj(@h,fec1,fec2)
       ? "INGRESO POR CH.DEVUELTO"
-      ? "---------------------------------------------"
-      ? "NºCHEQUE   BCO.   VENC.    IMPORTE CUENTA"
-      ? "---------------------------------------------"
-      // 1234567890 123 12345678 1234567890 1234567890
+      ? "-------------------------------------------------"
+      ? "N.CHEQUE   BCO.   VENC.      IMPORTE   CUENTA"
+      ? "-------------------------------------------------"
+      // 1234567890 123 12345678 123456789012 123456789012
       While !Eof()
          titIngCaj(@h,fec1,fec2)
          ? cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,cheq_ter->depos_cta
@@ -5379,20 +5379,20 @@ While .t.
    dbSeek(dtos(fec1),.t.)
    titEgrCaj(@h,fec1,fec2)
    ? "EGRESOS VARIOS"
-   ? "--------------------------------------------------------------------"
-   ? "FECHA       MOV. COMPROBANTE    DESCRIPCION                   EGRESO"
-   ? "--------------------------------------------------------------------"
-    //12345678 1234567 12345678901234 1234567890123456789012345 1234567890
+   ? "----------------------------------------------------------------------"
+   ? "FECHA       MOV. COMPROBANTE    DESCRIPCION                     EGRESO"
+   ? "----------------------------------------------------------------------"
+    //12345678 1234567 12345678901234 1234567890123456789012345 123456789012
    while !Eof() .and. Fecha<=fec2
       if ingegr=="E" .and. tipogas<>20
          titEgrCaj(@h,fec1,fec2)
-         ? movcaja->fecha,movcaja->id,movcaja->nrocomp,movcaja->descrip,str(movcaja->monto,10,2)
+         ? movcaja->fecha,movcaja->id,movcaja->nrocomp,movcaja->descrip,str(movcaja->monto,12,2)
          xegr+= monto
       endif
       dbSkip()
       work()
    Enddo
-   ? "TOTAL GRL.                                              ",str(xegr,10,2)
+   ? "TOTAL GRL.                                              ",str(xegr,12,2)
     //1 1234567 12345678901234 1234567890123456789012345
    eject
    h:= 1
@@ -5403,10 +5403,10 @@ While .t.
    dbSetOrder(1)
    dbSeek(dtos(fec1),.t.)
    ? "DEPOSITOS"
-   ? "-----------------------------------------------------"
-   ? "FECHA       Mov. Comprob.       Banco       Depositos"
-   ? "-----------------------------------------------------"
-    //12345678 1234567 12345678901234 1234567890 1234567890
+   ? "-------------------------------------------------------"
+   ? "FECHA       Mov. Comprob.       Banco         Depositos"
+   ? "-------------------------------------------------------"
+    //12345678 1234567 12345678901234 1234567890 123456789012
    while !Eof() .and. Fecha<=fec2
       if depext=="D"
          titEgrCaj(@h,fec1,fec2)
@@ -5418,8 +5418,8 @@ While .t.
       dbSkip()
       work()
    Enddo
-   ? "TOTAL GRL.                                ",str(xdepo,10,2)
-    //1 1234567 12345678901234 1234567890 1234567890 1234567890
+   ? "TOTAL GRL.                                ",str(xdepo,12,2)
+    //1 1234567 12345678901234 1234567890 1234567890 123456789012
    eject
    h:= 1
    titEgrCaj(@h,fec1,fec2)
@@ -5443,7 +5443,7 @@ While .t.
       dbSkip()
       work()
    Enddo
-   ? "Total General:",Str(xpremioamigo,10,2)
+   ? "Total General:",Str(xpremioamigo,12,2)
    eject
    h:= 1
    titEgrCaj(@h,fec1,fec2)
@@ -5472,43 +5472,43 @@ While .t.
             if auxpesos<>0
                titIngCaj(@h,fec1,fec2)
                tfal+= auxpesos
-               ? arqueos->fecha," $ ",str(auxpesos,10,2)
+               ? arqueos->fecha," $ ",str(auxpesos,12,2)
             endif
             if auxdolar<>0
                titIngCaj(@h,fec1,fec2)
                tdfal+= auxdolar
-               ? arqueos->fecha,"U$S",str(auxdolar,10,2)
+               ? arqueos->fecha,"U$S",str(auxdolar,12,2)
             endif
             if auxbonos<>0
                titIngCaj(@h,fec1,fec2)
                tbfal+= auxbonos
-               ? arqueos->fecha,"BON",str(auxbonos,10,2)
+               ? arqueos->fecha,"BON",str(auxbonos,12,2)
             endif
             if auxlecop<>0
                titIngCaj(@h,fec1,fec2)
                tbnfal+= auxlecop
-               ? arqueos->fecha,"B.N",str(auxlecop,10,2)
+               ? arqueos->fecha,"B.N",str(auxlecop,12,2)
             endif
          endif
          if codint==50
             titIngCaj(@h,fec1,fec2)
             tfal+= haber-debe
-            ? arqueos->fecha," $ ",str(haber-debe,10,2)
+            ? arqueos->fecha," $ ",str(haber-debe,12,2)
          endif
          if codint==52
             titIngCaj(@h,fec1,fec2)
             tdfal+= haber-debe
-            ? arqueos->fecha,"U$S",str(haber-debe,10,2)
+            ? arqueos->fecha,"U$S",str(haber-debe,12,2)
          endif
          if codint==54
             titIngCaj(@h,fec1,fec2)
             tbfal+= haber-debe
-            ? arqueos->fecha,"BON",str(haber-debe,10,2)
+            ? arqueos->fecha,"BON",str(haber-debe,12,2)
          endif
          if codint==56
             titIngCaj(@h,fec1,fec2)
             tbNfal+= haber-debe
-            ? arqueos->fecha,"B.N",str(haber-debe,10,2)
+            ? arqueos->fecha,"B.N",str(haber-debe,12,2)
          endif
          dbSkip()
       enddo
@@ -5517,10 +5517,10 @@ While .t.
    enddo
    dbsetorder(1)
    select mcdeta
-   ? "Total de Faltantes: $ ",str(tfal,10,2)
-   ? "                   U$S",str(tDfal,10,2)
-   ? "                   BON",str(tBfal,10,2)
-   ? "                   B.N",str(tBNfal,10,2)
+   ? "Total de Faltantes: $ ",str(tfal,12,2)
+   ? "                   U$S",str(tDfal,12,2)
+//   ? "                   BON",str(tBfal,10,2)
+//   ? "                   B.N",str(tBNfal,10,2)
    eject
    endprn()
 enddo
@@ -6387,15 +6387,15 @@ aAdd(astru,{"TIPOGAS"  ,"N", 5,0})
 aAdd(astru,{"OPAGO"    ,"N",10,0})
 aAdd(astru,{"COMPR"    ,"C",15,0})
 aAdd(astru,{"FIRMA"    ,"C",20,0})
-aAdd(astru,{"EFECTIVO" ,"N",10,2})
-aAdd(astru,{"CHPROP"   ,"N",10,2})
-aAdd(astru,{"CHTERC"   ,"N",10,2})
+aAdd(astru,{"EFECTIVO" ,"N",11,2})
+aAdd(astru,{"CHPROP"   ,"N",11,2})
+aAdd(astru,{"CHTERC"   ,"N",11,2})
 aAdd(astru,{"RECGAS"   ,"N",10,2})
 aAdd(astru,{"INGEFEC"  ,"N",10,2})
 aAdd(astru,{"INGBONO"  ,"N",10,2})
 aAdd(astru,{"INGBANCO" ,"N",10,2})
 aAdd(astru,{"INGOTROS" ,"N",10,2})
-aAdd(astru,{"INGCHQDEV","N",10,2})
+aAdd(astru,{"INGCHQDEV","N",11,2})
 aAdd(astru,{"DETALLE"  ,"C",25,0})
 tmpdbf:= getnomdbfaux("IE")
 dbCreate(tmpdbf,astru)
@@ -6873,7 +6873,7 @@ while .t.
          */
       enddo
       setcomp(.t.)
-      ? PadL("Total General:",93),str(tefectivo,10,2),str(tchprop,10,2),str(tchterc,10,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
+      ? PadL("Total General:",93),str(tefectivo,11,2),str(tchprop,11,2),str(tchterc,11,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
       setcomp(.f.)
       eject
    enddo
@@ -6916,12 +6916,11 @@ while .t.
          enddo
          titingegr(@h,"Resumen")
          setcomp(.t.)
-         ? PadL("Tipo de Operacion: "+xtipoop,93),str(defectivo,10,2),str(dchprop,10,2),str(dchterc,10,2),str(drecgas,10,2),str(dingefec,10,2),str(dingbono,10,2),str(dingbanco,10,2),str(dingchqdev,10,2)
+         ? PadL("Tipo de Operacion: "+xtipoop,93),str(defectivo,11,2),str(dchprop,11,2),str(dchterc,11,2),str(drecgas,10,2),str(dingefec,10,2),str(dingbono,10,2),str(dingbanco,10,2),str(dingchqdev,10,2)
          setcomp(.f.)
       enddo
       setcomp(.t.)
-//5704199 rey
-      ? PadL("Total General:",93),str(tefectivo,10,2),str(tchprop,10,2),str(tchterc,10,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
+      ? PadL("Total General:",93),str(tefectivo,11,2),str(tchprop,11,2),str(tchterc,11,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
       setcomp(.f.)
    enddo
    ? "Total de Recupero de Gastos x Ch.Dev.:",str(tgrecgas,10,2)
@@ -6941,11 +6940,11 @@ if h==1 .or. prow()>38
       eject
    endif
    ? nExpande(empresa)
-   ? xst,"    Periodo:",xFec1,xFec2,"            Emision:",mydate(),"Hoja Nº",str(h++,3)
+   ? xst,"    Periodo:",xFec1,xFec2,"            Emision:",mydate(),"Hoja N§",str(h++,3)
    setcomp(.t.)
-   ? "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-   ? "  FECHA  TIPO OPER. O.PAGO/MOV COMPROBANTE     FIRMA                DETALLE                     EFECTIVO  CH.PROPIO   CH.TERC. ING.R.GAS. CH X EFEC. CH X BONOS CH X BANCO REC.CH.DEV"
-   ? "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "  FECHA  TIPO OPER. O.PAGO/MOV COMPROBANTE     FIRMA                DETALLE                      EFECTIVO   CH.PROPIO    CH.TERC. ING.R.GAS. CH X EFEC. CH X BONOS CH X BANCO REC.CH.DEV"
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
    setcomp(.f.)
 endif
 return

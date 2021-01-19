@@ -334,6 +334,8 @@ While .t.
 				CambioCh->TOTAL:= round(totComis+totIva+totIvaNI+totrete+totingbru,2) //agregado 2/7/2019
 				CambioCh->Capital:= totVenta
 				CambioCh->fondogar:= totfg
+				dbunlockall() //agregado el 19/01/21
+				dbcommitall()
 
 				if nFecha==date()
 					//grabo la factura en la resma de ordenes de pagos a comercio "A1"
@@ -362,11 +364,13 @@ While .t.
 							xfactura:= ""
 							rta:= printfiscal(@xfactura)
 							if empty(xfactura)
+								cambioch->(nrlock())  //agregado el 19/01/21
 								cambioch->fiscal:= "ERROR"
 								dbunlockall()
 								dbcommitall()
 								error("Error en factura fiscal","Anular o Reimprimir",dPrefijo+AllTrim(Str(dNroFact)))
 							else
+								cambioch->(nrlock())  //agregado el 19/01/21
 								cambioch->fiscal:= xfactura
 								dbunlockall()
 								dbcommitall()

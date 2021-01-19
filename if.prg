@@ -1061,12 +1061,24 @@ local arch:= '/srv/sistema/febloq.txt'
 local buff:= ""
 local cmd:= ""
 local rta:= {}
-if file(arch)
-    buff:= memoread(arch)
-    while file(arch)
-	Errort("Espere un momento.... ","impresora ocupada",buff)
-    enddo
-endif
+local aDir
+while .t.
+	aDir:= Directory(arch)
+	if len(aDir)==1
+		//bloqueada
+		if (et(aDir[1,3],aDir[1,4])>180)
+			//si el archivo tiene mas de 5 minutos (300 segundos) lo borro
+			desbloqueafe()
+			exit
+		else
+			buff:= memoread(arch)
+			Errort("Espere un momento.... ","impresora ocupada",buff)
+		endif
+	else
+		exit
+	endif
+enddo
+//nuevo bloqueo
 memowrit(arch,lnetname()+"|"+dtoc(date())+"|"+time())
 return 
 

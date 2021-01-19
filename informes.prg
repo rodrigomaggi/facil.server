@@ -1,6 +1,10 @@
 #include "print.ch"
 #include "inkey.ch"
 
+function leerfiltro(filtro)
+
+return
+
 
 Procedure EstMailing()
 xfec1:= xfec2:= mydate()

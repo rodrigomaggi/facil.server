@@ -234,7 +234,7 @@ endif
 if !esadelanto
     @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,2),Space(18)),.f.}
     xSV:= "N"
-    @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999.99" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),mae_oper->tasasegj,mae_oper->tasaseg))/(cuot-1),2),.f.}
+    @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),mae_oper->tasasegj,mae_oper->tasaseg))/(cuot-1),0),.f.}
     @24,40 Say "SEGURO DE VIDA:" Color nGetColor(6) Get xSV Picture "!" valid xSV$"SN" when {|| xSV:= if(mae_oper->jubilado .or. esjubilado(sdni),"S"," "),!(mae_oper->jubilado .or. esjubilado(sdni))}
 endif
 Read
@@ -413,8 +413,8 @@ if Lastkey()==13 .and. salok
                totpesos:= capi-xsellado-xcargos-ptotadesc
                totbonos:= -btotadesc
                totdolar:= -dtotadesc
-  	       if xSV=="S"
-  	          totpesos-= xccs 
+  	           if xSV=="S"
+  	              totpesos-= xccs 
                endif
             case mae_oper->moneda==2
                totpesos:= -ptotadesc
@@ -1471,7 +1471,7 @@ return
 Function GetSellado(xSellado,cod,capi,mcuot,cuot)
 local smin:= 0
 if Mae_oper->sella .and. capi>Mae_Oper->sellaini
-   xSellado:= (mcuot*cuot*0.015)+2 
+   xSellado:= round(mcuot*cuot*0.015,0)+2
    smin:= xSellado
 else
    xSellado:= 0
@@ -2391,7 +2391,8 @@ if sg
       ? nExpande(direcc+" - "+telef)
       ?
       ?
-      ? nNegrita(PADL("CORDOBA, "+upper(strFec),70)) 
+      ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
+ 
       ?
       ?
       ? nNegrita('                                              Nro de Gestion:'+str(xgestion,8,0))
@@ -3097,7 +3098,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
    ? "    ","Creditos Anteriores:"
    //ver creditos anteriores
    cantcr:= 0
-   fcantcr:= 0   
+   fcantcr:= 0
+   
    cr:= mae_cred->(recno())
    rdni:= mae_Cred->codsolic
    mae_cred->(dbSetOrder(1))
@@ -3682,13 +3684,13 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
    if maximo->(dbseek(mae_Cred->codsolic,.f.)) 
       while maximo->(!eof() .and. dni==mae_cred->codsolic)
          if (mae_cred->fecalta>=maximo->fecha .and. mae_cred->fecalta<=maximo->vto)
-	    	ur:= maximo->(recno())
+	    	   ur:= maximo->(recno())
          endif	    
-		 maximo->(dbskip())
+		   maximo->(dbskip())
       enddo
       if ur>0
          maximo->(dbgoto(ur))
-	 	 ? "      ****** MAXIMO AUTORIZADO POR "+n_whoami(maximo->userid)+" $"+alltrim(str(maximo->maximo,10,2))+" "+dtoc(maximo->fecha)+" "+alltrim(maximo->obs)
+	 	   ? "      ****** MAXIMO AUTORIZADO POR "+n_whoami(maximo->userid)+" $"+alltrim(str(maximo->maximo,10,2))+" "+dtoc(maximo->fecha)+" "+alltrim(maximo->obs)
       endif
    endif      
     setlpi()
@@ -3959,7 +3961,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
    ? "    ","Creditos Anteriores:"
    //ver creditos anteriores
    cantcr:= 0
-   fcantcr:= 0   
+   fcantcr:= 0
+   
    cr:= mae_cred->(recno())
    rdni:= mae_Cred->codsolic
    mae_cred->(dbSetOrder(1))
@@ -4542,13 +4545,13 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
    if maximo->(dbseek(mae_Cred->codsolic,.f.)) 
       while maximo->(!eof() .and. dni==mae_cred->codsolic)
          if (mae_cred->fecalta>=maximo->fecha .and. mae_cred->fecalta<=maximo->vto)
-	    ur:= maximo->(recno())
+	         ur:= maximo->(recno())
          endif	    
-	 maximo->(dbskip())
+	      maximo->(dbskip())
       enddo
       if ur>0
          maximo->(dbgoto(ur))
-	 ? "      ****** MAXIMO AUTORIZADO POR "+n_whoami(maximo->userid)+" $"+alltrim(str(maximo->maximo,10,2))+" "+dtoc(maximo->fecha)+" "+alltrim(maximo->obs)
+	      ? "      ****** MAXIMO AUTORIZADO POR "+n_whoami(maximo->userid)+" $"+alltrim(str(maximo->maximo,10,2))+" "+dtoc(maximo->fecha)+" "+alltrim(maximo->obs)
       endif
    endif      
    While Prow()<70
@@ -5510,9 +5513,9 @@ Function WhenCuota(mcuot,capi,cod)
 local xtasa
 xtasa:= GetTasa(COD,CUOT)
 if mae_oper->comercio
-   MCUOT:= Round(if(xtasa==0,CAPI/CUOT,CAPI*xtasa),2)
+   MCUOT:= Round(if(xtasa==0,CAPI/CUOT,CAPI*xtasa),0) //,2 6/ene/21
 else
-   MCUOT:= Round((CAPI*(1+(CUOT*xtasa)))/CUOT,2)
+   MCUOT:= Round((CAPI*(1+(CUOT*xtasa)))/CUOT,0) //,2 6/ene/21
 endif
 Say("TOTAL:"+Transform(MCUOT*CUOT,"9999999.99"),11,40)
 return .f.
@@ -5521,9 +5524,9 @@ Function GetCuota(capi,cod,cuot)
 local xtasa,mcuot:= 0
 xtasa:= GetTasa(COD,CUOT)
 if mae_oper->comercio
-   MCUOT:= Round(if(xtasa==0,CAPI/CUOT,CAPI*xtasa),2)
+   MCUOT:= Round(if(xtasa==0,CAPI/CUOT,CAPI*xtasa),0)  //,2 6/ene/21
 else
-   MCUOT:= Round((CAPI*(1+(CUOT*xtasa)))/CUOT,2)
+   MCUOT:= Round((CAPI*(1+(CUOT*xtasa)))/CUOT,0)  //,2 6/ene/21
 endif
 return mcuot
 
@@ -8262,7 +8265,8 @@ endif
 rxr:= mae_cli->(recno())
 if mae_cli->(cmpreturn(x,,1,.f.))
    Private WW:= X
-   filtroemp2(mae_cli->nombre)   
+   filtroemp2(mae_cli->nombre)
+   
    //if file("/mnt/pd/sistema/cheq_ter.dbf")
       VerCheques(x)
    //endif      

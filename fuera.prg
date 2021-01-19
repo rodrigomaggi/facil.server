@@ -1370,7 +1370,7 @@ Else
          EndIf
          Save Screen To Scr
          DispBox(MaxRow()-3,0, MaxRow()-1,MaxCol()-1, B_SINGLE+" ",cajass)
-         @ maxrow()-2,01 Say PadC("Imprimiendo datos."+If(Conf," <Esc> Cancela Impresión.",""),78) Color textosinv
+         @ maxrow()-2,01 Say PadC("Imprimiendo datos."+If(Conf," <Esc> Cancela Impresi¢n.",""),78) Color textosinv
          For I:= 1 To nCopy
              PrnCancel:= PrnFile( Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf)
              If PrnCancel==1
@@ -1378,7 +1378,7 @@ Else
              EndIf
          EndFor
          Restore Screen From Scr
-         If PrnCancel!=2 .and. (!Conf .Or. PrnCancel==1 .Or. Confirm('Impresión correcta?',{'Si','No'})==1)
+         If PrnCancel!=2 .and. (!Conf .Or. PrnCancel==1 .Or. Confirm('Impresi¢n correcta?',{'Si','No'})==1)
             Exit
          EndIf
       Else

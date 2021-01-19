@@ -1266,25 +1266,25 @@ Text
  ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´                 
  ³SOLICITANTE:                                         TE:                       ³                 
  ³GARANTE....:                                         TE:                       ³                 
- ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´                 
- ³Fecha Liquidacion:               ³CT³ VENCIM.³ULT.PAGO³ SEG.³PUNITO.³   SALDO  ³                 
- ³Monto Cuota......:               ³  ³        ³        ³     ³       ³          ³                 
- ³Cuotas...........:               ³  ³        ³        ³     ³       ³          ³                 
- ³Cuotas adeudadas.:               ³  ³        ³        ³     ³       ³          ³                 
- ³1er Vencimiento..:               ³  ³        ³        ³     ³       ³          ³                 
- ³Mora.............:               ³  ³        ³        ³     ³       ³          ³                 
- ³Gastos...........:               ³  ³        ³        ³     ³       ³          ³                 
- ³Capital..........:               ³  ³        ³        ³     ³       ³          ³                 
- ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³ IMPORTE ABONADO:            ³ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³ GASTOS ..:        SEG:      ³ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³ DESCUENTO......:            ³ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³ TARJ.: $         USD        ³ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³         CARTAS.:            ³ ³  ³        ³        ³     ³       ³          ³                 
- ³ ³       DESCUENTO:            ³ ³  ³        ³        ³     ³       ³          ³                 
- ÃÄÙ TOTAL GENERAL  :            ÀÄÁÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÅÄÄÄÄÄÅÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄ´                 
- ³                                                TOTAL ³     ³       ³          ³                 
- À                                                      ÀÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ                 
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´                 
+ ³Fecha Liquidacion:             ³CT³ VENCIM.³ULT.PAGO³ SEG. ³ PUNITO.³   SALDO  ³                 
+ ³Monto Cuota......:             ³  ³        ³        ³      ³        ³          ³                 
+ ³Cuotas...........:             ³  ³        ³        ³      ³        ³          ³                 
+ ³Cuotas adeudadas.:             ³  ³        ³        ³      ³        ³          ³                 
+ ³1er Vencimiento..:             ³  ³        ³        ³      ³        ³          ³                 
+ ³Mora.............:             ³  ³        ³        ³      ³        ³          ³                 
+ ³Gastos...........:             ³  ³        ³        ³      ³        ³          ³                 
+ ³Capital..........:             ³  ³        ³        ³      ³        ³          ³                 
+ ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´  ³        ³        ³      ³        ³          ³                 
+ ³ ³ IMPORTE ABONADO:            ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³ GASTOS ..:        SEG:      ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³ DESCUENTO......:            ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³ TARJ.: $         USD        ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³         CARTAS.:            ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³       DESCUENTO:            ³  ³        ³        ³      ³        ³          ³                 
+ ÃÄÙ TOTAL GENERAL  :            ÀÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄ´                 
+ ³                                               TOTAL³      ³        ³          ³                 
+ À                                                    ÀÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ                 
 EndText
 	_montobco:= 0
 	_bco:= ''
@@ -1711,7 +1711,7 @@ EndText
 		topeb:= 1
 	endcase
 	//@ 1,60 Say "Bonos: %"+Str(topeb*100,3)
-	@ 7,21 Say DToC(Mae_Cred->FecAlta)+' '+Str(Mae_Cred->HoraAlta)
+	@ 7,21 Say DToC(Mae_Cred->FecAlta)
 	@ 8,21 Say Mae_Cred->ImpCuota Picture "9999999.99"
 	@ 9,21 Say Mae_Cred->Cuotas   Picture "99"
 	@10,21 Say Mae_Cred->CuotAdeu Picture "99"
@@ -1931,7 +1931,7 @@ EndText
 			aDatos[i,9]:= Round(AuxSaldo+Round(aDatos[i,8],2),2)
 			aDatos[i,6]:= Round(SaldoCuot+Round(aDatos[i,5],2),2)
 			aDatos[i,7]:= auxpunit
-			aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(saldoseguro(i),5,2)+'³'+Str(aDatos[i,5],7,2)+'³'+Str(aDatos[i,6],10,2))
+			aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(saldoseguro(i),6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6],10,2))
 		else
 			xvar:= 0
 			if xtasavar
@@ -1959,10 +1959,10 @@ EndText
 				if aDatos[i,6]<auxidescu
 					auxidescu:= aDatos[i,6]
 				endif
-				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,5,2)+'³'+Str(aDatos[i,5],7,2)+'³'+Str(aDatos[i,6]-auxidescu,10,2))
+				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6]-auxidescu,10,2))
 				tSaldoPPC+= aDatos[i,6]-auxidescu
 			else
-				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,5,2)+'³'+Str(aDatos[i,5],7,2)+'³'+Str(aDatos[i,6],10,2))
+				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6],10,2))
 				tSaldoPPC+= aDatos[i,6]
 			endif
 		endif
@@ -2053,8 +2053,8 @@ EndText
 	dxca:= 0
 	descuxca:= 0
 	abonaxca:= 0
-	@23,57 Say tDias  Picture "99999"
-	@23,63 Say tPunit Picture "9999.99"
+	@23,55 Say saldoseg  Picture "9999.9" //tdias
+	@23,62 Say tPunit Picture "99999.99"
 	if mae_cred->codop$"PPC^PPR^PP1^PP2^PP3^PP4" .and. !en_AJC(cod,cre)
 		auxisaldo:= tSaldoPPC
 		@22,71 Say tSaldoPPC Picture "9999999.99"
@@ -2126,9 +2126,9 @@ EndText
 	sumar:= 0
 	sinseguro:= .f.
 	sumarseg:= 0
-	aKey:= {{43,{|r| lsumar:= aScan(auxr,r)==0, if(lsumar,aAdd(auxr,r),nil), if(lsumar,sumarseg+= val(substr(aStr[r],22,5)),nil), if(lsumar,sumar+=val(substr(aStr[r],36,10)),nil), if(lsumar,aStr[r]:= stuff(aStr[r],3,1,"*"),nil), auxseg:= if(sumar>=auxisaldo,0,sumarseg), say("Abonar: "+str(sumar+auxseg+mae_cred->gastos,10,2),1,59),1}},;
-			{45,{|r| restarpos:= aScan(auxr,r), lrestar:= restarpos>0, if(lrestar,auxr[restarpos]:= 0,nil), if(lrestar,sumarseg-= val(substr(aStr[r],22,5)),nil), if(lrestar,sumar-=val(substr(aStr[r],36,10)),nil),if(lRestar,aStr[r]:= stuff(aStr[r],3,1,"³"),nil), auxseg:= if(sumar>=auxisaldo,0,sumarseg),say("Abonar: "+str(sumar+auxseg+mae_cred->gastos,10,2),1,59),-1}}}
-	nChoice(8,36,21,76,aStr,aColor,PrimCuotAdeu(),,,,,,aKey)
+	aKey:= {{43,{|r| lsumar:= aScan(auxr,r)==0, if(lsumar,aAdd(auxr,r),nil), if(lsumar,sumarseg+= val(substr(aStr[r],22,6)),nil), if(lsumar,sumar+=val(substr(aStr[r],38,10)),nil), if(lsumar,aStr[r]:= stuff(aStr[r],3,1,"*"),nil), auxseg:= if(sumar>=auxisaldo,0,sumarseg), say("Abonar: "+str(sumar+auxseg+mae_cred->gastos,10,2),1,59),1}},;
+			{45,{|r| restarpos:= aScan(auxr,r), lrestar:= restarpos>0, if(lrestar,auxr[restarpos]:= 0,nil), if(lrestar,sumarseg-= val(substr(aStr[r],22,6)),nil), if(lrestar,sumar-=val(substr(aStr[r],38,10)),nil),if(lRestar,aStr[r]:= stuff(aStr[r],3,1,"³"),nil), auxseg:= if(sumar>=auxisaldo,0,sumarseg),say("Abonar: "+str(sumar+auxseg+mae_cred->gastos,10,2),1,59),-1}}}
+	nChoice(8,34,21,76,aStr,aColor,PrimCuotAdeu(),,,,,,aKey)
 	@ 23,02 Clear to 23,49
 	if lastkey()==27
 		loop
@@ -2662,8 +2662,8 @@ EndText
 				sumar:= 0 //mae_cred->gastos
 				for r:= 1 to len(aStr)
 					_vto:= ctod(substr(aStr[r],4,8))
-					segcta:= val(substr(aStr[r],22,5))
-					saldocta:=val(substr(aStr[r],36,10))
+					segcta:= val(substr(aStr[r],22,6))
+					saldocta:=val(substr(aStr[r],38,10))
 					if segcta>0 .and. _vto<=lstday(mydate())
 						sumarseg+= segcta
 					endif
@@ -2755,8 +2755,8 @@ EndText
 					sumarseg:= 0
 					sumar:= 0
 					for r:= 1 to len(aStr)
-						segcta:= val(substr(aStr[r],22,5))
-						saldocta:=val(substr(aStr[r],36,10))
+						segcta:= val(substr(aStr[r],22,6))
+						saldocta:=val(substr(aStr[r],38,10))
 						if segcta>0
 							sumarseg+= min(segcta,auxabonar)
 							auxabonar-= min(segcta,auxabonar)
@@ -7069,8 +7069,8 @@ if descauto->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
        __ccft:= descauto->fecha+10
        if mydate()>__ccft
     	 __ccdias:= mydate()-xdescfa
-	 __ccint:= round(xdescauto*(mae_oper->tasajint/30*__ccdias),2)
-	 xdescauto+= __ccint
+		 __ccint:= round(xdescauto*(mae_oper->tasajint/30*__ccdias),2)
+		 xdescauto+= __ccint
       endif
      endif   
     endif
@@ -7109,35 +7109,35 @@ xPagos:= 0
 pGastos:= auxigto
 while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)))
     if !(cta_cte->debe==0 .and. cta_cte->haber==0)
-	if cta_cte->codint==2 .and. cta_cte->fecalt<=xfectope
+		if cta_cte->codint==2 .and. cta_cte->fecalt<=xfectope
     	    xPagos+= cta_cte->(haber-debe)
     	    aAdd(aPagos,{cta_cte->fecalt,cta_cte->(haber-debe)})
     	    if fecupag<cta_cte->fecalt
-        	fecupag:= cta_cte->fecalt
+        		fecupag:= cta_cte->fecalt
     	    endif
     	    if !empty(xdescfa)
-        	if cta_cte->fecalt>=xdescfa
-		    if ultb2>0 .and. xdescfa==cta_cte->fecalt
-			do case
-			case cta_cte->recibo="B2"
-			    ok_:= ultb2<val(substr(cta_cte->recibo,4))
-			case cta_cte->recibo="B3"
-			    ok_:= ultb3<val(substr(cta_cte->recibo,4))
-			case cta_cte->recibo="B4"
-			    ok_:= ultb4<val(substr(cta_cte->recibo,4))
-			case cta_cte->recibo="B5"
-			    ok_:= ultb5<val(substr(cta_cte->recibo,4))
-			otherwise
-			    ok_:= .t.
-	    		endcase
-		    else
-	    		ok_:= .t.
+	        	if cta_cte->fecalt>=xdescfa
+				    if ultb2>0 .and. xdescfa==cta_cte->fecalt
+						do case
+						case cta_cte->recibo="B2"
+						    ok_:= ultb2<val(substr(cta_cte->recibo,4))
+						case cta_cte->recibo="B3"
+						    ok_:= ultb3<val(substr(cta_cte->recibo,4))
+						case cta_cte->recibo="B4"
+						    ok_:= ultb4<val(substr(cta_cte->recibo,4))
+						case cta_cte->recibo="B5"
+						    ok_:= ultb5<val(substr(cta_cte->recibo,4))
+						otherwise
+					    	ok_:= .t.
+		    			endcase
+				    else
+			    		ok_:= .t.
+				    endif
+				    if ok_
+						xdescauto-= cta_cte->(haber-debe)
+			    	endif
+				endif
 		    endif
-		    if ok_
-			xdescauto-= cta_cte->(haber-debe)
-		    endif
-		endif
-	    endif
         endif
     endif
     cta_cte->(dbSkip())
@@ -7157,7 +7157,7 @@ if xdeudaini==0
       while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. cuota==xcuotas  .and. fecAlt<caj_cred->fec2)
          if cta_cte->fecalt<=xfectope
             xSaldo+= cta_cte->(Debe-Haber)
-	 endif
+		 endif
          cta_cte->(dbSkip())
       enddo
       if Round(xSaldo,2)<=0
@@ -7185,49 +7185,49 @@ if xdeudaini==0
       xFecIni:= (caj_cred->fec2+90)
       xdias:= 0
       for p:= 1 to len(aPagos)
-	 auxipago:= aPagos[p,2]
-	 if auxipago>0 .and. sGas>0
-	    if sGas<auxipago
-	       auxipago-= sGas
-	       sGas:=0
-	    else
-	       sGas-= auxipago
-	       auxipago:= 0
-	    endif
-	 endif
+		 auxipago:= aPagos[p,2]
+		 if auxipago>0 .and. sGas>0
+	    	if sGas<auxipago
+		       auxipago-= sGas
+		       sGas:=0
+		    else
+		       sGas-= auxipago
+		       auxipago:= 0
+		    endif
+		 endif
 	
-	 auxpuni:= 0
-	 if auxipago > 0
+		 auxpuni:= 0
+		 if auxipago > 0
             xdias:= aPagos[p,1]-xfecini
-	    if xdias>0
+		    if xdias>0
                xFecini:= aPagos[p,1]
-	    endif
+		    endif
             if sCap>0 .and. xDias>0
-	       auxpuni:= (sCap)*(t/30)*xDias
+		       auxpuni:= (sCap)*(t/30)*xDias
                sInt+= auxpuni
                rta+= auxpuni
             endif
 	
       	    if auxipago>0 .and. sInt>0
-	       if sInt<auxipago
-	          auxipago-= sInt
-	          sInt:=0
-	       else
-	          sInt-= auxipago
-	          auxipago:= 0
-	       endif
-	    endif
+		       if sInt<auxipago
+		          auxipago-= sInt
+		          sInt:=0
+		       else
+		          sInt-= auxipago
+		          auxipago:= 0
+	    	   endif
+		    endif
 
-	    if auxipago>0 .and. sCap>0
-	       if sCap<auxipago
-	          auxipago-= sCap
-	          sCap:=0
-	       else
-	          sCap-= auxipago
-	          auxipago:= 0
-	       endif
-	    endif
-	 endif
+	    	if auxipago>0 .and. sCap>0
+		       if sCap<auxipago
+		          auxipago-= sCap
+		          sCap:=0
+		       else
+		          sCap-= auxipago
+		          auxipago:= 0
+		       endif
+		    endif
+		 endif
 	
       endfor
       //sumar deuda hasta hoy
@@ -7253,82 +7253,7 @@ else
    xfda:= ctod("")
    xda:= 0
 endif
-Return rta
-
-Function vieJPunitorios(t,xPagos,pGastos,xDeudaIni,fecupag,daup)
-local rta:= 0,xCuotas:= 0,xSaldo:= 0,xCuotaImp:= 0
-local qgasto:= 0
-local auxigto:= 0
-daup:= 0
-fecupag:= ctod("")
-Gastoscr->(dbSetOrder(2))
-if Gastoscr->(dbSeek(mae_cred->(codop+str(nroCred)),.f.))
-   While Gastoscr->(!Eof() .and. codop==mae_cred->codop .and. nrocred==mae_Cred->nrocred)
-      if gastoscr->codigo==10
-         qgasto+= gastoscr->monto
-      else
-         auxigto+= gastoscr->monto
-      endif
-      Gastoscr->(dbSkip())
-   EndDo
-endif
-cta_cte->(dbSetOrder(1))
-cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred)),.f.))
-while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. fecAlt<caj_cred->fec2)
-   if cta_Cte->Cuota>xCuotas
-      xCuotas:= cta_Cte->Cuota
-   endif
-   cta_cte->(dbSkip())
-enddo
-xPagos:= 0
-pGastos:= auxigto
-while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)))
-   if cta_cte->codint==2
-      xPagos+= cta_cte->(haber-debe)
-      if fecupag<cta_cte->fecalt
-         fecupag:= cta_cte->fecalt
-      endif
-   endif
-   cta_cte->(dbSkip())
-enddo
-xdeudaini:= 0
-if cardolar->(cmpreturn(mae_cred->(codop+str(nrocred)),,1,.f.))
-   if cardolar->deudajud>0
-      xDeudaini:= cardolar->deudajud
-      rta:= 0 //por ahora va 0 de punitorios
-      pgastos:= 30 //fijo 30 de gastos
-   endif
-endif
-if xdeudaini==0
-   if xCuotas>0
-      xSaldo:= mae_Cred->ImpCuota
-      cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred))+Str(xCuotas,2),.f.))
-      while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. fecAlt<caj_cred->fec2)
-         xSaldo+= cta_cte->(Debe-Haber)
-         cta_cte->(dbSkip())
-      enddo
-      if Round(xSaldo,2)<=0
-         xCuotas++
-      endif
-      xCuotaImp:= mae_Cred->Cuotas-xCuotas+1
-   else
-      xCuotaImp:= mae_Cred->Cuotas
-      xCuotas:= 1
-   endif
-   if xCuotaImp<=0
-      xDeudaIni:= 0
-      Rta:= 0
-   else
-      if !empty(fecupag)
-         xMeses:= LMesesPunit(VencimCuot(xCuotas),fecupag)
-         daup:= (mae_Cred->ImpCuota*xCuotaImp)*t*xMeses
-      endif	
-      xMeses:= LMesesPunit(VencimCuot(xCuotas),mydate())
-      rta:= (mae_Cred->ImpCuota*xCuotaImp)*t*xMeses
-      xDeudaIni:= mae_Cred->ImpCuota*xCuotaImp
-   endif
-endif
-Return rta
+Return round(rta,0) //6/ene/21
 
 Function ReciboFiscalAbog(num_rec,xabog,escancelacion) //abogado
 local cmd:= ""
@@ -10917,7 +10842,7 @@ if mae_cred->seguro>0 .and. c<mae_cred->cuotas .and. mae_cred->cuotadeu>0
       while cta_cte->(!eof() .and. codop==mae_cred->codop .and. nrocred==mae_cred->nrocred .and. cuota==c)
          if alltrim(cta_cte->userid)=="SEG" .and. cta_cte->codint==2
             rta-= cta_cte->haber
-	 endif
+	     endif
          cta_cte->(dbskip())
       enddo
    endif   

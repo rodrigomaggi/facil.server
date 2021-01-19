@@ -659,20 +659,20 @@ if !Autorizado("EXTRASUP")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return .f.
 endif
-nRecu(5,5,10,75)
+nRecu(5,5,11,75)
 confdat->(dbsetorder(1))
 if confdat->(dbseek(xdni,.f.))
-    while confdat->(!Eof() .and. dni==xdni)
-	if empty(confdat->codop)
-	    xultreg:= confdat->(recno())
-            xsol:= confdat->capital
-	    xfecsol:= confdat->fecha
-	else
-	    xsol:= 0 //esto es para borrar si ya di un credito nuevo 09/08/2016
-	    xfecsol:= ctod("")
-	endif
-	confdat->(dbskip())
-    enddo
+   while confdat->(!Eof() .and. dni==xdni)
+      if empty(confdat->codop)
+         xultreg:= confdat->(recno())
+         xsol:= confdat->capital
+         xfecsol:= confdat->fecha
+      else
+         xsol:= 0 //esto es para borrar si ya di un credito nuevo 09/08/2016
+         xfecsol:= ctod("")
+      endif
+      confdat->(dbskip())
+   enddo
 endif
 mae_cli->(cmpreturn(xdni,,1,.f.))
 if xsol<>0
@@ -683,8 +683,7 @@ endif
 
 maximo->(dbsetorder(1))
 if maximo->(dbseek(xdni,.f.,.t.))
-   //Error("Ultimo registro: "+dtoc(maximo->fecha)+" Por:"+n_WhoAmi(maximo->userid),"Monto autorizado: "+str(maximo->maximo,10,2),"Con vencimiento: "+dtoc(maximo->vto)+" Obs: "+alltrim(maximo->obs))
-   @ 9,6 Say "El "+dtoc(maximo->fecha)+" "+n_WhoAmi(maximo->userid)+" Aut.:"+alltrim(str(maximo->maximo,10,2))+" con vto: "+dtoc(maximo->vto)+" Obs: "+alltrim(maximo->obs)
+   @10,6 Say "El "+dtoc(maximo->fecha)+" "+n_WhoAmi(maximo->userid)+" Aut.:"+alltrim(str(maximo->maximo,10,2))+" con vto: "+dtoc(maximo->vto)+" Obs: "+alltrim(maximo->obs)
    if maximo->vto>=mydate()
       xmaximo:= maximo->maximo
       xvto:= maximo->vto
@@ -692,8 +691,10 @@ if maximo->(dbseek(xdni,.f.,.t.))
       lmodi:= .t.
    endif      
 endif
+xmensmail:= space(80)
 @ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999.99" valid xmaximo>=0
 @ 8,6 Say "Detalle:" get xobs Picture "@!"
+@ 9,6 Say "Mens para mail:" get xmensmail Picture "@!"
 Read
 if lastkey()<>27
    if lmodi
@@ -707,18 +708,21 @@ if lastkey()<>27
    maximo->vto:= mydate()+35
    maximo->maximo:= xmaximo
    maximo->obs:= xobs
+   maximo->mens_mail:= xmensmail
    maximo->userid:= n_userid()
    maximo->(dbunlock())
    maximo->(dbcommit())
    rta:= .t.
    //buscar si hay una confirmacion pendiente y cambiar el maximo
-    if xultreg>0
-	confdat->(dbgoto(xultreg))
-	confdat->(nrlock())
-	confdat->capauto:= xmaximo
-	confdat->capuserid:= n_userid()
-	confdat->(dbunlock())
-	confdat->(dbcommit())
+   if xultreg>0
+	   confdat->(dbgoto(xultreg))
+	   confdat->(nrlock())
+	   confdat->capauto:= xmaximo
+	   confdat->capuserid:= n_userid()
+	   confdat->mens_mail:= xmensmail
+	   confdat->(dbunlock())
+       confdat->(dbcommit())
+      mailconfirm()
    endif
 endif
 
@@ -6231,7 +6235,7 @@ if rlock()
       if !(confdat->opcion>=4 .and. confdat->opcion<=6)
          if empty(userid)
             @11,6 Say "DATOS OK.:" color nGetColor(6) Get xdatook color nGetColor(11) Picture "@!" valid xdatook$"SN "
-	    	@11,30 Say "FOTO NRO:" color nGetColor(6) Get xfoto color nGetColor(11) Picture "9999999" 
+   	    	@11,30 Say "FOTO NRO:" color nGetColor(6) Get xfoto color nGetColor(11) Picture "9999999" 
             @12,6 Say "OBSERVAC.:" color nGetColor(6) Get xobs1 color nGetColor(11) Picture "@!" when xdatook$"SN"
             @13,6 Say "          " color nGetColor(6) Get xobs2 color nGetColor(11) Picture "@!" when xdatook$"SN"
             @14,6 Say "          " color nGetColor(6) Get xobs3 color nGetColor(11) Picture "@!" when xdatook$"SN"
@@ -6278,32 +6282,32 @@ if rlock()
                replace confdat->fecconf with myDate()
                replace confdat->horaconf with time()
             endif
-	    	if xfoto<>0
-				if xfoto<10000
-				    _foto:= "100_"+strzero(xfoto,4)+".jpg"
-				else
-				    sfoto:= alltrim(str(xfoto))
-				    do case
-				    case len(sfoto)==5
-						_foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"
-				    case len(sfoto)==6
-						_foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"
-				    case len(sfoto)==7
-		        		_foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"
-				    end case
-	    		endif
-				if !fotos->(cmpreturn(_foto,,1,.f.))
-	          		fotos->(ndbappend())
-   	          		fotos->dni:= confdat->dni
-	          		fotos->foto:= _foto
-	          		fotos->fecha:= mydate()
-	          		fotos->tipo:= "CONF. DE DOMICILIO"
-	          		fotos->userid:= n_userid()	       
-					fotos->detalle:= confdat->(alltrim(domicilio)+"|"+alltrim(barrio)+"|"+alltrim(localidad)) //23/04/2019
-	          		fotos->(dbunlock())
-	          		fotos->(dbcommit())
-	       		endif
-		    endif
+            if xfoto<>0
+               if xfoto<10000
+                  _foto:= "100_"+strzero(xfoto,4)+".jpg"
+               else
+                  sfoto:= alltrim(str(xfoto))
+                  do case
+                  case len(sfoto)==5
+                     _foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"
+                  case len(sfoto)==6
+                     _foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"
+                  case len(sfoto)==7
+                     _foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"
+                  end case
+               endif
+               if !fotos->(cmpreturn(_foto,,1,.f.))
+                  fotos->(ndbappend())
+                  fotos->dni:= confdat->dni
+                  fotos->foto:= _foto
+                  fotos->fecha:= mydate()
+                  fotos->tipo:= "CONF. DE DOMICILIO"
+                  fotos->userid:= n_userid()	       
+                  fotos->detalle:= confdat->(alltrim(domicilio)+"|"+alltrim(barrio)+"|"+alltrim(localidad)) //23/04/2019
+                  fotos->(dbunlock())
+                  fotos->(dbcommit())
+               endif
+            endif
             if !empty(xedatook)
                replace confdat->teleemp with xteleemp
                replace confdat->obs1emp with xeobs1
@@ -6318,80 +6322,7 @@ if rlock()
                replace confdat->status with "C"
             endif
          endif
-	 //veo de enviar el mail
-	 if "@"$confdat->email .and. "."$confdat->email
-	    xenviamail:= .f.
-  	    do case
-   	    case confdat->opcion==1
-  	       //de domicilio y trabajo
-	       xenviamail:= confdat->datosok=="S" .and. confdat->datosokemp=="S"
-   	    case confdat->opcion==2
-	       //de domicilio
-	       xenviamail:= confdat->datosok=="S" 
-   	    case confdat->opcion==3
-  	       //de trabajo
-	       xenviamail:= confdat->datosokemp=="S"
-	    endcase
-		
-	    if xenviamail
-	       Error("Enviando Email",confdat->email)
-	       
-	       lf:= chr(10)
-	       datos:= "<?php"+lf
-	       datos+= "$dni = '"+alltrim(str(confdat->dni))+"';"+lf
-	       datos+= "$nombre = '"+alltrim(confdat->nombre)+"';"+lf
-	       datos+= "$htmlnombre = '"+alltrim(str2html(confdat->nombre))+"';"+lf
-               datos+= "$email  = '"+alltrim(confdat->email)+"';"+lf
-	       datos+= "$tema   = 'Aprobacion de credito';"+lf
-
-               ppp:= 0
-               papelcd->(dbSetOrder(1))
-               papelcd->(dbSeek(str(confdat->id),.f.))
-               while papelcd->(!eof() .and. conf_id==confdat->id)
-	          if papelcd->estado=="N"
-		     ppp++
-                     datos+= "$papel"+strzero(ppp,2)+" = '"+papeles->(cmpreturn(papelcd->papel_id,{|| alltrim(papeles->papel)+": " },1,.f.))+alltrim(papelcd->obs)+"';"+lf
-		  endif
-                  papelcd->(dbSkip())
-               enddo
-
-               ctrlcart->(ndbappend())
-               ctrlcart->fecha:= mydate()
-               ctrlcart->hora:= time()
-               ctrlcart->dni:= confdat->dni
-               ctrlcart->tipocart:= "APROB.CRED"
-               ctrlcart->email:= confdat->email
-               ctrlcart->adj:= 'credito.html'
-	       ccrn:= ctrlcart->(recno())
-               ctrlcart->(dbunlock())
-               ctrlcart->(dbcommit())
-	       
-	       datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
-
-               datos+= "$body = file_get_contents('/var/www/phpmailer/credito.html', dirname(__FILE__));"+lf
-               //datos+= "$body = eregi_replace('[\]','',$body);"+lf
-
-               datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
-               datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
-               datos+= "$body = str_replace('%dni%',$dni,$body);"+lf
-               datos+= "$body = str_replace('%email%',$email,$body);"+lf
-               datos+= "$body = str_replace('%ccrn%',$ccrn,$body);"+lf
-	       
-	       for q:= 1 to ppp
-                  datos+= "$body = str_replace('%papel"+strzero(q,2)+"%',$papel"+strzero(q,2)+",$body);"+lf
-	       endfor
-	       
-	       datos+= "?>"
-
-	       memowrit('/datos/sistema/datos.php',datos)
-	    
-	       __run('php -f /var/www/phpmailer/enviar.php')
-
-               Error("OK")	       
-	    endif
-		
-	 endif
-	 //fin de enviar el mail
+         mailconfirm()
       endif
    endif
    dbunlock()
@@ -6399,6 +6330,87 @@ else
    Error("Registro esta siendo confirmado en otra pantalla")
 endif
 restore screen from scr
+return
+
+function mailconfirm()
+   //veo de enviar el mail
+   if "@"$confdat->email .and. "."$confdat->email
+      xenviamail:= .f.
+      do case
+         case confdat->opcion==1
+            //de domicilio y trabajo
+            xenviamail:= confdat->datosok=="S" .and. confdat->datosokemp=="S"
+         case confdat->opcion==2
+            //de domicilio
+            xenviamail:= confdat->datosok=="S" 
+         case confdat->opcion==3
+            //de trabajo
+            xenviamail:= confdat->datosokemp=="S"
+      endcase
+      
+      if xenviamail .and. confdat->capauto>0
+
+         Error("Enviando mail a",alltrim(confdat->email))
+
+         lf:= chr(10)
+         datos:= "<?php"+lf
+         datos+= "$dni = '"+alltrim(str(confdat->dni))+"';"+lf
+         datos+= "$nombre = '"+alltrim(confdat->nombre)+"';"+lf
+         datos+= "$htmlnombre = '"+alltrim(str2html(confdat->nombre))+"';"+lf
+         datos+= "$email  = '"+alltrim(confdat->email)+"';"+lf
+         datos+= "$tema   = 'Aprobacion de credito';"+lf
+         datos+= "$autorizado = '"+alltrim(str(confdat->capauto))+"';"+lf
+         datos+= "$mensaje = '"+alltrim(confdat->mens_mail)+"';"+lf
+
+         ppp:= 0
+         papelcd->(dbSetOrder(1))
+         papelcd->(dbSeek(str(confdat->id),.f.))
+         while papelcd->(!eof() .and. conf_id==confdat->id)
+            if papelcd->estado=="N"
+               ppp++
+               datos+= "$papel"+strzero(ppp,2)+" = '"+papeles->(cmpreturn(papelcd->papel_id,{|| alltrim(papeles->papel)+": " },1,.f.))+alltrim(papelcd->obs)+"';"+lf
+            endif
+            papelcd->(dbSkip())
+         enddo
+
+         ctrlcart->(ndbappend())
+         ctrlcart->fecha:= mydate()
+         ctrlcart->hora:= time()
+         ctrlcart->dni:= confdat->dni
+         ctrlcart->tipocart:= "APROB.CRED"
+         ctrlcart->email:= confdat->email
+         ctrlcart->adj:= 'credito.html'
+         ccrn:= ctrlcart->(recno())
+         ctrlcart->(dbunlock())
+         ctrlcart->(dbcommit())
+         
+         datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
+
+         datos+= "$body = file_get_contents('/var/www/phpmailer/credito.html', dirname(__FILE__));"+lf
+
+         datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
+         datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
+         datos+= "$body = str_replace('%dni%',$dni,$body);"+lf
+         datos+= "$body = str_replace('%email%',$email,$body);"+lf
+         datos+= "$body = str_replace('%autorizado%',$autorizado,$body);"+lf
+         datos+= "$body = str_replace('%mensaje%',$mensaje,$body);"+lf
+         datos+= "$body = str_replace('%ccrn%',$ccrn,$body);"+lf
+         
+         for q:= 1 to ppp
+            datos+= "$body = str_replace('%papel"+strzero(q,2)+"%',$papel"+strzero(q,2)+",$body);"+lf
+         endfor
+         
+         datos+= "?>"
+
+         memowrit('/datos/sistema/datos.php',datos)
+      
+         __run('php -f /var/www/phpmailer/enviar.php')
+
+         Error("OK")	       
+      endif
+      
+   endif
+   //fin de enviar el mail
 return
 
 Function VERSICONFIRMA(XDNI,XCOM,XCOD,XCAP,XCTAS,VERCOMERCIO,datosaux,XCAPAUTO,xuserauto,xcapsol)
@@ -6525,10 +6537,10 @@ if xdni<>0
                xuserauto:= confdat->capuserid
             endif
             if xcapauto==-1
-		if !confdat->tipoconf$"AT"
+				if !confdat->tipoconf$"AT"
             	    xrecauto:= confdat->(recno())
             	    xMA:= 0
-		endif
+				endif
             else
                if confdat->(recno()) > xrecauto2
                   xrecauto2:= confdat->(recno())
@@ -6536,9 +6548,9 @@ if xdni<>0
                endif
                xrecauto:= 0
             endif
-	    if !confdat->tipoconf$"AT"
-        	aAdd(aConf,"MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid)))
-	    endif
+		    if !confdat->tipoconf$"AT"
+    	    	aAdd(aConf,"MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid)))
+		    endif
             if confsue->(cmpreturn(confdat->id,,1,.f.))
                aAdd(aConf,"RECIBO DE SUELDO $"+alltrim(str(confsue->sueldo,10,2))+" "+alltrim(n_whoami(confsue->saluserid)))
                aAdd(aConf,"LEGAJO: "+alltrim(str(confsue->legajo)))
