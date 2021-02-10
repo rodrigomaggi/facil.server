@@ -183,25 +183,6 @@ eject
 endprn()
 //obtener total de cobro express
 totcobexp:= 0
-/*
-while .t.
-   xrtape:= GetTotalPE(_Caja*2,pfecha)
-   if xrtape[1,2,4]<>nil .and. xrtape[1,2,2]==pfecha
-      totcobexp:= xrtape[1,2,4]
-      totcobexp+= xrtape[1,2,5]
-      xhorape:= xrtape[1,2,3]
-      Error("TOTAL DE COBRO EXPRESS:"+str(totcobexp,10,2),"Hora: "+xhorape,"Carga Exp: "+AllTrim(str(xrtape[1,2,5],10,2))+" Servicios: "+AllTrim(str(xrtape[1,2,4],10,2)))
-   else
-      Error("COBRO EXPRESS SIN HACER EL CIERRE")
-   endif
-   if confirm("Confirma informacion de Cobro Express",{"No","Si"})==2
-      exit
-   endif
-Enddo
-*/
-
-
-//
 
 aAdd(aStru,{"OBS","C",20,0})
 aAdd(aStru,{"VALOR","N",10,2})
@@ -309,7 +290,7 @@ Procedure confArqueo()
 local aStru:= {}
 local dbfaux,vdbfaux
 local aDatos:= {}
-
+local xopc:= 0
 if !n_Login()
    Return
 endif
@@ -318,15 +299,23 @@ supid:= n_userid()
 
 arqueos->(dbSetOrder(2))
 if !arqueos->(dbSeek(dtos(pfecha)+str(_caja,10),.f.))
-   Error("Arqueo no realizado por cajero"+arqueos->(indexkey()),dtoc(pfecha),str(_caja))
+   Error("Arqueo no realizado por cajero",dtoc(pfecha),str(_caja))
    return
 endif
 if !empty(arqueos->supervisor)
    error("Arqueo ya confirmado por controlador")
-   if confirm("Reimprime",{"No","Si"},10,30,"B")==2
+   xopc:= confirm("Reimprime",{"No","Si","Modificar Arqueo"},10,30,"B")
+   if xopc==2
       prnarq(arqueos->id,.t.)
    endif
-   return
+   if xopc==3
+      if !Autorizado("EXTRASUP")
+         Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+         Return
+      endif        
+   else
+      return
+   endif
 endif
 
 if arqueos->cajero==supid
@@ -566,13 +555,6 @@ While .t.
             ? "CONTROLADOR:",valtmp->obs,valtmp->valor,valtmp->moneda
             ?
          endfor
-	/*
-	 if ctotcobexp<>totcobexp
-	    ? "ERROR EN COBRO EXPRESS"
-	    ? "CAJERO.....:",str(ctotcobexp,10,2)
-	    ? "CONTROLADOR:",str(totcobexp,10,2)
-	 endif
-	*/
          endprn()
          xacepta:= confirm("Acepta los Cambios",{"No","Si"},10,30,"B")==2
          if !xacepta
@@ -597,9 +579,16 @@ While .t.
       arqueos->HIPO   := tothipo
       arqueos->PREN   := totpren
       arqueos->COBEXP := totcobexp
-      arqueos->SUPERVISOR:= supid
-      arqueos->FECHACONF:= pFecha
-      arqueos->HORACONF:= time()
+      if xopc==3
+         //es modificacion
+         arqueos->MODIFICA:= supid
+         arqueos->FECHAMOD:= date()
+         arqueos->HORAMOD:= time()
+      else
+         arqueos->SUPERVISOR:= supid
+         arqueos->FECHACONF:= pFecha
+         arqueos->HORACONF:= time()
+      endif
       arqueos->(dbunlock())
       arqueos->(dbcommit())
       if xerror
