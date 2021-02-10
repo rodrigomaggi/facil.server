@@ -1153,12 +1153,13 @@ Return
 
 ************
 
-Function EndPrint(t,c,filepdf)
+Function EndPrint(t,c,filepdf,Bandeja)
 local _pdf
 local stitle:= ""
 if t<>nil
    stitle:= " -t "+alltrim(t)
 endif
+ifnil(@bandeja,"TRAY1")
 ifnil(@c,1)
 Set Console On
 Set Print Off
@@ -1173,8 +1174,8 @@ else
 			_pdf:= alltrim(lnetname())+dtos(date())+strtran(time(),":","")
 			__run("cp "+lnetname()+".prn /srv/spooler/"+lstport+"/"+_pdf+".pcl")
 		else
-			__run("lp -n "+str(c,1)+" -d "+lstport+stitle+" "+lnetname()+".prn")
-
+			_opt:= " -o inputslot="+Bandeja+" " 
+			__run("lp -n "+str(c,1)+" -d "+lstport+stitle+" "+_opt+lnetname()+".prn")
 			__run("pcl2pdf "+lnetname()+".prn "+lnetname()+".pdf")
 			__run("chmod 777 "+lnetname()+".pdf")
 			if lstport=="hp1600"
@@ -1289,11 +1290,12 @@ Return
 
 **********
 
-Function EndPrn(x, Conf,rt,st,sr,lpt,preview,_title,filepdf)
+Function EndPrn(x, Conf,rt,st,sr,lpt,preview,_title,filepdf,Bandeja)
 
 Local OldScr, OldColor, cDuplex:= "N", nCopy:= 1, I, PrnOk:= .T., PrnCancel:= 0, Scr, GL, h,;
       PrnHojaIni:= PrnHojaFin:= 0, ok
 prn:= .f.
+ifnil(@bandeja,"TRAY1")
 Set Print To
 restScreen(maxrow(),maxcol(),maxrow(),maxcol(),scrprn)
 if preview==Nil
@@ -1372,7 +1374,7 @@ Else
          DispBox(MaxRow()-3,0, MaxRow()-1,MaxCol()-1, B_SINGLE+" ",cajass)
          @ maxrow()-2,01 Say PadC("Imprimiendo datos."+If(Conf," <Esc> Cancela Impresi¢n.",""),78) Color textosinv
          For I:= 1 To nCopy
-             PrnCancel:= PrnFile( Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf)
+             PrnCancel:= PrnFile( Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf,Bandeja)
              If PrnCancel==1
                 Exit
              EndIf
@@ -1424,12 +1426,13 @@ return x
 
 **********
 
-Function PrnFile(Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf)
+Function PrnFile(Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf,Bandeja)
 
 Local Rta:= 0, PrnOk:= .T., auxDbf, curarea:= select(),prnHoja:= 1,ctrlHF:= .f.
 Local __lpt
 Local _pdf
 
+ifnil(@Bandeja,"TRAY1")
 ifNil(@prnHojaIni,0)
 ifNil(@prnHojaFin,0)
 if prnHojaFin>0
@@ -1547,8 +1550,10 @@ else
 			_pdf:= alltrim(lnetname())+dtos(date())+strtran(time(),":","")
     	    __run("cp "+lnetname()+".prn /srv/spooler/"+lpt+"/"+_pdf+".pcl")
 		else
-    	    __run("lp -d "+lpt+_title+" "+lnetname()+".prn")
+			_opt:= " -o inputslot="+Bandeja+" " 
+    	    __run("lp -d "+lpt+_title+" "+_opt+lnetname()+".prn")
 			__run("pcl2pdf "+lnetname()+".prn "+lnetname()+".pdf")
+    	    //__run("lp -d "+lpt+_title+" "+_opt+lnetname()+".pdf")
 			__run("chmod 777 "+lnetname()+".pdf")
 			if lpt=="hp1600"
 				dbcommitall()

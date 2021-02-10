@@ -2,9 +2,46 @@
 #include "inkey.ch"
 
 function leerfiltro(filtro)
-
-return
-
+local rta:= ""
+local buff:= MemoRead(alltrim(filtro))
+local xpos
+local aRta:= {}
+while .t.
+   xpos:= at("<var>",buff)
+   if xpos==0
+      exit
+   endif
+   buff:= substr(buff,xpos+5)
+   xpos:= at("</var><val>",buff)
+   if xpos==0
+      exit
+   endif
+   var:= left(buff,xpos-1)
+   buff:= substr(buff,xpos+6+5)
+   if xpos==0
+      exit
+   endif
+   xpos:= at("</val>",buff)
+   if xpos==0
+      exit
+   endif
+   val:= left(buff,xpos-1)
+   buff:= substr(buff,xpos+6)
+   if var!='rec'
+      if !empty(val)
+         rta+= alltrim(var)+": "+alltrim(val)+" | "
+         if len(rta)>60
+            aAdd(aRta,rta)
+            rta:= ""
+         endif
+      endif
+   endif
+enddo
+if len(rta)>0
+   aAdd(aRta,rta)
+   rta:= ""
+endif
+return aRta
 
 Procedure EstMailing()
 xfec1:= xfec2:= mydate()
@@ -22,9 +59,9 @@ while .t.
 	ctrlcart->(dbseek(dtos(xfec1),.t.))
 	while ctrlcart->(!eof() .and. fecha<=xfec2)
 		if alltrim(ctrlcart->adj)=="MAILING"
-			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha .and. x[4]==ctrlcart->imagen})
+			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha .and. x[4]==ctrlcart->imagen .and. x[6]==ctrlcart->filtro})
 			if xpos==0
-            aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema})
+            aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema,ctrlcart->filtro})
             if !empty(ctrlcart->imagen)
                aAdd(aimg,alltrim(ctrlcart->imagen))
             endif
@@ -38,6 +75,18 @@ while .t.
 	? "Resumen de mailing, periodo:",xfec1,xfec2
 	for xpos:= 1 to len(aResu)
       ? aResu[xpos,1],aResu[xpos,2],aResu[xpos,3],aResu[xpos,4],aResu[xpos,5]
+      if !empty(aResu[xpos,6])
+         aRta:= leerfiltro(aResu[xpos,6])
+         for xx:= 1 to len(aRta)
+            if xx==1
+               ? "*** Filtro:"
+            else
+               ? "***        "
+            endif
+            ?? aRta[xx]
+         endfor
+         ?
+      endif
 	endfor
    endprn()
    if !empty(aImg)
@@ -2732,6 +2781,8 @@ Startprn(,1)
 ? "  Fecha   Pendiente  Problemas  Acumulado  Pendiente  Problemas Acumulado"
 tauto:= {0,0}
 tnoauto:= {0,0}
+select confdat
+set filter to tipoconf!="A" .and. empty(frechazo)
 ConfDat->(dbsetorder(3))
 ConfDat->(dbgobottom())
 While ConfDat->(!bof() .and. fecha>=mydate()-30)
@@ -2741,58 +2792,58 @@ While ConfDat->(!bof() .and. fecha>=mydate()-30)
    while ConfDat->(!bof() .and. fecha==xf)
       if empty(confdat->codop) .and. !"N"$confdat->(datosok+datosokemp)
          sic:= "S"
-	 dic:= ""
+		 dic:= ""
          //ver si esta autorizado el infocome
          infocome->(dbSetOrder(1))
          if infocome->(dbSeek(confdat->dni,.f.))
             while infocome->(!Eof() .and. dni==confdat->dni)
                if infocome->(empty(codop) .and. fecha>=myDate()-30)
                   if infocome->status=="V"
-		     sic:= "S"
+				     sic:= "S"
                   else
                      if infocome->DATOSOK=="N" //nota de esta forma queda la ultima opcion
-		        sic:= "N"
+		        		sic:= "N"
                      else
-		        sic:= "S"
+				        sic:= "S"
                      endif
-		     dic+= alltrim(infocome->observ)+"-"
+					     dic+= alltrim(infocome->observ)+"-"
                   endif
                endif
                infocome->(dbSkip())
             enddo
          endif
-	 //fin infocome
+		 //fin infocome
          if xop==2
             ? confdat->dni,confdat->nombre
          endif
-	 ximpo:= 0
-	 if ConfDat->garantede==0
+		 ximpo:= 0
+		 if ConfDat->garantede==0
             if ConfDat->capauto>0
                ximpo:= ConfDat->capauto
             else
-	       ximpo:= ConfDat->capital
+		       ximpo:= ConfDat->capital
             endif
-	 endif
-  	 if ConfDat->sucursal==4
-	    nSuc:= 2
-	 else
-	    nSuc:= 1
-	 endif
-	 if sic=="N"
+		 endif
+  		 if ConfDat->sucursal==4
+		    nSuc:= 2
+		 else
+		    nSuc:= 1
+		 endif
+		 if sic=="N"
             tnoauto[nSuc]+= ximpo
             dnoauto[nSuc]+= ximpo
-	 else
+		 else
             tauto[nSuc]+= ximpo
             dauto[nSuc]+= ximpo
-	 endif
+		 endif
          if xop==2
-	    if nSuc==1
+		    if nSuc==1
                ?? "",str(ximpo,10,2),space(10)
-	    else
+		    else
                ?? "",space(10),str(ximpo,10,2)
-	    endif
-	    ?? "",sic,dic
-	 endif
+	    	endif
+		    ?? "",sic,dic
+		 endif
       endif
       ConfDat->(dbskip(-1))
    enddo
@@ -2800,6 +2851,8 @@ While ConfDat->(!bof() .and. fecha>=mydate()-30)
       ? xf,str(dauto[1],10,2),str(dnoauto[1],10,2),str(tauto[1]+tnoauto[1],10,2),str(dauto[2],10,2),str(dnoauto[2],10,2),str(tauto[2]+tnoauto[2],10,2)
    endif
 Enddo
+select confdat
+set filter to 
 eject
 endprn()
 ConfDat->(dbsetorder(1))

@@ -109,25 +109,39 @@ while .t.
    endif
    h:= 1
    startprn(,1)
+   select confdat
+   set filter to tipoconf!="A"
    confdat->(dbsetorder(3))
    confdat->(dbSeek(dtos(xfec1),.t.))
    while confdat->(!eof() .and. fecha<=xfec2)
                                                         //con esto quitamos los que se otorgo el credito y se anulo
-      if confdat->status=="C" .and. empty(confdat->codop) .and. "S"$confdat->(datosok+datosokemp) .and. empty(confdat->horaotor)
+      if confdat->status=="C" .and. empty(confdat->codop) .and. !("N"$confdat->(datosok+datosokemp)) .and. empty(confdat->horaotor)
          if h==1 .or. prow()>60
             if h>1
                eject
             endif
             ? "Listado de confirmaciones pendientes de otorgamiento del credito"
             ? "Periodo",xfec1,xfec2,"               Hoja Nº",str(h++,3)
-            ? "-------------------------------------------------------"
-            ? "Fecha    DNI      NOMBRE                      Dom. Emp."
-            ? "-------------------------------------------------------"
+            ? "-----------------------------------------------------------------------------"
+            ? "Fecha    DNI      NOMBRE                      Dom. Emp. Mail Rechazo"
+            ? "-----------------------------------------------------------------------------"
          endif
          ? confdat->fecha,confdat->dni,confdat->nombre,confdat->datosok,confdat->datosokemp
+		 if mailchk->(cmpreturn(str(confdat->dni),,1,.f.))
+			?? "    Conf"
+		 else
+			?? "        "
+		 endif
+         if !empty(confdat->frechazo)
+			setcomp(.t.)
+			?? "",getmotrechazo(confdat->mrechazo),n_whoami(confdat->urechazo),confdat->frechazo
+			setcomp(.f.)
+		 endif
       endif
       confdat->(dbSkip())
    enddo
+	select confdat
+	set filter to
    confdat->(dbSetOrder(1))
    eject
    endprn()

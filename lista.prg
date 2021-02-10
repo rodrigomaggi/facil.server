@@ -125,7 +125,7 @@ if xModo!="J"
       numenmat:=Ascan(m_cod,cta_cte->codop)
       if numenmat=0
          error("Se tiene un movimiento en cta corriente",;
-                "para un código de operación INEXISTENTE:"+str(cta_cte->codop,2),;
+                "para un código de operación INEXISTENTE:"+cta_cte->codop,;
                 "Movimiento con código:"+str(cta_cte->codigo))
          cta_cte->(dbskip())
          loop

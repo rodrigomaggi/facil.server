@@ -6428,6 +6428,7 @@ local userant
 local usernew
 local ultinfo:= 0
 local ultconf:= 0
+local auxconf:= {}
 xcapsol:= 0
 xcom:= 0
 xcap:= 0
@@ -6499,8 +6500,8 @@ if xdni<>0
       while confdat->(!Eof() .and. dni==xdni)
          if empty(confdat->codop)
             xcapsol:= confdat->capital
-	 else
-	    xcapsol:= 0 //esto es para borrar si ya di un credito nuevo 09/08/2016
+		 else
+		    xcapsol:= 0 //esto es para borrar si ya di un credito nuevo 09/08/2016
          endif
          if confdat->(empty(codop) .and. (fecha>=myDate()-30 .or. (confdat->datosok == "N" .and. confdat->(recno()) > uok) .or. (confdat->datosokemp == "N" .and. confdat->(recno()) > uokemp)))
             //opciones "1 de domicilio y trabajo"
@@ -6508,21 +6509,24 @@ if xdni<>0
             //        ,"3 de trabajo"
             //        ,"4 a GESER"
             //        ,"5 YA PEDIDO a GESER"
+			if !empty(confdat->frechazo)
+	            confdat->(aAdd(aConf,"RECH.X CLI: "+dtoc(confdat->frechazo)+" - "+confdat->hrechazo+" "+n_whoami(confdat->urechazo)))
+			endif
             confdat->(aAdd(aConf,"PEDIDO: "+dtoc(fecha)+" - "+hora+if(!empty(peduserid)," x "+n_whoami(peduserid),"")))
             confdat->(aAdd(aConf,"CLIENTE: "+Nombre))
-	    do case
-	    case confdat->tipoconf=="A"
-        	confdat->(aAdd(aConf,"PARA ALQUILER"))
-	    case confdat->tipoconf=="T"
-        	confdat->(aAdd(aConf,"PARA TARJETA"))
-	    otherwise
-		confdat->(aAdd(aConf,"CAPITAL SOLICITADO: "+alltrim(str(capital,10,2))))
-	    endcase
+		    do case
+		    case confdat->tipoconf=="A"
+        		confdat->(aAdd(aConf,"PARA ALQUILER"))
+		    case confdat->tipoconf=="T"
+    	    	confdat->(aAdd(aConf,"PARA TARJETA"))
+		    otherwise
+				confdat->(aAdd(aConf,"CAPITAL SOLICITADO: "+alltrim(str(capital,10,2))))
+	    	endcase
             if confdat->comercio>0
                comercio->(cmpreturn(confdat->comercio,,1,.f.))
                confdat->(aAdd(aConf,"COMERCIO: "+str(confdat->comercio)+" "+comercio->nombre))
                confdat->(aAdd(aConf,"COD: "+C_CODOP+" CAP:"+alltrim(str(capital,10,2))+" CT:"+alltrim(str(cuotas,2,0))))
-	       if !(confdat->datosok == "N" .or. confdat->datosokemp == "N")
+	       		if !(confdat->datosok == "N" .or. confdat->datosokemp == "N")
                   xcom:= confdat->comercio
                   xcap:= confdat->capital
                   xctas:= confdat->cuotas
@@ -6530,7 +6534,7 @@ if xdni<>0
                   if aScan(aComercios,{|x| x[1]==xcom .and. x[2]==xcod})==0
                      aAdd(aComercios,{xcom,xcod,comercio->nombre})
                   endif
-	       endif	
+		       endif	
             endif
             xcapauto:= confdat->capauto
             if !empty(confdat->capuserid)
@@ -6803,8 +6807,10 @@ if xdni<>0
                endif
             endcase
             if ultconf<confdat->(recno())
-	       ultconf:= confdat->(recno())
-	    endif
+				if empty(confdat->frechazo)
+			       ultconf:= confdat->(recno())
+				endif
+		    endif
          endif
          confdat->(dbSkip())
       enddo
@@ -6813,9 +6819,15 @@ if xdni<>0
       for ac:= 1 to len(aConf)
          aConf[ac]:= padr(aConf[ac],55)
       endfor
+		if ultconf>0
+	      okrechaza:= SetKey(K_ALT_R,{|| rechazacredito(ultinfo,ultconf)})
+		endif
       okalta:= SetKey(K_ALT_A,{|| anulaconf(ultinfo,ultconf)})
-      xopc:= Confirm("CONFIRMACION DE DATOS (ALT_A: Anula)",aConf,0,5,"M")
+      xopc:= Confirm("CONFIRMACION DE DATOS (ALT_A: Anula)"+if(ultconf>0,"(ALT_R: Rechazo Cli)",""),aConf,0,5,"M")
       SetKey(K_ALT_A,okalta)
+		if ultconf>0
+	      SetKey(K_ALT_R,okrechaza)
+		endif
       if xopc>0 .and. xopc==xMA
          confdat->(dbGoto(xrecauto2))
          Error("Maximo Autorizado: "+alltrim(Str(confdat->capauto,10,2)))
@@ -6946,6 +6958,48 @@ if vercomercio
 endif
 restore screen From scr
 Return rta
+
+Function rechazacredito(ultinfo,ultconf)
+local xopc:= 0
+if !n_Login()
+   return
+endif
+if ultconf>0
+	xopc:= Confirm("Motivo del rechazo por parte del cliente (Esc Cancela accion)",aMotRechazo(),5,5,"M")
+	if xopc>0
+      confdat->(dbgoto(ultconf))
+      confdat->(nrlock())
+      confdat->frechazo:= date()
+	  confdat->hrechazo:= time()
+	  confdat->urechazo:= n_userid()
+	  confdat->mrechazo:= xopc
+      confdat->(dbunlock())
+      confdat->(dbcommit())
+	  Error("Credito Rechazado por el cliente","Motivo "+getMotRechazo(xopc))
+	endif
+else
+	Error("Error solo tiene infocome")
+endif
+Return
+
+function getmotrechazo(x)
+aRechazo:= aMotRechazo()
+if x>0 .and. x<=len(aRechazo)
+	return aRechazo[x]
+else
+	return ""
+endif
+
+function aMotRechazo()
+aRechazos:= {"No da motivos",;
+			 "Ya consegui el dinero",;
+			 "Quiere que lo llamemos en 30 dias",;
+			 "Necesito mas Efectivo",;
+			 "Necesito mas cuotas",;
+			 "Cuota muy alta",;
+			 "No Consigo Garantia"}
+return aRechazos
+
 
 Function anulaconf(ultinfo,ultconf)
 if !n_Login()

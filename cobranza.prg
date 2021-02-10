@@ -1153,7 +1153,8 @@ while .t.
 					
 						__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_rec)+'.php')
 						if file('/srv/sistema/fe/'+alltrim(_rec)+'.pdf')
-							__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+							_opt:= " -o inputslot=MPTRAY " 
+							__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
 						else
 							Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
 						endif
@@ -1188,7 +1189,8 @@ while .t.
 					fwrite(fh,buff)
 					fclose(fh)
 					__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_provisorio)+'.php')
-					__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
+					_opt:= " -o inputslot=MPTRAY " 
+					__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
 					xfactura:= ""
 					//Error("No se facturo","se emite un recibo sin CAE","no valido como factura")
 				endif

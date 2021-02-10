@@ -2053,13 +2053,13 @@ if __rpv
     EndPrn(1,.f.,,,,'/datos/sistema/splaser/anexo')
 else
     if lpdf
-	if sg
-	    EndPrint(,,"anexo.pdf")
-	else
-	    EndPrint(,,"anexogar.pdf")
-	endif
+		if sg
+		    EndPrint(,,"anexo.pdf","MPTRAY")
+		else
+	    	EndPrint(,,"anexogar.pdf","MPTRAY")
+		endif
     else
-	EndPrint()
+		EndPrint(,,,"MPTRAY")
     endif
 endif
 Return
@@ -2871,7 +2871,7 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
     SetCourier(.f.,10)
     SetLPI()
     eject
-    EndPrn(1,.f.,,,,pCreditos)
+    EndPrn(1,.f.,,,,pCreditos,,cod+str(numcre,10),,"MPTRAY")
 
 endif
 Return
@@ -3696,7 +3696,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
     setlpi()
     /////
     eject
-    EndPrn(2,.f.,,,,pCreditos)
+    EndPrn(2,.f.,,,,pCreditos,,cod+str(numcre,10),,"MPTRAY")
+
     if mae_cred->debitos<>0
 	StartPrn(.f.,1)
 	? nExpande("REF: CONTRATO DE MUTUO: "+alltrim(cod)+"/"+alltrim(str(numcre))),mydate()
@@ -3720,7 +3721,7 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
 	?
 	? "                                  TOTAL:"+str(mae_cred->debitos,12,2)
 	eject
-	EndPrn(1,.f.,,,,pCreditos)
+	EndPrn(1,.f.,,,,pCreditos,,cod+str(numcre,10),,"MPTRAY")
     endif
 endif
 Return
@@ -5390,9 +5391,9 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
       EndPrn(1,.f.,,,,'/datos/sistema/splaser/datpers')
    else
 	if lpdf
-    	    EndPrn(1,.f.,,,,pCreditos,,,"solicitud.pdf")
+    	    EndPrn(1,.f.,,,,pCreditos,,,"solicitud.pdf","MPTRAY")
 	else
-    	    EndPrn(1,.f.,,,,pCreditos)
+    	    EndPrn(1,.f.,,,,pCreditos,,,,"MPTRAY")
 	endif
    endif
 endif
@@ -6412,9 +6413,9 @@ if __rpv
 	endprn(1,.f.,,,,'/datos/sistema/splaser/fact')
 else
     if lpdf
-		EndPrint(,,"factura.pdf")
+		EndPrint(,,"factura.pdf","MPTRAY")
     else
-		EndPrint()
+		EndPrint(,,,"MPTRAY")
     endif
 endif
 Return
@@ -8244,18 +8245,6 @@ if deudorcp->(dbseek(X))
 endif
 //fin mutuos
 
-/*
-cupprom->(dbsetorder(1))
-if cupprom->(dbseek(x,.f.))
-   if empty(cupprom->cupon) .and. empty(cupprom->autoriza)
-      //mirar el boletin....
-      tarjetas->(cmpreturn(x,,1,.f.))
-      if !Boletin(tarjetas->ntarj)
-         //Error("Cliente con promocion para obtener","150 pesos en tres pagos sin interes","VERIFIQUE REQUISITOS Y SEVEN!!!")
-      endif
-   endif
-endif
-*/
 
 versegvida(x)
 
@@ -8267,9 +8256,8 @@ if mae_cli->(cmpreturn(x,,1,.f.))
    Private WW:= X
    filtroemp2(mae_cli->nombre)
    
-   //if file("/mnt/pd/sistema/cheq_ter.dbf")
-      VerCheques(x)
-   //endif      
+
+   VerCheques(x)
    verSolTarj(x)
    verCartas(x)   
    ActualizaMail()
@@ -8301,12 +8289,12 @@ else
       if __op>0
          //consulta situacion bcra
          deudores->(dbseek(left(strcuits[__op],11),.f.))
-	 while deudores->(!eof() .and. iden==left(strcuits[__op],11))
-	    maeent->(dbseek(deudores->codigo_ent,.f.))
+		 while deudores->(!eof() .and. iden==left(strcuits[__op],11))
+		    maeent->(dbseek(deudores->codigo_ent,.f.))
             aAdd(aStr,PadR(deudores->fec_inf+" "+left(maeent->men_noment,50)+" "+deudores->situacion+" "+str(deudores->prestamos),__a))
             //aAdd(aStr,PadR(deudores->fec_inf+" "+left("",50)+" "+deudores->situacion+" "+str(deudores->prestamos),__a))
-	    deudores->(dbskip())
-	 enddo
+	    	deudores->(dbskip())
+		 enddo
       endif
    endif
 endif
@@ -8392,8 +8380,8 @@ if AJT
       adriblan->(dbsetorder(1)) //ordenados por dni
       if adriblan->(dbseek(x,.f.,.t.))
          if empty(adriblan->fecout)
-	    _ab:= " *** ADRIANA BLANCO ***"
-	 endif
+		    _ab:= " *** ADRIANA BLANCO ***"
+		 endif
       endif
       aAdd(aStr,PadR("TARJETA EN LEGALES "+Abogado->(cmpReturn(caj_tarj->abogado,{|| alltrim(Nombre)+_ab},1,.f.))+if(!empty(caj_tarj->cancela)," Canc.","")+if(!empty(caj_tarj->fec3)," Incob.","")+xda,__a))
       pajt:= len(aStr)
@@ -8616,8 +8604,18 @@ while investig->(!eof() .and. dni==x)
    investig->(dbskip())   
 enddo
 
+if mae_cli->codigo==x
+	if !empty(mae_cli->mailok)
+		mok:= "Mail Confirmado:"
+	else
+		mok:= "Mail:"
+	endif
+	aAdd(aStr,PadR(mok+" "+alltrim(mae_cli->email),__a))
+	posmail:= len(aStr)
+else
+	posmail:= 0
+endif
 
-//
 if Seven .or. nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarjeta .or. mborr .or. fotos
    while .t.
       xtit:= "CONSULTA DNI"
@@ -8675,6 +8673,9 @@ if Seven .or. nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarje
            ver_bp(x)
       Case pMBorr==xOpc
            VerMensajes(x)
+      Case posmail==xOpc
+           Error("Mail",alltrim(mae_cli->email),alltrim(mae_cli->mailok))
+			//aqui para llevar al procesos de reconfirmar
       Case newmsg==xOpc
 	   alta_mensaje(,x)
       Case pPromesa==xOpc

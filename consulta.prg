@@ -8176,7 +8176,8 @@ if !rta
     fclose(fh)
     __run('php -f /srv/sistema/fe/recibo.php '+alltrim(_provisorio)+'.php')
     if file('/srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
-		__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
+		_opt:= " -o inputslot=MPTRAY " 
+		__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
     else
 		Error("ocurrio un error","se grabo el recbio , pero no se genero el pdf",_provisorio)
     endif
@@ -8189,7 +8190,8 @@ else
 
     __run('php -f /srv/sistema/fe/recibo.php '+alltrim(_rec)+'.php')
     if file('/srv/sistema/fe/'+alltrim(_rec)+'.pdf')
-		__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+		_opt:= " -o inputslot=MPTRAY " 
+		__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
     else
 		Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
     endif
@@ -8753,7 +8755,8 @@ fwrite(fh,buff)
 fclose(fh)
 __run('php -f /srv/sistema/fe/recibo.php '+alltrim(num_rec)+'.php')
 if file('/srv/sistema/fe/'+alltrim(num_rec)+'.pdf')
-	__run('lp -d '+pFactE+' -n 1 -t '+alltrim(num_rec)+' /srv/sistema/fe/'+alltrim(num_rec)+'.pdf')
+	_opt:= " -o inputslot=MPTRAY " 
+	__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(num_rec)+' /srv/sistema/fe/'+alltrim(num_rec)+'.pdf')
 endif
 
 for xposrec:= 1 to len(aRec)
@@ -9564,7 +9567,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 		fclose(fh)
 		__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_provisorio)+'.php')
 		if file('/srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
-			__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
+			_opt:= " -o inputslot=MPTRAY " 
+			__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_provisorio)+' /srv/sistema/fe/'+alltrim(_provisorio)+'.pdf')
 		else
 			Error("ocurrio un error","no se genero el pdf",_provisorio)
 		endif
@@ -9577,7 +9581,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 
 		__run('php -f /srv/sistema/fe/recibo.php '+alltrim(_rec)+'.php')
 		if file('/srv/sistema/fe/'+alltrim(_rec)+'.pdf')
-			__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+			_opt:= " -o inputslot=MPTRAY "
+			__run('lp -d '+pFactE+' -n 1 '+_opt+' -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
 		else
 			Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
 		endif
@@ -10815,7 +10820,7 @@ For III:= 1 to copi
    endif
    Eject
 endFor
-EndPrint(num_rec)
+EndPrint(num_rec,,,"MPTRAY")
 if val(__GESUC)==1
    //PrnSemaforo("RECB1","VERDE")
 Else
@@ -11619,7 +11624,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
       ?
    endif
    Eject
-   EndPrint()
+   EndPrint(,,,"MPTRAY")
    //EndCap("2")
 EndIf
 Return nil

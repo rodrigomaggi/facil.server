@@ -105,24 +105,24 @@ local xmail:= ""
 local getlist:= {}
 local scr:= savescreen()
 if alltrim(mae_cli->email)<>"SIN MAIL"
- if empty(mae_cli->email) .or. !("@"$mae_cli->email .and. "."$mae_cli->email)
-   xmail:= mae_cli->email
-   if empty(xmail)
-      xmail:= "@"+space(len(xmail)-1)
-   endif
-   nRecu(5,5,8,60)
-   @ 6,6 Say "Cliente: "+mae_cli->nombre Color nGetColor(6)
-   @ 7,6 Say "EMail:" Color nGetColor(6) get xmail  valid alltrim(xmail)=="SIN MAIL" .or.  (empty(xmail) .or. (len(alltrim(xmail))>7 .and. "@"$xmail .and. "."$xmail))
-   read
-   if lastkey()==13
-      if !empty(xmail)
-         mae_cli->(nrlock())
-	 mae_cli->email:= alltrim(xmail)
-	 mae_cli->(dbunlock())
-	 mae_cli->(dbcommit())
-      endif      
-   endif   
- endif
+	if empty(mae_cli->email) .or. !("@"$mae_cli->email .and. "."$mae_cli->email)
+		xmail:= mae_cli->email
+		if empty(xmail)
+			xmail:= "@"+space(len(xmail)-1)
+		endif
+		nRecu(5,5,8,60)
+		@ 6,6 Say "Cliente: "+mae_cli->nombre Color nGetColor(6)
+		@ 7,6 Say "EMail:" Color nGetColor(6) get xmail  valid alltrim(xmail)=="SIN MAIL" .or.  (empty(xmail) .or. (len(alltrim(xmail))>7 .and. "@"$xmail .and. "."$xmail))
+		read
+		if lastkey()==13
+			if !empty(xmail)
+				mae_cli->(nrlock())
+				mae_cli->email:= alltrim(xmail)
+				mae_cli->(dbunlock())
+				mae_cli->(dbcommit())
+			endif
+		endif
+	endif
 endif
 restore screen from scr
 Return
