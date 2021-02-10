@@ -878,6 +878,14 @@ if arqueos->(dbSeek(xid,.f.))
    ? "    ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ           ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
    ? "       FIRMA DE CAJERO               FIRMA DE CONTROLADOR"
    ? "       "+n_whoami(arqueos->cajero)+"                       "+n_whoami(arqueos->supervisor)
+   if !empty(arqueos->modifica)
+      ?
+      ?
+      ?
+      ? "    ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ  "+dtoc(arqueos->FECHAMOD)+" "+left(arqueos->HORAMOD,5)
+      ? "       FIRMA DE AUDITOR       FECHA Y HORA"
+      ? "       "+n_whoami(arqueos->modifica)
+   endif
    eject
    endprn(1,.f.,,,,pLaser)
 endif
