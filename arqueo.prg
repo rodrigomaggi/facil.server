@@ -560,15 +560,17 @@ While .t.
          if !xacepta
             loop
          else
-            mendesde("Sr. Cajero Ingrese su clave","para conf. cambios")
-            if !n_login()
+            if xopc!=3
+               mendesde("Sr. Cajero Ingrese su clave","para conf. cambios")
+               if !n_login()
+                  menhasta()
+                  loop
+               endif
                menhasta()
-               loop
-            endif
-            menhasta()
-            if n_userid()<>arqueos->cajero
-               Error("El cajero no es el mismo","que hizo el arqueo")
-               Loop
+               if n_userid()<>arqueos->cajero
+                  Error("El cajero no es el mismo","que hizo el arqueo")
+                  Loop
+               endif
             endif
          endif
       endif
