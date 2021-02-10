@@ -883,7 +883,7 @@ if arqueos->(dbSeek(xid,.f.))
       ?
       ?
       ? "    컴컴컴컴컴컴컴컴컴컴�  "+dtoc(arqueos->FECHAMOD)+" "+left(arqueos->HORAMOD,5)
-      ? "       FIRMA DE AUDITOR       FECHA Y HORA"
+      ? "       FIRMA DE AUDITOR     FECHA Y HORA"
       ? "       "+n_whoami(arqueos->modifica)
    endif
    eject
