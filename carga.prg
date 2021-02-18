@@ -6832,7 +6832,7 @@ if confdat->(dbseek(x,.f.,.t.))
 endif
 esautonomo1:= .f. //empresas->rubro==5
 esautonomo2:= .f. //empresas->rubro==5
-nRecu(10,10,24,78)
+nRecu(10,10,25,78)
 @ 10,12 Say Titu color nGetColor(6)
 @ 11,11 Say "DNI.................:" Color nGetColor(6) Get X          Picture "99999999"   When .f.
 @ 11,45 Say "TIPO:"                 Color nGetColor(6) Get dTipoDoc   Picture "9"          Valid ayutipdoc(@dtipodoc)
@@ -6857,6 +6857,8 @@ nRecu(10,10,24,78)
 if lAmigo<>nil .and. lAmigo
    @ 23,11 Say "PRESENTADO POR......:" Color nGetColor(6) Get dAmigo     Picture "99999999"   valid ctrlamigo(@damigo)
 endif
+dCBU:= space(22)
+@ 24,11 Say "CBU/CVU:" Color nGetColor(6) Get dCBU   Picture "9999999999999999999999" valid len(strtran(dCBU," ",""))==22 .or. empty(dCBU)
 nKnow:= 1
 aKnow:= {{"TV      ",1},;
          {"DIARIO  ",2},;
@@ -6914,6 +6916,7 @@ if xok .and. Confirm("CONFIRMA ALTA?",{"SI","NO"})==1
       replace mae_cli->AMIGO with damigo
    endif
    replace mae_cli->tipo with dtipo
+   replace mae_cli->CBU with dCBU
    grababienes(x,aBienes)
    if esautonomo1 .or. esautonomo2
       grabaautonomo(x,aAutonomo)
@@ -7094,6 +7097,7 @@ dTipoDoc:= mae_cli->TIPODOC
 dTipo:= mae_cli->tipo
 dCelular:= mae_cli->celular
 dPais:= mae_cli->pais
+dCBU:= mae_cli->CBU
 
 if empty(dpais)
     dpais:= 54
@@ -7102,7 +7106,7 @@ endif
 esautonomo1:= .f.
 esautonomo2:= .f.
 
-nRecu(5,10,18,75)
+nRecu(5,10,19,75)
 @  5,12 Say Titu color nGetColor(6)
 @  6,11 Say "DNI.................:" Color nGetColor(6) Get X          Picture "99999999"   When .f.
 @  6,45 Say "TIPO:"                 Color nGetColor(6) Get dTipoDoc   Picture "9"          Valid ayutipdoc(@dtipodoc)
@@ -7123,6 +7127,8 @@ nRecu(5,10,18,75)
 @ 15,11 Say "EMPLEO1:" Color nGetColor(6) Get dEmpleo    Picture "999999"      valid {|| xx:= ayuEmpre(@DEmpleo),xx:= if(!xx,xx:=Carga_Empre(@dEmpleo),xx),esautonomo1:= empresas->rubro==5, if(xx,Say(EMPRESAS->NOMBRE,15,27),Say(Space(30),15,27)), xx .and. !empty(dEmpleo)}
 @ 16,11 Say "EMPLEO2:" Color nGetColor(6) Get dEmpleo2   Picture "999999"      valid {|| xx:= dempleo2==-1 .or. ayuEmpre(@DEmpleo2),xx:= if(!xx,xx:=Carga_Empre(@dEmpleo2),xx),esautonomo2:= empresas->rubro==5 .and. xx .and. dempleo2<>-1, if(xx .and. dempleo2<>-1,Say(EMPRESAS->NOMBRE,16,27),Say(Space(30),16,27)), xx .and. !empty(dEmpleo2)}
 @ 17,11 Say "[A]ctivo/[J]ubilado/[P]ensionado:" Color nGetColor(6) Get dTipo Picture "!" valid dTipo$"AJP"
+@ 18,11 Say "CBU/CVU:" Color nGetColor(6) Get dCBU   Picture "9999999999999999999999" valid len(strtran(dCBU," ",""))==22 .or. empty(dCBU)
+
 Say(barrios(mae_cli->barrio),9,37)
 empresas->(cmpReturn(mae_cli->emprecod,,1,.f.))
 Say(EMPRESAS->NOMBRE,15,27)
@@ -7299,16 +7305,16 @@ if xmodi==2
          replace mae_cli->domicilio  with dDomicilio
          replace mae_cli->codpost    with dCodPost
          replace mae_cli->telefono   with dTelefono
-	 replace mae_cli->pais       with dPais
-	 replace mae_cli->celular    with dCelular
+	      replace mae_cli->pais       with dPais
+	      replace mae_cli->celular    with dCelular
          replace mae_cli->localidad  with dLocalidad
          replace mae_cli->email      with demail
          replace mae_cli->EmpreCod   with dEmpleo
-	 if dEmpleo2>0
+	      if dEmpleo2>0
             replace mae_cli->EmpreCod2   with dEmpleo2
          else	
             replace mae_cli->EmpreCod2   with 0
-	 endif
+	      endif
          empresas->(cmpReturn(dempleo,,1,.f.))
          replace mae_cli->TRAB with empresas->nombre
          replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
@@ -7317,10 +7323,11 @@ if xmodi==2
          replace mae_cli->SEXO with dSexo
          replace mae_cli->FECNAC with dFecNac
          replace mae_cli->TIPODOC with dTipoDoc
-	 replace mae_cli->tipo with dTipo
-	 if esautonomo1 .or. esautonomo2
-    	    grabaautonomo(x,aAutonomo)
-	 endif
+	      replace mae_cli->tipo with dTipo
+         replace mae_cli->cbu with dCBU
+	      if esautonomo1 .or. esautonomo2
+    	      grabaautonomo(x,aAutonomo)
+	      endif
          mae_Cli->(ndbunlock())
          mae_cli->(dBCommit())
          rta:= .t.
