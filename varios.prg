@@ -3822,7 +3822,7 @@ While .t.
                         ctaban->(nrlock())
                         //aca listo
                         if !empty(ctaban->nroint)
-	   	           /*
+	   	           /* 176290
                            car_caja->(dbSetOrder("CAJA_RC")) // NRO_REC
                            car_caja->(dbSeek(str(ctaban->nroint,8),.f.))
                            While car_Caja->(!Eof() .and. nro_rec==str(ctaban->nroint,8))
@@ -10542,7 +10542,7 @@ While .t.
 
    endif
 
-   if xneto+xiva+xexento+xibmuni+xretgan+xivaadi<=0
+   if xneto+xiva+xexento+xibmuni+xretgan+xivaadi+xperc_ret<=0
       loop
    endif
    xmonto:= xneto+xiva+xexento+xibmuni+xretgan+xivaadi+xperc_ret

@@ -1505,9 +1505,9 @@ opago->(dbgoto(aOP[xop]))
             mae_bank->(dbSkip())
             work()
          EndDo
-	 aParam:= {}
-	 aAdd(aParam,{"PARAMETROS",xid})
-	 qpr("ANUCHEOP",aParam)
+      	aParam:= {}
+	      aAdd(aParam,{"PARAMETROS",xid})
+	      qpr("ANUCHEOP",aParam)
       endif
       //anulo salida cheques de terceros
       select cheq_ter
@@ -1652,17 +1652,17 @@ xcuit:= space(13)
 xperi:= strtran(str(month(fstday(myDate())-1),2)+"/"+str(year(fstday(myDate())-1),4)," ","0")
 select proveed
 set filter to default<>"N"
-While .t.
+While .t.   
    nRecu(2,5,maxrow(),maxcol())
    _bs:= savescreen(6,6,maxrow()-1,maxcol()-1)
    aOP:= veropsinprocesar()
    do case
    case esrendi
-	@ 2,30 Say "RENDICION EN EFECTIVO"
+      @ 2,30 Say "RENDICION EN EFECTIVO"
    case esbanco    
-	@ 2,30 Say "RENDICION DE DEBITOS-"
+      @ 2,30 Say "RENDICION DE DEBITOS-"
    otherwise
-	@ 2,30 Say "----ORDEN DE PAGO----"
+      @ 2,30 Say "----ORDEN DE PAGO----"
    endcase
    @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= xprov==-1 .or. ayuprov(@xprov),xfirma:=if(xprov==-1,Space(35),proveed->nombre),xcuit:=if(xprov==-1,space(13),proveed->cuit) ,say(xfirma,4,14),x}
    @ 4,6 Say "Nombre:" color "W+/B" get xfirma Picture "@!" when xprov==-1 valid !empty(xfirma)
@@ -1709,9 +1709,9 @@ While .t.
          aAdd(aID,proveed->id)
          aAdd(aRec,proveed->(recno()))
          aAdd(aProve,if(proveed->default=="S","*** ","    ")+proveed->(str(id)+" "+nombre+" "+cuit))
-	 if proveed->default=="S"
-	    xxdef:= len(aProve)
-	 endif
+         if proveed->default=="S"
+            xxdef:= len(aProve)
+         endif
          if xprov==proveed->id
             xdef:= len(aProve)
          endif
@@ -1724,238 +1724,238 @@ While .t.
       proveed->(dbgoto(xprovrn))
       if xprov>0
          if len(aProve)>1
-	    //elegir cual es el correcto
-	    error("HAY OTROS PROVEEDORES CON ESTE CUIT","ELIJA CUAL ES EL CORRECTO")
-	    xop:= confirm("Elija proveedor correcto:",aProve,5,5,"M",,xdef)
-	    if xop>0
-	       if alltrim(n_WhoAmi())<>"ISAAC"
-	          for i:= 1 to len(aRec)
-  	             proveed->(dbgoto(aRec[i]))
-		     proveed->(nrlock())
-	             if i==xop 
-		        proveed->default := "S"
-		     else
-		        proveed->default := "N"
-		     endif
-		     proveed->(dbunlock())
-		     proveed->(dbcommit())
-		     //acaaaaaaaaaaaaaaaa
-		     if i<>xop
-		        //pasar todo a la cuenta del default
-		        //compras->prov_id //ordenado por str(prov_id)+....
-		        //ctaprov->prov_id //ordenado por str(prov_id)
-		        //provanti->prov_id //ordenado por str(prov_id)
-		        //opago->prov_id .... 
-		        vieid:= aID[i]
-		        newid:= aID[xop]
-		        auxrec:= {}
-		        compras->(dbsetorder(1))
-		        compras->(dbseek(str(vieid,10),.f.))
-		        while compras->(!eof() .and. prov_id==vieid)
-		           aAdd(auxrec,compras->(recno()))
-		           compras->(dbskip())
-		        enddo
-		        for x:= 1 to len(auxrec)
-		            compras->(dbgoto(auxrec[x]))
-		   	    compras->(nrlock())
-			    compras->prov_id:= newid
-		        endfor
-		        auxrec:= {}
-		        ctaprov->(dbsetorder(1))
-		        ctaprov->(dbseek(str(vieid,10),.f.))
-		        while ctaprov->(!eof() .and. prov_id==vieid)
-		           aAdd(auxrec,ctaprov->(recno()))
-		           ctaprov->(dbskip())
-		        enddo
-		        for x:= 1 to len(auxrec)
-		            ctaprov->(dbgoto(auxrec[x]))
-		   	    ctaprov->(nrlock())
-			    ctaprov->prov_id:= newid
-		        endfor
-		        auxrec:= {}
-		        provanti->(dbsetorder(1))
-		        provanti->(dbseek(str(vieid,10),.f.))
-		        while provanti->(!eof() .and. prov_id==vieid)
-		           aAdd(auxrec,provanti->(recno()))
-		           provanti->(dbskip())
-		        enddo
-		        for x:= 1 to len(auxrec)
-		            provanti->(dbgoto(auxrec[x]))
-				    provanti->(nrlock())
-				    provanti->prov_id:= newid
-		        endfor
-		        auxrec:= {}
-		        select opago
-		        set filter to prov_id==vieid
-		        dbgotop()
-		        while !eof()
-		           aAdd(auxrec,opago->(recno()))
-		           opago->(dbskip())
-		        enddo
-		        set filter to
-		        for x:= 1 to len(auxrec)
-		            opago->(dbgoto(auxrec[x]))
-		   	    opago->(nrlock())
-			    opago->prov_id:= newid
-		        endfor
-		     endif
-	          endfor
-  	          dbunlockall()
-	          dbcommitall()
-	       endif
-  	       proveed->(dbgoto(aRec[xop]))
-	       xprov:= proveed->id
-	       xfirma:= proveed->nombre
+            //elegir cual es el correcto
+            error("HAY OTROS PROVEEDORES CON ESTE CUIT","ELIJA CUAL ES EL CORRECTO")
+            xop:= confirm("Elija proveedor correcto:",aProve,5,5,"M",,xdef)
+            if xop>0
+               if alltrim(n_WhoAmi())<>"ISAAC"
+                  for i:= 1 to len(aRec)
+                     proveed->(dbgoto(aRec[i]))
+                     proveed->(nrlock())
+                     if i==xop 
+                        proveed->default := "S"
+                     else
+                        proveed->default := "N"
+                     endif
+                     proveed->(dbunlock())
+                     proveed->(dbcommit())
+                     //acaaaaaaaaaaaaaaaa
+                     if i<>xop
+                        //pasar todo a la cuenta del default
+                        //compras->prov_id //ordenado por str(prov_id)+....
+                        //ctaprov->prov_id //ordenado por str(prov_id)
+                        //provanti->prov_id //ordenado por str(prov_id)
+                        //opago->prov_id .... 
+                        vieid:= aID[i]
+                        newid:= aID[xop]
+                        auxrec:= {}
+                        compras->(dbsetorder(1))
+                        compras->(dbseek(str(vieid,10),.f.))
+                        while compras->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,compras->(recno()))
+                           compras->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           compras->(dbgoto(auxrec[x]))
+                           compras->(nrlock())
+                           compras->prov_id:= newid
+                        end for
+                        auxrec:= {}
+                        ctaprov->(dbsetorder(1))
+                        ctaprov->(dbseek(str(vieid,10),.f.))
+                        while ctaprov->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,ctaprov->(recno()))
+                           ctaprov->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           ctaprov->(dbgoto(auxrec[x]))
+                           ctaprov->(nrlock())
+                           ctaprov->prov_id:= newid
+                        endfor
+                        auxrec:= {}
+                        provanti->(dbsetorder(1))
+                        provanti->(dbseek(str(vieid,10),.f.))
+                        while provanti->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,provanti->(recno()))
+                           provanti->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           provanti->(dbgoto(auxrec[x]))
+                           provanti->(nrlock())
+                           provanti->prov_id:= newid
+                        end for
+                        auxrec:= {}
+                        select opago
+                        set filter to prov_id==vieid
+                        dbgotop()
+                        while !eof()
+                           aAdd(auxrec,opago->(recno()))
+                           opago->(dbskip())
+                        enddo
+                        set filter to
+                        for x:= 1 to len(auxrec)
+                           opago->(dbgoto(auxrec[x]))
+                           opago->(nrlock())
+                           opago->prov_id:= newid
+                        end for
+                     endif
+                  endfor
+                  dbunlockall()
+                  dbcommitall()
+               endif
+               proveed->(dbgoto(aRec[xop]))
+               xprov:= proveed->id
+               xfirma:= proveed->nombre
                @ 3,17 Say str(xprov,10)
                @ 4,14 Say xfirma 
-	    endif    
-	 endif
+            endif    
+         endif
       else
          if len(aProve)>0
-		    //elegir cual es el correcto
-		    if len(aProve)==1
-		       xop:= 1
-		    else
-  		       error("HAY OTROS PROVEEDORES CON ESTE CUIT","ELIJA CUAL ES EL CORRECTO")
-		       xop:= confirm("Elija proveedor correcto:",aProve,5,5,"M",,xdef)
-		    endif
-		    if xop>0
-		       if alltrim(n_WhoAmi())<>"ISAAC"
-		          for i:= 1 to len(aRec)
-  		             proveed->(dbgoto(aRec[i]))
-				     proveed->(nrlock())
-	    	         if i==xop 
-				        proveed->default := "S"
-				     else
-				        proveed->default := "N"
-				     endif
-				     proveed->(dbunlock())
-				     proveed->(dbcommit())
-				     //acaaaaaaaaaaaaaaaa
-				     if i<>xop
-				        //pasar todo a la cuenta del default
-				        //compras->prov_id //ordenado por str(prov_id)+....
-				        //ctaprov->prov_id //ordenado por str(prov_id)
-				        //provanti->prov_id //ordenado por str(prov_id)
-				        //opago->prov_id .... 
-				        vieid:= aID[i]
-				        newid:= aID[xop]
-				        auxrec:= {}
-				        compras->(dbsetorder(1))
-				        compras->(dbseek(str(vieid,10),.f.))
-				        while compras->(!eof() .and. prov_id==vieid)
-				           aAdd(auxrec,compras->(recno()))
-				           compras->(dbskip())
-				        enddo
-				        for x:= 1 to len(auxrec)
-				            compras->(dbgoto(auxrec[x]))
-						    compras->(nrlock())
-						    compras->prov_id:= newid
-				        endfor
-				        auxrec:= {}
-				        ctaprov->(dbsetorder(1))
-				        ctaprov->(dbseek(str(vieid,10),.f.))
-		        while ctaprov->(!eof() .and. prov_id==vieid)
-		           aAdd(auxrec,ctaprov->(recno()))
-		           ctaprov->(dbskip())
-		        enddo
-		        for x:= 1 to len(auxrec)
-		            ctaprov->(dbgoto(auxrec[x]))
-				    ctaprov->(nrlock())
-				    ctaprov->prov_id:= newid
-		        endfor
-		        auxrec:= {}
-		        provanti->(dbsetorder(1))
-		        provanti->(dbseek(str(vieid,10),.f.))
-		        while provanti->(!eof() .and. prov_id==vieid)
-		           aAdd(auxrec,provanti->(recno()))
-		           provanti->(dbskip())
-		        enddo
-		        for x:= 1 to len(auxrec)
-		            provanti->(dbgoto(auxrec[x]))
-		   	    provanti->(nrlock())
-			    provanti->prov_id:= newid
-		        endfor
-		        auxrec:= {}
-		        select opago
-		        set filter to prov_id==vieid
-		        dbgotop()
-		        while !eof()
-		           aAdd(auxrec,opago->(recno()))
-		           opago->(dbskip())
-		        enddo
-		        set filter to
-		        for x:= 1 to len(auxrec)
-		            opago->(dbgoto(auxrec[x]))
-		   	    opago->(nrlock())
-			    opago->prov_id:= newid
-		        endfor
-		     endif
-	          endfor
-  	          dbunlockall()
-	          dbcommitall()
-	       endif
-  	       proveed->(dbgoto(aRec[xop]))
-	       if alltrim(xfirma)<>alltrim(proveed->nombre)
-	          Error("Confirme la razon social del proveedor",xfirma,proveed->nombre)
-	          xfirma:= proveed->nombre
-	          @ 4,14 Get xfirma Picture "@!" valid !empty(xfirma)
-		  read
-		  if lastkey()==13
-		     proveed->(nrlock())
-		     proveed->nombre:= xfirma
-		     proveed->(dbunlock())
-		     proveed->(dbcommit())
-		  endif
-	       endif	       
-	       xprov:= proveed->id
-	       xfirma:= proveed->nombre
+            //elegir cual es el correcto
+            if len(aProve)==1
+               xop:= 1
+            else
+               error("HAY OTROS PROVEEDORES CON ESTE CUIT","ELIJA CUAL ES EL CORRECTO")
+               xop:= confirm("Elija proveedor correcto:",aProve,5,5,"M",,xdef)
+            endif
+            if xop>0
+               if alltrim(n_WhoAmi())<>"ISAAC"
+                  for i:= 1 to len(aRec)
+                     proveed->(dbgoto(aRec[i]))
+                     proveed->(nrlock())
+                     if i==xop 
+                        proveed->default := "S"
+                     else
+                        proveed->default := "N"
+                     endif
+                     proveed->(dbunlock())
+                     proveed->(dbcommit())
+                     //acaaaaaaaaaaaaaaaa
+                     if i<>xop
+                        //pasar todo a la cuenta del default
+                        //compras->prov_id //ordenado por str(prov_id)+....
+                        //ctaprov->prov_id //ordenado por str(prov_id)
+                        //provanti->prov_id //ordenado por str(prov_id)
+                        //opago->prov_id .... 
+                        vieid:= aID[i]
+                        newid:= aID[xop]
+                        auxrec:= {}
+                        compras->(dbsetorder(1))
+                        compras->(dbseek(str(vieid,10),.f.))
+                        while compras->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,compras->(recno()))
+                           compras->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           compras->(dbgoto(auxrec[x]))
+                           compras->(nrlock())
+                           compras->prov_id:= newid
+                        end for
+                        auxrec:= {}
+                        ctaprov->(dbsetorder(1))
+                        ctaprov->(dbseek(str(vieid,10),.f.))
+                        while ctaprov->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,ctaprov->(recno()))
+                           ctaprov->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           ctaprov->(dbgoto(auxrec[x]))
+                           ctaprov->(nrlock())
+                           ctaprov->prov_id:= newid
+                        end for
+                        auxrec:= {}
+                        provanti->(dbsetorder(1))
+                        provanti->(dbseek(str(vieid,10),.f.))
+                        while provanti->(!eof() .and. prov_id==vieid)
+                           aAdd(auxrec,provanti->(recno()))
+                           provanti->(dbskip())
+                        enddo
+                        for x:= 1 to len(auxrec)
+                           provanti->(dbgoto(auxrec[x]))
+                           provanti->(nrlock())
+                           provanti->prov_id:= newid
+                        end for
+                        auxrec:= {}
+                        select opago
+                        set filter to prov_id==vieid
+                        dbgotop()
+                        while !eof()
+                           aAdd(auxrec,opago->(recno()))
+                           opago->(dbskip())
+                        enddo
+                        set filter to
+                        for x:= 1 to len(auxrec)
+                           opago->(dbgoto(auxrec[x]))
+                           opago->(nrlock())
+                           opago->prov_id:= newid
+                        end for
+                     endif
+                  endfor
+                  dbunlockall()
+                  dbcommitall()
+               endif
+               proveed->(dbgoto(aRec[xop]))
+               if alltrim(xfirma)<>alltrim(proveed->nombre)
+                  Error("Confirme la razon social del proveedor",xfirma,proveed->nombre)
+                  xfirma:= proveed->nombre
+                  @ 4,14 Get xfirma Picture "@!" valid !empty(xfirma)
+                  read
+                  if lastkey()==13
+                     proveed->(nrlock())
+                     proveed->nombre:= xfirma
+                     proveed->(dbunlock())
+                     proveed->(dbcommit())
+                  endif
+               endif	       
+               xprov:= proveed->id
+               xfirma:= proveed->nombre
                @ 3,17 Say str(xprov,10)
                @ 4,14 Say xfirma 
-	    else
-	       error("NO PUEDO CARGAR CON -1","SI EL PROVEEDOR YA ESTA CARGADO")
-	       loop
-	    endif    
-	 else
-	    //este proveedor no existe cargarlo
-	    if confirm("Este proveedor no existe. Carga?",{"Si","No"})==1
-	       auxscr:= savescreen()
-	       xingbru:= space(13)
-	       xdomicilio:= space(35)
-	       xlocalidad:= space(20)
-	       xprovincia:= space(20)
-	       xtelefono:= space(20)
-	       xemail:= space(50)
-	       xtiporesp:= 0
-	       nrecu(5,5,10,70)
-	       @ 6,6 Say xfirma
-	       @ 7,6 Say xcuit
-	       @ 8,6 Say "ING.BRUTOS:" get xingbru 
-	       @ 9,6 Say "DOMICILIO:" get xdomicilio Picture "@!"
-	       @10,6 Say "LOCALIDAD:" get xlocalidad Picture "@!"
-	       @11,6 Say "PROVINCIA:" get xprovincia Picture "@!"
-	       @12,6 Say "TELEFONO:" get xtelefono Picture "@!"
-	       @13,6 Say "EMAIL:" get xemail 
-	       @14,6 Say "TIPO CONTRIBUYENTE:" get xtiporesp Picture "9" valid _pAyuIva(@xTipoResp,CondicionIva)
-	       read
-	       restore screen from auxscr
-	       if lastkey()==13
-		  xprov:= proveed->(nuevoid())
-		  proveed->(ndbappend())
-		  proveed->id:= xprov
-	          proveed->nombre:= xfirma
-	          proveed->cuit:= xcuit
-	          proveed->ingbru:= xingbru
-	          proveed->escliente:= .f.
-	          proveed->domicilio:= xdomicilio
-	          proveed->localidad:= xlocalidad
-	          proveed->provincia:= xprovincia
-	          proveed->tiporesp:= xtiporesp
-	          proveed->telefono:= xtelefono
-	          proveed->email:= xemail
-	       endif
+            else
+               error("NO PUEDO CARGAR CON -1","SI EL PROVEEDOR YA ESTA CARGADO")
+               loop
+            endif    
+         else
+            //este proveedor no existe cargarlo
+            if confirm("Este proveedor no existe. Carga?",{"Si","No"})==1
+               auxscr:= savescreen()
+               xingbru:= space(13)
+               xdomicilio:= space(35)
+               xlocalidad:= space(20)
+               xprovincia:= space(20)
+               xtelefono:= space(20)
+               xemail:= space(50)
+               xtiporesp:= 0
+               nrecu(5,5,10,70)
+               @ 6,6 Say xfirma
+               @ 7,6 Say xcuit
+               @ 8,6 Say "ING.BRUTOS:" get xingbru 
+               @ 9,6 Say "DOMICILIO:" get xdomicilio Picture "@!"
+               @10,6 Say "LOCALIDAD:" get xlocalidad Picture "@!"
+               @11,6 Say "PROVINCIA:" get xprovincia Picture "@!"
+               @12,6 Say "TELEFONO:" get xtelefono Picture "@!"
+               @13,6 Say "EMAIL:" get xemail 
+               @14,6 Say "TIPO CONTRIBUYENTE:" get xtiporesp Picture "9" valid _pAyuIva(@xTipoResp,CondicionIva)
+               read
+               restore screen from auxscr
+               if lastkey()==13
+                  xprov:= proveed->(nuevoid())
+                  proveed->(ndbappend())
+                  proveed->id:= xprov
+                  proveed->nombre:= xfirma
+                  proveed->cuit:= xcuit
+                  proveed->ingbru:= xingbru
+                  proveed->escliente:= .f.
+                  proveed->domicilio:= xdomicilio
+                  proveed->localidad:= xlocalidad
+                  proveed->provincia:= xprovincia
+                  proveed->tiporesp:= xtiporesp
+                  proveed->telefono:= xtelefono
+                  proveed->email:= xemail
+               endif
             endif	    
-	 endif
+         endif
       endif
    endif
    
@@ -1996,8 +1996,8 @@ While .t.
    xPFD:= ctod('')
    xPFH:= ctod('')
    while .t.
-	aTipoGto:= {}
-	sTipoGto:= {}
+      aTipoGto:= {}
+      sTipoGto:= {}
       xPFD:= ctod('')
       xPFH:= ctod('')
       xCuota:= 0
@@ -2010,6 +2010,30 @@ While .t.
       nRete:= 0
       tiporete:= " "
       nAnti:= 0
+
+      //agregado el 16/03/2021
+      xtotalb:= 0
+      xneto:= 0
+      xiva:= 0
+      xneto27:= 0
+      xiva27:= 0
+      xneto105:= 0
+      xiva105:= 0
+      xivaadi:= 0
+      xperc:= 0
+      xpib:= 0
+      ximpint:= 0
+      xexento:= 0
+      xibmuni:= 0
+      xtotal:= 0
+      xCta:= 0
+      xCta2:= 914
+      xVto:= ctod('')
+      xPFD:= ctod('')
+      xPFH:= ctod('')
+      //fin de agregado
+
+
       aChProp:= {}
       aChTerc:= {}
       cCta:= space(10)
@@ -2019,107 +2043,101 @@ While .t.
       else
          compras->(dbsetorder(1)) //str(prov_id)
          if compras->(dbseek(str(xprov,10),.f.))
-		    _fechault:= compras->fecha
-		    _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
-		    _montoult:= compras->total
-		    _recno:= compras->(recno())
-		    xcta:= compras->tipogas
-		    if !empty(compras->ctadev)
-				xcta2:= compras->ctadev
-		    endif
-		    aAdd(aTipoGto,{xcta,1})
-		    tipogas->(dbseek(xcta,.f.))
-		    aAdd(sTipoGto,tipogas->descrip)
-		    while compras->(!eof() .and. prov_id==xprov)
-				if _fechault<=compras->fecha
-				    _fechault:= compras->fecha
-				    _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
-				    _montoult:= compras->total
-				endif
-				if compras->(recno())>_recno
-				    _recno:= compras->(recno())
-				    xcta:= compras->tipogas
-				    _pos:= ascan(atipogto,{|x| x[1]==xcta})
-				    if _pos==0
-						aAdd(aTipoGto,{xcta,1})
-						tipogas->(dbseek(xcta,.f.))
-						aAdd(sTipoGto,tipogas->descrip)
-				    else
-						aTipoGto[_pos,2]++
-				    endif
-				    if !empty(compras->ctadev)
-			    		xcta2:= compras->ctadev
-				    endif
-				endif
-				compras->(dbskip())
-		    enddo
-		    xcta:= 0
-		    xmax:= 0
-		    for _pos:= 1 to len(atipogto)
-				if atipogto[_pos,2]>xmax
-				    xmax:= atipogto[_pos,2]
-				    //xcta:= atipogto[_pos,1]
-				endif
-		    endfor
-		    @8,30 Say "Ult.Comp: "+dtoc(_fechault)+" "+_compult+" "+str(_montoult,12,2)
-		 endif
+            _fechault:= compras->fecha
+            _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
+            _montoult:= compras->total
+            _recno:= compras->(recno())
+            xcta:= compras->tipogas
+            if !empty(compras->ctadev)
+               xcta2:= compras->ctadev
+            endif
+            aAdd(aTipoGto,{xcta,1})
+            tipogas->(dbseek(xcta,.f.))
+            aAdd(sTipoGto,tipogas->descrip)
+            while compras->(!eof() .and. prov_id==xprov)
+               if _fechault<=compras->fecha
+                  _fechault:= compras->fecha
+                  _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
+                  _montoult:= compras->total
+               endif
+               if compras->(recno())>_recno
+                  _recno:= compras->(recno())
+                  xcta:= compras->tipogas
+                  _pos:= ascan(atipogto,{|x| x[1]==xcta})
+                  if _pos==0
+                     aAdd(aTipoGto,{xcta,1})
+                     tipogas->(dbseek(xcta,.f.))
+                     aAdd(sTipoGto,tipogas->descrip)
+                  else
+                     aTipoGto[_pos,2]++
+                  endif
+                  if !empty(compras->ctadev)
+                     xcta2:= compras->ctadev
+                  endif
+               endif
+               compras->(dbskip())
+            enddo
+            xcta:= 0
+            xmax:= 0
+            for _pos:= 1 to len(atipogto)
+               if atipogto[_pos,2]>xmax
+                  xmax:= atipogto[_pos,2]
+               endif
+            end for
+            @8,30 Say "Ult.Comp: "+dtoc(_fechault)+" "+_compult+" "+str(_montoult,12,2)
+         endif
       endif
       xServPers:= space(15)
       servpers->(dbsetorder(2))
       if servpers->(dbseek(str(xprov,10),.f.))
          @10,30 Say "ID:" color "W+/B" get xServPers valid ayuSubCuentas(@xServPers,xprov)
       endif	 
-		xtot:= 0
-      @10,6 Say "Fecha:" color "W+/B" get xfecha valid !empty(xfecha) .and. xFecha<=myDate()
-      @11,6 Say "Tipo Comp.:" color "W+/B" get xtc Picture "99" valid {||x:= ayutc(@xtc),say(vertc(xtc),11,21),x}
-      @12,6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCML" when xprov>0
+      xtot:= 0
+      @10, 6 Say "Fecha:" color "W+/B" get xfecha valid !empty(xfecha) .and. xFecha<=myDate()
+      @11, 6 Say "Tipo Comp.:" color "W+/B" get xtc Picture "99" valid {||x:= ayutc(@xtc),say(vertc(xtc),11,21),x}
+      @12, 6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCML" when xprov>0
       @12,21 Get xsuc Picture "9999" valid xsuc>=0 when xprov>0 
       @12,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xletra,xsuc,xnro,xcuit)) when xprov>0 
       @12,40 Say "Total Comp.:" color "W+/B" get xtot Picture "9999999.99" valid valitotalcomp(xtot)
-      @13,6 Say "Neto 21%:" color "W+/B" get xneto   Picture "9999999.99" valid xneto>=0 when xtotalb==0
-      @14,6 Say "IVA  21%:" color "W+/B" get xiva    Picture "9999999.99" valid abs(round(xneto*0.21,2)-xiva)<=1 when wiva(21)
+      @13, 6 Say "Neto 21%:" color "W+/B" get xneto   Picture "9999999.99" valid xneto>=0 when xtotalb==0
+      @14, 6 Say "IVA  21%:" color "W+/B" get xiva    Picture "9999999.99" valid abs(round(xneto*0.21,2)-xiva)<=1 when wiva(21)
       @13,28 Say "27%:" color "W+/B" get xneto27   Picture "9999999.99" valid xneto27>=0 when xtotalb==0
       @14,28 Say "27%:" color "W+/B" get xiva27    Picture "9999999.99" valid abs(round(xneto27*0.27,2)-xiva27)<=1 when wiva(27)
       @13,44 Say "10,5%:" color "W+/B" get xneto105   Picture "9999999.99" valid xneto105>=0 when xtotalb==0
       @14,44 Say "10,5%:" color "W+/B" get xiva105    Picture "9999999.99" valid abs(round(xneto105*0.105,2)-xiva105)<=1 when wiva(10.5)
-      @16,6 Say "Ret./Perc.:" color "W+/B" get xperc   Picture "9999999.99" valid xperc>=0   when wiva(0)
-      @17,6 Say "Per.In.Br.:" color "W+/B" get xpib    Picture "9999999.99" valid xpib>=0    when wiva(0)
-      @18,6 Say "Imp.Int...:" color "W+/B" get ximpint Picture "9999999.99" valid ximpint>=0 when wiva(0)
-      @19,6 Say "IngBr.Muni:" color "W+/B" get xibmuni Picture "9999999.99" valid xibmuni>=0 when wiva(0)
-      @20,6 Say "Exento....:" color "W+/B" get xexento Picture "9999999.99" valid .t. when {|| wiva(0),.f.}
+      @16, 6 Say "Ret./Perc.:" color "W+/B" get xperc   Picture "9999999.99" valid xperc>=0   when wiva(0)
+      @17, 6 Say "Per.In.Br.:" color "W+/B" get xpib    Picture "9999999.99" valid xpib>=0    when wiva(0)
+      @18, 6 Say "Imp.Int...:" color "W+/B" get ximpint Picture "9999999.99" valid ximpint>=0 when wiva(0)
+      @19, 6 Say "IngBr.Muni:" color "W+/B" get xibmuni Picture "9999999.99" valid xibmuni>=0 when wiva(0)
+      @20, 6 Say "Exento....:" color "W+/B" get xexento Picture "9999999.99" valid .t. when {|| wiva(0),.f.}
 
-      @21,6 Say "Total.....:" color "W+/B"
-      @22,6 Say "Cuenta:" color "W+/B" get xCta Picture "99999" valid {|| xx:= ayugastos(xCta,"E",aTipoGto,sTipoGto), xconc:= padr(tipogas->descrip,25),xx}
-      @23,6 Say "Concepto:" color "W+/B" get xconc Picture "@!" valid !empty(xconc)
+      @21, 6 Say "Total.....:" color "W+/B"
+      @22, 6 Say "Cuenta:" color "W+/B" get xCta Picture "99999" valid {|| xx:= ayugastos(xCta,"E",aTipoGto,sTipoGto), xconc:= padr(tipogas->descrip,25),xx}
+      @23, 6 Say "Concepto:" color "W+/B" get xconc Picture "@!" valid !empty(xconc)
 
       if esnormal
          @15,30 Say "Saldo...:" get nSaldo  Picture "9999999.99" when {|| nSaldo:= Round(xTotal-(nChTerc+nChProp+nEfec),2),.t.}
-		 if xprov>0	 
-	    	nRetIIBB:= 0
-			/*
-		    if !upper(left(alltrim(proveed->ingbru),1))$"E9"
-		       @15,55 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= (max(if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-1000,0)*0.035),.t.}
+         if xprov>0	 
+            nRetIIBB:= 0
+            _alic:= 0
+            if !iibbexento(@_alic,proveed->cuit)
+               @15,55 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= (max(if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-3000,0)*_alic),.t.}
             endif
-			*/
-			_alic:= 0
-		    if !iibbexento(@_alic,proveed->cuit)
-		       @15,55 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= (max(if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-3000,0)*_alic),.t.}
-            endif
-	    	@16,30 Say "Ret(B/S):" get tipoRete   Picture "!" valid tipoRete$"BS"
-		    @16,55 Say "Retenc..:" get nRete   Picture "9999999.99" when {|| nRete:= if(tipoRete=="S",(max(sPagos+if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-paramret->basrg_serv,0)*paramret->porrg_serv)-_srete,(max(xPagos+if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-paramret->basrg_comp,0)*paramret->porrg_comp)-_xrete), nRete:= if(tiporete=="B",if(nRete<paramret->minrg_comp,0,nRete),if(nRete<paramret->minrg_serv,0,nRete)),.t.}
-		 else
-		    nRetIIBB:= 0
-		    nRete:= 0
-		 endif
+            @16,30 Say "Ret(B/S):" get tipoRete   Picture "!" valid tipoRete$"BS"
+            @16,55 Say "Retenc..:" get nRete   Picture "9999999.99" when {|| nRete:= if(tipoRete=="S",(max(sPagos+if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-paramret->basrg_serv,0)*paramret->porrg_serv)-_srete,(max(xPagos+if(xTotal-nSaldo>0,(xtotal-nSaldo)-(xiva+xivaadi),0)-paramret->basrg_comp,0)*paramret->porrg_comp)-_xrete), nRete:= if(tiporete=="B",if(nRete<paramret->minrg_comp,0,nRete),if(nRete<paramret->minrg_serv,0,nRete)),.t.}
+         else
+            nRetIIBB:= 0
+            nRete:= 0
+         endif
          @17,30 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= if(aTComp[xtc,2]>0,xTotal-(nEfec+nChTerc+nSaldo+nAnti+nRete+nRetIIBB),0),aTComp[xtc,2]>0} valid nChProp>=0
-         @17,55 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+         @17,55 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
          @18,55 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
          @18,30 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,xTotal-(nEfec+nChProp+nSaldo+nAnti+nRete+nRetIIBB),@aChTerc) when {|| nChTerc:= if(aTComp[xtc,2]>0,xTotal-(nEfec+nChProp+nSaldo+nAnti+nRete+nRetIIBB),0),aTComp[xtc,2]>0}
          @19,30 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= xTotal-(nChTerc+nChProp+nSaldo+nAnti+nRete+nRetIIBB),.t.}
          @20,30 Say "Anticipo:" get nAnti   Picture "9999999.99" when {|| nAnti:= xTotal-(nChTerc+nChProp+nEfec+nSaldo+nRete+nRetIIBB),.t.}
       endif
       if esbanco
-         @17,55 Say "Nº Ch:" get cCh Picture "@!" when {|| nchprop:= xtotal,.t.} valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+         @17,55 Say "N§ Ch:" get cCh Picture "@!" when {|| nchprop:= xtotal,.t.} valid chProp(nCHProp,@aChProp,@cCh,@cCta)
          @18,55 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when !empty(cCh)
       endif
 
@@ -2138,71 +2156,64 @@ While .t.
       endif
       if !empty(xservpers)
          xpfd:= fstday(xvto)
-	 do case
-	 case xcuota==0
-	    //mensual
-	    xpfh:= lstday(xpfd)
-	 case xcuota==1
-	    //anual el periodo termina en diciembre
-	    xpfh:= ctod("31/12/"+str(year(xpfd),4))
-	 case xcuota==2
-	    //semestral el periodo termina en junio o diciembre
-	    if month(xpfd)>6
+         do case
+         case xcuota==0
+            //mensual
+            xpfh:= lstday(xpfd)
+         case xcuota==1
+            //anual el periodo termina en diciembre
+            xpfh:= ctod("31/12/"+str(year(xpfd),4))
+         case xcuota==2
+            //semestral el periodo termina en junio o diciembre
+            if month(xpfd)>6
                xpfh:= ctod("31/12/"+str(year(xpfd),4))
-	    else   
+            else   
                xpfh:= ctod("30/06/"+str(year(xpfd),4))
-	    endif   	 
-	 case xcuota==3
-	    //cuatrimestral el periodo termina en abril, agosto o diciembre
-	    do case
-	    case month(xpfd)<=4
+            endif   	 
+         case xcuota==3
+            //cuatrimestral el periodo termina en abril, agosto o diciembre
+            do case
+            case month(xpfd)<=4
                xpfh:= ctod("30/04/"+str(year(xpfd),4))
-	    case month(xpfd)>4 .and. month(xpfd)<=8
+            case month(xpfd)>4 .and. month(xpfd)<=8
                xpfh:= ctod("31/08/"+str(year(xpfd),4))
-	    otherwise
+            otherwise
                xpfh:= ctod("31/12/"+str(year(xpfd),4))
-	    endcase
-	 case xcuota==4
-	    //trimestral el periodo termina en marzo, junio, septiembre, o diciembre
-	    do case
-	    case month(xpfd)<=3
+            endcase
+         case xcuota==4
+            //trimestral el periodo termina en marzo, junio, septiembre, o diciembre
+            do case
+            case month(xpfd)<=3
                xpfh:= ctod("31/03/"+str(year(xpfd),4))
-	    case month(xpfd)>3 .and. month(xpfd)<=6
+            case month(xpfd)>3 .and. month(xpfd)<=6
                xpfh:= ctod("30/06/"+str(year(xpfd),4))
-	    case month(xpfd)>6 .and. month(xpfd)<=9
+            case month(xpfd)>6 .and. month(xpfd)<=9
                xpfh:= ctod("30/09/"+str(year(xpfd),4))
-	    otherwise
+            otherwise
                xpfh:= ctod("31/12/"+str(year(xpfd),4))
-	    endcase
-	 case xcuota==5
-	    //bimestral feb abr 
-	    do case
-	    case month(xpfd)<=2
+            endcase
+         case xcuota==5
+            //bimestral feb abr 
+            do case
+            case month(xpfd)<=2
                xpfh:= lstday(ctod("28/02/"+str(year(xpfd),4)))
-	    case month(xpfd)>2 .and. month(xpfd)<=4
+            case month(xpfd)>2 .and. month(xpfd)<=4
                xpfh:= ctod("30/04/"+str(year(xpfd),4))
-	    case month(xpfd)>4 .and. month(xpfd)<=6
+            case month(xpfd)>4 .and. month(xpfd)<=6
                xpfh:= ctod("30/06/"+str(year(xpfd),4))
-	    case month(xpfd)>6 .and. month(xpfd)<=8
+            case month(xpfd)>6 .and. month(xpfd)<=8
                xpfh:= ctod("31/08/"+str(year(xpfd),4))
-	    case month(xpfd)>8 .and. month(xpfd)<=10
+            case month(xpfd)>8 .and. month(xpfd)<=10
                xpfh:= ctod("31/10/"+str(year(xpfd),4))
-	    otherwise
+            otherwise
                xpfh:= ctod("31/12/"+str(year(xpfd),4))
-	    endcase
-	 endcase      
+            endcase
+         endcase      
       endif
 
       if esrendi
          nEfec:= xTotal
       endif
-      /*
-      if esbanco
-         nCHProp:= xTotal
-         @17,55 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
-         @18,55 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
-      endif
-      */
 
       xperi:= strtran(str(month(xFecha),2)+"/"+str(year(xFecha),4)," ","0")
       if fstday(xFecha) <= param->cierrecomp
@@ -2216,12 +2227,12 @@ While .t.
          if esnormal
             aFP:= FormaPago(nEfec,0,.t.,.t.,.f.,0,.t.)
          else
-	    if esrendi
+            if esrendi
                aFP:= {nEfec,0,nEfec,0,0,0,0,0,0,0,0,0,0,0,0}
-	    endif
-	    if esbanco
+            endif
+            if esbanco
                aFP:= {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-	    endif
+            endif
          endif
          if empty(aFP)
             Loop
@@ -2237,9 +2248,9 @@ While .t.
          if nCHProp<>0 .or. nCHTerc<>0 .or. nEfec<>0 .or. nAnti<>0
             //hago orden de pago
             do case
-	    case esrendi .or. esbanco
-	       select rendi	
-	       set filter to userid==n_userid() //este filtro es para que las rendiciones sean por usuario
+            case esrendi .or. esbanco
+               select rendi	
+               set filter to userid==n_userid() //este filtro es para que las rendiciones sean por usuario
                if rendi->(dbseek(dtos(myDate())+"A",.f.,.t.))
                   xid:= rendi->opago
                else
@@ -2249,16 +2260,16 @@ While .t.
                   rendi->hora:= time()
                   rendi->opago:= xid
                   rendi->status:= "A"
-		  if esrendi
-		     rendi->tipo:= "E"
-		  endif
-		  if esbanco
-		     rendi->tipo:= "B"
-		  endif
+                  if esrendi
+                     rendi->tipo:= "E"
+                  endif
+                  if esbanco
+                     rendi->tipo:= "B"
+                  endif
                   rendi->userid:= n_userid()
                endif
-	       select rendi	
-	       set filter to
+               select rendi	
+               set filter to
             otherwise
                xid:= ActRecurso(45)
             endcase
@@ -2299,9 +2310,9 @@ While .t.
          compras->SALDO:= nSaldo*xsigno
          compras->OPAGO:= xid
          compras->USERID:= n_userid()
-		 compras->SERVPERS:= xServPers
-		 compras->PFD:= xpfd
-		 compras->PFH:= xpfh
+         compras->SERVPERS:= xServPers
+         compras->PFD:= xpfd
+         compras->PFH:= xpfh
          compras->date:= myDate()
          compras->time:= time()
          if round(nSaldo,2)<>0
@@ -2342,15 +2353,15 @@ While .t.
             opago->chprop:= nchprop
             opago->chterc:= nChTerc
             opago->tret:= tipoRete
-	    opago->reten:= nRete
-	    if nRetIIBB>0
-			opago->retIIBB:= nRetIIBB
-			opago->numret:= getlastret()+1
-	    endif
-        opago->saldocta:= nSaldo*xsigno
-        opago->anticipo := nAnti*xsigno
-	    opago->prov_id:= xprov
-	    opago->servpers:= xservpers
+            opago->reten:= nRete
+            if nRetIIBB>0
+               opago->retIIBB:= nRetIIBB
+               opago->numret:= getlastret()+1
+            endif
+            opago->saldocta:= nSaldo*xsigno
+            opago->anticipo := nAnti*xsigno
+            opago->prov_id:= xprov
+            opago->servpers:= xservpers
             if nchprop>0
                if !empty(cCh)
                   aChProp:= {}
@@ -2378,7 +2389,7 @@ While .t.
                   xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
                   nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
                   CtaBan->NroInt := nInterno
-               endFor
+               end for
             endif
             if nchterc>0
                //grabo salida cheques terc
@@ -2388,8 +2399,8 @@ While .t.
                   cheq_Ter->(dbGoto(aChTerc[i,3]))
                   cheq_ter->(nrlock())
                   if abs(aChTerc[i,2]-aChTerc[i,8])<=0.01
-     	             aChTerc[i,8]:= 0
-	          endif
+                     aChTerc[i,8]:= 0
+                  endif
                   if aChTerc[i,8]<>0
                      ximpo:= aChTerc[i,8]
                      xpagoacta:= Round(aChTerc[i,8],2)<Round(aChTerc[i,2],2)
@@ -2422,7 +2433,7 @@ While .t.
                         cheq_ter->nro_op:= xid
                      endif
                   endif
-               endfor
+               end for
             endif
             if esnormal
                StartPrn(.f.,1)
@@ -2455,11 +2466,11 @@ While .t.
                endif
                if nRete<>0
                   ? "                Retencion:",str(nRete,12,2)
-	          if tiporete=="S"
-	             ?? " (Servicios)"
-	          else
-	             ?? " (Bienes)"
-  	          endif
+                  if tiporete=="S"
+                     ?? " (Servicios)"
+                  else
+                     ?? " (Bienes)"
+                  endif
                endif
                if nRetIIBB<>0
                   ? "         Retencion II.BB.:",str(nRetIIBB,12,2)
@@ -2491,16 +2502,16 @@ While .t.
                         ? "     Pago a Cuenta:",Str(xPAC,10,2)
                         ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
                      endif
-                  endfor
+                  end for
                endif
                if nchprop<>0
                   ? "Detalle de Cheques Propios:"
                   for i:= 1 to len(aChProp)
                      ? "Ch:",aCHProp[i,1],aChProp[i,2],aChProp[i,4],aChProp[i,3]
-                  endfor
+                  end for
                endif
                ?
-               ? "     Tira Nº",Str(opago->numtira,10)
+               ? "     Tira N§",Str(opago->numtira,10)
                ?
                ?
                ?
@@ -2516,10 +2527,10 @@ While .t.
                EndPrn(1,.f.)
             else
                if confirm("Cierra Rendicion",{"No","Si"})==2
-	          if esrendi .or. esbanco
+                  if esrendi .or. esbanco
                      rendi->(nrlock())
                      rendi->status:= "C"
-		  endif
+                  endif
                   StartPrn(.f.,1)
                   ? nExpande(empresa)
                   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
@@ -2532,37 +2543,37 @@ While .t.
                   xtotdolar:= 0
                   xtotbonos:= 0
                   xtotlecop:= 0
-		  xtotbanco:= 0
+                  xtotbanco:= 0
                   opago->(dbSetOrder(1))
                   opago->(dbSeek(xid,.f.))
                   while opago->(!Eof() .and. id==xid)
-		     if opago->anulada
-	                ? opago->compr,"ANULADO"
-		     else
+                     if opago->anulada
+                        ? opago->compr,"ANULADO"
+                     else
                         setcomp(.t.)
-		        if esrendi
-                    	    ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->efectivo,if(!empty(opago->servpers)," ID:"+opago->servpers,"")
-                    	    if !empty(opago->dolar)
-                    		? "                         -> En Dolar:",str(opago->dolar,10,2)
-                    	    endif
-                    	    if !empty(opago->bonos)
-                    		? "                         -> En LECOR:",str(opago->bonos,10,2)
-                    	    endif
-                    	    if !empty(opago->lecop)
-                    		? "                         -> En LECOP:",str(opago->lecop,10,2)
-                    	    endif
-		        endif
-		        if esbanco
-                    	    ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->chprop,if(!empty(opago->servpers)," ID:"+opago->servpers,"")
-		        endif
+                        if esrendi
+                           ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->efectivo,if(!empty(opago->servpers)," ID:"+opago->servpers,"")
+                           if !empty(opago->dolar)
+                              ? "                         -> En Dolar:",str(opago->dolar,10,2)
+                           endif
+                           if !empty(opago->bonos)
+                              ? "                         -> En LECOR:",str(opago->bonos,10,2)
+                           endif
+                           if !empty(opago->lecop)
+                              ? "                         -> En LECOP:",str(opago->lecop,10,2)
+                           endif
+                        endif
+                        if esbanco
+                           ? opago->compr,opago->firma,opago->tipogas,opago->detalle,opago->chprop,if(!empty(opago->servpers)," ID:"+opago->servpers,"")
+                        endif
                         xtotpesos+= opago->pesos
                         xtotdolar+= opago->dolar
                         xtotbonos+= opago->bonos
                         xtotlecop+= opago->lecop
                         xtotefe+= opago->efectivo
-			xtotbanco+= opago->chprop
+                        xtotbanco+= opago->chprop
                         setcomp(.f.)
-		     endif
+                     endif
                      opago->(dbSkip())
                   enddo
                   ?
@@ -2579,14 +2590,14 @@ While .t.
                      ? "                         Total en Lecop:",str(xtotlecop,10,2)
                   endif
                   if !empty(xtotbanco)
-		     //buscar en maebank el detalle de los debitos
-		     mae_bank->(dbsetorder(4))
-		     mae_bank->(dbseek(str(xid,5),.f.))
-		     while mae_bank->(!eof() .and. nroop==xid)
-		    	? "           ",mae_bank->nroctaban,mae_bank->nrocheque,mae_bank->importeche,mae_bank->vtocheque
-		        mae_bank->(dbskip())
-		     enddo
-		     mae_bank->(dbsetorder(1))
+                     //buscar en maebank el detalle de los debitos
+                     mae_bank->(dbsetorder(4))
+                     mae_bank->(dbseek(str(xid,5),.f.))
+                     while mae_bank->(!eof() .and. nroop==xid)
+                        ? "           ",mae_bank->nroctaban,mae_bank->nrocheque,mae_bank->importeche,mae_bank->vtocheque
+                        mae_bank->(dbskip())
+                     enddo
+                     mae_bank->(dbsetorder(1))
                      ? "                            Total Banco:",str(xtotbanco,10,2)
                   endif
                   ?
@@ -2740,7 +2751,8 @@ while .t.
    xiva105:= compras->IVA105*xsigno
    xivaadi:= 0
    xperc:= compras->PERC_RET*xsigno
-   xpib:= compras->PERC_IB*xsigno 
+   xpib:= compras->PERC_IB*xsigno
+ 
    ximpint:= compras->IMP_INT*xsigno
    xexento:= compras->EXENTO*xsigno
    xibmuni:= compras->IBMUNI*xsigno
