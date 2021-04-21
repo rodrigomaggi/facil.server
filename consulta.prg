@@ -8100,11 +8100,19 @@ if _resultado<>nil
 		_CAE:= leerfe(_ferta,"CAE")
 		_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
 		_FchProceso:= leerfe(_ferta,"FchProceso")
+		_Fch:= substr(_FchProceso,1,4)+"-"+substr(_FchProceso,5,2)+"-"+substr(_FchProceso,7,2)
 		_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
 	
 		_CbteDesde:= leerfe(_ferta,"CbteDesde")
 		_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
 		_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
+
+		buff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+		buff += "$qpv = "+alltrim(str(val(_pvta)))+";"+rc  //numero
+		buff += "$qtc = "+alltrim(str(val(_tipocomp)))+";"+rc //numero
+		buff += "$qnro = "+alltrim(str(val(_cbtedesde)))+";"+rc //numero
+		buff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+		buff += "$qcont = "+_tipodoc+";"+rc
 
 		buff += "$cae = '"+_CAE+"';"+rc
 		buff += "$vtocae = '"+_CAEFchVto+"';"+rc
@@ -8801,6 +8809,15 @@ for xposrec:= 1 to len(aRec)
 		_texento:= rec_fac->EXENTO
 
 		if !empty(_cae)
+
+			_Fch:= substr(_FchProceso,7,4)+"-"+substr(_FchProceso,4,2)+"-"+substr(_FchProceso,1,2)
+			ibuff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+			ibuff += "$qpv = "+alltrim(str(val(_pvta)))+";"+rc  //numero
+			ibuff += "$qtc = "+alltrim(str(val(_tipocomp)))+";"+rc //numero
+			ibuff += "$qnro = "+alltrim(str(val(substr(rec_fac->fiscal,7))))+";"+rc //numero
+			ibuff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+			ibuff += "$qcont = "+_tipodoc+";"+rc
+
 			ibuff += "$cae = '"+_CAE+"';"+rc
 			ibuff += "$vtocae = '"+_CAEFchVto+"';"+rc
 			ibuff += "$codbar = '"+_codbar+"';"+rc
@@ -8923,6 +8940,14 @@ while .t.
 		_tneto:= rec_fac->NETO
 		_tiva:= rec_fac->IVA
 		_texento:= rec_fac->EXENTO
+
+		_Fch:= substr(_FchProceso,7,4)+"-"+substr(_FchProceso,4,2)+"-"+substr(_FchProceso,1,2)
+		buff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+		buff += "$qpv = "+alltrim(str(val(substr(rec_fac->fiscal,2,4))))+";"+rc  //numero
+		buff += "$qtc = 6;"+rc //numero
+		buff += "$qnro = "+alltrim(str(val(substr(rec_fac->fiscal,7))))+";"+rc //numero
+		buff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+		buff += "$qcont = 96;"+rc
 
 		buff += "$cae = '"+_CAE+"';"+rc
 		buff += "$vtocae = '"+_CAEFchVto+"';"+rc
@@ -9186,15 +9211,15 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			if Round(aDatos[x,7],2)<=0
 				__monto:= 0
 				if xcapital<>0
-					//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-					//dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
 					_texento+= xcapital
 					__monto += xcapital
 				endif
 
 				if xipyo>0
-					//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-					//dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 					_tneto+= xipyo
 					__monto += xipyo
 				else
@@ -9204,13 +9229,13 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 							//ojo el descuento no puede ser mayor al monto del capital
 							//guardar el monto no descontado por exeder en xdescugral
 							xdescugral+= (-xipyo)-xcapital
-							//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							//dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
 							_texento-= xcapital
 							__monto -= xcapital 
 						else
-							//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							//dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 							_texento-= -xipyo
 							__monto -= -xipyo
 						endif
@@ -9223,14 +9248,14 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			else
 				__monto:= 0
 				if xcapital<>0
-					//_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-					//dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
 					_texento+= xcapital
 					__monto += xcapital
 				endif
 				if xipyo>0
-					//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-					//dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
+					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 					_tneto+= xipyo
 					__monto += xipyo
 				else
@@ -9239,13 +9264,13 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 							//ojo el descuento no puede ser mayor al monto del capital
 							//guardar el monto no descontado por exeder en xdescugral
 							xdescugral+= (-xipyo)-xcapital
-							//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							//dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
 							_texento-= xcapital
 							__monto -= xcapital
 						else
-							//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							//dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 							_texento-= -xipyo
 							__monto -= -xipyo
 						endif
@@ -9258,7 +9283,6 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			endif
 	    EndFor
 		For x:= 1 to len(sseguro)
-			//cmd+= ifcmd({"B",sseguro[x,1],"1.000",alltrim(str(sseguro[x,2],12,2)),"21.00","M","0.00","0","T"})
 			dbuff += '"'+sseguro[x,1]+'" => "'+alltrim(str(sseguro[x,2],16,2))+'",'+rc
 			xtotal+= sSeguro[x,2]
 			_tneto+= sSeguro[x,2]
@@ -9266,7 +9290,6 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 
 		if xdescugral>0
 			//poner descuento general
-			//cmd+= ifcmd({"T","DESCUENTO GENERAL",alltrim(str(xdescugral,12,2)),"m","0","T"})
 			dbuff += '"DESCUENTO GENERAL" => "'+alltrim(str(-xdescugral,16,2))+'",'+rc
 			_tneto-= xdescugral
 		endif
@@ -9275,7 +9298,6 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			dbuff:= dbufaux
 		endif
 
-		//cmd:= auxcmd+ifcmd({"A",doble+">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+":"+alltrim(str(xtotal,12,2)),"0"})+ifcmd({"A",".","0"})+cmd
 		_as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))
 		dbuff += '"'+_as+'" => "'+alltrim(str(xtotal,16,2))+'",'+rc
 
@@ -9385,13 +9407,11 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			else
 				if tResult[3]>0 //monto gravado
 					//gravado tarjeta
-					//cmd+= ifcmd({"B","TARJETA FACIL CARD GRAVADO","1.000",alltrim(str(tResult[3],12,2)),"21.00","M","0.00","0","T"})
 					dbuff += '"TARJETA FACIL CARD INTERESES Y OTROS" => "'+alltrim(str(tResult[3],16,2))+'",'+rc
 					_tneto += tResult[3]
 				endif
 				if tResult[4]>0 //monto exento
 					//exento tarjeta
-					//cmd+= ifcmd({"B","TARJETA FACIL CARD EXENTO","1.000",alltrim(str(tResult[4],12,2)),"00.00","M","0.00","0","T"})
 					dbuff += '"TARJETA FACIL CARD CAPITAL" => "'+alltrim(str(tResult[4],16,2))+'",'+rc
 					_texento += tResult[4]
 				endif
@@ -9400,23 +9420,17 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	endif
 
 	if xtotal==0
-		//cmd+= ifcmd({"B","AJUSTE 1 CENTAVO","1.000","0.01","00.00","M","0.00","0","T"})
 		dbuff += '"AJUSTE 1 CENTAVO" => "'+alltrim(str(0.01,12,2))+'",'+rc
 		xtotal:= 0.01
 		_texento := 0.01
 	endif
 	if xtotalant>0
-		//cmd+= ifcmd({"D","Tomo anticipo de Tarjeta",alltrim(str(xtotalant,12,2)),"T","0"})
 		dbuff += '"Pago anticipo de Tarjeta" => "'+alltrim(str(-xtotalant,16,2))+'",'+rc
 
 		buff += "$totalant = '$"+alltrim(str(xtotalant,16,2))+"';"+rc
 		buff += "$totalfac = '$"+alltrim(str(xtotal+xtotalant,16,2))+"';"+rc
 		
 	endif
-	//cmd+= ifcmd({"D","Su Pago",alltrim(str(xtotal,12,2)),"T","0"})
-	//dbuff += '"Su pago" => "'+alltrim(str(xtotal,12,2))+'",'+rc
-
-	//cmd+= ifcmd({"E","2"})
 	dbuff += ");"+rc
 
 	buff += dbuff
@@ -9490,6 +9504,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			_CAE:= leerfe(_ferta,"CAE")
 			_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
 			_FchProceso:= leerfe(_ferta,"FchProceso")
+			_Fch:= substr(_FchProceso,1,4)+"-"+substr(_FchProceso,5,2)+"-"+substr(_FchProceso,7,2)
 			_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
 		
 			_CbteDesde:= leerfe(_ferta,"CbteDesde")
@@ -9500,7 +9515,13 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			buff += "$vtocae = '"+_CAEFchVto+"';"+rc
 			buff += "$codbar = '"+_codbar+"';"+rc
 			buff += "$recibo = '"+alltrim(_rec)+"';"+rc //ojo aca va el oficial
-		
+
+			buff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+			buff += "$qpv = "+alltrim(str(val(_pvta)))+";"+rc  //numero
+			buff += "$qtc = "+alltrim(str(val(_tipocomp)))+";"+rc //numero
+			buff += "$qnro = "+alltrim(str(val(_cbtedesde)))+";"+rc //numero
+			buff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+			buff += "$qcont = "+_tipodoc+";"+rc
 
 			librovta->(ndbappend())
 			librovta->REF:= left(num_rec,2)

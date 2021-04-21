@@ -4988,6 +4988,7 @@ Procedure lstpf(Fec1,Fec2)
   local h,xtot1,xtot2
   h:= 1
   titPF(@h,fec1,fec2)
+  ctot1:= ctot2:= ctot3:= 0
   xtot1:= xtot2:= xtot3:= 0
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
@@ -4997,7 +4998,7 @@ Procedure lstpf(Fec1,Fec2)
         setcomp(.t.)
         ? plazofij->fecha,;
           BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-	  if(plazofij->retgan==0,"C","F"),;
+	  	if(plazofij->retgan==0,"C","F"),;
           plazofij->bco,;
           plazofij->id,;
           plazofij->vto,;
@@ -5006,16 +5007,24 @@ Procedure lstpf(Fec1,Fec2)
           str(plazofij->retgan,9,2),;
           str(plazofij->(importe+intgan-retgan),12,2)
         setcomp(.f.)
-        xtot1+= plazofij->importe
-        xtot2+= plazofij->intgan
-	xtot3+= plazofij->retgan
+		if plazofij->retgan==0
+	        ctot1+= plazofij->importe
+    	    ctot2+= plazofij->intgan
+			ctot3+= plazofij->retgan
+		else
+	        xtot1+= plazofij->importe
+    	    xtot2+= plazofij->intgan
+			xtot3+= plazofij->retgan
+		endif
      endif
      plazofij->(dbSkip())
   enddo
   setComp(.t.)
-  ? "                    Total de Vencimientos en Pesos",str(xtot1,12,2),str(xtot2,9,2),str(xtot3,9,2),str(xtot1+xtot2-xtot3,12,2)
+  ? "                  Total de Vencimientos en Pesos F",str(xtot1,12,2),str(xtot2,9,2),str(xtot3,9,2),str(xtot1+xtot2-xtot3,12,2)
+  ? "                  Total de Vencimientos en Pesos C",str(ctot1,12,2),str(ctot2,9,2),str(ctot3,9,2),str(ctot1+ctot2-ctot3,12,2)
   ? 
   setComp(.f.)
+  ctot1:= ctot2:= ctot3:= 0
   xtot1:= xtot2:= xtot3:= 0
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
@@ -5034,14 +5043,21 @@ Procedure lstpf(Fec1,Fec2)
           str(plazofij->retgan,9,2),;
           str(plazofij->(importe+intgan-retgan),12,2)
         setcomp(.f.)
-        xtot1+= plazofij->importe
-        xtot2+= plazofij->intgan
-        xtot3+= plazofij->retgan
+		if plazofij->retgan==0
+	        ctot1+= plazofij->importe
+    	    ctot2+= plazofij->intgan
+			ctot3+= plazofij->retgan
+		else
+	        xtot1+= plazofij->importe
+    	    xtot2+= plazofij->intgan
+			xtot3+= plazofij->retgan
+		endif
      endif
      plazofij->(dbSkip())
   enddo
   setComp(.t.)
-  ? "                  Total de Vencimientos en Dolares",str(xtot1,12,2),str(xtot2,9,2),str(xtot3,9,2),str(xtot1+xtot2-xtot3,12,2)
+  ? "                Total de Vencimientos en Dolares F",str(xtot1,12,2),str(xtot2,9,2),str(xtot3,9,2),str(xtot1+xtot2-xtot3,12,2)
+  ? "                Total de Vencimientos en Dolares C",str(ctot1,12,2),str(ctot2,9,2),str(ctot3,9,2),str(ctot1+ctot2-ctot3,12,2)
   setComp(.f.)
   eject
 return

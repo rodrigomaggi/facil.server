@@ -1416,16 +1416,16 @@ if lastkey()==13
       mae_cli->(dbSeek(mae_cred->codsolic,.f.))
       if ctrlpag->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
          ctrlpag->(nrlock())
-	 ctrlpag->(dbdelete())
+	 	 ctrlpag->(dbdelete())
          (narea)->(ndbAppend())
          (narea)->codop   := mae_cred->codop
          (narea)->nrocred := mae_cred->nrocred
          (narea)->dni     := mae_cred->codsolic
          (narea)->nombre  := mae_cli->nombre
          (narea)->sellado := "N"
-	 Error("Credito ya sellado","Se quita la marca de sellado")
+	 	 Error("Credito ya sellado","Se quita la marca de sellado")
       else
-	 Error("Credito no esta sellado")
+	 	 Error("Credito no esta sellado")
       endif
    endif
 endif

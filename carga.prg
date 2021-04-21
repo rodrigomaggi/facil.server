@@ -755,6 +755,7 @@ if Lastkey()==13 .and. salok
       replace mae_cred->CAJAJUB   with cajaJ
       replace mae_cred->CAJACOD   with caja
       replace mae_cred->EMPRECOD  with empre
+      replace mae_cred->TP        with mae_oper->tasaint*100
       if _empre2>0
          replace mae_cred->EMPRE2 with _empre2
       endif
@@ -866,24 +867,24 @@ if Lastkey()==13 .and. salok
       if xSV=="S"
          replace mae_cred->seguro with xccs 
       endif
-	mae_cred->descpunt:= mae_oper->descpunt
-	if esppcvip
-	    mae_cred->descpunt:= mae_oper->descpuntvp
-	endif
+	   mae_cred->descpunt:= mae_oper->descpunt
+	   if esppcvip
+	      mae_cred->descpunt:= mae_oper->descpuntvp
+	   endif
       if cod=="RM "
          addmoviRM(cod,numcre,0,capi,"CR:"+alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
       endif
 
       if aDetaDeb<>nil
-    	 mae_cred->retefe:= xretefe
-	 mae_cred->debitos:= montodeb
-	 //al monto que retira en efectivo le sumo el sellado
-	 //que luego va a ser retenido
-	 xRetEfe+= mae_cred->sellado
+    	   mae_cred->retefe:= xretefe
+	      mae_cred->debitos:= montodeb
+	      //al monto que retira en efectivo le sumo el sellado
+	      //que luego va a ser retenido
+	      xRetEfe+= mae_cred->sellado
          For i:= 1 to len(aDetaDeb)
             DetaDeb->(ndbAppend())
             DetaDeb->codop := cod
-	    DetaDeb->nrocred:= numcre
+	         DetaDeb->nrocred:= numcre
             DetaDeb->Detalle  := aDetaDeb[i,1]
             DetaDeb->Importe  := aDetaDeb[i,2]
             DetaDeb->(ndbunlock())
@@ -1934,7 +1935,7 @@ xacr:= nNegrita("ACREEDOR")
 ?
 ? "       Declaro bajo juramento que los datos consignados en la manifestaci¢n"
 ? "   de datos personales suscripta el d¡a de la fecha en relaci¢n al  cr‚dito"
-? "   n§ "+nNegrita(padr(alltrim(cod)+"/"+alltrim(str(numcre,10)),14,"-"))+" y/o "+nNegrita("TARJETA FACIL CARD")+" son exactos  y  fieles  con  la"
+? "   n§ "+nNegrita(padr(alltrim(cod)+"/"+alltrim(str(numcre,10)),37,"-"))+" son exactos  y  fieles  con  la"
 ? "   realidad,haciendome responsable civil y penalmente por el ocultamiento y"
 ? "   falseamiento de los mismos atento a que la suma de dinero  recibida  por"
 ? "   mi parte fue condicionada a la manifestaci¢n de bienes, datos personales"
@@ -1978,14 +1979,21 @@ xacr:= nNegrita("ACREEDOR")
 ? "   cuotas dar  lugar a FACIL S.A. a considerar todos los plazos como venci-"
 ? "   dos, pudiendo reclamar el total adeudado, produciendose la mora de pleno"
 ? "   derecho por el incumplimiento de los plazos pactados y sin necesidad  de"
+if mae_cred->tp == 0
+   xtp:= mae_oper->tasaint*100
+else
+   xtp:= mae_cred->tp
+endif
+xtp := xtp / 1.5 //para quitar el punitorio
+xtp := (xtp-(xtp*0.2565)) //quito los impuestos
 ? "   interpelaci¢n judicial o extrajudicial, devengando un interes  moratorio"
-? "   del    % mensual con m s un interes punitorio del 50% del moratorio  es-"
-? "   tablecido, aplicable a las cuotas vencidas e impagas, y hasta la efecti-"
-? "   va cancelaci¢n de la deuda; los intereses moratorios y punitorios no in-"
-? "   cluyen los impuesto nacionales, provinciales y municipales; por lo  cual"
-? "   autorizo a ejecutar el monto del pagar‚ que se firma por separado y  que"
-? "   forma parte del presente mutuo, menos los pagos efectuados imputados  al"
-? "   capital y al interes financiero del cr‚dito."
+? "   del "+str(xtp,6,3)+"% mensual (TNM) con m s un interes punitorio del 50% del mora-"
+? "   torio establecido, aplicable a las cuotas vencidas e impagas, y hasta la"
+? "   efectiva cancelaci¢n de la deuda; los intereses moratorios y  punitorios"
+? "   no incluyen los impuesto nacionales, provinciales y municipales; por  lo"
+? "   cual autorizo a ejecutar el monto del pagar‚ que se firma por separado y"
+? "   que forma parte del presente mutuo, menos los pagos efectuados imputados"
+? "   al capital y al interes financiero del cr‚dito."
 Eject
 ? "   Asi mismo declaro bajo juramento que autorizo a  FACIL S.A.  a  informar"
 ? "   ante los organismos de riesgo de solvencia p£blicos o privados mis datos"
@@ -2009,53 +2017,39 @@ Eject
 ? "   notifacadas todas las actuaciones relacionadas a este cr‚dito."
 ? "   Asi mismo autorizo a FACIL S.A. a descontar mis saldos deudores  de  mis"
 ? "   haberes."
-SetComp(.t.)
 do case
 case mae_cred->coddev==1
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1 y 2ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 3 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
+   ? "   Sistema de Amortizaci¢n:"
+   ? "   Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
+   ? "   Se imputa a Capital 1 y 2§ Cuota."
+   ? "   Se imputa Saldo Capital e Interes Cuota 3 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
 case mae_cred->coddev==2
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2 y 3ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 4 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
+   ? "   Sistema de Amortizaci¢n:"
+   ? "   Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
+   ? "   Se imputa a Capital 1, 2 y 3§ Cuota."
+   ? "   Se imputa Saldo Capital e Interes Cuota 4 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
 case mae_cred->coddev==3
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2, 3 y 4ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 5 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
+   ? "   Sistema de Amortizaci¢n:"
+   ? "   Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
+   ? "   Se imputa a Capital 1, 2, 3 y 4§ Cuota."
+   ? "   Se imputa Saldo Capital e Interes Cuota 5 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
 case mae_cred->coddev==4
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2, 3, 4, 5, 6 y 7ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 8 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-otherwise
-   ?
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ?
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
+   ? "   Sistema de Amortizaci¢n:"
+   ? "   Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
+   ? "   Se imputa a Capital 1, 2, 3, 4, 5, 6 y 7§ Cuota."
+   ? "   Se imputa Saldo Capital e Interes Cuota 8 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
 endcase
-SetComp(.f.)
+? '   Manifiesta que el mismo sera destinado a:'
+? '                                             ______________________________'
+?
+?
+? "   ACLARACION: ___________________________"
+?
+? 
+? "DNI/L.C./L.E.: ___________________________"
+?
+?
+? "        FIRMA: ___________________________"
 setcourier(.f.)
 eject
 if __rpv
@@ -2072,167 +2066,6 @@ else
     endif
 endif
 Return
-
-//// anexo hasta el 18/08/2015
-/*
-Procedure AnexoDatosPers(cod,numcre,sg)
-local aTD:= {"L.E.",;
-             "L.C.",;
-             "DNI ",;
-             "C.I.",;
-             "Pas.",;
-             "C.M."}
-
-local xdni:= 0
-local xgar:= 0
-
-xdni:= mae_cred->codsolic
-xgar:= mae_cred->codgara
-if __rpv
-   Startprn(.f.,2)
-else
-   startprint(pCreditos,1)
-endif
-//setlpi(4)
-if __rpv
-   setcourier(.t.,12)
-else
-   setcourier(.t.,10)
-endif
-setnegrita(.t.)
-if sg
-   mae_cli->(cmpreturn(xdni,,1,.f.))
-else
-   mae_cli->(cmpreturn(xgar,,1,.f.))
-endif
-?? '       ANEXO COMPLEMENTARIO DE MANIFESTACION DE DATOS PERSONALES'
-? '       DE:',mae_cli->nombre
-?
-? "                   C¢rdoba, "+StrFec
-if sg
-   ? "                   Ref.Cred.N§:",alltrim(cod)+"/"+alltrim(str(numcre)),"y/o Tarjeta FACIL CARD"
-else
-   ? "          Ref.Garantia Cred.N§:",alltrim(cod)+"/"+alltrim(str(numcre)),"y/o Tarjeta FACIL CARD"
-endif
-?
-? "       Declaro bajo juramento que los datos consignados en la manifestaci¢n"
-? "   de datos personales suscripta el d¡a de la fecha en relaci¢n al  cr‚dito"
-? "   n§ "+padr(alltrim(cod)+"/"+alltrim(str(numcre,10)),14,"-")+" y/o TARJETA FACIL CARD son exactos  y  fieles  con  la"
-? "   realidad,haciendome responsable civil y penalmente por el ocultamiento y"
-? "   falseamiento de los mismos atento a que la suma de dinero  recibida  por"
-? "   mi parte fue condicionada a la manifestaci¢n de bienes, datos personales"
-? "   y condiciones morales denunciadas por m¡.- Por el presente, es mi volun-"
-? "   tad expresa en declarar concluyente y expresamente a FACIL S.A y exponer"
-? "   que los ordenamientos legales provinciales y nacionales  que  garantizan"
-? "   la inembargabilidad de mi remuneraci¢n,pensi¢n, jubilaci¢n y/o beneficio"
-? "   de la seguridad social que gozo, resultan inconstitucionales,  toda  vez"
-? "   que soy conocedor que la Empresa financiera me ha otorgado el cr‚dito de"
-? "   referencia teniendo como calificaci¢n previa mi remuneraci¢n,pensi¢n y/o"
-? "   jubilaci¢n y/o beneficio de la seguridad social que es garant¡a  directa"
-? "   y exclusiva del pago de la suma que adeudo.-  Ratificando  lo  expresado"
-? "   anteriormente,renuncio por el presente a oponer cualquier defensa proce-"
-? "   sal o de fondo, salvo la de pago si correspondiere,ante el requerimiento"
-? "   por parte de FACIL S.A del pago total o parcial,judicial o extrajudicial"
-? "   de cuota o monto total de cr‚dito la renuncia incluye adem s la no  opo-"
-? "   sici¢n de incidencia de levantamiento de embargo de salario, pensi¢n y/o"
-? "   jubilaci¢n provincial o nacional, ya que la suma de dinero que me  fuera"
-? "   prestada lo fue bajo las condiciones establecidas y denunciadas  por  m¡"
-? "   anteriormente.- Sin perjuicio de lo expresado es mi expresa voluntad que"
-? "   ante el incumplimiento de una o m s cuotas autorizar a FACIL S.A a soli-"
-? "   citar embargo de mi salario, pensi¢n y/o jubilaci¢n, debiendo ceder ante"
-? "   el mandamiento judicial cualquier descuento y/o autorizaci¢n de descuen-"
-? "   to y/o c¢digo establecido en mi recibo de sueldo incluyendo el rubro de-"
-? '   nominado "recuperaci¢n de salario" otorgandole prioridad en el  cobro  a'
-? "   FACIL S.A sobre todo otro descuento que se me efect£e por otra operaci¢n"
-? "   de cr‚dito anterior, especialmente las contraidas con  el  Banco  de  la"
-? "   Provincia de C¢rdoba y toda otra entidad autorizada por decreto  958  de"
-? "   fecha 23/06/2000,como asi tambi‚n para el caso de jubilaciones y pensio-"
-? "   nes renuncio expresamente a lo establecido por el art.49 y otros  de  la"
-? "   ley 8024 de la Provincia de C¢rdoba.-"
-? "   VIVIENDA: En relacion a mi declaraci¢n como propietario de vivienda, de-"
-? "   claro bajo juramento que el importe de dinero  solicitado  es  para  uso"
-? "   particular, y que renunci¢ a oponer los beneficios de la Ley  Provincial"
-? "   de Inembargabilidad de la Vivienda Unica atento a que la normativa de la"
-? "   misma resulta inconstitucional,ya que el patrimonio del deudor es prenda"
-if mae_oper->mutual
-? "   com£n de los acreedores. En caso que "+padr(alltrim(mae_oper->descrip),26,"_")+" no abone"
-? "    en tiempo y forma, me responsabilizo por el pago del mismo."
-else
-? "   com£n de los acreedores.-"
-endif
-////////
-? "   Por la presente AUTORIZO a FACIL S.A., a utilizar y efectuar  el  trata-"
-? "   miento de mis datos personales en relacion al credito que he  solicitado"
-? "   para el proceder que entienda y comunicar a las Organizaciones de Riesgo,"
-? "   solvencia, dias de mora en el cumplimiento de mis obligaciones  y  efec-"
-? "   tuar la calificaci¢n de solvencia que crea entender."
-? "   Asimismo he sido informado en que los datos personales declarado, podran"
-? "   ser utilizados por la empresa, para mecanismos de  control,  detalle  de"
-? "   solvencia y contribuci¢n al sistema de informaci¢n de cr‚ditos. Autorizo"
-? "   a que los mismos sean suministrados en caso de mora de una sola  de  mis"
-? "   obligaciones dineraia al SEVEN S.R.L., con domicilio en la  calle  9  de"
-? "   Julio 151/57 3§ Piso, Ciudad de Cordoba, Rep.Argentina."
-? "   Asi mismo autorizo a FACIL S.A. a descontar mis saldos deudores  de  mis"
-? "   haberes."
-SetComp(.t.)
-do case
-case mae_cred->coddev==1
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1 y 2ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 3 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-case mae_cred->coddev==2
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2 y 3ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 4 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-case mae_cred->coddev==3
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2, 3 y 4ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 5 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-case mae_cred->coddev==4
-   ? "        Sistema de Amortizaci¢n:"
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ? "        Capital: "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+" Interes: "+nNegrita(alltrim(str(mae_Cred->((impcuota*cuotas)-capital),10,2)))+".-"
-   ? "        Se imputa a Capital 1, 2, 3, 4, 5, 6 y 7ª Cuota."
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? "        Se imputa Saldo Capital e Interes Cuota 8 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-otherwise
-   ?
-   ?? space(80-pcol()),"        FIRMA: ___________________________"
-   ?
-   ?? space(80-pcol()),"   ACLARACION: ___________________________"
-   ? ""
-   ?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-endcase
-SetComp(.f.)
-setnegrita(.f.)
-setlpi()
-setcourier(.f.)
-eject
-if __rpv
-  EndPrn(1,.f.,,,,'/datos/sistema/splaser/anexo')
-else
-  EndPrint()
-endif
-Return
-
-*/
 
 
 Procedure TAnexoDatosPers(sg,xtitu,xadi,xsolic)
@@ -2342,14 +2175,17 @@ endif
 ? "   Julio 151/57 3§ Piso, Ciudad de Cordoba, Rep.Argentina."
 ? "   Asi mismo autorizo a FACIL S.A. a descontar mis saldos deudores  de  mis"
 ? "   haberes."
-SetComp(.t.)
+? '   Manifiesta que el mismo sera destinado a:'
+? '                                             ______________________________'
 ?
-?? space(80-pcol()),"        FIRMA: ___________________________"
 ?
-?? space(80-pcol()),"   ACLARACION: ___________________________"
-? ""
-?? space(80-pcol()),"DNI/L.C./L.E.: ___________________________"
-SetComp(.f.)
+? "   ACLARACION: ___________________________"
+? 
+?
+? "DNI/L.C./L.E.: ___________________________"
+?
+?
+? "        FIRMA: ___________________________"
 setnegrita(.f.)
 setlpi()
 setcourier(.f.)
@@ -6125,7 +5961,7 @@ For III:= 1 to topeform
 	? nNegrita("reclamar la deuda como si fuera vencida, generando gastos por la  gesti¢n")
 	? nNegrita("de cobranzas y honorarios de abogados. La mora en el pago de  las  cuotas")
 	? nNegrita("origina cobro de Intereses resarcitorios desde la fecha de vencimiento  a")
-	? nNegrita("la fecha de efectivo pago. Tasa de Interes: "+str((mae_oper->TasaInt*100)/30,6,4)+"% diaria.")
+	? nNegrita("la fecha de efectivo pago. Tasa de Interes: "+str((mae_oper->TasaInt*100)/30,6,4)+"% diaria (CFT).")
 	? nNegrita("      *** el presente prestamo va a ser destinado para uso personal ***")
 	if mae_oper->moneda==3
 		? nNegrita("Los pagos realizados en Bonos LECOR Cba, ser n realizados en PESOS en")

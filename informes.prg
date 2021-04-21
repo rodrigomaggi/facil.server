@@ -3286,8 +3286,14 @@ enddo
 return
 
 
+function mailsinformecaja()
 
-Function CtrlCaja(_arqid,_pesos,_dolares,_euros,_ce)
+      CTRLCAJA(,,,,,.t.) //por mail
+return
+
+
+
+Function CtrlCaja(_arqid,_pesos,_dolares,_euros,_ce,pormail)
 Local aIng:= {}
 Local si:= 0
 Local aEgr:= {}
@@ -3299,15 +3305,18 @@ Local se2:= 0
 Local ctrlabo:= {}
 local pautom
 ifnil(@_arqid,0)
+ifnil(@pormail,.f.)
 pautom:= _arqid<>0
 if !pautom
-   if !n_Login()
-      Return
-   endif
-   if !Autorizado({"EXTRASUP","SUPER","SUPLENTE"})
-      Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-      Return
-   endif
+   if !pormail
+	   if !n_Login()
+    	  Return
+	   endif
+	   if !Autorizado({"EXTRASUP","SUPER","SUPLENTE"})
+    	  Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+	      Return
+	   endif
+	endif
 endif
 
 While .t.
@@ -3329,16 +3338,22 @@ While .t.
    xCaja:= 1
    fec1:= fec2:= myDate()
    if !pautom
-      nRecu(5,5,10,70)
-      @ 6,6 Say "Fecha Desde:" Get fec1 Valid !Empty(fec1)
-      @ 7,6 Say "      Hasta:" Get fec2 Valid fec2>=fec1
-      @ 8,6 Say "Ctrl. Abog.:" Get xCtrlAbo Picture "!" valid xCtrlAbo$"SN"
-      @ 9,6 Say "Det.Moneda.:" Get xDetMon Picture "!" valid xDetMon$"SN"
-      @10,6 Say "Caja N§" Get xCaja Picture "9" valid xcaja==1 .or. xcaja==2
-      read
-      if lastkey()==27
-         exit
-      endif
+	   if !pormail
+	      nRecu(5,5,10,70)
+	      @ 6,6 Say "Fecha Desde:" Get fec1 Valid !Empty(fec1)
+	      @ 7,6 Say "      Hasta:" Get fec2 Valid fec2>=fec1
+	      @ 8,6 Say "Ctrl. Abog.:" Get xCtrlAbo Picture "!" valid xCtrlAbo$"SN"
+	      @ 9,6 Say "Det.Moneda.:" Get xDetMon Picture "!" valid xDetMon$"SN"
+	      @10,6 Say "Caja N§" Get xCaja Picture "9" valid xcaja==1 .or. xcaja==2
+	      read
+	      if lastkey()==27
+	         exit
+	      endif
+	   else
+		  xCtrlAbo:= "S"
+		  xDetMon:= "F"
+		  xCaja:= 1
+	   endif
    endif    
    ldisc:= xDetMon=="S"
    h:= 1
@@ -3351,10 +3366,15 @@ While .t.
       endif     
    endif      
    if !pautom
-      startprn(,1)
-      if ldisc
-         SetOrientation(1)
-      endif
+		if !pormail
+	      startprn(,1)
+    	  if ldisc
+        	 SetOrientation(1)
+	      endif
+		else
+			//inicia el pdf
+			StartPrint(,1)
+		endif
    endif     
    si++
    aAdd(aIng,{"Cobro CH.3§",0,0,0,0,0})
@@ -5378,8 +5398,18 @@ While .t.
       endif
    endif
    if !pautom
-      eject
-      endprn()
+		if !pormail
+      		eject
+	        endprn()
+		else
+			EndPrint(,,"pc"+dtos(date())+".pdf")
+			if file('/srv/sistema/pc'+dtos(date())+'.pdf')
+		 	   __run("chmod 777 /srv/sistema/pc"+dtos(date())+".pdf")
+		 	   __run("cp /srv/sistema/pc"+dtos(date())+".pdf /srv/sistema/pc_last.pdf")
+	    		__run('php -f /var/www/phpmailer/mailcaja.php')
+			endif
+			exit
+		endif
    else
       exit
    endif      

@@ -1093,11 +1093,19 @@ while .t.
 						_CAE:= leerfe(_ferta,"CAE")
 						_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
 						_FchProceso:= leerfe(_ferta,"FchProceso")
+						_Fch:= substr(_FchProceso,1,4)+"-"+substr(_FchProceso,5,2)+"-"+substr(_FchProceso,7,2)
 						_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
 	
 						_CbteDesde:= leerfe(_ferta,"CbteDesde")
 						_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
 						_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
+
+						buff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+						buff += "$qpv = "+alltrim(str(val(_pvta)))+";"+rc  //numero
+						buff += "$qtc = "+alltrim(str(val(_tipocomp)))+";"+rc //numero
+						buff += "$qnro = "+alltrim(str(val(_cbtedesde)))+";"+rc //numero
+						buff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+						buff += "$qcont = "+_tipodoc+";"+rc
 
 						buff += "$cae = '"+_CAE+"';"+rc
 						buff += "$vtocae = '"+_CAEFchVto+"';"+rc

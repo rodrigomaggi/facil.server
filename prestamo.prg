@@ -154,6 +154,7 @@ if "/P"$upper(param1)
    return
 endif
 
+
 if "/9"$upper(param1)
    GetCAnt()
    if cierres->fecvenc-1==mydate()
@@ -303,6 +304,14 @@ endif
 If "/I"$Upper(param1)
   nIndices()
 Endif
+
+if "/R"$upper(param1)
+	//reporte de arqueos
+	//se envian a las 18:30
+   mailsinformecaja()
+   return
+endif
+
 Close Data
 // Create the menu
 if __sisleg
