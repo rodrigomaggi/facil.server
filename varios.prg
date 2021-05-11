@@ -10017,10 +10017,11 @@ endif
 return rta
 
 
-Function asiMovBco(xnota,xctaban,fec,xde,xha,xid,xvto,xconf,xcta2,xiva,xretgan,xivaadi,xnromov,xibmuni,xperc_ret)
+Function asiMovBco(xnota,xctaban,fec,xde,xha,xid,xvto,xconf,xcta2,xiva,xretgan,xivaadi,xnromov,xibmuni,xperc_ret,xctatemp)
 local aParam:= {}
 Local nInterno:= 0
 Local xcta:= val(tab_Banc->(cmpreturn(xctaban,{|| TB_CODCAJA},1,.f.)))
+ifnil(@xctatemp,0) //940
 ifnil(@xiva,0)
 ifnil(@xnromov,0)
 nInterno:= ActRecurso(46)
@@ -10032,9 +10033,21 @@ ifnil(@xretgan,0)
 ifnil(@xivaadi,0)
 ifnil(@xibmuni,0)
 ifnil(@xperc_ret,0)
-aAdd(aParam,{"PARAMETROS",xnota,xctaban,fec,xde,xha,xid,xvto,xconf,xcta2,xiva,xretgan,xivaadi,xnromov,xibmuni,xperc_ret})
+aAdd(aParam,{"PARAMETROS",xnota,xctaban,fec,xde,xha,xid,xvto,xconf,xcta2,xiva,xretgan,xivaadi,xnromov,xibmuni,xperc_ret,xctatemp})
 qpr("ASIMOVBCO",aParam)
 Return nInterno
+
+Function asiTempoBco(xnota,xctaban,fec,ximporte)
+local aParam:= {}
+Local nInterno:= 0
+nInterno:= ActRecurso(46)
+xInterno:= ActRecurso(47)
+aAdd(aParam,{"NINTERNO",nInterno})
+aAdd(aParam,{"XINTERNO",xInterno})
+aAdd(aParam,{"PARAMETROS",xnota,xctaban,fec,ximporte})
+qpr("ASITEMPOBCO",aParam)
+Return nInterno
+
 
 Function asiBco(xnota,xctaban,fec,ximpo,xid,xvto,xnota2,aParam)
 Local nInterno:= 0

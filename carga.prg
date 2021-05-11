@@ -1993,8 +1993,12 @@ xtp := (xtp-(xtp*0.2565)) //quito los impuestos
 ? "   no incluyen los impuesto nacionales, provinciales y municipales; por  lo"
 ? "   cual autorizo a ejecutar el monto del pagar‚ que se firma por separado y"
 ? "   que forma parte del presente mutuo, menos los pagos efectuados imputados"
-? "   al capital y al interes financiero del cr‚dito."
+? "   al capital y al interes financiero del cr‚dito. La tasa de inter‚s mora-"
 Eject
+? "   torio puede variar en la misma proporci¢n que varie la tasa  de  inter‚s"
+? "   por pr‚stamos personales, sin garant¡a real, de moneda nacional publica-"
+? "   da por el BCRA entre la fecha de otorgamiento de cr‚dito y la  fecha  de"
+? "   efectivo pago."
 ? "   Asi mismo declaro bajo juramento que autorizo a  FACIL S.A.  a  informar"
 ? "   ante los organismos de riesgo de solvencia p£blicos o privados mis datos"
 ? "   personales en relaci¢n al cr‚dito solicitado para efectuar la  califica-"

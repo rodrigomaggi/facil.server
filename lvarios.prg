@@ -1505,6 +1505,16 @@ while (!EOF()).and.((codop+str(nrocred))=barg)
    dbskip()
 enddo
 aRecCta:= aSort(aRecCta,,,{|x,y| x[2]<y[2]})
+
+aCSV:= ""
+tab:= chr(9)
+cr:= chr(10)
+aCSV+= tab+"CUENTA CORRIENTE CREDITO"+cr
+aCSV+= "NOMBRE"+tab+mae_cli->nombre+cr
+aCSV+= "DNI"+tab+str(mae_cli->codigo)+cr
+aCSV+= "CREDITO"+tab+alltrim(cod)+" "+alltrim(str(cred))+cr
+aCSV+= "FECHA"+tab+"DETALLE"+tab+"DEBE"+tab+"HABER"+tab+"SALDO"+cr
+
 mSald=0
 mDebe= 0
 mHaber=0
@@ -1520,6 +1530,7 @@ for jj:= 1 to len(aRecCta)
     aResumen[xpos,2]+= cta_cte->debe
     aResumen[xpos,3]+= cta_cte->haber
     xcyo:= .f.
+	aCSV+= dtoc(fecmov)+tab
     ? dtoc(fecmov)+" "
     if USERID="SEG"
        if codint==2
@@ -1552,18 +1563,22 @@ for jj:= 1 to len(aRecCta)
                endif
             endif
     endcase
+	aCSV+= AllTrim(des)+tab
     ?? PadR(AllTrim(des),36)
     if round(debe,3)<>0.000
+	  aCSV+= strtran(Transform(debe,"9999999.99"),".",",")+tab+tab
       ??Transform(debe,"9999999.99")+space(11)
       msald=msald+debe
       t[codint]+=debe
     else
+	  aCSV+= tab+strtran(Transform(haber,"9999999.99"),".",",")+tab
       ??space(11)+Transform(haber,"9999999.99")
       msald=msald-haber
       t[codint]-=haber
     endif
     mDebe+=debe
     mhaber+=haber
+    aCSV+= strtran(Transform(msald,"9999999.99"),".",",")+cr
     ??Transform(msald,"9999999.99")
     if xcyo
        ?? " ADRIANA BLANCO"
@@ -1592,6 +1607,16 @@ select cta_cte
 set order to iord
 go (oreg)
 select (osel)
+print2excel(aCSV)
+return
+
+function print2excel(aCSV)
+if confirm("Exportar a Planilla de Calculo",{"No","Si"})==2
+	__run("chmod 777 ctacte.csv")
+	memowrit("ctacte.csv",aCSV)
+	__run("chmod 777 ctacte.csv")
+	__run("libreoffice --nologo --calc ctacte.csv")
+endif
 return
 
 static Procedure imtitanic(hoja,lph,cod,cred)

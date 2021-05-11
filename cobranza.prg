@@ -1290,8 +1290,8 @@ endcase
       ctaban->haber   := totalabona
       ctaban->detalle := "EXTRACCION PARA CAJA EFECTIVO"
       xnota:= "EXTR.EF. "+xcomp+"-"+__recibo
-   endif
-   nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
+   endif                                                                                                                 //temporal
+   nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov,,,940)
    CtaBan->NroInt := nInterno
    dbunlockall()
    dbcommitall()

@@ -384,6 +384,18 @@ else
 			//poner que esta completado
 			auto_bco->(nrlock())
 			auto_bco->completado:= mydate()
+			//aqui hay que hacer el asiento de pase de 940 a banco
+			if auto_bco->interno==0
+				//mover de la 940 al banco auto_bco->bco
+				if auto_bco->abog>0
+					abogado->(cmpreturn(auto_bco->abog))
+					__nota:= "DEP.EF. "+left(abogado->nombre,8)+" AJUSTE"
+				else
+					__nota:= "DEP.EF. "+str(auto_bco->dni,8)+" AJUSTE"
+				endif
+				xint:= asiTempoBco(__nota,auto_bco->bco,mydate(),auto_bco->importe)
+				auto_bco->interno := xint
+			endif
 			auto_bco->(dbunlock())
 			auto_bco->(dbcommit())
 		endif
@@ -671,9 +683,7 @@ for rr:= 1 to len(aRec)
 	if xtotalpago>=xsaldo
 		auto_bco->(nrlock())
 		auto_bco->completado:= mydate()
-		auto_bco->tomado+= xsaldo
-		auto_bco->(dbunlock())
-		auto_bco->(dbcommit())
+		auto_bco->tomado:= auto_bco->importe //auto_bco->tomado+xsaldo
 
 		imp_bco->(ndbappend())
 		imp_bco->autobco_id:= auto_bco->id
@@ -685,15 +695,28 @@ for rr:= 1 to len(aRec)
 		imp_bco->(dbunlock())
 		imp_bco->(dbcommit())
 
+		if auto_bco->interno==0
+			//mover de la 940 al banco auto_bco->bco
+			if auto_bco->abog>0
+				abogado->(cmpreturn(auto_bco->abog))
+				__nota:= "DEP.EF. "+left(abogado->nombre,8)+" "+alltrim(xrecibo)
+			else
+				__nota:= "DEP.EF. "+str(auto_bco->dni,8)+" "+alltrim(xrecibo)
+			endif
+			xint:= asiTempoBco(__nota,auto_bco->bco,mydate(),auto_bco->importe)
+			auto_bco->interno := xint
+		endif
+
+		auto_bco->(dbunlock())
+		auto_bco->(dbcommit())
+
 		xtotalpago-= round(xsaldo,2)
 	else
 		auto_bco->(nrlock())
-		auto_bco->tomado+= xtotalpago
+		auto_bco->tomado:= round(auto_bco->tomado+xtotalpago,2)
 		if auto_bco->tomado==auto_bco->importe
 			auto_bco->completado:= mydate()
 		endif
-		auto_bco->(dbunlock())
-		auto_bco->(dbcommit())
 
 		imp_bco->(ndbappend())
 		imp_bco->autobco_id:= auto_bco->id
@@ -704,6 +727,21 @@ for rr:= 1 to len(aRec)
 		imp_bco->userid:= n_userid()
 		imp_bco->(dbunlock())
 		imp_bco->(dbcommit())
+
+		if auto_bco->tomado==auto_bco->importe .and. auto_bco->interno==0
+			//mover de la 940 al banco auto_bco->bco
+			if auto_bco->abog>0
+				abogado->(cmpreturn(auto_bco->abog))
+				__nota:= "DEP.EF. "+left(abogado->nombre,8)+" "+alltrim(xrecibo)
+			else
+				__nota:= "DEP.EF. "+str(auto_bco->dni,8)+" "+alltrim(xrecibo)
+			endif
+			xint:= asiTempoBco(__nota,auto_bco->bco,mydate(),auto_bco->importe)
+			auto_bco->interno := xint
+		endif
+
+		auto_bco->(dbunlock())
+		auto_bco->(dbcommit())
 
 		xtotalpago:= 0
 	endif
@@ -1183,7 +1221,7 @@ Local I,ADatos:= {},aStr:= {},aColor:= {},punitAux:= 0,tDias:= tPunit:= tSaldo:=
 Local aSeguro:= {},abonaseg:= 0,saldoseg:= 0,pnv:= .t.
 Local tarje:= 0,dtarje:= 0,rechono:= phono:= thono:= 0,abona:= 0,descu:= 0,gasto:= 0,descuTarj:= gastotarj:=0,_numrec,xMarti:= ImpreJu:= " ",totalAux,gastoAux,descuAux,abonaAux,aAux,xCancela:= " ",xPuniJ:= 0
 Local nDS3:= 0, xdescds3:= 0
-local oldkey2,oldkey3,oldkey5,oldkeya5,oldkey6,oldkey7,oldkey8,okaf8,oldkey9,oldkey10,oldkeyas,fin:= .f.,wTarje,xInteres,xSalGast,xIntCob,xNroLiq,xCartas
+local oldkey2,oldkey3,oldkey5,oldkeya5,oldkey6,oldkey7,oldkey8,okaf8,oldkey9,oldkey10,oldkeyas,oldkeyat,fin:= .f.,wTarje,xInteres,xSalGast,xIntCob,xNroLiq,xCartas
 local capiant:= inteant:= 0,xmodo:= 0,smora:= .t.,pvez:= .t.,stmora:= 0,rtamorato:= {.f.}
 Local xDInteres,xDIntCob,wDTarje
 Local dCierreAnt
@@ -2144,17 +2182,17 @@ EndText
 			@ 23,02 Say "*** CREDITO CANCELADO ***    <F5> Cta.Cte Credito.  "
 		endif
 		@ 24,02 Say "<CTRL+F5> Comp.Fiscales      <F8> Cobrador.  "
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.f.,@oldkey2,@oldkey7,@oldkeya5)
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.f.,@oldkey2,@oldkey7,@oldkeya5,@oldkeyat)
 		nInkey(0)
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5,oldkeyat)
 		loop
 	endif
 	if pcre!=nil .or. mae_cred->Propio$NOPROPIO
 		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
 		@ 24,02 Say "<CTRL+F5> Comp.Fiscales   <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5)
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,@oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5,@oldkeyat)
 		nInkey(0)
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5,oldkeyat)
 		//////////////////////////////////////////
 		rtamorato:= EnMoratoria(cod,cre,nil,,tsaldo)
 		if en_AJC(cod,cre)
@@ -2388,7 +2426,7 @@ EndText
 		endif
 		@ 23,02 Say "<F5> Ver Cta.Cte Credito  <F8> Cobrador"
 		@ 24,02 Say "<CTRL-F5> Compr. Fiscales <F9> Morator. <F10> Monto Cancelacion <F2> Pase <F7> Mensaje"
-		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5)
+		SK(@oldkey3,@oldkey5,@oldkey6,@oldkey8,@okaf8,@oldkeyas,cod,cre,cobdni,oldkey10,.t.,@oldkey2,@oldkey7,@oldkeya5,@oldkeyat)
 		oldkey4:= SetKey(K_F4)
 		oldkey9:= SetKey(K_F9)
 		SetKey(K_F4,{|| xx:= SetKey(K_F4,oldkey4),verCam(),SetKey(K_F4,xx)})
@@ -2938,7 +2976,7 @@ EndText
 			keyboard chr(13)
 			inkey(0)
 		endif
-		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
+		RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5,oldkeyat)
 		SetKey(K_F4,oldKey4)
 		SetKey(K_F9,oldKey9)
 		@ 23,02 Clear to 24,49
@@ -4560,7 +4598,7 @@ enddo
 detadeb->(dbsetorder(1))
 return rta
 
-Procedure SK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,cod,cre,cobdni,oldkey10,lk10,oldkey2,oldkey7,oldkeya5)
+Procedure SK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,cod,cre,cobdni,oldkey10,lk10,oldkey2,oldkey7,oldkeya5,oldkeyat)
 oldkey2:= SetKey(K_F2)
 oldkey3:= SetKey(K_F3)
 oldkey10:= SetKey(K_F10)
@@ -4570,6 +4608,7 @@ oldkey6:= SetKey(K_F6)
 oldkey8:= SetKey(K_F8)
 okaf8:= SetKey(K_ALT_F8)
 oldkeyas:= SetKey(K_ALT_S)
+oldkeyat:= SetKey(K_ALT_T)
 if lk10
    SetKey(K_F10,{|| xx:= SetKey(K_F10,oldkey10),cancelacon(cod,cre),SetKey(K_F10,xx)})
    SetKey(K_F2,{|| xx:= SetKey(K_F2,oldkey2),CAccion_Jud(cod,cre),SetKey(K_F2,xx)})
@@ -4585,9 +4624,34 @@ else
 endif
 SetKey(K_ALT_M,{|| print_liqce(cod,cre,getdetadeb(cod,cre),mae_cred->retefe) })
 SetKey(K_ALT_S,{|| xx:= SetKey(K_ALT_S,oldkeyAS),ReimprimeCredito(cod,cre),SetKey(K_ALT_S,xx)})
+SetKey(K_ALT_T,{|| xx:= SetKey(K_ALT_T,oldkeyAT),VerTasaCredito(),SetKey(K_ALT_T,xx)})
 SetKey(K_ALT_I,{|| ImpuPagoaCta()})
 oldkey7:= SetKey(K_F7,{|| mensajescr()})
 return
+
+function VerTasaCredito()
+local _tasa
+local _tnm
+local _tna
+local _cft
+local xtp
+local scr:= savescreen()
+_tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
+_tnm:= (_tasa-(_tasa*0.2565))*100
+_tna:= _tnm*12
+_cft:= _tasa*100*12
+
+if mae_cred->tp == 0
+   xtp:= mae_oper->tasaint*100
+else
+   xtp:= mae_cred->tp
+endif
+xtp := xtp / 1.5 //para quitar el punitorio
+xtp := (xtp-(xtp*0.2565)) //quito los impuestos
+Error("TNA:"+str(_tna,6,2),"CFT:"+str(_cft,6,2),"TNM PUNIT."+str(xtp,6,3))
+restore screen from scr
+return
+
 
 function mostrarant(cod,cre,titu,xr,xc)
 local auxd
@@ -4856,7 +4920,7 @@ descauto->(dbsetorder(1))
 restore screen from scr
 return 
 
-Procedure RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5)
+Procedure RSK(oldkey3,oldkey5,oldkey6,oldkey8,okaf8,oldkeyas,oldkey10,oldkey2,oldkey7,oldkeya5,oldkeyat)
 SetKey(K_F2,oldKey2)
 SetKey(K_F3,oldKey3)
 SetKey(K_F5,oldKey5)
@@ -4867,6 +4931,7 @@ SetKey(K_F10,oldKey10)
 SetKey(K_ALT_S,oldKeyas)
 SetKey(K_ALT_F8,okaf8)
 SetKey(K_F7,oldkey7)
+SetKey(K_ALT_T,oldkeyat)
 return
 
 Procedure AddMsg(aMsg,pcre)
@@ -13060,730 +13125,744 @@ while .t.
     __fiscal:= {}
     __fiscalstr:= ""
     xmotivo:= space(50)
-   Cre:= 0
-   Cod:= Space(3)
-   nRecu(10,10,23,90)
-   @ 10,11 Say "RECIBO B2 o B3 o B4 o B5 -> PARA SALTEAR NUMERACION"
-   @ 11,11 Say "NRO.RECIBO INTERNO:" Color nGetColor(6) Get dRec Picture "@!" valid !empty(dRec)
-   @ 12,10 Get Cod Picture "@!" Valid Cod=="   " .or. ayudaCred(@Cre,@Cod,1)  when left(dRec,5)=="B1-999" .or. allTrim(dRec)=="M1-0" .or. left(dRec,3)$"^B3-^B5-^"
-   @ 12,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2) when cod!="   "
-   @ 13,11 Say "Motivo de anulacion:" Get xmotivo Picture "@!" valid !empty(xmotivo)
-   Read
-   if lastkey()==27
-      exit
-   endif
-   auxerror:= .f.
-   if ALLTRIM(DREC)=="B2" .or. ALLTRIM(DREC)=="B3" .or. ALLTRIM(DREC)=="B4" .or. ALLTRIM(DREC)=="B5"
-      If Confirm("Carga Anulado y saltea numeracion?",{"No","Si"})==2
-         Start_TTS()
-	 do case
-	 case ALLTRIM(DREC)=="B2"
-            _numrec:= ActRecurso(8) // tomo numerador de recibos 8-SUC2 34->B3
-	 case ALLTRIM(DREC)=="B3"
-            _numrec:= ActRecurso(34) // tomo numerador de recibos 8-SUC2 34->B3
-	 case ALLTRIM(DREC)=="B4"
-	    _numrec:= ActRecurso(6) // tomo numerador de recibos 8-SUC2 34->B3
-	 case ALLTRIM(DREC)=="B5"
-            _numrec:= ActRecurso(65) // tomo numerador de recibos 8-SUC2 34->B3
-         endcase
-         reci_anu->(ndbAppend())
-         replace reci_anu->RECIBO  with ALLTRIM(DREC)+"-"+AllTrim(Str(_numrec))
-         replace reci_anu->USERID  with n_UserID()
-         replace reci_anu->FECMOV  with myDate()
-         replace reci_anu->FECHA   with myDate()
-	 replace reci_anu->MOTIVO  With xmotivo
-         reci_anu->(ndbunlock())
-         reci_anu->(dbCommit())
-         End_TTS()
-      endif
-      loop
-   endif
-   if empty(cod)
-      if reci_anu->(cmpreturn(dRec,,1,.f.)) .and. allTrim(dRec)!="M1-0"
-         Error("RECIBO YA ANULADO")
-         LOOP
-      endif
-   endif
-   if !rec_Fac->(dbSeek(dtos(myDate())+drec,.f.))
-	Error("Recibo no encontrado o recibo no es del dia")
-	Loop
-   else
-	while rec_fac->(!eof() .and. fecha==mydate() .and. recibo==drec)
-	    if !empty(rec_fac->fiscal)
-			if empty(cod) .or. (cod==rec_fac->codop .and. cre==rec_fac->nrocred)
-				aAdd(__fiscal,rec_fac->fiscal)
-				__fiscalstr+= rec_fac->fiscal+" - "
-			endif
-	    endif
-	    rec_fac->(dbskip())
-	enddo
-   endif
-
-   if rec_dol->(cmpreturn(dtos(myDate())+dRec,,1,.f.))
-      rrrrrr:= 0
-      while rec_dol->(!Eof() .and. fecha==myDate() .and. recibo==dRec)
-         if rec_dol->total>0 .and. rec_dol->tomado==0
-            rrrrrr:= rec_dol->(recno())
-            exit
-         endif
-         rec_dol->(dbSkip())
-      enddo
-      if rrrrrr>0
-         @ 13,11 Say "PAGO    -> "+Str(rec_dol->total,10,2)
-         if Confirm("ANULA?",{"SI","NO"})==1
-            Start_TTS()
-            reci_anu->(ndbAppend())
-            replace reci_anu->RECIBO  with DREC
-            replace reci_anu->USERID  with n_UserID()
-            replace reci_anu->TPAGOS  with rec_dol->total
-            replace reci_anu->FECMOV  with rec_dol->fecha
-            replace reci_anu->FECHA   with myDate()
-	    replace reci_anu->MOTIVO  With xmotivo
-            reci_anu->(ndbunlock())
-            reci_anu->(dbCommit())
-            moracpag->(dbSetOrder(3))
-            moracpag->(dbSeek(dtos(myDate())+dRec,.f.))
-            while moracpag->(!Eof() .and. Recibo==dRec .and. FecPago==myDate())
-               if cod=="   " .or. (moracpag->codop==cod .and. moracpag->nrocred==cre)
-                  moracpag->(nRLock())
-                  moracpag->(dbDelete())
-                  moracpag->(ndbunlock())
-                  moracpag->(dbCommit())
-               endif
-               moracpag->(dbSkip())
-            enddo
-            moracpag->(dbSetOrder(1))
-            rec_dol->(nRLock())
-            rec_dol->(dbDelete())
-            rec_dol->(ndbunlock())
-            rec_dol->(dbCommit())
-            //anular pago de morat
-            End_TTS()
-         endif
-         Loop
-      endif
-   endif
-   rtarj:= cta_tarj->(cmpreturn(dRec,,3,.f.))
-   rcred:= cta_cte->(cmpreturn(dRec,,3,.f.))
-   nnRec:= SubStr(dRec,4)
-   if Left(dRec,2)$"B3B5" .and. Val(nnRec)>0
-      rjtar:= aj_tarj->(cmpReturn(dtos(myDate())+Str(Val(nnRec),10)+str(val(substr(dRec,2,1)),2),,3,.f.))
-      aj_tarj->(dbSetOrder(3))
-   else
-      rjtar:= .f.
-   endif
-   if !(rtarj .or. rcred .or. rjtar)
-      if Confirm("Recibo no registrado",{"Cancela","Carga anulado"})==2
-         Start_TTS()
-         reci_anu->(ndbAppend())
-         replace reci_anu->RECIBO  with DREC
-         replace reci_anu->USERID  with n_UserID()
-         replace reci_anu->FECMOV  with myDate()
-         replace reci_anu->FECHA   with myDate()
-	 replace reci_anu->MOTIVO  With xmotivo
-         reci_anu->(ndbunlock())
-         reci_anu->(dbCommit())
-         End_TTS()
-      endif
-      Loop
-   endif
-   pagostarj:= gastostarj:= pagoscred:= gastoscred:= descuTarj:= 0
-   descucred:= punicred:= 0
-   titu:= 0
-   xcod:= '   '
-   credi:= 0
-   fecrec:= myDate()
-   if rtarj
-      //veo datos de tarjeta
-      aTarj:= {}
-      cta_tarj->(ordSetFocus(3))
-      titu:= cta_tarj->titular
-      while cta_tarj->(!eof() .and. nrorec==drec)
-         if cta_Tarj->fecalt==fecrec
-            do case
-               case cta_tarj->codint==2
-                  pagostarj+= cta_tarj->(haber-debe)
-               case cta_tarj->codint==8
-                  pagostarj+= cta_tarj->(haber-debe)
-                  gastostarj+= cta_tarj->(haber-debe)
-               case cta_tarj->codint==12
-                  descuTarj+= cta_tarj->(haber-debe)
-            endcase
-            xpos:= aScan(aTarj,{|x| x[1]==cta_tarj->titular})  //aca seguir
-            if xpos==0
-               aAdd(aTarj,{cta_tarj->titular,cta_tarj->(recno())})
-            else
-               if aTarj[xpos,2]<cta_tarj->(recno())
-                  aTarj[xpos,2]:= cta_tarj->(recno())
-               endif
-            endif
-         endif
-         cta_tarj->(dbSkip())
-      enddo
-      cta_tarj->(ordSetFocus(1))
-      //controlar si hay movimientos posteriores en la cuenta corriente
-      for xx:= 1 to len(aTarj)
-         cta_tarj->(dbSeek(str(aTarj[xx,1],8),.f.))
-         while cta_tarj->(!eof() .and. titular==aTarj[xx,1])
-            if cta_tarj->(recno())>aTarj[xx,2]
-               Error("Tarjeta: "+str(aTarj[xx,1],8),"con movimientos posteriores","en la cuenta corriente")
-               auxerror:= .t.
-               exit
-            endif
-            cta_tarj->(dbSkip())
-         enddo
-      endfor
-      if auxerror
-         Loop
-      endif
-   endif
-   if rcred
-      //veo datos de credito
-      cta_cte->(ordSetFocus(3))
-      if cod!="   "
-         xcod:= cod
-         credi:= cre
-      else
-         xcod:= cta_cte->codop
-         credi:= cta_cte->nrocred
-      endif
-      //veo si no hay mas recibos sobre el/los creditos
-      aCred:= {}
-      while cta_cte->(!eof() .and. recibo==drec)
-         if cta_cte->fecalt==fecrec .and. (cod=="   " .or. (cta_cte->codop==cod .and. cta_cte->nrocred==cre))
-            do case
-               case cta_cte->codint==2
-                  pagoscred+= cta_cte->(haber-debe)
-               case cta_cte->codint==3
-                  punicred+= cta_cte->(debe-haber)
-               case cta_cte->codint==4
-                  descucred+= cta_cte->(haber-debe)
-               case cta_cte->codint==5
-                  gastoscred+= cta_cte->(debe-haber)
-            endcase
-            xpos:= aScan(aCred,{|x| x[1]==cta_cte->codop .and. x[2]==cta_cte->nrocred})  //aca seguir
-            if xpos==0
-               aAdd(aCred,{cta_cte->codop,cta_cte->nrocred,cta_cte->(recno())})
-            else
-               if aCred[xpos,3]<cta_cte->(recno())
-                  aCred[xpos,3]:= cta_cte->(recno())
-               endif
-            endif
-         endif
-         cta_cte->(dbSkip())
-      enddo
-      cta_cte->(ordSetFocus(1))
-      //controlar si hay movimientos posteriores en la cuenta corriente
-      for xx:= 1 to len(aCred)
-         cta_cte->(dbSeek(aCred[xx,1]+str(aCred[xx,2],10),.f.))
-         while cta_cte->(!eof() .and. codop==aCred[xx,1] .and. nrocred==aCred[xx,2])
-            if cta_cte->(recno())>aCred[xx,3]
-               Error("Credito: "+aCred[xx,1]+str(aCred[xx,2],10),"con movimientos posteriores","en la cuenta corriente")
-               auxerror:= .t.
-               exit
-            endif
-            cta_cte->(dbSkip())
-         enddo
-      endfor
-      if auxerror
-         Loop
-      endif
-   endif
-   if rjtar
-      aLTarj:= {}
-      xpagos:= 0
-      xrr:= aj_tarj->(RecNo())
-      While aj_tarj->(!Eof() .and. recibo==val(nnRec) .and. sucursal==val(substr(dRec,2,1)))
-         if aj_tarj->fecmov==myDate()
-	    if aj_tarj->codint==2
-               xpagos+= aj_tarj->haber
-	    endif
-            xpos:= aScan(aLTarj,{|x| x[1]==aj_tarj->titular})  //aca seguir
-            if xpos==0
-               aAdd(aLTarj,{aj_tarj->titular,aj_tarj->(recno())})
-            else
-               if aLTarj[xpos,2]<aj_tarj->(recno())
-                  aLTarj[xpos,2]:= aj_tarj->(recno())
-               endif
-            endif
-         endif
-         aj_tarj->(dbSkip())
-      endDo
-      //controlar si hay movimientos posteriores en la cuenta corriente
-      for xx:= 1 to len(aLTarj)
-         aj_tarj->(dbSetOrder(1))
-         aj_tarj->(dbSeek(str(aLTarj[xx,1],8),.f.))
-         while aj_tarj->(!eof() .and. titular==aLTarj[xx,1])
-            if aj_tarj->(recno())>aLTarj[xx,2]
-               Error("Tarjeta: "+str(aLTarj[xx,1],8),"con movimientos posteriores","en la cuenta corriente")
-               auxerror:= .t.
-               exit
-            endif
-            aj_tarj->(dbSkip())
-         enddo
-         aj_tarj->(dbSetOrder(3))
-      endfor
-      if auxerror
-         Loop
-      endif
-      aj_tarj->(dbGoto(xrr))
-      @ 13,11 Say "PAGO    -> "+Str(xpagos,10,2)
-   else
-      @ 12,11 Say "CREDITO -> "+xcod+'-'+allTrim(str(credi,10))
-      @ 13,11 Say "         PAGO ->"+Str(pagosCred,10,2)
-      @ 14,11 Say "   PUNITORIOS ->"+Str(puniCred,10,2)
-      @ 15,11 Say "   DESCUENTOS ->"+Str(descuCred,10,2)
-      @ 16,11 Say "       GASTOS ->"+Str(gastosCred,10,2)
-      @ 17,11 Say "TARJETA -> " +str(titu,8)
-      @ 18,11 Say "         PAGO ->"+Str(pagosTarj,10,2)
-      @ 19,11 Say "       GASTOS ->"+Str(gastosTarj,10,2)
-      @ 20,11 Say "   DESCUENTOS ->"+Str(descuTarj,10,2)
-      @ 21,11 Say "TOTAL RECIBIDO ------->"+Str(pagosTarj+pagosCred,10,2)
-   endif
-   @ 22,11 Say "Fiscal: "+__fiscalstr
-   if Confirm("ANULA?",{"SI","NO"})==1
-      Start_TTS()
-      //buscar en archivo de eqxdni
-      eqxdni->(dbsetorder(2)) //por recibo
-      if eqxdni->(dbseek(drec,.f.))
-         while eqxdni->(!eof() .and. recibo==drec)
-	    eqxdni->(nrlock())
-	    eqxdni->anulado:= .t.
-            eqxdni->(ndbunlock())
-            eqxdni->(dbCommit())
-	    eqxdni->(dbskip())
-	 enddo
-      endif
-      if rjtar
-         While aj_tarj->(!Eof() .and. recibo==Val(nnRec))
-            if aj_tarj->fecmov==myDate()
-               reci_anu->(ndbAppend())
-               replace reci_anu->RECIBO  with DREC
-               replace reci_anu->USERID  with n_UserID()
-               replace reci_anu->TPAGOS  with aj_tarj->haber
-               replace reci_anu->FECMOV  with aj_tarj->fecmov
-               replace reci_anu->FECHA   with myDate()
-               replace reci_anu->titular with aj_tarj->titular
-	       replace reci_anu->MOTIVO  With xmotivo
-               reci_anu->(ndbunlock())
-               reci_anu->(dbCommit())
-               caj_tarj->(dbSeek(aj_tarj->titular))
-               caj_tarj->(nRLock())
-               replace caj_tarj->cancela with ctod('')
-               caj_tarj->(ndbunlock())
-               caj_tarj->(dbCommit())
-               aj_tarj->(nRLock())
-               aj_tarj->(dbDelete())
-               aj_tarj->(ndbunlock())
-               aj_tarj->(dbCommit())
-            endif
-            aj_tarj->(dbSkip())
-         endDo
-         morapag->(dbSetOrder(3))
-         morapag->(dbSeek(dtos(fecrec)+dRec,.f.))
-         while morapag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
-            morapag->(nRLock())
-            morapag->(dbDelete())
-            morapag->(ndbunlock())
-            morapag->(dbCommit())
-            morapag->(dbSkip())
-         enddo
-         moratpag->(dbSetOrder(3))
-         moratpag->(dbSeek(dtos(fecrec)+dRec,.f.))
-         while moratpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
-            moratpag->(nRLock())
-            moratpag->(dbDelete())
-            moratpag->(ndbunlock())
-            moratpag->(dbCommit())
-            moratpag->(dbSkip())
-         enddo
-         moratpag->(dbSetOrder(1))
-      else
-         reci_anu->(ndbAppend())
-         replace reci_anu->RECIBO  with DREC
-         replace reci_anu->USERID  with n_UserID()
-         replace reci_anu->TPAGOS  with pagostarj
-         replace reci_anu->CPAGOS  with pagoscred
-         replace reci_anu->TGASTOS with gastosTarj
-         replace reci_anu->CGASTOS with gastosCred
-         replace reci_anu->CDESCUE with descuCred
-         replace reci_anu->CPUNITO with punicred
-         replace reci_anu->TDESCUE with descuTarj
-         replace reci_anu->FECMOV  with fecrec
-         replace reci_anu->FECHA   with myDate()
-         replace reci_anu->titular with titu
-         replace reci_anu->codop   with xcod
-         replace reci_anu->nrocred with credi
-	 replace reci_anu->MOTIVO  With xmotivo
-         reci_anu->(ndbunlock())
-         reci_anu->(dbCommit())
-	 ctarm->(dbsetorder(3))
-	 ctarm->(dbseek(drec,.f.))
-	 while ctarm->(!eof() .and. recibo==drec)
-	    ctarm->(nrlock())
-	    ctarm->(dbdelete())
-	    ctarm->(ndbunlock())
-	    ctarm->(dbcommit())
-	    ctarm->(dbskip())
-	 enddo
-	 ctarm->(dbsetorder(1))
-         cta_tarj->(cmpreturn(dRec,,3,.f.))
-         cta_cte->(cmpreturn(dRec,,3,.f.))
-         impupago->(cmpreturn(dtos(fecrec)+dRec,,2,.f.))
-         if rtarj
-            //borro datos de tarjeta
-            if caj_tarj->(dbSeek(titu))
-               caj_tarj->(nRLock())
-               replace caj_tarj->cancela with ctod('')
-               caj_tarj->(ndbunlock())
-               caj_tarj->(dbCommit())
-	    endif
-            cta_tarj->(ordSetFocus(3))
-            while cta_tarj->(!eof() .and. nrorec==drec)
-               if cta_tarj->fecalt==fecrec
-                  cta_tarj->(nRLock())
-                  cta_tarj->(dbDelete())
-                  cta_tarj->(ndbunlock())
-                  cta_tarj->(dbCommit())
-               endif
-               cta_tarj->(dbSkip())
-            enddo
-            cta_tarj->(ordSetFocus(1))
-            imputarj->(dbSetOrder(1))
-            imputarj->(dbSeek(str(titu,8),.f.))
-            while imputarj->(!Eof() .and. titular==titu)
-               if imputarj->RECIBO==dRec
-                  impuTarj->(nRLock())
-                  impuTarj->(dbDelete())
-                  impuTarj->(ndbunlock())
-                  impuTarj->(dbCommit())
-               EndIf
-               imputarj->(dbSkip())
-            EndDo
-            moratpag->(dbSetOrder(3))
-            moratpag->(dbSeek(dtos(fecrec)+dRec,.f.))
-            while moratpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
-               moratpag->(nRLock())
-               moratpag->(dbDelete())
-               moratpag->(ndbunlock())
-               moratpag->(dbCommit())
-               moratpag->(dbSkip())
-            enddo
-            moratpag->(dbSetOrder(1))
-
-            //reconstruyo cartas en liquidacion
-            Liquida->(ordSetFocus(2))
-            liquida->(cmpReturn(str(titu+1,8),,2,.t.))
-            liquida->(dbSkip(-1))
-            xCartas:= 0
-            if liquida->Titular==titu
-               Liquida->(nRLock())
-               Replace Liquida->CarCancel with Liquida->CarCancel-Round(gastosTarj/Param->CartaTarj,0)
-               Liquida->(ndbunlock())
-               Liquida->(dbCommit())
-            endif
-         endif
-         if rcred
-            //borro datos de creditos
-            aCredi:={}
-            aGastosCER:= {}
-            cta_cte->(ordSetFocus(3))
-            while cta_cte->(!eof() .and. recibo==drec)
-               if cta_Cte->fecalt==fecrec .and. (cod=="   " .or. (cta_cte->codop==cod .and. cta_cte->nrocred==cre))
-                  xposi:=aScan(aCredi,{|x| x[1]==cta_cte->codop .and. x[2]==cta_cte->nrocred})
-                  if xposi==0
-                     aAdd(aCredi,{cta_Cte->codop,cta_cte->nrocred,0})
-                     xposi:= len(aCredi)
-                  endif
-                  if cta_cte->codint==5
-                     if alltrim(cta_cte->userid)=="CER" .or. alltrim(cta_cte->userid)=="CVS"
-                        aAdd(aGastosCER,{cta_cte->fecalt,cta_Cte->codop,cta_cte->nrocred,cta_cte->(debe-haber),if(alltrim(cta_cte->userid)=="CER",12,21)})
-                     else
-                        if alltrim(cta_cte->userid)<>"QRT" .and. alltrim(cta_cte->userid)<>"TAV" .and. alltrim(cta_cte->userid)<>"SEG"
-                           aCredi[xposi,3]+= cta_cte->(debe-haber)
-                        endif
-                     endif
-                  endif
-                  cta_cte->(nRLock())
-                  cta_cte->(dbDelete())
-                  cta_cte->(ndbunlock())
-                  cta_cte->(dbCommit())
-               endif
-               cta_cte->(dbSkip())
-            enddo
-            cta_cte->(ordSetFocus(1))
-            impupago->(ordSetFocus(2))
-            while impupago->(!eof() .and. recibo==drec .and. fecha==fecrec)
-               if cod=="   " .or. (impupago->codop==cod .and. impupago->nrocred==cre)
-                  impupago->(nRLock())
-                  impupago->(dbDelete())
-                  impupago->(ndbunlock())
-                  impupago->(dbCommit())
-               endif
-               impupago->(dbSkip())
-            enddo
-            impupago->(ordSetFocus(1))
-            arecdol:= {}
-            rec_dol->(dbSetOrder(1))
-            if rec_dol->(cmpreturn(dtos(myDate())+dRec,,1,.f.))
-               while rec_dol->(!Eof() .and. fecha==myDate() .and. recibo==dRec)
-                  if rec_dol->total<0
-                     rec_dol->(nrlock())
-                     rec_dol->(aAdd(arecdol,{fecha2,recibo2,-total}))
-                     rec_dol->(dbDelete())
-                  endif
-                  rec_dol->(dbSkip())
-               enddo
-            endif
-            for rd:= 1 to len(arecdol)
-               rec_dol->(cmpreturn(dtos(aRecDol[rd,1])+aRecDol[rd,2],,1,.f.))
-               while rec_dol->(!Eof() .and. fecha==aRecDol[rd,1] .and. recibo==aRecDol[rd,2])
-                  if rec_dol->total>0
-                     rec_dol->(nrlock())
-                     rec_dol->tomado:= rec_dol->tomado-aRecDol[rd,3]
-                     exit
-                  endif
-                  rec_dol->(dbSkip())
-               enddo
-            endfor
-            gastoscr->(dbSetOrder(1))  //  DTOS(FECHA)+CODOP+STR(NROCRED)
-            for gt:= 1 to len(aGastosCER)
-               gastoscr->(dbSeek(dtos(aGastosCER[gt,1])+aGastosCER[gt,2]+str(aGastosCER[gt,3],10),.f.))
-               while gastoscr->(!Eof() .and. fecha==aGastosCER[gt,1] .and. codop==aGastosCER[gt,2] .and. nrocred==aGastosCER[gt,3])
-                  if gastoscr->codigo==aGastosCER[gt,5]
-                     if round(gastoscr->monto,2)==round(aGastosCER[gt,4],2)
-                        gastoscr->(nrlock())
-                        gastoscr->(dbDelete())
-                        exit
-                     endif
-                  endif
-                  gastoscr->(dbSkip())
-               enddo
-            endfor
-            //reconstruyo cuotas adeudadas y
-            //reconstruyo cartas en credito
-            for xposi:= 1 to len(aCredi)
-               xcodaux:= aCredi[xposi,1]
-               crediaux:= aCredi[xposi,2]
-               if mae_cred->(cmpReturn(xcodaux+Str(CrediAux,10),,3,.f.))
-                  gastoscr->(dbSetOrder(1))  //  DTOS(FECHA)+CODOP+STR(NROCRED)
-                  gastoscr->(dbSeek(dtos(fecrec)+xcodaux+str(crediaux,10),.f.))
-                  auxigtojud:= 0
-                  while gastoscr->(!Eof() .and. fecha==fecrec .and. codop==xcodaux .and. nrocred==crediaux)
-                     if alltrim(gastoscr->recibo)==alltrim(drec) .and.  gastoscr->codigo==10
-                        gastoscr->(nrlock())
-                        auxigtojud+= gastoscr->monto
-                        gastoscr->(dbDelete())
-                     endif
-                     gastoscr->(dbSkip())
-                  enddo
-                  Mae_Oper->(cmpReturn(xcodaux,,1,.f.))
-                  mae_cred->(nRLock())
-                  Replace mae_cred->Gastos with mae_Cred->Gastos+(aCredi[xposi,3]-auxigtojud)
-                  mae_cred->(ndbunlock())
-                  mae_Cred->(dbCommit())
-                  //ver aca
-                  cuotasAdeuCtrl:= 0
-                  For I:= 1 To Mae_Cred->Cuotas
-                      saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
-                      if abs(saldCuot)>=0.01
-                         cuotasAdeuCtrl++
-                      endif
-                  EndFor
-                  mae_cred->(nRLock())
-                  Replace mae_cred->cuotAdeu  with cuotasAdeuCtrl
-                  mae_cred->(ndbunlock())
-                  mae_cred->(dbCommit())
-               endif
-               if en_ajc(xcodaux,CrediAux)
-                  caj_cred->(nRLock())
-                  replace caj_cred->cancela with ctod('')
-                  caj_cred->(ndbunlock())
-                  caj_cred->(dbCommit())
-               endif
-            endfor
-            morapag->(dbSetOrder(3))
-            morapag->(dbSeek(dtos(fecrec)+dRec,.f.))
-            while morapag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
-               if cod=="   " .or. (morapag->codop==cod .and. morapag->nrocred==cre)
-                  morapag->(nRLock())
-                  morapag->(dbDelete())
-                  morapag->(ndbunlock())
-                  morapag->(dbCommit())
-               endif
-               morapag->(dbSkip())
-            enddo
-            moracpag->(dbSetOrder(3))
-            moracpag->(dbSeek(dtos(fecrec)+dRec,.f.))
-            while moracpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
-               if cod=="   " .or. (moracpag->codop==cod .and. moracpag->nrocred==cre)
-                  moracpag->(nRLock())
-                  moracpag->(dbDelete())
-                  moracpag->(ndbunlock())
-                  moracpag->(dbCommit())
-               endif
-               moracpag->(dbSkip())
-            enddo
-            moracpag->(dbSetOrder(1))
-         endif
-      endif
-      puntos->(dbSetOrder(2))
-      puntos->(dbSeek(dtos(fecrec)+drec,.f.))
-      while puntos->(!Eof() .and. fecha==fecrec .and. recibo==drec)
-         puntos->(nrLock())
-         puntos->(dbDelete())
-         puntos->(ndbunlock())
-         puntos->(dbCommit())
-         puntos->(dbSkip())
-         work()
-      enddo
-      puntos->(dbSetOrder(1))
-      mazocli->(dbSetOrder(4))
-      mazocli->(dbSeek(dtos(fecrec)+drec,.f.))
-      while mazocli->(!Eof() .and. fecha==fecrec .and. recibo==drec)
-         mazocli->(nrLock())
-         mazocli->(dbDelete())
-         mazocli->(ndbunlock())
-         mazocli->(dbCommit())
-         mazocli->(dbSkip())
-         work()
-      enddo
-      mazocli->(dbSetOrder(1))
-      //
-      rec_Fac->(dbSeek(dtos(fecrec)+drec,.f.))
-      while rec_fac->(!Eof() .and. fecha==fecrec .and. recibo==drec)
-         if cod=="   " .or. (rec_Fac->codop==cod .and. rec_fac->nrocred==cre)
-            rec_fac->(nrLock())
-			if rec_fac->id1<>0
-				transval->(dbSetOrder(1))
-				if transval->(dbSeek(DTOS(rec_fac->fecha)+STR(rec_fac->id1,10),.f.))
-					transval->(nrlock())
-					transval->(dbDelete())
+   	Cre:= 0
+   	Cod:= Space(3)
+   	nRecu(10,10,23,90)
+   	@ 10,11 Say "RECIBO B2 o B3 o B4 o B5 -> PARA SALTEAR NUMERACION"
+   	@ 11,11 Say "NRO.RECIBO INTERNO:" Color nGetColor(6) Get dRec Picture "@!" valid !empty(dRec)
+   	@ 12,10 Get Cod Picture "@!" Valid Cod=="   " .or. ayudaCred(@Cre,@Cod,1)  when left(dRec,5)=="B1-999" .or. allTrim(dRec)=="M1-0" .or. left(dRec,3)$"^B3-^B5-^"
+   	@ 12,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2) when cod!="   "
+   	@ 13,11 Say "Motivo de anulacion:" Get xmotivo Picture "@!" valid !empty(xmotivo)
+   	Read
+   	if lastkey()==27
+      	exit
+   	endif
+	bloquear:= {}
+   	auxerror:= .f.
+   	if ALLTRIM(DREC)=="B2" .or. ALLTRIM(DREC)=="B3" .or. ALLTRIM(DREC)=="B4" .or. ALLTRIM(DREC)=="B5"
+      	If Confirm("Carga Anulado y saltea numeracion?",{"No","Si"})==2
+         	Start_TTS()
+	 		do case
+	 		case ALLTRIM(DREC)=="B2"
+            	_numrec:= ActRecurso(8) // tomo numerador de recibos 8-SUC2 34->B3
+	 		case ALLTRIM(DREC)=="B3"
+	            _numrec:= ActRecurso(34) // tomo numerador de recibos 8-SUC2 34->B3
+	 		case ALLTRIM(DREC)=="B4"
+	    		_numrec:= ActRecurso(6) // tomo numerador de recibos 8-SUC2 34->B3
+	 		case ALLTRIM(DREC)=="B5"
+            	_numrec:= ActRecurso(65) // tomo numerador de recibos 8-SUC2 34->B3
+         	endcase
+         	reci_anu->(ndbAppend())
+         	replace reci_anu->RECIBO  with ALLTRIM(DREC)+"-"+AllTrim(Str(_numrec))
+         	replace reci_anu->USERID  with n_UserID()
+         	replace reci_anu->FECMOV  with myDate()
+         	replace reci_anu->FECHA   with myDate()
+	 		replace reci_anu->MOTIVO  With xmotivo
+         	reci_anu->(ndbunlock())
+         	reci_anu->(dbCommit())
+         	End_TTS()
+      	endif
+      	loop
+   	endif
+   	if empty(cod)
+      	if reci_anu->(cmpreturn(dRec,,1,.f.)) .and. allTrim(dRec)!="M1-0"
+         	Error("RECIBO YA ANULADO")
+         	LOOP
+      	endif
+   	endif
+   	if !rec_Fac->(dbSeek(dtos(myDate())+drec,.f.))
+		Error("Recibo no encontrado o recibo no es del dia")
+		Loop
+   	else
+		while rec_fac->(!eof() .and. fecha==mydate() .and. recibo==drec)
+	    	if !empty(rec_fac->fiscal)
+				if empty(cod) .or. (cod==rec_fac->codop .and. cre==rec_fac->nrocred)
+					aAdd(__fiscal,rec_fac->fiscal)
+					__fiscalstr+= rec_fac->fiscal+" - "
 				endif
-			endif
-			if rec_fac->id2<>0
-				depobco->(dbSetOrder(1))
-				if depobco->(dbSeek(DTOS(rec_fac->fecha)+STR(rec_fac->id2,7),.f.))
-					depobco->(nrlock())
-					xbco:= depobco->bco
-				    xinterno:= 0
-				    ctaban->(dbsetorder(2))
-				    if ctaban->(dbseek(xbco+dtos(rec_fac->fecha),.f.))
-						while ctaban->(!eof() .and. ctabanc==xbco .and. fecemis==rec_fac->fecha)
-							if ctaban->nromov==rec_fac->id2
-								ctaban->(nrlock())
-								xinterno:= ctaban->nroint
-					    		contraasiento(0,rec_fac->fecha,xinterno)
-					    		ctaban->(dbdelete())
-								exit
+	    	endif
+	    	rec_fac->(dbskip())
+		enddo
+   	endif
+
+   	if rec_dol->(cmpreturn(dtos(myDate())+dRec,,1,.f.))
+      	rrrrrr:= 0
+      	while rec_dol->(!Eof() .and. fecha==myDate() .and. recibo==dRec)
+         	if rec_dol->total>0 .and. rec_dol->tomado==0
+            	rrrrrr:= rec_dol->(recno())
+            	exit
+         	endif
+         	rec_dol->(dbSkip())
+      	enddo
+      	if rrrrrr>0
+        	@ 13,11 Say "PAGO    -> "+Str(rec_dol->total,10,2)
+         	if Confirm("ANULA?",{"SI","NO"})==1
+            	Start_TTS()
+            	reci_anu->(ndbAppend())
+            	replace reci_anu->RECIBO  with DREC
+            	replace reci_anu->USERID  with n_UserID()
+            	replace reci_anu->TPAGOS  with rec_dol->total
+            	replace reci_anu->FECMOV  with rec_dol->fecha
+            	replace reci_anu->FECHA   with myDate()
+		    	replace reci_anu->MOTIVO  With xmotivo
+	            reci_anu->(ndbunlock())
+        	    reci_anu->(dbCommit())
+            	moracpag->(dbSetOrder(3))
+            	moracpag->(dbSeek(dtos(myDate())+dRec,.f.))
+            	while moracpag->(!Eof() .and. Recibo==dRec .and. FecPago==myDate())
+               		if cod=="   " .or. (moracpag->codop==cod .and. moracpag->nrocred==cre)
+                  		moracpag->(nRLock())
+	                  	moracpag->(dbDelete())
+                  		moracpag->(ndbunlock())
+                  		moracpag->(dbCommit())
+               		endif
+               		moracpag->(dbSkip())
+            	enddo
+            	moracpag->(dbSetOrder(1))
+            	rec_dol->(nRLock())
+            	rec_dol->(dbDelete())
+            	rec_dol->(ndbunlock())
+            	rec_dol->(dbCommit())
+            	//anular pago de morat
+            	End_TTS()
+         	endif
+         	Loop
+      	endif
+   	endif
+   	rtarj:= cta_tarj->(cmpreturn(dRec,,3,.f.))
+   	rcred:= cta_cte->(cmpreturn(dRec,,3,.f.))
+   	nnRec:= SubStr(dRec,4)
+   	if Left(dRec,2)$"B3B5" .and. Val(nnRec)>0
+      	rjtar:= aj_tarj->(cmpReturn(dtos(myDate())+Str(Val(nnRec),10)+str(val(substr(dRec,2,1)),2),,3,.f.))
+      	aj_tarj->(dbSetOrder(3))
+   	else
+      	rjtar:= .f.
+   	endif
+   	if !(rtarj .or. rcred .or. rjtar)
+      	if Confirm("Recibo no registrado",{"Cancela","Carga anulado"})==2
+         	Start_TTS()
+         	reci_anu->(ndbAppend())
+         	replace reci_anu->RECIBO  with DREC
+         	replace reci_anu->USERID  with n_UserID()
+         	replace reci_anu->FECMOV  with myDate()
+         	replace reci_anu->FECHA   with myDate()
+	 		replace reci_anu->MOTIVO  With xmotivo
+         	reci_anu->(ndbunlock())
+         	reci_anu->(dbCommit())
+         	End_TTS()
+      	endif
+      	Loop
+   	endif
+   	pagostarj:= gastostarj:= pagoscred:= gastoscred:= descuTarj:= 0
+   	descucred:= punicred:= 0
+   	titu:= 0
+   	xcod:= '   '
+   	credi:= 0
+   	fecrec:= myDate()
+   	if rtarj
+      	//veo datos de tarjeta
+      	aTarj:= {}
+      	cta_tarj->(ordSetFocus(3))
+      	titu:= cta_tarj->titular
+      	while cta_tarj->(!eof() .and. nrorec==drec)
+         	if cta_Tarj->fecalt==fecrec
+            	do case
+               		case cta_tarj->codint==2
+                  		pagostarj+= cta_tarj->(haber-debe)
+               		case cta_tarj->codint==8
+                  		pagostarj+= cta_tarj->(haber-debe)
+                  		gastostarj+= cta_tarj->(haber-debe)
+               		case cta_tarj->codint==12
+                  		descuTarj+= cta_tarj->(haber-debe)
+            	endcase
+            	xpos:= aScan(aTarj,{|x| x[1]==cta_tarj->titular})  //aca seguir
+            	if xpos==0
+               		aAdd(aTarj,{cta_tarj->titular,cta_tarj->(recno())})
+            	else
+               		if aTarj[xpos,2]<cta_tarj->(recno())
+                  		aTarj[xpos,2]:= cta_tarj->(recno())
+               		endif
+            	endif
+         	endif
+         	cta_tarj->(dbSkip())
+      	enddo
+      	cta_tarj->(ordSetFocus(1))
+      	//controlar si hay movimientos posteriores en la cuenta corriente
+      	for xx:= 1 to len(aTarj)
+         	cta_tarj->(dbSeek(str(aTarj[xx,1],8),.f.))
+         	while cta_tarj->(!eof() .and. titular==aTarj[xx,1])
+            	if cta_tarj->(recno())>aTarj[xx,2]
+               		Error("Tarjeta: "+str(aTarj[xx,1],8),"con movimientos posteriores","en la cuenta corriente")
+               		auxerror:= .t.
+               		exit
+            	endif
+            	cta_tarj->(dbSkip())
+         	enddo
+      	endfor
+      	if auxerror
+        	Loop
+      	endif
+   	endif
+   	if rcred
+      	//veo datos de credito
+      	cta_cte->(ordSetFocus(3))
+      	if cod!="   "
+        	xcod:= cod
+         	credi:= cre
+      	else
+         	xcod:= cta_cte->codop
+         	credi:= cta_cte->nrocred
+      	endif
+      	//veo si no hay mas recibos sobre el/los creditos
+      	aCred:= {}
+      	while cta_cte->(!eof() .and. recibo==drec)
+         	if cta_cte->fecalt==fecrec .and. (cod=="   " .or. (cta_cte->codop==cod .and. cta_cte->nrocred==cre))
+            	do case
+               		case cta_cte->codint==2
+                  		pagoscred+= cta_cte->(haber-debe)
+               		case cta_cte->codint==3
+                  		punicred+= cta_cte->(debe-haber)
+               		case cta_cte->codint==4
+                  		descucred+= cta_cte->(haber-debe)
+               		case cta_cte->codint==5
+                  		gastoscred+= cta_cte->(debe-haber)
+            	endcase
+            	xpos:= aScan(aCred,{|x| x[1]==cta_cte->codop .and. x[2]==cta_cte->nrocred})  //aca seguir
+            	if xpos==0
+               		aAdd(aCred,{cta_cte->codop,cta_cte->nrocred,cta_cte->(recno())})
+            	else
+               		if aCred[xpos,3]<cta_cte->(recno())
+                  		aCred[xpos,3]:= cta_cte->(recno())
+               		endif
+            	endif
+         	endif
+         	cta_cte->(dbSkip())
+      	enddo
+      	cta_cte->(ordSetFocus(1))
+      	//controlar si hay movimientos posteriores en la cuenta corriente
+      	for xx:= 1 to len(aCred)
+         	cta_cte->(dbSeek(aCred[xx,1]+str(aCred[xx,2],10),.f.))
+         	while cta_cte->(!eof() .and. codop==aCred[xx,1] .and. nrocred==aCred[xx,2])
+            	if cta_cte->(recno())>aCred[xx,3]
+               		Error("Credito: "+aCred[xx,1]+str(aCred[xx,2],10),"con movimientos posteriores","en la cuenta corriente")
+               		auxerror:= .t.
+               		exit
+            	endif
+            	cta_cte->(dbSkip())
+         	enddo
+      	endfor
+      	if auxerror
+         	Loop
+      	endif
+   	endif
+   	if rjtar
+    	aLTarj:= {}
+      	xpagos:= 0
+      	xrr:= aj_tarj->(RecNo())
+      	While aj_tarj->(!Eof() .and. recibo==val(nnRec) .and. sucursal==val(substr(dRec,2,1)))
+         	if aj_tarj->fecmov==myDate()
+	    		if aj_tarj->codint==2
+               		xpagos+= aj_tarj->haber
+	    		endif
+            	xpos:= aScan(aLTarj,{|x| x[1]==aj_tarj->titular})  //aca seguir
+            	if xpos==0
+               		aAdd(aLTarj,{aj_tarj->titular,aj_tarj->(recno())})
+            	else
+               		if aLTarj[xpos,2]<aj_tarj->(recno())
+                  		aLTarj[xpos,2]:= aj_tarj->(recno())
+               		endif
+            	endif
+         	endif
+         	aj_tarj->(dbSkip())
+      	endDo
+      	//controlar si hay movimientos posteriores en la cuenta corriente
+      	for xx:= 1 to len(aLTarj)
+         	aj_tarj->(dbSetOrder(1))
+         	aj_tarj->(dbSeek(str(aLTarj[xx,1],8),.f.))
+         	while aj_tarj->(!eof() .and. titular==aLTarj[xx,1])
+            	if aj_tarj->(recno())>aLTarj[xx,2]
+               		Error("Tarjeta: "+str(aLTarj[xx,1],8),"con movimientos posteriores","en la cuenta corriente")
+               		auxerror:= .t.
+               		exit
+            	endif
+            	aj_tarj->(dbSkip())
+         	enddo
+         	aj_tarj->(dbSetOrder(3))
+      	endfor
+      	if auxerror
+         	Loop
+      	endif
+      	aj_tarj->(dbGoto(xrr))
+      	@ 13,11 Say "PAGO    -> "+Str(xpagos,10,2)
+   	else
+      	@ 12,11 Say "CREDITO -> "+xcod+'-'+allTrim(str(credi,10))
+      	@ 13,11 Say "         PAGO ->"+Str(pagosCred,10,2)
+      	@ 14,11 Say "   PUNITORIOS ->"+Str(puniCred,10,2)
+      	@ 15,11 Say "   DESCUENTOS ->"+Str(descuCred,10,2)
+      	@ 16,11 Say "       GASTOS ->"+Str(gastosCred,10,2)
+      	@ 17,11 Say "TARJETA -> " +str(titu,8)
+      	@ 18,11 Say "         PAGO ->"+Str(pagosTarj,10,2)
+      	@ 19,11 Say "       GASTOS ->"+Str(gastosTarj,10,2)
+      	@ 20,11 Say "   DESCUENTOS ->"+Str(descuTarj,10,2)
+      	@ 21,11 Say "TOTAL RECIBIDO ------->"+Str(pagosTarj+pagosCred,10,2)
+   	endif
+   	@ 22,11 Say "Fiscal: "+__fiscalstr
+	//bloquear cobranza de xcod credi  
+   	if Confirm("ANULA?",{"SI","NO"})==1
+      	Start_TTS()
+      	//buscar en archivo de eqxdni
+      	eqxdni->(dbsetorder(2)) //por recibo
+      	if eqxdni->(dbseek(drec,.f.))
+         	while eqxdni->(!eof() .and. recibo==drec)
+	    		eqxdni->(nrlock())
+	    		eqxdni->anulado:= .t.
+            	eqxdni->(ndbunlock())
+            	eqxdni->(dbCommit())
+	    		eqxdni->(dbskip())
+	 		enddo
+      	endif
+      	if rjtar
+         	While aj_tarj->(!Eof() .and. recibo==Val(nnRec))
+            	if aj_tarj->fecmov==myDate()
+               		reci_anu->(ndbAppend())
+               		replace reci_anu->RECIBO  with DREC
+               		replace reci_anu->USERID  with n_UserID()
+               		replace reci_anu->TPAGOS  with aj_tarj->haber
+               		replace reci_anu->FECMOV  with aj_tarj->fecmov
+               		replace reci_anu->FECHA   with myDate()
+               		replace reci_anu->titular with aj_tarj->titular
+	       			replace reci_anu->MOTIVO  With xmotivo
+               		reci_anu->(ndbunlock())
+               		reci_anu->(dbCommit())
+               		caj_tarj->(dbSeek(aj_tarj->titular))
+               		caj_tarj->(nRLock())
+               		replace caj_tarj->cancela with ctod('')
+               		caj_tarj->(ndbunlock())
+               		caj_tarj->(dbCommit())
+               		aj_tarj->(nRLock())
+               		aj_tarj->(dbDelete())
+               		aj_tarj->(ndbunlock())
+               		aj_tarj->(dbCommit())
+            	endif
+            	aj_tarj->(dbSkip())
+         	endDo
+         	morapag->(dbSetOrder(3))
+         	morapag->(dbSeek(dtos(fecrec)+dRec,.f.))
+         	while morapag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
+            	morapag->(nRLock())
+            	morapag->(dbDelete())
+            	morapag->(ndbunlock())
+            	morapag->(dbCommit())
+            	morapag->(dbSkip())
+         	enddo
+         	moratpag->(dbSetOrder(3))
+         	moratpag->(dbSeek(dtos(fecrec)+dRec,.f.))
+         	while moratpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
+            	moratpag->(nRLock())
+            	moratpag->(dbDelete())
+            	moratpag->(ndbunlock())
+            	moratpag->(dbCommit())
+            	moratpag->(dbSkip())
+         	enddo
+         	moratpag->(dbSetOrder(1))
+      	else
+         	reci_anu->(ndbAppend())
+         	replace reci_anu->RECIBO  with DREC
+         	replace reci_anu->USERID  with n_UserID()
+         	replace reci_anu->TPAGOS  with pagostarj
+         	replace reci_anu->CPAGOS  with pagoscred
+         	replace reci_anu->TGASTOS with gastosTarj
+         	replace reci_anu->CGASTOS with gastosCred
+         	replace reci_anu->CDESCUE with descuCred
+         	replace reci_anu->CPUNITO with punicred
+         	replace reci_anu->TDESCUE with descuTarj
+         	replace reci_anu->FECMOV  with fecrec
+         	replace reci_anu->FECHA   with myDate()
+         	replace reci_anu->titular with titu
+         	replace reci_anu->codop   with xcod
+         	replace reci_anu->nrocred with credi
+	 		replace reci_anu->MOTIVO  With xmotivo
+         	reci_anu->(ndbunlock())
+         	reci_anu->(dbCommit())
+	 		ctarm->(dbsetorder(3))
+	 		ctarm->(dbseek(drec,.f.))
+	 		while ctarm->(!eof() .and. recibo==drec)
+	    		ctarm->(nrlock())
+	    		ctarm->(dbdelete())
+	    		ctarm->(ndbunlock())
+	    		ctarm->(dbcommit())
+	    		ctarm->(dbskip())
+	 		enddo
+	 		ctarm->(dbsetorder(1))
+         	cta_tarj->(cmpreturn(dRec,,3,.f.))
+         	cta_cte->(cmpreturn(dRec,,3,.f.))
+         	impupago->(cmpreturn(dtos(fecrec)+dRec,,2,.f.))
+         	if rtarj
+            	//borro datos de tarjeta
+            	if caj_tarj->(dbSeek(titu))
+               		caj_tarj->(nRLock())
+               		replace caj_tarj->cancela with ctod('')
+               		caj_tarj->(ndbunlock())
+               		caj_tarj->(dbCommit())
+	    		endif
+            	cta_tarj->(ordSetFocus(3))
+            	while cta_tarj->(!eof() .and. nrorec==drec)
+               		if cta_tarj->fecalt==fecrec
+                  		cta_tarj->(nRLock())
+                  		cta_tarj->(dbDelete())
+                  		cta_tarj->(ndbunlock())
+                  		cta_tarj->(dbCommit())
+               		endif
+               		cta_tarj->(dbSkip())
+            	enddo
+            	cta_tarj->(ordSetFocus(1))
+            	imputarj->(dbSetOrder(1))
+            	imputarj->(dbSeek(str(titu,8),.f.))
+            	while imputarj->(!Eof() .and. titular==titu)
+               		if imputarj->RECIBO==dRec
+                  		impuTarj->(nRLock())
+                  		impuTarj->(dbDelete())
+                  		impuTarj->(ndbunlock())
+                  		impuTarj->(dbCommit())
+               		EndIf
+               		imputarj->(dbSkip())
+            	EndDo
+            	moratpag->(dbSetOrder(3))
+            	moratpag->(dbSeek(dtos(fecrec)+dRec,.f.))
+            	while moratpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
+               		moratpag->(nRLock())
+               		moratpag->(dbDelete())
+               		moratpag->(ndbunlock())
+               		moratpag->(dbCommit())
+               		moratpag->(dbSkip())
+            	enddo
+            	moratpag->(dbSetOrder(1))
+
+            	//reconstruyo cartas en liquidacion
+            	Liquida->(ordSetFocus(2))
+            	liquida->(cmpReturn(str(titu+1,8),,2,.t.))
+            	liquida->(dbSkip(-1))
+            	xCartas:= 0
+            	if liquida->Titular==titu
+               		Liquida->(nRLock())
+               		Replace Liquida->CarCancel with Liquida->CarCancel-Round(gastosTarj/Param->CartaTarj,0)
+               		Liquida->(ndbunlock())
+               		Liquida->(dbCommit())
+            	endif
+         	endif
+         	if rcred
+            	//borro datos de creditos
+            	aCredi:={}
+            	aGastosCER:= {}
+            	cta_cte->(ordSetFocus(3))
+            	while cta_cte->(!eof() .and. recibo==drec)
+               		if cta_Cte->fecalt==fecrec .and. (cod=="   " .or. (cta_cte->codop==cod .and. cta_cte->nrocred==cre))
+                  		xposi:=aScan(aCredi,{|x| x[1]==cta_cte->codop .and. x[2]==cta_cte->nrocred})
+                  		if xposi==0
+                     		aAdd(aCredi,{cta_Cte->codop,cta_cte->nrocred,0})
+                     		xposi:= len(aCredi)
+                  		endif
+                  		if cta_cte->codint==5
+                     		if alltrim(cta_cte->userid)=="CER" .or. alltrim(cta_cte->userid)=="CVS"
+                        		aAdd(aGastosCER,{cta_cte->fecalt,cta_Cte->codop,cta_cte->nrocred,cta_cte->(debe-haber),if(alltrim(cta_cte->userid)=="CER",12,21)})
+                     		else
+                        		if alltrim(cta_cte->userid)<>"QRT" .and. alltrim(cta_cte->userid)<>"TAV" .and. alltrim(cta_cte->userid)<>"SEG"
+                           			aCredi[xposi,3]+= cta_cte->(debe-haber)
+                        		endif
+                     		endif
+                  		endif
+                  		cta_cte->(nRLock())
+                  		cta_cte->(dbDelete())
+                  		cta_cte->(ndbunlock())
+                  		cta_cte->(dbCommit())
+               		endif
+               		cta_cte->(dbSkip())
+            	enddo
+            	cta_cte->(ordSetFocus(1))
+            	impupago->(ordSetFocus(2))
+            	while impupago->(!eof() .and. recibo==drec .and. fecha==fecrec)
+               		if cod=="   " .or. (impupago->codop==cod .and. impupago->nrocred==cre)
+                  		impupago->(nRLock())
+                  		impupago->(dbDelete())
+                  		impupago->(ndbunlock())
+                  		impupago->(dbCommit())
+               		endif
+               		impupago->(dbSkip())
+            	enddo
+            	impupago->(ordSetFocus(1))
+            	arecdol:= {}
+            	rec_dol->(dbSetOrder(1))
+            	if rec_dol->(cmpreturn(dtos(myDate())+dRec,,1,.f.))
+               		while rec_dol->(!Eof() .and. fecha==myDate() .and. recibo==dRec)
+	                	if rec_dol->total<0
+                     		rec_dol->(nrlock())
+                     		rec_dol->(aAdd(arecdol,{fecha2,recibo2,-total}))
+                     		rec_dol->(dbDelete())
+                  		endif
+                  		rec_dol->(dbSkip())
+               		enddo
+            	endif
+            	for rd:= 1 to len(arecdol)
+               		rec_dol->(cmpreturn(dtos(aRecDol[rd,1])+aRecDol[rd,2],,1,.f.))
+               		while rec_dol->(!Eof() .and. fecha==aRecDol[rd,1] .and. recibo==aRecDol[rd,2])
+                  		if rec_dol->total>0
+                     		rec_dol->(nrlock())
+                     		rec_dol->tomado:= rec_dol->tomado-aRecDol[rd,3]
+                     		exit
+                  		endif
+                  		rec_dol->(dbSkip())
+               		enddo
+            	endfor
+            	gastoscr->(dbSetOrder(1))  //  DTOS(FECHA)+CODOP+STR(NROCRED)
+            	for gt:= 1 to len(aGastosCER)
+               		gastoscr->(dbSeek(dtos(aGastosCER[gt,1])+aGastosCER[gt,2]+str(aGastosCER[gt,3],10),.f.))
+               		while gastoscr->(!Eof() .and. fecha==aGastosCER[gt,1] .and. codop==aGastosCER[gt,2] .and. nrocred==aGastosCER[gt,3])
+                  		if gastoscr->codigo==aGastosCER[gt,5]
+                     		if round(gastoscr->monto,2)==round(aGastosCER[gt,4],2)
+                        		gastoscr->(nrlock())
+                        		gastoscr->(dbDelete())
+                        		exit
+                     		endif
+                  		endif
+                  		gastoscr->(dbSkip())
+               		enddo
+            	endfor
+				//reconstruyo cuotas adeudadas y
+				//reconstruyo cartas en credito
+				for xposi:= 1 to len(aCredi)
+					xcodaux:= aCredi[xposi,1]
+					crediaux:= aCredi[xposi,2]
+					if mae_cred->(cmpReturn(xcodaux+Str(CrediAux,10),,3,.f.))
+						gastoscr->(dbSetOrder(1))  //  DTOS(FECHA)+CODOP+STR(NROCRED)
+						gastoscr->(dbSeek(dtos(fecrec)+xcodaux+str(crediaux,10),.f.))
+						auxigtojud:= 0
+						while gastoscr->(!Eof() .and. fecha==fecrec .and. codop==xcodaux .and. nrocred==crediaux)
+							if alltrim(gastoscr->recibo)==alltrim(drec) .and.  gastoscr->codigo==10
+								gastoscr->(nrlock())
+								auxigtojud+= gastoscr->monto
+								gastoscr->(dbDelete())
 							endif
-							ctaban->(dbskip())
+							gastoscr->(dbSkip())
 						enddo
-			    	endif
- 					depobco->(dbdelete())
-				endif
-			endif
-			imp_bco->(dbsetorder(2)) //por recibo char 14
-			if imp_bco->(dbseek(rec_fac->recibo,.f.))
-				while imp_bco->(!eof() .and. alltrim(recibo)==alltrim(rec_fac->recibo))
-					if empty(imp_bco->anulado)
-						imp_bco->(nrlock())
-						imp_bco->anulado:= mydate()
-						imp_bco->(dbunlock())
-						imp_bco->(dbcommit())
-						auto_bco->(dbsetorder(1))
-						if auto_bco->(dbseek(imp_bco->autobco_id,.f.)) .and. imp_bco->importe>0
-							auto_bco->(nrlock())
-							auto_bco->tomado := auto_bco->tomado - imp_bco->importe
-							auto_bco->completado:= ctod("")
-							auto_bco->(dbunlock())
-							auto_bco->(dbcommit())
-						endif
+						Mae_Oper->(cmpReturn(xcodaux,,1,.f.))
+						mae_cred->(nRLock())
+						Replace mae_cred->Gastos with mae_Cred->Gastos+(aCredi[xposi,3]-auxigtojud)
+						mae_cred->(ndbunlock())
+						mae_Cred->(dbCommit())
+						//ver aca
+						cuotasAdeuCtrl:= 0
+						For I:= 1 To Mae_Cred->Cuotas
+							saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
+							if abs(saldCuot)>=0.01
+								cuotasAdeuCtrl++
+							endif
+						end for
+						mae_cred->(nRLock())
+						Replace mae_cred->cuotAdeu  with cuotasAdeuCtrl
+						mae_cred->(ndbunlock())
+						mae_cred->(dbCommit())
 					endif
-					imp_bco->(dbskip())
+					if en_ajc(xcodaux,CrediAux)
+						caj_cred->(nRLock())
+						replace caj_cred->cancela with ctod('')
+						caj_cred->(ndbunlock())
+						caj_cred->(dbCommit())
+					endif
+				end for
+				morapag->(dbSetOrder(3))
+				morapag->(dbSeek(dtos(fecrec)+dRec,.f.))
+				while morapag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
+					if cod=="   " .or. (morapag->codop==cod .and. morapag->nrocred==cre)
+						morapag->(nRLock())
+						morapag->(dbDelete())
+						morapag->(ndbunlock())
+						morapag->(dbCommit())
+					endif
+					morapag->(dbSkip())
 				enddo
-			endif
-            rec_fac->(dbDelete())
-            rec_fac->(ndbunlock())
-            rec_fac->(dbCommit())
-         endif
-         rec_fac->(dbSkip())
-      EndDo
-      //promesas
-      promesas->(dbSetOrder(2))
-      while promesas->(dbSeek(dtos(fecrec)+drec,.f.))
-         promesas->(nrLock())
-         replace promesas->recibo with ""
-         replace promesas->fecrecibo with ctod("")
-         promesas->(ndbunlock())
-         promesas->(dbCommit())
-      endDo
-      promesas->(dbSetOrder(1))
-      if ventas->(cmpreturn(dtos(fecrec)+drec,,1,.f.))
-         ventas->(nrlock())
-         monopat->(nrlock())
-         monopat->bolso := monopat->bolso + 1
-         ventas->(dbDelete())
-      endif
-      dbunlockall()
-      dbCommitall()
-      __nc:= ""
-      if !empty(__fiscalstr)
-	    for nc:= 1 to len(__fiscal)
-			if val(substr(__fiscal[nc],2,4))>=7
-			    __auxnc:= ""
-			    nota_credito_if(__fiscal[nc],alltrim(dRec)+" - "+xmotivo,@__auxnc)
-		    	__nc+= __auxnc+" - "
-			else
-			    Error("No se hace Nota de Credito","por que no hay factura electronica")
-			endif
-	    endfor
-      else
-	    Error("No se hace Nota de Credito","por que no hay factura electronica")
-      endif
-      End_TTS()
-      startprint(pFactE,1)
-      ? "ANULACION DE COBRANZA",DREC,"  ",Date(),time(),n_whoami()
-      ? "Motivo:",xmotivo
-      ? "Fiscal:",__fiscalstr
-      ? "Nota de Credito:",__nc
-      ? 
-      ? "Escriba aqui cualquier otro detalle de la anulacion:"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "____________________________________________________________________"
-      ?
-      ?
-      ?
-      ? "                                                  _____________"
-      ? "                                                      FIRMA"
-      endprint()
-   endif
+				moracpag->(dbSetOrder(3))
+				moracpag->(dbSeek(dtos(fecrec)+dRec,.f.))
+				while moracpag->(!Eof() .and. Recibo==dRec .and. FecPago==fecrec)
+					if cod=="   " .or. (moracpag->codop==cod .and. moracpag->nrocred==cre)
+						moracpag->(nRLock())
+						moracpag->(dbDelete())
+						moracpag->(ndbunlock())
+						moracpag->(dbCommit())
+					endif
+					moracpag->(dbSkip())
+				enddo
+				moracpag->(dbSetOrder(1))
+         	endif
+      	endif
+      	puntos->(dbSetOrder(2))
+      	puntos->(dbSeek(dtos(fecrec)+drec,.f.))
+      	while puntos->(!Eof() .and. fecha==fecrec .and. recibo==drec)
+         	puntos->(nrLock())
+         	puntos->(dbDelete())
+         	puntos->(ndbunlock())
+         	puntos->(dbCommit())
+         	puntos->(dbSkip())
+         	work()
+      	enddo
+      	puntos->(dbSetOrder(1))
+      	mazocli->(dbSetOrder(4))
+      	mazocli->(dbSeek(dtos(fecrec)+drec,.f.))
+      	while mazocli->(!Eof() .and. fecha==fecrec .and. recibo==drec)
+         	mazocli->(nrLock())
+         	mazocli->(dbDelete())
+         	mazocli->(ndbunlock())
+         	mazocli->(dbCommit())
+         	mazocli->(dbSkip())
+         	work()
+      	enddo
+      	mazocli->(dbSetOrder(1))
+      	//
+      	rec_Fac->(dbSeek(dtos(fecrec)+drec,.f.))
+      	while rec_fac->(!Eof() .and. fecha==fecrec .and. recibo==drec)
+         	if cod=="   " .or. (rec_Fac->codop==cod .and. rec_fac->nrocred==cre)
+            	rec_fac->(nrLock())
+				if rec_fac->id1<>0
+					transval->(dbSetOrder(1))
+					if transval->(dbSeek(DTOS(rec_fac->fecha)+STR(rec_fac->id1,10),.f.))
+						transval->(nrlock())
+						transval->(dbDelete())
+					endif
+				endif
+				if rec_fac->id2<>0
+					depobco->(dbSetOrder(1))
+					if depobco->(dbSeek(DTOS(rec_fac->fecha)+STR(rec_fac->id2,7),.f.))
+						depobco->(nrlock())
+						xbco:= depobco->bco
+				    	xinterno:= 0
+				    	ctaban->(dbsetorder(2))
+				    	if ctaban->(dbseek(xbco+dtos(rec_fac->fecha),.f.))
+							while ctaban->(!eof() .and. ctabanc==xbco .and. fecemis==rec_fac->fecha)
+								if ctaban->nromov==rec_fac->id2
+									ctaban->(nrlock())
+									xinterno:= ctaban->nroint
+					    			contraasiento(0,rec_fac->fecha,xinterno)
+					    			ctaban->(dbdelete())
+									exit
+								endif
+								ctaban->(dbskip())
+							enddo
+			    		endif
+ 						depobco->(dbdelete())
+					endif
+				endif
+				imp_bco->(dbsetorder(2)) //por recibo char 14
+				if imp_bco->(dbseek(rec_fac->recibo,.f.))
+					while imp_bco->(!eof() .and. alltrim(recibo)==alltrim(rec_fac->recibo))
+						if empty(imp_bco->anulado)
+							imp_bco->(nrlock())
+							imp_bco->anulado:= mydate()
+							imp_bco->(dbunlock())
+							imp_bco->(dbcommit())
+							auto_bco->(dbsetorder(1))
+							if auto_bco->(dbseek(imp_bco->autobco_id,.f.)) .and. imp_bco->importe>0
+								auto_bco->(nrlock())
+								auto_bco->tomado := auto_bco->tomado - imp_bco->importe
+								auto_bco->completado:= ctod("")
+								xint:= auto_bco->interno
+								auto_bco->interno:= 0
+								auto_bco->(dbunlock())
+								auto_bco->(dbcommit())
+								//revertir el asiento de pase al banco
+								if xint<>0
+									if auto_bco->abog>0
+										abogado->(cmpreturn(auto_bco->abog))
+										__nota:= "Anul.:DEP.EF. "+left(abogado->nombre,8)+" "+alltrim(xrecibo)
+									else
+										__nota:= "Anul.:DEP.EF. "+str(auto_bco->dni,8)+" "+alltrim(xrecibo)
+									endif
+									asiTempoBco(__nota,auto_bco->bco,mydate(),-auto_bco->importe)
+								endif
+							endif
+						endif
+						imp_bco->(dbskip())
+					enddo
+				endif
+            	rec_fac->(dbDelete())
+            	rec_fac->(ndbunlock())
+	            rec_fac->(dbCommit())
+    	    endif
+         	rec_fac->(dbSkip())
+      	EndDo
+      	//promesas
+      	promesas->(dbSetOrder(2))
+      	while promesas->(dbSeek(dtos(fecrec)+drec,.f.))
+         	promesas->(nrLock())
+         	replace promesas->recibo with ""
+         	replace promesas->fecrecibo with ctod("")
+         	promesas->(ndbunlock())
+         	promesas->(dbCommit())
+      	endDo
+      	promesas->(dbSetOrder(1))
+      	if ventas->(cmpreturn(dtos(fecrec)+drec,,1,.f.))
+         	ventas->(nrlock())
+         	monopat->(nrlock())
+         	monopat->bolso := monopat->bolso + 1
+         	ventas->(dbDelete())
+      	endif
+      	dbunlockall()
+      	dbCommitall()
+      	__nc:= ""
+      	if !empty(__fiscalstr)
+	    	for nc:= 1 to len(__fiscal)
+				if val(substr(__fiscal[nc],2,4))>=7
+			    	__auxnc:= ""
+			    	nota_credito_if(__fiscal[nc],alltrim(dRec)+" - "+xmotivo,@__auxnc)
+		    		__nc+= __auxnc+" - "
+				else
+			    	Error("No se hace Nota de Credito","por que no hay factura electronica")
+				endif
+	    	endfor
+      	else
+	    	Error("No se hace Nota de Credito","por que no hay factura electronica")
+      	endif	
+      	End_TTS()
+		startprint(pFactE,1)
+		? "ANULACION DE COBRANZA",DREC,"  ",Date(),time(),n_whoami()
+		? "Motivo:",xmotivo
+		? "Fiscal:",__fiscalstr
+		? "Nota de Credito:",__nc
+		? 
+		? "Escriba aqui cualquier otro detalle de la anulacion:"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "____________________________________________________________________"
+		?
+		?
+		?
+		? "                                                  _____________"
+		? "                                                      FIRMA"
+		endprint()
+   	endif
 enddo
 restore screen from scr
 Return nil

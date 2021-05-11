@@ -308,7 +308,9 @@ Endif
 if "/R"$upper(param1)
 	//reporte de arqueos
 	//se envian a las 18:30
+   __run("chown contador:contador /srv/sistema/:10.0.prn")
    mailsinformecaja()
+   __run("chown contador:contador /srv/sistema/:10.0.prn")
    return
 endif
 
