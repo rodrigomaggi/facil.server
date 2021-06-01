@@ -3900,6 +3900,7 @@ While .t.
          plazofij->(dbSetOrder(2))
          plazofij->(DBSeek(Dtos(fec1),.t.))
          while plazofij->(!EOF() .and. fecha==fec1)
+			if plazofij->interno==0
             titMovCaj(@h,fec1)
             setcomp(.t.)
 	    	if plazofij->moneda=="D"
@@ -3912,11 +3913,13 @@ While .t.
                salp-= plazofij->importe
 		    endif
             setcomp(.f.)
+			endif
             plazofij->(dbSkip())
          enddo
          plazofij->(dbSetOrder(3))
          plazofij->(DBSeek(Dtos(fec1),.t.))
          while plazofij->(!EOF() .and. feccob==fec1)
+			if plazofij->interno==0
             titMovCaj(@h,fec1)
             setcomp(.t.)
 	    	if plazofij->moneda=="D"
@@ -3929,6 +3932,7 @@ While .t.
                salp+= plazofij->(importe+intgan-retgan)
 	    	endif
             setcomp(.f.)
+			endif
             plazofij->(dbSkip())
          enddo
       endif
@@ -5839,12 +5843,12 @@ While .t.
    endcase
    do case
    Case xCartera==1
-      ifBlo:= {|| empty(feccob) }
+      ifBlo:= {|| if(interno==0,empty(feccob),feccob>date()) }
       if !xmodo
          xtit2:= "EN CARTERA"
       endif
    Case xCartera==2
-      ifBlo:= {|| !empty(feccob) }
+      ifBlo:= {|| if(interno==0,!empty(feccob),feccob<=date()) }
       if !xmodo
          xtit2:= "COBRADOS"
       endif
@@ -5858,7 +5862,7 @@ While .t.
       if Eval(ifBlo)
          TituLst(@h,tit1,tit2,xfec1,xfec2,.T.)
          setComp(.t.)
-         ? id,bco,if(empty(feccob),"CART","COBR"),vto,importe,intgan,fecha,retgan,feccob,""
+         ? id,bco,if(interno==0,if(empty(feccob),"CART","COBR"),if(feccob>date(),"CAR*","COB*")),vto,importe,intgan,fecha,retgan,feccob,""
          setComp(.f.)
       endif
       dbSkip()

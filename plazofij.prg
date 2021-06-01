@@ -1,6 +1,138 @@
 #include "print.ch"
 #include "inkey.ch"
 
+function plazofijoonline()
+Local aDatos:= {}
+local aStru:= {}
+local tmp
+local i
+local xtotal:= 0
+local xcant:= 0
+
+if !n_Login()
+   Return
+endif
+if !Autorizado("EXTRASUP")
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+   Return
+endif
+
+aadd(astru, {"id" ,"N",10,0})
+aadd(astru, {"importe","N",12,2})
+aadd(astru, {"intgan","N",8,2})
+aadd(astru, {"vto","D",8,0})
+aadd(astru, {"retgan","N",8,2})
+tmp:= getnomdbfaux("pf")
+dbcreate(tmp,astru)
+nuse(tmp,{},.f.,.t.,,"PF")
+for i:= 1 to 15
+	pf->(ndbappend())
+endfor
+pf->(dbgotop())
+
+aAdd(aDatos,{"NUMERO","M","ID" ,"9999999999",".T.","validpf()",Nil   })
+aAdd(aDatos,{"CAPITAL","M","IMPORTE" ,"999999999.99","!empty(id)","importe>0",Nil   })
+aAdd(aDatos,{"INTERESES","M","INTGAN" ,"99999.99","!empty(id)","intgan>0 .and. retgan<=intgan",Nil   })
+aAdd(aDatos,{"IMPUESTOS","M","RETGAN" ,"99999.99","!empty(id)","retgan>=0 .and. retgan<=intgan",Nil   })
+aAdd(aDatos,{"TOTAL","V","TOTAL_PF()","999999999.99"  ,".T.",".T."               ,Nil   })
+aAdd(aDatos,{"VENCIM","M","VTO" ,"","!empty(id)","vto>date() .and. vto<=date()+90",Nil   })
+aAdd(aDatos,{"DIAS","V","vto-date()","999"  ,".T.",".T."               ,Nil   })
+
+while .t.
+	pf->(dbgotop())
+	pf->(abmTabla(,,,,aDatos,,,NIL))
+
+	xtotal:= 0
+	xcant:= 0
+	pf->(dbgotop())
+	while pf->(!eof())
+		if !empty(pf->id) .and. pf->importe>0 .and. pf->intgan>0 .and. !empty(vto)
+			xtotal+= pf->importe
+			xcant++
+		endif
+		pf->(dbskip())
+	enddo
+	if xtotal==0
+		exit
+	endif
+	if confirm("Graba "+str(xcant,2)+" plazos fijos? Capital: $"+alltrim(str(xtotal,14,2)),{"Si","No"})==1
+		pf->(dbgotop())
+		while pf->(!eof())
+			if !empty(pf->id) .and. pf->importe>0 .and. pf->intgan>0 .and. !empty(vto)
+				if !plazofij->(cmpreturn("314"+Str(pf->id,10),,1,.f.))
+					plazofij->(ndbAppend())
+					plazofij->fecha:= myDate()
+					plazofij->id := pf->id
+					plazofij->bco:= "314"
+					plazofij->vto:= pf->vto
+					plazofij->Importe:= pf->importe
+					plazofij->IntGan:= pf->intgan
+					plazofij->RetGan:= pf->retgan
+					plazofij->userid:= n_userid()
+					plazofij->moneda:= "P"
+					plazofij->feccob := pf->vto
+					plazofij->cobuserid:= n_userid()
+					plazofij->interno:= asipf_online(plazofij->id,plazofij->vto,plazofij->importe,plazofij->intgan,plazofij->retgan)
+					plazofij->(dbunlock())
+					plazofij->(dbcommit())
+				endif
+			endif
+			pf->(dbskip())
+		enddo
+		Error("Plazos fijos grabados")
+		exit
+	endif
+enddo
+
+Return
+
+Function asiPF_Online(xid,xvto,xcap,xint,xret)
+Local nInterno:= 0
+aParam:= {}
+nInterno:= ActRecurso(46)
+xInterno:= ActRecurso(47)
+aAdd(aParam,{"NINTERNO",nInterno})
+aAdd(aParam,{"XINTERNO",xInterno})
+aAdd(aParam,{"PARAMETROS",xid,date(),xvto,xcap,xint,xret})
+qpr("ASIPF",aParam)
+Return nInterno
+
+
+function validpf()
+local rta:= .t.
+local rn:= recno()
+local xid:= id
+if empty(id)
+	error("DEBE INGRESAR EL NUMERO DEL PLAZO FIJO")
+	rta:= .f.
+else
+	//ver que no este repetido dentro del temporal
+	if plazofij->(cmpreturn("314"+str(xid,10),,1,.f.))
+		error("PLAZO FIJO YA INGRESADO")
+		rta:= .f.
+	else
+		dbgotop()
+		while !eof()
+			if rn<>recno()
+				if !empty(id)
+					if xid==id
+						Error("NUMERO DE PLAZO FIJO YA INGRESADO")
+						rta:= .f.
+						exit
+					endif
+				endif
+			endif
+			dbskip()
+		enddo
+		dbgoto(rn)
+	endif
+endif
+return rta
+
+function total_pf()
+return importe+intgan-retgan
+
+
 Function valicf(xcf,nReten)
 local rta:= .f.
 do case
@@ -46,7 +178,7 @@ While .t.
    nRecu(5,5,20,70)
 	if xmodi
 		@ 6,06 Say "        Banco:" Get cCodBan  Picture "@!" valid ayuBco2(@cCodBan)
-		@ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.))
+		@ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.)) .and. plazofij->interno==0
 		Read
 		if lastkey()==27
 			exit
@@ -178,7 +310,7 @@ endif
 While .t.
    nRecu(5,5,21,70)
    @ 6,06 Say "        Banco:" Get cCodBan  Picture "@!" valid ayuBco2(@cCodBan)
-   @ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.)) .and. empty(plazofij->feccob)
+   @ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.)) .and. empty(plazofij->feccob) .and. plazofij->interno==0
    @ 8,06 Say "  Vencimiento:" Get dVencim  when {|| dVencim:= plazofij->vto,.f.}
    @ 9,06 Say "      Importe:" Get nImpo    Picture "9999999999.99" when {|| nImpo:= plazofij->importe,.f.}
    @10,06 Say "  Int.Ganados:" Get nIntGan  Picture "9999999999.99" when {|| nIntGan:= plazofij->intgan,.f.}
@@ -388,47 +520,47 @@ While .t.
    plazofij->(dbSeek(dtos(xfec1),.t.))
    while plazofij->(!eof() .and. fecha<=xfec2)
       if xDeta=="S"
-      titPF(@h)
-      setcomp(.t.)
-      ? plazofij->fecha,;
-        BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-        plazofij->bco,;
-        plazofij->id,;
-        plazofij->vto,;
-        str(plazofij->importe,12,2),;
-        plazofij->intgan,;
-        space(8),;
-        plazofij->retgan,;
-        str(plazofij->(importe+intgan-retgan),12,2),;
-	plazofij->moneda
-      if plazofij->viepf<>0
-         do case
-	 case plazofij->vieagrego>0
-            ?? " SE AGREGO "+str(plazofij->vieagrego,12,2)
-	 case plazofij->vieagrego==0
-            ?? " SE RENOVO"
-	 case plazofij->vieagrego<0
-            ?? " SE RETIRO "+str(-plazofij->vieagrego,12,2)
-         endcase
-      else
-         ?? " NUEVO"
-      endif	     
-      setcomp(.f.)
+	      titPF(@h)
+	      setcomp(.t.)
+    	  ? plazofij->fecha,;
+	        BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+    	    plazofij->bco,;
+	        plazofij->id,;
+    	    plazofij->vto,;
+	        str(plazofij->importe,14,2),;
+    	    plazofij->intgan,;
+	        space(8),;
+    	    plazofij->retgan,;
+	        str(plazofij->(importe+intgan-retgan),14,2),;
+			plazofij->moneda
+		  if plazofij->viepf<>0
+         	do case
+			case plazofij->vieagrego>0
+            	?? " SE AGREGO "+str(plazofij->vieagrego,12,2)
+			case plazofij->vieagrego==0
+            	?? " SE RENOVO"
+			case plazofij->vieagrego<0
+            	?? " SE RETIRO "+str(-plazofij->vieagrego,12,2)
+         	endcase
+      	  else
+         	?? " NUEVO"
+      	  endif	     
+          setcomp(.f.)
       endif
       if plazofij->moneda=="D"
          dtot1+= plazofij->importe
          dtot2+= plazofij->intgan
-	 dtot3+= plazofij->retgan
+	 	 dtot3+= plazofij->retgan
       else
          xtot1+= plazofij->importe
          xtot2+= plazofij->intgan
-	 xtot3+= plazofij->retgan
+	     xtot3+= plazofij->retgan
       endif
       plazofij->(dbSkip())
    enddo
    setComp(.t.)
-   ? "                          Total de depositos   $",str(xtot1,12,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,12,2)
-   ? "                          Total de depositos U$S",str(dtot1,12,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,12,2)
+   ? "                          Total de depositos   $",str(xtot1,14,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,14,2)
+   ? "                          Total de depositos U$S",str(dtot1,14,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,14,2)
    setComp(.f.)
    ?
    ? nNegrita("COBRANZA DE PLAZO FIJO")
@@ -446,11 +578,11 @@ While .t.
         plazofij->bco,;
         plazofij->id,;
         plazofij->vto,;
-        str(plazofij->importe,12,2),;
+        str(plazofij->importe,14,2),;
         plazofij->intgan,;
         plazofij->feccob,;
         plazofij->retgan,;
-        str(plazofij->(importe+intgan-retgan),12,2),;
+        str(plazofij->(importe+intgan-retgan),14,2),;
 	plazofij->moneda
       if plazofij->nuevopf<>0
          do case
@@ -478,8 +610,8 @@ While .t.
       plazofij->(dbSkip())
    enddo
    setComp(.t.)
-   ? "                          Total de cobranzas   $",str(xtot1,12,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,12,2)
-   ? "                          Total de cobranzas U$S",str(dtot1,12,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,12,2)
+   ? "                          Total de cobranzas   $",str(xtot1,14,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,14,2)
+   ? "                          Total de cobranzas U$S",str(dtot1,14,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,14,2)
    setComp(.f.)
    ?
    ? nNegrita("VENCIMIENTOS DE PLAZO FIJO DIA:"+dtoc(myDate()))
@@ -500,15 +632,15 @@ While .t.
     	    plazofij->bco,;
     	    plazofij->id,;
     	    plazofij->vto,;
-    	    str(plazofij->importe,12,2),;
+    	    str(plazofij->importe,14,2),;
     	    plazofij->intgan,;
     	    space(8),;
     	    plazofij->retgan,;
-    	    str(plazofij->(importe+intgan-retgan),12,2),;
-	    plazofij->moneda
-	    if plazofij->vto<mydate()
-	       ?? " *PENDIENTE*"
-	    endif
+    	    str(plazofij->(importe+intgan-retgan),14,2),;
+	    	plazofij->moneda
+	    	if plazofij->vto<mydate()
+	       		?? " *PENDIENTE*"
+	    	endif
     	    setcomp(.f.)
         endif
         if plazofij->moneda=="D"
@@ -524,8 +656,8 @@ While .t.
       plazofij->(dbSkip())
    enddo
    setComp(.t.)
-   ? "                       Total de vencimientos   $",str(xtot1,12,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,12,2)
-   ? "                       Total de vencimientos U$S",str(dtot1,12,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,12,2)
+   ? "                       Total de vencimientos   $",str(xtot1,14,2),str(xtot2,10,2),space(8),str(xtot3,10,2),str(xtot1+xtot2-xtot3,14,2)
+   ? "                       Total de vencimientos U$S",str(dtot1,14,2),str(dtot2,10,2),space(8),str(dtot3,10,2),str(dtot1+dtot2-dtot3,14,2)
    setComp(.f.)
    if pfec1==nil
       eject
@@ -550,9 +682,9 @@ if h==1 .or. prow()>60
    ?
    if st=="PLAZOS FIJOS"
       setComp(.t.)
-      ? "  FECHA  BANCO           COD  Nº P.FIJO   VTO       IMPORTE   INT.GAN. FEC.COB.    RETENC.      TOTAL"
-      ? "-----------------------------------------------------------------------------------------------------"
-       //12345678 123456789012345 123 1234567890 12345678 1234567890 1234567890 12345678 1234567890 1234567890
+      ? "  FECHA  BANCO           COD  N§ P.FIJO   VTO           IMPORTE   INT.GAN. FEC.COB.    RETENC.          TOTAL"
+      ? "-------------------------------------------------------------------------------------------------------------"
+       //12345678 123456789012345 123 1234567890 12345678 12345678901234 1234567890 12345678 1234567890 12345678901234
       setComp(.f.)
    endif      
 endif

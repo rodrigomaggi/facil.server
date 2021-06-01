@@ -4993,12 +4993,12 @@ Procedure lstpf(Fec1,Fec2)
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
   while plazofij->(!eof() .and. vto<=fec2)
-     if empty(plazofij->feccob) .and. plazofij->moneda<>"D"
+     if plazofij->moneda<>"D" .and. if(empty(plazofij->interno),empty(plazofij->feccob),plazofij->feccob>=date()) //si es online ... dejo que el dia que vencen y se acreditan me los muestre luego ya no se muestran
         titPF(@h,fec1,fec2)
         setcomp(.t.)
         ? plazofij->fecha,;
           BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-	  	if(plazofij->retgan==0,"C","F"),;
+	  	  if(esconta(),"C","F"),;
           plazofij->bco,;
           plazofij->id,;
           plazofij->vto,;
@@ -5007,7 +5007,7 @@ Procedure lstpf(Fec1,Fec2)
           str(plazofij->retgan,9,2),;
           str(plazofij->(importe+intgan-retgan),12,2)
         setcomp(.f.)
-		if plazofij->retgan==0
+		if esconta()
 	        ctot1+= plazofij->importe
     	    ctot2+= plazofij->intgan
 			ctot3+= plazofij->retgan
@@ -5029,12 +5029,12 @@ Procedure lstpf(Fec1,Fec2)
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
   while plazofij->(!eof() .and. vto<=fec2)
-     if empty(plazofij->feccob) .and. plazofij->moneda=="D"
+     if plazofij->moneda=="D" .and. if(empty(plazofij->interno),empty(plazofij->feccob),plazofij->feccob>=date())
         titPF(@h,fec1,fec2)
         setcomp(.t.)
         ? plazofij->fecha,;
           BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-	  if(plazofij->retgan==0,"C","F"),;
+	  	  if(esconta(),"C","F"),;
           plazofij->bco,;
           plazofij->id,;
           plazofij->vto,;
@@ -5043,7 +5043,7 @@ Procedure lstpf(Fec1,Fec2)
           str(plazofij->retgan,9,2),;
           str(plazofij->(importe+intgan-retgan),12,2)
         setcomp(.f.)
-		if plazofij->retgan==0
+		if esconta()
 	        ctot1+= plazofij->importe
     	    ctot2+= plazofij->intgan
 			ctot3+= plazofij->retgan
@@ -5061,6 +5061,13 @@ Procedure lstpf(Fec1,Fec2)
   setComp(.f.)
   eject
 return
+
+function esconta()
+if plazofij->interno>0
+	return .f.
+else
+	return plazofij->retgan==0
+endif
 
 Procedure titPF(h,fec1,fec2)
 if h==1 .or. prow()>60

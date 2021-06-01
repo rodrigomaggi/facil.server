@@ -1,0 +1,329 @@
+arqaux.prg:	if plazofij->interno==0
+arqaux.prg:         ximptot+= plazofij->importe
+arqaux.prg:         if plazofij->moneda=="D"
+arqaux.prg:            ae_d+= plazofij->importe
+arqaux.prg:            ae_p+= plazofij->importe
+arqaux.prg:	if plazofij->interno==0
+arqaux.prg:         ximptot+= plazofij->(importe+intgan)
+arqaux.prg:         xtotret+= plazofij->retgan
+arqaux.prg:         if plazofij->moneda=="D"
+arqaux.prg:            ai_d+= plazofij->(importe+intgan-retgan)
+arqaux.prg:            ai_p+= plazofij->(importe+intgan-retgan)
+caja.prg:  plazofij->(dbSetOrder(4))
+caja.prg:  plazofij->(dbSeek(dtos(Fec1),.t.))
+caja.prg:  while plazofij->(!eof() .and. vto<=fec2)
+caja.prg:     if empty(plazofij->feccob) .and. plazofij->moneda<>"D"
+caja.prg:        ? plazofij->fecha,;
+caja.prg:          BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+caja.prg:          plazofij->bco,;
+caja.prg:          plazofij->id,;
+caja.prg:          plazofij->vto,;
+caja.prg:          str(plazofij->importe,12,2),;
+caja.prg:          str(plazofij->intgan,9,2),;
+caja.prg:          str(plazofij->retgan,9,2),;
+caja.prg:          str(plazofij->(importe+intgan-retgan),12,2)
+caja.prg:	        ctot1+= plazofij->importe
+caja.prg:    	    ctot2+= plazofij->intgan
+caja.prg:			ctot3+= plazofij->retgan
+caja.prg:	        xtot1+= plazofij->importe
+caja.prg:    	    xtot2+= plazofij->intgan
+caja.prg:			xtot3+= plazofij->retgan
+caja.prg:     plazofij->(dbSkip())
+caja.prg:  plazofij->(dbSetOrder(4))
+caja.prg:  plazofij->(dbSeek(dtos(Fec1),.t.))
+caja.prg:  while plazofij->(!eof() .and. vto<=fec2)
+caja.prg:     if empty(plazofij->feccob) .and. plazofij->moneda=="D"
+caja.prg:        ? plazofij->fecha,;
+caja.prg:          BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+caja.prg:          plazofij->bco,;
+caja.prg:          plazofij->id,;
+caja.prg:          plazofij->vto,;
+caja.prg:          str(plazofij->importe,12,2),;
+caja.prg:          str(plazofij->intgan,9,2),;
+caja.prg:          str(plazofij->retgan,9,2),;
+caja.prg:          str(plazofij->(importe+intgan-retgan),12,2)
+caja.prg:	        ctot1+= plazofij->importe
+caja.prg:    	    ctot2+= plazofij->intgan
+caja.prg:			ctot3+= plazofij->retgan
+caja.prg:	        xtot1+= plazofij->importe
+caja.prg:    	    xtot2+= plazofij->intgan
+caja.prg:			xtot3+= plazofij->retgan
+caja.prg:     plazofij->(dbSkip())
+caja.prg:if plazofij->interno>0
+caja.prg:	return plazofij->retgan==0
+informe2.prg:         plazofij->(dbSetOrder(2))
+informe2.prg:         plazofij->(DBSeek(Dtos(fec1),.t.))
+informe2.prg:         while plazofij->(!EOF() .and. fecha==fec1)
+informe2.prg:			if plazofij->interno==0
+informe2.prg:	    	if plazofij->moneda=="D"
+informe2.prg:               ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
+informe2.prg:               ?? "",Str(0,12,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
+informe2.prg:               sald-= plazofij->importe
+informe2.prg:               ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
+informe2.prg:               ?? "",Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+informe2.prg:               salp-= plazofij->importe
+informe2.prg:            plazofij->(dbSkip())
+informe2.prg:         plazofij->(dbSetOrder(3))
+informe2.prg:         plazofij->(DBSeek(Dtos(fec1),.t.))
+informe2.prg:         while plazofij->(!EOF() .and. feccob==fec1)
+informe2.prg:			if plazofij->interno==0
+informe2.prg:	    	if plazofij->moneda=="D"
+informe2.prg:               ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
+informe2.prg:               ?? "",Str(0,12,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
+informe2.prg:               sald+= plazofij->(importe+intgan-retgan)
+informe2.prg:               ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
+informe2.prg:               ?? "",Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+informe2.prg:               salp+= plazofij->(importe+intgan-retgan)
+informe2.prg:            plazofij->(dbSkip())
+informes.prg:      plazofij->(dbSetOrder(2))
+informes.prg:      plazofij->(DBSeek(Dtos(fec1),.t.))
+informes.prg:      while plazofij->(!EOF() .and. fecha<=fec2)
+informes.prg:		if plazofij->interno==0
+informes.prg:         if plazofij->fecha<=ctod("29/01/2004")
+informes.prg:            ximptotv+= plazofij->importe
+informes.prg:	    if plazofij->moneda=="D"
+informes.prg:               dimptot+= plazofij->importe
+informes.prg:            ximptot+= plazofij->importe
+informes.prg:         plazofij->(dbSkip())
+informes.prg:      plazofij->(dbSetOrder(3))
+informes.prg:      plazofij->(DBSeek(Dtos(fec1),.t.))
+informes.prg:      while plazofij->(!EOF() .and. feccob<=fec2)
+informes.prg:		if plazofij->interno==0
+informes.prg:         if plazofij->feccob<=ctod("29/01/2004")
+informes.prg:            ximptotv+= plazofij->(importe+intgan)
+informes.prg:            xtotretv+= plazofij->retgan
+informes.prg:	    if plazofij->moneda=="D"
+informes.prg:               dimptot+= plazofij->(importe+intgan)
+informes.prg:               dtotret+= plazofij->retgan
+informes.prg:            ximptot+= plazofij->(importe+intgan)
+informes.prg:            xtotret+= plazofij->retgan
+informes.prg:         plazofij->(dbSkip())
+plazofij.prg:				if !plazofij->(cmpreturn("314"+Str(pf->id,10),,1,.f.))
+plazofij.prg:					plazofij->(ndbAppend())
+plazofij.prg:					plazofij->fecha:= myDate()
+plazofij.prg:					plazofij->id := pf->id
+plazofij.prg:					plazofij->bco:= "314"
+plazofij.prg:					plazofij->vto:= pf->vto
+plazofij.prg:					plazofij->Importe:= pf->importe
+plazofij.prg:					plazofij->IntGan:= pf->intgan
+plazofij.prg:					plazofij->RetGan:= pf->retgan
+plazofij.prg:					plazofij->userid:= n_userid()
+plazofij.prg:					plazofij->moneda:= "P"
+plazofij.prg:					plazofij->feccob := pf->vto
+plazofij.prg:					plazofij->cobuserid:= n_userid()
+plazofij.prg:					plazofij->interno:= asipf_online(plazofij->id,plazofij->vto,plazofij->importe,plazofij->intgan,plazofij->retgan)
+plazofij.prg:					plazofij->(dbunlock())
+plazofij.prg:					plazofij->(dbcommit())
+plazofij.prg:	if plazofij->(cmpreturn("314"+str(xid,10),,1,.f.))
+plazofij.prg:		if !empty(plazofij->feccob)
+plazofij.prg:		dVencim:= plazofij->vto
+plazofij.prg:		nImpo:= plazofij->Importe
+plazofij.prg:		nIntGan:= plazofij->IntGan
+plazofij.prg:		nReten:= plazofij->RetGan
+plazofij.prg:		xmoneda:= plazofij->moneda
+plazofij.prg:		xv:= plazofij->fecha
+plazofij.prg:		xvieagrego:= plazofij->vieagrego
+plazofij.prg:		xviepf:= plazofij->viepf
+plazofij.prg:			if plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.))
+plazofij.prg:				if !empty(plazofij->feccob)
+plazofij.prg:				if plazofij->importe<>nImpo .and. !empty(xviepf)
+plazofij.prg:					xdif:= plazofij->importe-nImpo
+plazofij.prg:				plazofij->(nrlock())
+plazofij.prg:				plazofij->vto:= dVencim
+plazofij.prg:				plazofij->Importe:= nImpo
+plazofij.prg:				plazofij->IntGan:= nIntGan
+plazofij.prg:				plazofij->RetGan:= nReten
+plazofij.prg:				plazofij->userid:= n_userid()
+plazofij.prg:				plazofij->moneda:= xmoneda
+plazofij.prg:					plazofij->vieagrego:= plazofij->vieagrego-xdif
+plazofij.prg:					plazofij->(dbunlock())
+plazofij.prg:					plazofij->(dbcommit())
+plazofij.prg:					if plazofij->(cmpreturn(cCodBan+Str(xviepf,10),,1,.f.))
+plazofij.prg:						plazofij->(nrlock())
+plazofij.prg:						plazofij->agrego:= plazofij->agrego-xdif
+plazofij.prg:				plazofij->(dbunlock())
+plazofij.prg:				plazofij->(dbcommit())
+plazofij.prg:			if !plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.))
+plazofij.prg:				plazofij->(ndbAppend())
+plazofij.prg:				plazofij->fecha:= myDate()
+plazofij.prg:				plazofij->id := npf
+plazofij.prg:				plazofij->bco:= cCodBan
+plazofij.prg:				plazofij->vto:= dVencim
+plazofij.prg:				plazofij->Importe:= nImpo
+plazofij.prg:				plazofij->IntGan:= nIntGan
+plazofij.prg:				plazofij->RetGan:= nReten
+plazofij.prg:				plazofij->userid:= n_userid()
+plazofij.prg:				plazofij->moneda:= xmoneda
+plazofij.prg:				plazofij->(dbunlock())
+plazofij.prg:				plazofij->(dbcommit())
+plazofij.prg:   @ 8,06 Say "  Vencimiento:" Get dVencim  when {|| dVencim:= plazofij->vto,.f.}
+plazofij.prg:   @ 9,06 Say "      Importe:" Get nImpo    Picture "9999999999.99" when {|| nImpo:= plazofij->importe,.f.}
+plazofij.prg:   @10,06 Say "  Int.Ganados:" Get nIntGan  Picture "9999999999.99" when {|| nIntGan:= plazofij->intgan,.f.}
+plazofij.prg:   @11,06 Say " Ret.G.P.Fijo:" Get nRetGan  Picture "9999999999.99" when {|| nRetGan:= plazofij->retgan,plazofij->retgan==0} //Valid nRetGan>=0 .and. nRetGan<=nImpo+nIntGan
+plazofij.prg:   @13,06 Say "       Moneda:" Get xMoneda  Picture "!" when {|| xMoneda:= plazofij->moneda,.f.} 
+plazofij.prg:   @14,06 Say "Nuevo Pl.Fijo:" Get nnPF     Picture "9999999999" Valid Empty(nnPF) .or. !plazofij->(cmpreturn(cCodBan+Str(nnPF,10),,1,.f.))
+plazofij.prg:      if plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.))
+plazofij.prg:         if empty(plazofij->feccob)
+plazofij.prg:            plazofij->(nRLock())
+plazofij.prg:            plazofij->feccob := myDate()
+plazofij.prg:            plazofij->retgan := nRetGan
+plazofij.prg:            plazofij->cobuserid:= n_userid()
+plazofij.prg:				plazofij->nuevopf:= nnpf
+plazofij.prg:				plazofij->agrego:= round(nnImpo-nCobrado,2)
+plazofij.prg:            plazofij->(dbunlock())
+plazofij.prg:            plazofij->(dbcommit())
+plazofij.prg:			xMoneda:= plazofij->moneda
+plazofij.prg:               	if !plazofij->(cmpreturn(cCodBan+Str(nnPF,10),,1,.f.))
+plazofij.prg:                  	plazofij->(ndbAppend())
+plazofij.prg:                  	plazofij->fecha:= myDate()
+plazofij.prg:                  	plazofij->id := nnpf
+plazofij.prg:                  	plazofij->bco:= cCodBan
+plazofij.prg:                  	plazofij->vto:= ndVencim
+plazofij.prg:                  	plazofij->Importe:= nnImpo
+plazofij.prg:                  	plazofij->IntGan:= nnIntGan
+plazofij.prg:                  	plazofij->RetGan:= nnReten
+plazofij.prg:                  	plazofij->userid:= n_userid()
+plazofij.prg:					plazofij->moneda:= xmoneda
+plazofij.prg:	          		plazofij->viepf:= npf
+plazofij.prg:	          		plazofij->vieagrego:= round(nnImpo-nCobrado,2)
+plazofij.prg:                  	plazofij->(dbunlock())
+plazofij.prg:                  	plazofij->(dbcommit())
+plazofij.prg:	plazofij->(dbsetorder(1))
+plazofij.prg:	if plazofij->(cmpreturn(xBCO+str(xPF,10),,1,.f.))
+plazofij.prg:		if plazofij->nuevopf==0
+plazofij.prg:		    aAdd(aPF,plazofij->(bco+str(id)))
+plazofij.prg:		    auxpf:= plazofij->(bco+str(id))
+plazofij.prg:		    if !plazofij->(cmpreturn(xBCO+str(nuevopf,10),,1,.f.))
+plazofij.prg:	plazofij->(dbsetorder(4))
+plazofij.prg:	plazofij->(dbseek(dtos(xFC+1),.t.))
+plazofij.prg:	while plazofij->(!eof())
+plazofij.prg:	    if plazofij->fecha<=xFC
+plazofij.prg:		aAdd(aPF,plazofij->(bco+str(id)))
+plazofij.prg:	    plazofij->(dbskip())
+plazofij.prg:plazofij->(dbsetorder(1))
+plazofij.prg:if plazofij->(dbseek(_pf,.f.))
+plazofij.prg:	if plazofij->vto>=xFR
+plazofij.prg:	rta:= {plazofij->intgan,plazofij->(vto-fecha)}
+plazofij.prg:	if xPF==plazofij->id
+plazofij.prg:	? tab+if(tab=="",plazofij->bco,""),plazofij->id,plazofij->fecha,plazofij->vto,;
+plazofij.prg:	    plazofij->importe,plazofij->intgan,plazofij->retgan,str(plazofij->(importe+intgan-retgan),10,2),if(plazofij->retgan==0,"C","F")
+plazofij.prg:	if xPF==plazofij->id
+plazofij.prg:	if plazofij->viepf<>0
+plazofij.prg:	    auxrta:= pf_hist(plazofij->(bco+str(viepf)),plazofij->vieagrego," > ",xFR,xPF)
+plazofij.prg:   plazofij->(dbSetOrder(2))
+plazofij.prg:   plazofij->(dbSeek(dtos(xfec1),.t.))
+plazofij.prg:   while plazofij->(!eof() .and. fecha<=xfec2)
+plazofij.prg:      ? plazofij->fecha,;
+plazofij.prg:        BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+plazofij.prg:        plazofij->bco,;
+plazofij.prg:        plazofij->id,;
+plazofij.prg:        plazofij->vto,;
+plazofij.prg:        str(plazofij->importe,12,2),;
+plazofij.prg:        plazofij->intgan,;
+plazofij.prg:        plazofij->retgan,;
+plazofij.prg:        str(plazofij->(importe+intgan-retgan),12,2),;
+plazofij.prg:	plazofij->moneda
+plazofij.prg:      if plazofij->viepf<>0
+plazofij.prg:	 case plazofij->vieagrego>0
+plazofij.prg:            ?? " SE AGREGO "+str(plazofij->vieagrego,12,2)
+plazofij.prg:	 case plazofij->vieagrego==0
+plazofij.prg:	 case plazofij->vieagrego<0
+plazofij.prg:            ?? " SE RETIRO "+str(-plazofij->vieagrego,12,2)
+plazofij.prg:      if plazofij->moneda=="D"
+plazofij.prg:         dtot1+= plazofij->importe
+plazofij.prg:         dtot2+= plazofij->intgan
+plazofij.prg:	 dtot3+= plazofij->retgan
+plazofij.prg:         xtot1+= plazofij->importe
+plazofij.prg:         xtot2+= plazofij->intgan
+plazofij.prg:	 xtot3+= plazofij->retgan
+plazofij.prg:      plazofij->(dbSkip())
+plazofij.prg:   plazofij->(dbSetOrder(3))
+plazofij.prg:   plazofij->(dbSeek(dtos(xfec1),.t.))
+plazofij.prg:   while plazofij->(!eof() .and. feccob<=xfec2)
+plazofij.prg:      ? plazofij->fecha,;
+plazofij.prg:        BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+plazofij.prg:        plazofij->bco,;
+plazofij.prg:        plazofij->id,;
+plazofij.prg:        plazofij->vto,;
+plazofij.prg:        str(plazofij->importe,12,2),;
+plazofij.prg:        plazofij->intgan,;
+plazofij.prg:        plazofij->feccob,;
+plazofij.prg:        plazofij->retgan,;
+plazofij.prg:        str(plazofij->(importe+intgan-retgan),12,2),;
+plazofij.prg:	plazofij->moneda
+plazofij.prg:      if plazofij->nuevopf<>0
+plazofij.prg:	 case plazofij->agrego>0
+plazofij.prg:            ?? " SE AGREGO "+str(plazofij->agrego,12,2)
+plazofij.prg:	 case plazofij->agrego==0
+plazofij.prg:	 case plazofij->agrego<0
+plazofij.prg:            ?? " SE RETIRO "+str(-plazofij->agrego,12,2)
+plazofij.prg:      if plazofij->moneda=="D"
+plazofij.prg:         dtot1+= plazofij->importe
+plazofij.prg:         dtot2+= plazofij->intgan
+plazofij.prg:	 dtot3+= plazofij->retgan
+plazofij.prg:         xtot1+= plazofij->importe
+plazofij.prg:         xtot2+= plazofij->intgan
+plazofij.prg:         xtot3+= plazofij->retgan
+plazofij.prg:      plazofij->(dbSkip())
+plazofij.prg:   plazofij->(dbSetOrder(4))
+plazofij.prg:   //plazofij->(dbSeek(dtos(myDate()),.t.))
+plazofij.prg:   plazofij->(dbgotop())
+plazofij.prg:   while plazofij->(!eof() .and. vto<=myDate())
+plazofij.prg:      if empty(plazofij->feccob) .or. plazofij->vto==mydate()
+plazofij.prg:    	    ? plazofij->fecha,;
+plazofij.prg:    	    BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
+plazofij.prg:    	    plazofij->bco,;
+plazofij.prg:    	    plazofij->id,;
+plazofij.prg:    	    plazofij->vto,;
+plazofij.prg:    	    str(plazofij->importe,12,2),;
+plazofij.prg:    	    plazofij->intgan,;
+plazofij.prg:    	    plazofij->retgan,;
+plazofij.prg:    	    str(plazofij->(importe+intgan-retgan),12,2),;
+plazofij.prg:	    plazofij->moneda
+plazofij.prg:	    if plazofij->vto<mydate()
+plazofij.prg:        if plazofij->moneda=="D"
+plazofij.prg:            dtot1+= plazofij->importe
+plazofij.prg:            dtot2+= plazofij->intgan
+plazofij.prg:            dtot3+= plazofij->retgan
+plazofij.prg:    	    xtot1+= plazofij->importe
+plazofij.prg:            xtot2+= plazofij->intgan
+plazofij.prg:            xtot3+= plazofij->retgan
+plazofij.prg:      plazofij->(dbSkip())
+Coincidencia en el archivo binario plazofij.prg
+tcred.prg:plazofij->(dbSetOrder(2))
+tcred.prg:if plazofij->(DBSeek(Dtos(fec1),.f.))
+tcred.prg:   while plazofij->(!EOF() .and. fecha==fec1)
+tcred.prg:	if plazofij->interno==0
+tcred.prg:	  if plazofij->bco=="200"
+tcred.prg:      	if plazofij->moneda=="D"
+tcred.prg:        	bdimptot+= plazofij->importe
+tcred.prg:	    	bdintgan+= plazofij->intgan
+tcred.prg:   			bdtotret+= plazofij->retgan
+tcred.prg:        	bimptot+= plazofij->importe
+tcred.prg:	    	bintgan+= plazofij->intgan
+tcred.prg:   			btotret+= plazofij->retgan
+tcred.prg:	      if plazofij->moneda=="D"
+tcred.prg:    	     dimptot+= plazofij->importe
+tcred.prg:	         dintgan+= plazofij->intgan
+tcred.prg:			 dtotret+= plazofij->retgan
+tcred.prg:    	     if plazofij->retgan==0
+tcred.prg:        	    cimptot+= plazofij->importe
+tcred.prg:	            cintgan+= plazofij->intgan
+tcred.prg:        	    ximptot+= plazofij->importe
+tcred.prg:	            xintgan+= plazofij->intgan
+tcred.prg:   		    	xtotret+= plazofij->retgan
+tcred.prg:	plazofij->(dbSkip())
+tcred.prg:plazofij->(dbSetOrder(3))
+tcred.prg:if plazofij->(DBSeek(Dtos(fec1),.f.))
+tcred.prg:   while plazofij->(!EOF() .and. feccob==fec1)
+tcred.prg:	if plazofij->interno==0
+tcred.prg:	  if plazofij->bco=="200"
+tcred.prg:      	if plazofij->moneda=="D"
+tcred.prg:			xbdimptot+= plazofij->(importe+intgan-retgan)
+tcred.prg:			xbimptot+= plazofij->(importe+intgan-retgan)
+tcred.prg:      	if plazofij->moneda=="D"
+tcred.prg:         dimptot+= plazofij->(importe+intgan-retgan)
+tcred.prg:         if plazofij->retgan==0
+tcred.prg:            cimptot+= plazofij->(importe+intgan-retgan)
+tcred.prg:            ximptot+= plazofij->(importe+intgan-retgan)
+tcred.prg:    plazofij->(dbSkip())

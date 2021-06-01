@@ -1013,6 +1013,10 @@ if Lastkey()==13 .and. salok
 		if esadelanto
 			printmutuo(cod,numcre,aDetaDeb,xRetEfe,.f.)
 			print_liqce(cod,numcre,aDetaDeb,xRetEfe)
+			AnexoDatosPers(cod,numcre,.t.) //agregado el 14 de mayo 11:55
+			if mae_cred->codgara > 0
+				AnexoDatosPers(cod,numcre,.f.)
+			endif
 		else
 			Print_Fact(cod,numcre,xuserauto)
 			Print_Sol(cod,numcre)
@@ -1061,6 +1065,12 @@ if esadelanto
 	endif
 	if confirm("Reimprimir liquidacion",{"Si","No"})==1
 	    print_liqce(cod,numcre,aDetaDeb,xRetEfe)
+	endif
+	if confirm("Reimprimir Anexo",{"Si","No"})==1
+	    AnexoDatosPers(cod,numcre,.t.)
+    	if mae_cred->codgara > 0
+			AnexoDatosPers(cod,numcre,.f.)
+	    endif
 	endif
 else
 	if confirm("Reimprimir factura credito",{"Si","No"})==1
@@ -2008,17 +2018,20 @@ Eject
 ? "   parte del "+xdeu+" lo podr  hacer incurrir  en  gastos  por  notificaci¢n,"
 ? "   gestiones administrativas y costas que la cobranza judicial o extrajudi-"
 ? "   cial origine."
-? "   La forma de amortizaci¢n se detalla al pie de este anexo, la tasa nominal"
-? "   anual T.N.A. es de "+str(_tna,6,2)+"% siendo el C.F.T.A. equivalente a "+str(_cft,6,2)+"% mas"
-? "   los impuestos correspondientes. El "+xdeu+" y/o sus  CODEUDORES  suscriben"
-? "   por este cr‚dito un "+nNegrita("PAGARE SIN PROTESTO")+" por la suma de pesos "+nNegrita(alltrim(str(mae_cred->(cuotas*impcuota),11,2)))+".-"
-? "   que se conforma por el capital recibido mÃ¡s sus  intereses  financieros;"
-? "   lo cual se constituye en principal documento de ejecuci¢n judicial."
+? "   Por medio de la presente, se le da entero conocimiento de  los  derechos"
+? "   que goza conforme con el Art. 36 de la Ley 24240 (Ley de Defensa al Con-"
+? "   sumidor) y subsiguiente, prestando entera conformidad a todos los t‚rmi-"
+? "   nos subscriptos en el presente contrato."
+? "   La forma de amortizaci¢n se detalla al pie de este anexo, la tasa  nomi-"
+? "   nal anual T.N.A. es de "+str(_tna,6,2)+"% siendo el C.F.T.A. equivalente a "+str(_cft,6,2)+"%."
+? "   El "+xdeu+" y/o sus CODEUDORES suscriben por este  cr‚dito  un "+nNegrita("PAGARE  SIN")
+? "   "+nNegrita("PROTESTO")+" por la suma de pesos "+nNegrita(alltrim(str(mae_cred->(cuotas*impcuota),11,2)))+".- que se conforma por el capital"
+? "   recibido m s sus intereses financieros; lo cual se constituye en princi-"
+? "   pal documento de ejecuci¢n judicial."
 ? "   Tanto "+xdeu+" como "+xacr+" se somenten por cualquier  divergencia  a  la"
-? "   juridicci¢n de los Tribunales Ordinarios de la Ciudad de C¢rdoba, renun-"
-? "   ciando a cualquier otro fuero, ya sea Federal o Especial. Fijando  domi-"
-? "   cilio para todos los efectos en lo indicado utsupra, donde se  dar   por"
-? "   notifacadas todas las actuaciones relacionadas a este cr‚dito."
+? "   juridicci¢n de los Tribunales Ordinarios de la Ciudad de C¢rdoba, fijan-"
+? "   do domicilio para todos los efectos en lo  indicado  utsupra,  donde  se"
+? "   dar  por notifacadas todas las actuaciones relacionadas a este cr‚dito."
 ? "   Asi mismo autorizo a FACIL S.A. a descontar mis saldos deudores  de  mis"
 ? "   haberes."
 do case

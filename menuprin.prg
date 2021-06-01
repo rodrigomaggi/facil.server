@@ -137,7 +137,7 @@ While .T.
 	//ctrlincob()
 	//citiventas2()
 	//mailscobranzas()
-
+	//plazofijoonline()
   Case op==50673
     MenuTit("Estaditicas de Mailing")
 	EstMailing()

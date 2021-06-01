@@ -495,6 +495,9 @@ While .T.
   Case op==905
     MenuTit("Carga de Plazo Fijo")
     CargaPlazoFijo()
+  Case op==9053
+    MenuTit("Carga de Plazo Fijo")
+	plazofijoonline()
   Case op==9051
     MenuTit("Modifica de Plazo Fijo")
     CargaPlazoFijo(.t.)

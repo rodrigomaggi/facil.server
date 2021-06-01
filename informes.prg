@@ -4305,6 +4305,7 @@ While .t.
       plazofij->(dbSetOrder(2))
       plazofij->(DBSeek(Dtos(fec1),.t.))
       while plazofij->(!EOF() .and. fecha<=fec2)
+		if plazofij->interno==0
          if plazofij->fecha<=ctod("29/01/2004")
             ximptotv+= plazofij->importe
          else
@@ -4313,6 +4314,7 @@ While .t.
 	    endif
             ximptot+= plazofij->importe
          endif
+		endif
          plazofij->(dbSkip())
       enddo
    endif
@@ -4331,6 +4333,7 @@ While .t.
       plazofij->(dbSetOrder(3))
       plazofij->(DBSeek(Dtos(fec1),.t.))
       while plazofij->(!EOF() .and. feccob<=fec2)
+		if plazofij->interno==0
          if plazofij->feccob<=ctod("29/01/2004")
             ximptotv+= plazofij->(importe+intgan)
             xtotretv+= plazofij->retgan
@@ -4342,6 +4345,7 @@ While .t.
             ximptot+= plazofij->(importe+intgan)
             xtotret+= plazofij->retgan
          endif
+		endif
          plazofij->(dbSkip())
       enddo
    endif

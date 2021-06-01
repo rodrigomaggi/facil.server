@@ -1562,6 +1562,7 @@ dtotret:= 0
 plazofij->(dbSetOrder(2))
 if plazofij->(DBSeek(Dtos(fec1),.f.))
    while plazofij->(!EOF() .and. fecha==fec1)
+	if plazofij->interno==0
 	  if plazofij->bco=="200"
       	if plazofij->moneda=="D"
         	bdimptot+= plazofij->importe
@@ -1588,7 +1589,8 @@ if plazofij->(DBSeek(Dtos(fec1),.f.))
 			 endif
 	      endif
 	  endif
-      plazofij->(dbSkip())
+	endif
+	plazofij->(dbSkip())
    enddo
    if ximptot<>0
 	   xInterno:= ActRecurso(47)
@@ -1635,6 +1637,7 @@ cimptot:= 0
 plazofij->(dbSetOrder(3))
 if plazofij->(DBSeek(Dtos(fec1),.f.))
    while plazofij->(!EOF() .and. feccob==fec1)
+	if plazofij->interno==0
 	  if plazofij->bco=="200"
       	if plazofij->moneda=="D"
 			xbdimptot+= plazofij->(importe+intgan-retgan)
@@ -1652,7 +1655,8 @@ if plazofij->(DBSeek(Dtos(fec1),.f.))
 	 	 endif
       	endif
 	  endif
-      plazofij->(dbSkip())
+	endif
+    plazofij->(dbSkip())
    enddo
 
    if xbimptot<>0

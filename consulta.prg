@@ -13137,7 +13137,6 @@ while .t.
    	if lastkey()==27
       	exit
    	endif
-	bloquear:= {}
    	auxerror:= .f.
    	if ALLTRIM(DREC)=="B2" .or. ALLTRIM(DREC)=="B3" .or. ALLTRIM(DREC)=="B4" .or. ALLTRIM(DREC)=="B5"
       	If Confirm("Carga Anulado y saltea numeracion?",{"No","Si"})==2

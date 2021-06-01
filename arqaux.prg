@@ -213,6 +213,7 @@ if _caja==1
    set order to 2
    DBSeek(Dtos(fec1),.t.)
    while !EOF() .and. fecha==fec1
+	if plazofij->interno==0
       if fec1<=ctod("29/01/2004")
          ximptot+= plazofij->importe
       else
@@ -222,6 +223,7 @@ if _caja==1
             ae_p+= plazofij->importe
 	 endif
       endif
+	endif
       dbSkip()
    enddo
    movCaja(35,xarq,fec1,0,ximptot ,"PLAZOS FIJOS ",xmodo,@aCodInt,0,0,0,0,0,0,0,0,conacum)
@@ -256,6 +258,7 @@ if _caja==1
    set order to 3
    DBSeek(Dtos(fec1),.t.)
    while !EOF() .and. feccob==fec1
+	if plazofij->interno==0
       if fec1<=ctod("29/01/2004")
          ximptot+= plazofij->(importe+intgan)
          xtotret+= plazofij->retgan
@@ -266,6 +269,7 @@ if _caja==1
             ai_p+= plazofij->(importe+intgan-retgan)
 	 endif
       endif
+	endif
       dbSkip()
    enddo
    movCaja(36,xarq,fec1,ximptot,0 ,"COBRANZA PLAZOS FIJOS ",xmodo,@aCodInt,0,0,0,0,0,0,0,0,conacum)
