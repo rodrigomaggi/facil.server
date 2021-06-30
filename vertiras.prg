@@ -36,7 +36,7 @@ while .t.
     @ 0,0 Say "F6 - MARCA COMO VISTA "
     abmTabla(1,,,,aDatos,0,{|| .f.}, ,{|| .f.} , ,)
     if confirm("Sale del sistema de tiras",{"No","Si"})==2
-	exit
+		exit
     endif
 enddo
 return

@@ -138,6 +138,9 @@ While .T.
 	//citiventas2()
 	//mailscobranzas()
 	//plazofijoonline()
+  Case op==998822
+    MenuTit("Tiras")
+	lsttiras()
   Case op==50673
     MenuTit("Estaditicas de Mailing")
 	EstMailing()

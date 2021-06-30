@@ -2839,16 +2839,18 @@ While .t.
          hb_idlestate()
       enddo
       fh:= fCreate(__tiraaux)
-      fWrite(fh,"VALE Nº: "+Str(movvales->id,10)+" CAJA: "+str(movvales->caja,2)+chr(13)+chr(10))
+      fWrite(fh,"VALE N§: "+Str(movvales->id,10)+" CAJA: "+str(movvales->caja,2)+chr(13)+chr(10))
       fWrite(fh,"Fecha:"+dtoc(movvales->fecha)+" "+movvales->hora+""+chr(13)+chr(10))
       fWrite(fh,"Para: "+Alltrim(movvales->Cadete)+""+chr(13)+chr(10))
       fWrite(fh,"Importe: $"+Alltrim(Str(movvales->Importe,10,2))+""+chr(13)+chr(10))
       fWrite(fh,"Cargado Por: "+n_whoami(movvales->cajero)+""+chr(13)+chr(10))
+		/*
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
+		*/
       fWrite(fh,"Firma de:"+Alltrim(movvales->Cadete)+""+chr(13)+chr(10))
       fClose(fh)
       grabatira(__tiraaux)
@@ -3645,15 +3647,32 @@ local fh
 	else
 		fWrite(fh,"EGRESO  Pesos: "+Str(xp,10,2)+""+chr(13)+chr(10))
 	endif
-	fWrite(fh,"        Dolar: "+Str(xd,10,2)+""+chr(13)+chr(10))
-	fWrite(fh,"        Euros: "+Str(xe,10,2)+""+chr(13)+chr(10))
-	//fWrite(fh,"        Bonos: "+Str(xb,10,2)+""+chr(13)+chr(10))
-	//fWrite(fh,"        LECOP: "+Str(xbn,10,2)+""+chr(13)+chr(10))
-	fWrite(fh,"      Cheques: "+Str(xCH,10,2)+""+chr(13)+chr(10))
-	fWrite(fh,"   Vale Pesos: "+Str(xVP,10,2)+""+chr(13)+chr(10))
-	fWrite(fh,"   Vale Dolar: "+Str(xVD,10,2)+""+chr(13)+chr(10))
-	//fWrite(fh,"   Vale Bonos: "+Str(xVB,10,2)+""+chr(13)+chr(10))
+	if xd<>0
+		fWrite(fh,"        Dolar: "+Str(xd,10,2)+""+chr(13)+chr(10))
+	endif
+	if xe<>0
+		fWrite(fh,"        Euros: "+Str(xe,10,2)+""+chr(13)+chr(10))
+	endif
+	if xb<>0
+		fWrite(fh,"        Bonos: "+Str(xb,10,2)+""+chr(13)+chr(10))
+	endif
+	if xbn<>0
+		fWrite(fh,"        LECOP: "+Str(xbn,10,2)+""+chr(13)+chr(10))
+	endif
+	if xch<>0
+		fWrite(fh,"      Cheques: "+Str(xCH,10,2)+""+chr(13)+chr(10))
+	endif
+	if xvp<>0
+		fWrite(fh,"   Vale Pesos: "+Str(xVP,10,2)+""+chr(13)+chr(10))
+	endif
+	if xvd<>0
+		fWrite(fh,"   Vale Dolar: "+Str(xVD,10,2)+""+chr(13)+chr(10))
+	endif
+	if xvb<>0
+		fWrite(fh,"   Vale Bonos: "+Str(xVB,10,2)+""+chr(13)+chr(10))
+	endif
 	fWrite(fh,"Cargado Por: "+n_whoami(xui)+""+chr(13)+chr(10))
+	/*quitado por que no se imprimen
 	fWrite(fh," "+chr(13)+chr(10))
 	fWrite(fh," "+chr(13)+chr(10))
 	fWrite(fh," "+chr(13)+chr(10))
@@ -3672,6 +3691,7 @@ local fh
 		fWrite(fh,"-----------------------"+chr(13)+chr(10))
 		fWrite(fh," Firma y Sello de Caja"+chr(13)+chr(10))
 	endif
+	*/
 	fClose(fh)
 	grabatira(__tiraaux)
 	t:= spooler_tira(__tiraaux,__tira,imprime)
@@ -3949,16 +3969,18 @@ While .t.
                hb_idlestate()
             enddo
             fh:= fCreate(__tiraaux)
-            fWrite(fh,"VALE Nº: "+Str(movvales->id,10)+" CAJA: "+str(movvales->caja,2)+chr(13)+chr(10))
+            fWrite(fh,"VALE N§: "+Str(movvales->id,10)+" CAJA: "+str(movvales->caja,2)+chr(13)+chr(10))
             fWrite(fh,"Fecha:"+dtoc(movvales->fecha)+" "+movvales->hora+""+chr(13)+chr(10))
             fWrite(fh,"Para: "+Alltrim(movvales->Cadete)+""+chr(13)+chr(10))
             fWrite(fh,"Importe: $"+Alltrim(Str(movvales->Importe,10,2))+""+chr(13)+chr(10))
             fWrite(fh,"Cargado Por: "+n_whoami(movvales->cajero)+""+chr(13)+chr(10))
+			/*
             fWrite(fh,""+chr(13)+chr(10))
             fWrite(fh,""+chr(13)+chr(10))
             fWrite(fh,""+chr(13)+chr(10))
             fWrite(fh,""+chr(13)+chr(10))
             fWrite(fh,""+chr(13)+chr(10))
+			*/
             fWrite(fh,"Firma de:"+Alltrim(movvales->Cadete)+""+chr(13)+chr(10))
             fClose(fh)
     	    grabatira(__tiraaux)

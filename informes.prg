@@ -1,6 +1,76 @@
 #include "print.ch"
 #include "inkey.ch"
 
+function lsttiras()
+local xFec1:= xFec2:= date()
+while .t.
+	nRecu(5,5,8,40)
+	@ 6,6 Say "Desde:" Get xFec1 valid !empty(xFec1)
+	@ 7,6 Say "Haste:" Get xFec2 valid xFec2>=xFec1
+	read
+	if lastkey()==27
+		exit
+	endif
+	select tiras
+	set filter to fecha>=xfec1 .and. fecha<=xfec2
+	dbgotop()
+	col:= 1
+	fila:= 1
+	aTira:= {}
+	pagina:= {}
+	while !eof()
+		if cab
+			if len(aTira)>0
+				PrintTira(@pagina,aTira,@fila,@col)
+			endif
+			//inicia la tira
+			aTira:= {}
+			aAdd(aTira,left(reng,32))
+		else
+			aAdd(aTira,left(reng,32))
+		endif
+		dbskip()
+	enddo
+	if len(aTira)>0
+		PrintTira(@pagina,aTira,@fila,@col)
+	endif
+	startprn()
+	? "Tiras Periodo",xFec1,xFec2
+	setcomp(.t.)
+	for r:= 1 to len(pagina)
+		? pagina[r]
+	endfor
+	setcomp(.f.)
+	eject
+	endprn()
+enddo
+return
+
+function PrintTira(pagina,aTira,fila,col)
+for r:= 1 to len(aTira)
+	while len(pagina)<fila+r-1
+		aAdd(Pagina,space(33*(col-1)))
+	enddo
+	pagina[fila+r-1]:= padr(pagina[fila+r-1],33*(col-1))
+	do case
+	case len(aTira)==1
+		xm:= "<"
+	case r==1
+		xm:= "/"
+	case len(aTira)==r
+		xm:= "\"
+	otherwise
+		xm:= "|"
+	endcase
+	pagina[fila+r-1]+= xm+aTira[r]
+endfor
+col++
+if col==5
+	fila:= len(pagina)+1
+	col:= 1
+endif
+return
+
 function leerfiltro(filtro)
 local rta:= ""
 local buff:= MemoRead(alltrim(filtro))
@@ -3225,9 +3295,15 @@ While .t.
       fWrite(fh,"ARQUEO PARCIAL Nº: "+Str(arqcaj->id,10)+chr(13)+chr(10))
       fWrite(fh,"Fecha:"+dtoc(arqcaj->fecha)+" "+arqcaj->hora+""+chr(13)+chr(10))
       fWrite(fh,"Arqueo  Pesos: "+Str(arqcaj->Pesos,10,2)+""+chr(13)+chr(10))
-      fWrite(fh,"      Dolares: "+Str(arqcaj->Dolares,10,2)+""+chr(13)+chr(10))
-      fWrite(fh,"        Euros: "+Str(arqcaj->Euros,10,2)+""+chr(13)+chr(10))
-      fWrite(fh,"        Vales: "+Str(arqcaj->Vales,10,2)+""+chr(13)+chr(10))
+		if arqcaj->Dolares<>0
+	      fWrite(fh,"      Dolares: "+Str(arqcaj->Dolares,10,2)+""+chr(13)+chr(10))
+		endif
+		if arqcaj->Euros<>0
+	      fWrite(fh,"        Euros: "+Str(arqcaj->Euros,10,2)+""+chr(13)+chr(10))
+		endif
+		if arqcaj->Vales<>0
+	      fWrite(fh,"        Vales: "+Str(arqcaj->Vales,10,2)+""+chr(13)+chr(10))
+		endif
       //fWrite(fh,"Cobro Express: "+Str(arqcaj->Cobroexp,10,2)+""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,"Ultimo Recibo B-0002-"+_b2+""+chr(13)+chr(10))

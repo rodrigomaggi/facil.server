@@ -2267,8 +2267,10 @@ While .t.
                      rendi->tipo:= "B"
                   endif
                   rendi->userid:= n_userid()
+					rendi->(dbunlock())
+					rendi->(dbcommit())
                endif
-               select rendi	
+               select rendi
                set filter to
             otherwise
                xid:= ActRecurso(45)
@@ -2315,6 +2317,8 @@ While .t.
          compras->PFH:= xpfh
          compras->date:= myDate()
          compras->time:= time()
+		compras->(dbunlock())
+		compras->(dbcommit())
          if round(nSaldo,2)<>0
             //grabo la cuenta corriente
             ctaprov->(ndbAppend())
@@ -2330,6 +2334,9 @@ While .t.
             else
                ctaprov->haber   := nSaldo
             endif
+			ctaprov->(dbunlock())
+			ctaprov->(dbcommit())
+
          endif
          if xid<>0
             //grabo e imprimo la op de un gasto varios
@@ -2362,6 +2369,8 @@ While .t.
             opago->anticipo := nAnti*xsigno
             opago->prov_id:= xprov
             opago->servpers:= xservpers
+			opago->(dbunlock())
+			opago->(dbcommit())
             if nchprop>0
                if !empty(cCh)
                   aChProp:= {}
@@ -2377,6 +2386,8 @@ While .t.
                   mae_bank->IMPORTECHE      := aChProp[i,3]
                   mae_bank->NROOP           := xid
                   mae_bank->FIRMA           := xfirma
+				  mae_bank->(dbunlock())
+				  mae_bank->(dbcommit())
                   ctaban->(ndbAppend())
                   ctaban->nroop   := xid
                   ctaban->detalle := xfirma
@@ -2389,6 +2400,8 @@ While .t.
                   xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
                   nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
                   CtaBan->NroInt := nInterno
+				  ctaban->(dbunlock())
+				  ctaban->(dbcommit())
                end for
             endif
             if nchterc>0
@@ -2419,6 +2432,8 @@ While .t.
                      chtpac->fecha     := myDate()
                      chtpac->importe   := xPAC
                      chtpac->pagosant  := cheq_ter->pagoacta
+					 chtpac->(dbunlock())
+					 chtpac->(dbcommit())
                      cheq_ter->pagoacta:= cheq_ter->pagoacta + xPAC
                   endif
                   if cheq_ter->dev_che
@@ -2433,6 +2448,8 @@ While .t.
                         cheq_ter->nro_op:= xid
                      endif
                   endif
+					cheq_ter->(dbunlock())
+					cheq_ter->(dbcommit())
                end for
             endif
             if esnormal
@@ -2530,10 +2547,12 @@ While .t.
                   if esrendi .or. esbanco
                      rendi->(nrlock())
                      rendi->status:= "C"
+					 rendi->(dbunlock())
+					 rendi->(dbcommit())
                   endif
                   StartPrn(.f.,1)
                   ? nExpande(empresa)
-                  ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+                  ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
                   ? nNegrita("                                      Fecha "+dtoc(myDate()))
                   ?
                   ? "Rendicion de comprobantes"

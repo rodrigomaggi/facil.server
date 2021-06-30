@@ -200,15 +200,55 @@ return
 
 
 Function DeudaIni(xCuotas)
+local xCuotaImp:= 0,xSaldo:= 0, xSaldoCtaCte:= 0
+if caj_cred->fec2<ctod('23/06/2021')
+	//si paso a juicio antes de esta fecha se calcula como antes
+	return DeudaIniVie(@xCuotas)
+else
+	xCuotas:= 0
+	cta_cte->(dbSetOrder(1))
+	cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred)),.f.))
+	while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. fecAlt<=caj_cred->fec2)
+    	if !((cta_cte->debe==0 .and. cta_cte->haber==0) .or. alltrim(cta_cte->userid)=="SEG")
+			if cta_Cte->Cuota>xCuotas
+    	    	xCuotas:= cta_Cte->Cuota
+			endif
+			xSaldoCtaCte+= cta_cte->(debe-haber)
+    	endif
+	    cta_cte->(dbSkip())
+	enddo
+	if xCuotas>0
+	   cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred))+Str(xCuotas,2),.f.))
+	   xSaldo:= mae_cred->impcuota
+	   while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. cuota==xcuotas .and. fecAlt<=caj_cred->fec2)
+	      xSaldo+= cta_cte->(Debe-Haber)
+	      cta_cte->(dbSkip())
+	   enddo
+	   if Round(xSaldo,2)<=0
+	      xCuotas++
+	   endif
+	else
+	   xCuotas:= 1
+	endif
+	xCuotaImp:= mae_Cred->Cuotas-xCuotas+1
+	if xCuotaImp<=0
+	   xDeudaIni:= 0
+	   xCuotas:= 0
+	endif
+	xDeudaIni:= xSaldoCtaCte
+endif
+Return Round(xDeudaIni,2)
+
+Function DeudaIniVie(xCuotas)
 local xCuotaImp:= 0,xSaldo:= 0
 xCuotas:= 0
 cta_cte->(dbSetOrder(1))
 cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred)),.f.))
 while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. fecAlt<=caj_cred->fec2)
     if !((cta_cte->debe==0 .and. cta_cte->haber==0) .or. alltrim(cta_cte->userid)=="SEG")
-	if cta_Cte->Cuota>xCuotas
+		if cta_Cte->Cuota>xCuotas
     	    xCuotas:= cta_Cte->Cuota
-	endif
+		endif
     endif
     cta_cte->(dbSkip())
 enddo
@@ -233,6 +273,8 @@ else
    xDeudaIni:= (mae_Cred->ImpCuota*xCuotaImp)
 endif
 Return Round(xDeudaIni,2)
+
+
 
 Function VencimCuot(x)
 Return incmonth(Mae_Cred->fecvto,x-1)

@@ -6562,11 +6562,15 @@ if lforce .or. !((aFP[1]+aFP[13])==aFP[3] .and. aFP[2]==aFP[4])
       fWrite(fh,tipoComp+" "+Rec+" Fecha:"+dtoc(fec)+""+chr(13)+chr(10))
       if tipoComp$"^Recibo:^REC.HONO.^"
          fWrite(fh,"Pesos: "+Str(aFP[1],10,2)+""+chr(13)+chr(10))
-         fWrite(fh,"Dolar: "+Str(aFP[2],10,2)+""+chr(13)+chr(10))
+		 if aFP[2]<>0
+	         fWrite(fh,"Dolar: "+Str(aFP[2],10,2)+""+chr(13)+chr(10))
+		 endif
          //fWrite(fh,"Bonos: "+Str(aFP[13],10,2)+""+chr(13)+chr(10))
       endif
       fWrite(fh,"Pago en Pesos: "+Str(aFP[3],10,2)+""+chr(13)+chr(10))
-      fWrite(fh,"Pago en Dolar: "+Str(aFP[4],10,2)+""+chr(13)+chr(10))
+	  if aFP[4]<>0
+	      fWrite(fh,"Pago en Dolar: "+Str(aFP[4],10,2)+""+chr(13)+chr(10))
+	  endif
       //fWrite(fh,"Pago en Bonos: "+Str(aFP[5],10,2)+""+chr(13)+chr(10))
       //fWrite(fh,"Pago en Lecop: "+Str(aFP[14],10,2)+""+chr(13)+chr(10))
       if quien<>nil
@@ -9307,8 +9311,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 					endif
 				endif
 				if __monto<>0
-					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])
-					dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
+					//_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])
+					//dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
 				endif
 			else
 				__monto:= 0
@@ -9342,8 +9346,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 					endif
 				endif
 				if __monto<>0
-					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])
-					dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
+					//_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])
+					//dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
 				endif
 			endif
 	    EndFor
@@ -13770,9 +13774,9 @@ while .t.
 								if xint<>0
 									if auto_bco->abog>0
 										abogado->(cmpreturn(auto_bco->abog))
-										__nota:= "Anul.:DEP.EF. "+left(abogado->nombre,8)+" "+alltrim(xrecibo)
+										__nota:= "Anul.:DEP.EF. "+left(abogado->nombre,8)+" "+alltrim(drec)
 									else
-										__nota:= "Anul.:DEP.EF. "+str(auto_bco->dni,8)+" "+alltrim(xrecibo)
+										__nota:= "Anul.:DEP.EF. "+str(auto_bco->dni,8)+" "+alltrim(drec)
 									endif
 									asiTempoBco(__nota,auto_bco->bco,mydate(),-auto_bco->importe)
 								endif

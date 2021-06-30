@@ -1113,6 +1113,8 @@ oPopUp:AddItem( oItem)
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "&Planilla de Depositos",{|| menu1pr(998811)},,"Planilla de Depositos")
    oPopUp1:AddItem( oItem)
+   oItem :=_MenuItem( "&Tiras                ",{|| menu1pr(998822)},,"Tiras")
+   oPopUp1:AddItem( oItem)
 
 oPopUp1:= popup()
 oPopUp1 :ColorSpec:= "b/w,gr+/rb,r/w,g/rb,n+/w,w+/b"
