@@ -383,7 +383,10 @@ While .T.
     OPGasAbo()
   Case op==8341
     MenuTit("Ord.Pago de Gastos Judiciales de Cheques.")
-    OPGasAboEGJ()
+    OPGasAboEGJ(.f.)
+  Case op==83411
+    MenuTit("Ord.Pago de Gastos Judiciales de Alquileres.")
+    OPGasAboEGJ(.t.)
   Case op==846
     MenuTit("Ord.Pago por cambio de Ch.Prop.")
     OPCambioCh()

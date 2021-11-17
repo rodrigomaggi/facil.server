@@ -48,15 +48,10 @@ local xFormaPago:= 0
 fecminppc:= ctod("01/04/2018") //fecha minima en que el ppc lo pierde por no tener pagado los creditos CE
 pierdeportarjeta:= .f.
 
+pierdepuntualidad:= ""
+
 while .t.
     cls
-	/*
-	if !n_Login()
-		return
-	endif
-
-	nu:= n_userid() //PONER EL LOGIN
-	*/
 	NU:= "CI" //11/05/2020
 	xtotalant:= 0
 	_montobco:= 0
@@ -260,6 +255,7 @@ while .t.
 	abonatarj:= 0
 	ant:= 0
 
+	aInfoPierdeDescu:= {}
 	aPierdeDescu:= {}
 	pierdeportarjeta:= .f.
 
@@ -494,6 +490,26 @@ while .t.
 		loop
 	endif
 	if totalabona>0 .and. xConf=="S"
+		if !empty(pierdepuntualidad)
+			Error(pierdepuntualidad)
+			_m1:= ""
+			_m2:= ""
+			_m3:= ""
+			for xpos2:= 1 to len(aInfoPierdeDescu)
+				if xpos2==1
+					_m1 := aInfoPierdeDescu[xpos2,1]+" "+aInfoPierdeDescu[xpos2,2]
+				endif
+				if xpos2==2
+					_m2 := aInfoPierdeDescu[xpos2,1]+" "+aInfoPierdeDescu[xpos2,2]
+				endif
+				if xpos2>=3
+					_m3 += aInfoPierdeDescu[xpos2,1]+" "+aInfoPierdeDescu[xpos2,2]+"|"
+				endif
+			endfor
+			if !empty(_m1)
+				Error(_m1,_m2,_m3)
+			endif
+		endif
 		xformapago:= confirm("Confirma emision de recibo por "+alltrim(str(totalabona,11,2)),{"No","Efectivo","Macro","Roela"},15,40,"B")
 		if xformapago>=2 //2 Efectivo 3 Macro 4 Roela
 			if xformapago>=3 //3 Macro 4 Roela
@@ -1226,12 +1242,14 @@ while .t.
 enddo
 Return
 
+
 Function grabarbanco(xformapago,__recibo,cobdni,totalabona,rabo) //3 Macro 4 Roela
 local xid1,xid2
 local xbanco:= "810"
 local xo:= ""
 local xcomp:= str(cobdni,8)
 local xdepext:= "D"
+local sbanco:= "MACRO"
 
 ifnil(@rabo,0)
 
@@ -1242,8 +1260,10 @@ endif
 do case
 case xformapago==3
 	xbanco:= "810" //macro
+	sbanco:= "MACRO"
 case xformapago==4
 	xbanco:= "840" //roela
+	sbanco:= "ROELA"
 endcase
 
    xid1:= ActRecurso(56)
@@ -1257,7 +1277,7 @@ endcase
    transval->USERID     := n_userid()
    transval->SUCURSAL   := 2
    transval->DESTINO    := 0
-   prnTransVal(xid1,transval->FECHA,"E",totalabona,0,0,0,0,0,0,0,0,xComp,transval->USERID,2,0,,.f.) //13/10/2020 .f. es para que no se imprima
+   prnTransVal(xid1,transval->FECHA,"E",totalabona,0,0,0,0,0,0,0,0,xComp,transval->USERID,2,0,,.f.,sbanco) //13/10/2020 .f. es para que no se imprima
 
    dbunlockall()
    dbcommitall()
@@ -1547,6 +1567,8 @@ local xcolor
 local teniadesc
 local essolic
 
+pierdepuntualidad:= ""
+
     for c:= 1 to len(aCred)
 		mae_cred->(dbgoto(aCred[c,1]))
 		cod:= mae_cred->codop
@@ -1644,6 +1666,7 @@ local essolic
 				endif
 				if pierdeppc .and. essolic .and. (mae_cred->fecalta>fecminppc .or. pierdeportarjeta) .and. teniadesc>0
 					xcolor:= left(xcolor,len(xcolor)-1)+"B" //con fondo azul los que tenian descuento y lo perdieron
+					pierdepuntualidad+= mae_cred->(alltrim(codop)+" "+alltrim(str(nrocred)))+" "
 				endif
 			else
 				xcolor:= 'W/N' 
@@ -1672,10 +1695,15 @@ local essolic
 
     endfor
 
+	if !empty(pierdepuntualidad)
+		pierdepuntualidad := "Pierde puntualidad "+pierdepuntualidad
+	endif
+	@ 22,34 say padr(pierdepuntualidad,50)  color "GR+/N"
+
 return
 
 function vertotal(a,ant,credito,minimo)
-local xpos
+local xpos,xpos2,_m
 totalabona-= ant
 totalabona+= a
 if a<minimo
@@ -1683,11 +1711,21 @@ if a<minimo
 	if xpos==0
 		aAdd(aPierdeDescu,credito)
 	endif
+	_m:= "Faltan "+alltrim(str(minimo-a))+" Pesos"
+	xpos2:= aScan(aInfoPierdeDescu,{|x| x[1]==credito})
+	if xpos2==0
+		aAdd(aInfoPierdeDescu,{credito,_m})
+	endif
 else
 	xpos:= aScan(aPierdeDescu,credito)	
 	if xpos>0
 		aPierdeDescu:= aDel(aPierdeDescu,xpos)
 		aPierdeDescu:= aSize(aPierdeDescu,Len(aPierdeDescu)-1)
+	endif
+	xpos2:= aScan(aInfoPierdeDescu,{|x| x[1]==credito})
+	if xpos2>0
+		aInfoPierdeDescu:= aDel(aInfoPierdeDescu,xpos2)
+		aInfoPierdeDescu:= aSize(aInfoPierdeDescu,Len(aInfoPierdeDescu)-1)
 	endif
 endif
 if len(aPierdeDescu)>0

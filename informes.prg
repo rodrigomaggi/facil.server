@@ -18,10 +18,35 @@ while .t.
 	fila:= 1
 	aTira:= {}
 	pagina:= {}
+	xvaleid:= 0
 	while !eof()
 		if cab
 			if len(aTira)>0
-				PrintTira(@pagina,aTira,@fila,@col)
+				if xvaleid==0
+					PrintTira(@pagina,aTira,@fila,@col)
+				endif
+			endif
+			if left(reng,6)=="VALE N"
+				xvaleid:= val(substr(reng,10,10))
+				if movvales->(dbseek(xvaleid,.f.))
+					if empty(movvales->fecrend)
+						xvaleid:= 0 //si no esta rendido se publica la tira
+					else
+						if movvales->fecrend>tiras->fecha
+							//se rindio dias despues de la fecha de emision
+							//se publica
+							xvaleid:= 0
+						else
+							//se rindio el mismo dia que se publico...
+							//no se publica
+						endif
+					endif
+				else
+					//no esta mas en los vales
+					//no se publica
+				endif
+			else
+				xvaleid:= 0
 			endif
 			//inicia la tira
 			aTira:= {}
@@ -32,7 +57,9 @@ while .t.
 		dbskip()
 	enddo
 	if len(aTira)>0
-		PrintTira(@pagina,aTira,@fila,@col)
+		if xvaleid==0
+			PrintTira(@pagina,aTira,@fila,@col)
+		endif
 	endif
 	startprn()
 	? "Tiras Periodo",xFec1,xFec2
@@ -47,22 +74,24 @@ enddo
 return
 
 function PrintTira(pagina,aTira,fila,col)
-for r:= 1 to len(aTira)
+for r:= 1 to len(aTira)+1
 	while len(pagina)<fila+r-1
 		aAdd(Pagina,space(33*(col-1)))
 	enddo
 	pagina[fila+r-1]:= padr(pagina[fila+r-1],33*(col-1))
 	do case
-	case len(aTira)==1
-		xm:= "<"
 	case r==1
 		xm:= "/"
-	case len(aTira)==r
+	case len(aTira)+1==r
 		xm:= "\"
 	otherwise
 		xm:= "|"
 	endcase
-	pagina[fila+r-1]+= xm+aTira[r]
+	if r>len(aTira)
+		pagina[fila+r-1]+= xm+replicate("-",32)
+	else
+		pagina[fila+r-1]+= xm+aTira[r]
+	endif
 endfor
 col++
 if col==5
@@ -2446,25 +2475,25 @@ While !Eof()
       mae_Cred->(cmpreturn(xdni,,1,.f.))
       while mae_Cred->(!eof() .and. CODSOLIC==xdni)
          abonaseg:= 0
-	 saldoseg:= 0
+	      saldoseg:= 0
          if mae_cred->propio$"S "
             if Empty(mae_Cred->cancelado)
                enajc:= en_AJC(mae_cred->codop,mae_cred->nrocred) 	    
                for iii:= 1 to mae_cred->cuotas
-                   xvtocta:= incmonth(Mae_Cred->FecVto,iii-1)
-		   xxseg:= 0
-		   xseg:= 0
-   	           if mae_cred->seguro>0 .and. iii<mae_cred->cuotas .and. !enajc
-		      xxseg:= mae_cred->seguro
-                      xseg:= saldoseguro(III)
-   	              if xseg>0
-	                 if iii<=mae_cred->(cuotas-cuotadeu+1)
- 	                    abonaseg+= xseg //el monto para pagar el seguro de la primer
-                         endif
-                         saldoseg+= xseg		
-                      endif
-                   endif
-                   aAdd(aCred,{mae_cred->codop,mae_Cred->nrocred,iii,mae_cred->ImpCuota,xvtocta,ctod(''),mae_cred->ImpCuota,mae_cred->Cuotas,xxseg,xseg,0})
+                  xvtocta:= incmonth(Mae_Cred->FecVto,iii-1)
+		            xxseg:= 0
+		            xseg:= 0
+   	            if mae_cred->seguro>0 .and. iii<mae_cred->cuotas .and. !enajc
+		               xxseg:= mae_cred->seguro
+                     xseg:= saldoseguro(III)
+   	               if xseg>0
+	                     if iii<=mae_cred->(cuotas-cuotadeu+1)
+ 	                        abonaseg+= xseg //el monto para pagar el seguro de la primer
+                        endif
+                        saldoseg+= xseg		
+                     endif
+                  endif
+                  aAdd(aCred,{mae_cred->codop,mae_Cred->nrocred,iii,mae_cred->ImpCuota,xvtocta,ctod(''),mae_cred->ImpCuota,mae_cred->Cuotas,xxseg,xseg,0})
                endfor
                xsaldo:= 0
                xcta:= 0
@@ -2487,10 +2516,10 @@ While !Eof()
                      xxxppp:= aScan(aCred,{|x| x[1]==mae_cred->codop .and. x[2]==mae_Cred->nrocred .and. x[3]==xcta})
                      aCred[xxxppp,4]:= xsaldocta //le sumo el saldo del seguro
                      aCred[xxxppp,6]:= fu
-		     if xsaldocta>=0.01 .and. abonaseg>0
-		        aCred[xxxppp,4]+= abonaseg
-			aCred[xxxppp,11]:= abonaseg
-		     endif
+		               if xsaldocta>=0.01 .and. abonaseg>0
+		                  aCred[xxxppp,4]+= abonaseg
+			               aCred[xxxppp,11]:= abonaseg
+		               endif
                   endif
                enddo
             endif
@@ -2522,20 +2551,17 @@ While !Eof()
                      ? nNegrita(left(mae_cli->nombre,34)),nNegrita(str(mae_cli->codigo))
                      xpvez:= .f.
                   else
-                     ?
+                     ? nNegrita(space(34)),nNegrita(space(8))
                   endif
-                  ?? space(44-pcol()),aCred[iii,1],str(aCred[iii,2],10),str(aCred[iii,3],2)+"/"+str(aCred[iii,8],2),str(aCred[iii,9],5,2),Str(aCred[iii,7],8,2),aCred[iii,5],Str(aCred[iii,4]+(aCred[iii,4]*punitaux),10,2),aCred[iii,6],xabog
+                  ?? '',aCred[iii,1],str(aCred[iii,2],10),str(aCred[iii,3],2)+"/"+str(aCred[iii,8],2),str(aCred[iii,9],5,0),Str(aCred[iii,7],8,0),aCred[iii,5],Str(aCred[iii,4]+(aCred[iii,4]*punitaux),10,0),aCred[iii,6],xabog
 
-                  //if aCred[iii,1]$"PPC*PPR*PP1*PP2*PP3*PP4"
-                     //mae_cred->(cmpreturn(xucred,,3,.f.))
                   mae_cred->(cmpreturn(xucred,,3,.f.))
-		  if mae_cred->descpunt>0
-		     xxx:= "Cta. Puntual:"
-		     if aCred[iii,11]>0
-                        xxx:= "Seg("+str(aCred[iii,11],5,2)+")CP:"
-		     endif
-                     //?? xxx,str(mae_cred->impcuota-round(mae_cred->impcuota*(mae_oper->descpunt/100),2),7,2)
-                     ?? xxx,str(mae_cred->impcuota-round(mae_cred->impcuota*(mae_cred->descpunt/100),2),7,2)
+         		   if mae_cred->descpunt>0
+		               xxx:= "Cta. Puntual:"
+		               if aCred[iii,11]>0
+                        xxx:= "Seg("+str(aCred[iii,11],5,0)+")CP:"
+		               endif
+                     ?? xxx,str(mae_cred->impcuota-round(mae_cred->impcuota*(mae_cred->descpunt/100),2),7,0)
                      ?? space(12)+"."
                   else
                      ?? space(30)+"."
@@ -2650,9 +2676,9 @@ While !Eof()
                   ? nNegrita(left(mae_cli->nombre,34)),nNegrita(str(mae_cli->codigo))
                   xpvez:= .f.
                else
-                  ?
+                  ? nNegrita(space(34)),nNegrita(space(8))
                endif
-               ?? space(44-pcol()),"                         TARJETA: SALDO   $:",Str(dSaldoAlDia,10,2),xUP,xabog
+               ?? '',"                         TARJETA: SALDO   $:",Str(dSaldoAlDia,10,2),xUP,xabog
                ?? space(30)+"."
             ENDIF
             IF dDSaldoAlDia>0.01
@@ -2661,9 +2687,9 @@ While !Eof()
                   ? nNegrita(left(mae_cli->nombre,34)),nNegrita(str(mae_cli->codigo))
                   xpvez:= .f.
                else
-                  ?
+                  ? nNegrita(space(34)),nNegrita(space(8))
                endif
-               ?? space(44-pcol()),"                         TARJETA: SALDO U$S:",Str(dDSaldoAlDia,10,2),xUP,xabog
+               ?? '',"                         TARJETA: SALDO U$S:",Str(dDSaldoAlDia,10,2),xUP,xabog
                ?? space(30)+"."
             endif
          endif
@@ -2689,7 +2715,7 @@ if h==1 .or. prow()>80
    ? "FACIL S.A.   LISTADO DE DEUDORES ",DATE(),TIME(),"     N�",Str(h++,3)
    SetComp(.t.)
    SetLpi(8)
-   ? "DEUDOR                                  DOCUMENTO  COD CREDITO     CTA.  M.CUOTA  VENCIM. SALDO CTA. ULT.PAGO OBS"
+   ? "DEUDOR                          DOCUMENTO  COD CREDITO     CTA. SEG   M.CUOTA  VENCIM. SALDO CTA. ULT.PAGO OBS"
    ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�"
    ?? chr(27)+"&d0D"
 //    12345678901234567890123456789012345678901234567890 123 1234567890 12/12 12345678 12345678 1234567890 12345678

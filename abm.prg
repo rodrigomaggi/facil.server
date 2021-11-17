@@ -1019,8 +1019,13 @@ if !Autorizado("SUPER")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
+if confirm("Seleccione",{"Solo Activos","Todos"})==1
+	select mae_oper
+	set filter to activo
+endif
 mae_oper->(abmTabla(,,,,aDatos,2,,aIndices))
-
+select mae_oper
+set filter to
 Return
 
 Function wmo()

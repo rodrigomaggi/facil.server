@@ -3623,9 +3623,10 @@ enddo
 Return
 
 
-Function prnTransVal(xid,fec,xie,xp,xd,xe,xb,xbn,xCH,xVP,xVD,xVB,sMotivo,xui,xsuc,xdes,reimpresion,imprime)
+Function prnTransVal(xid,fec,xie,xp,xd,xe,xb,xbn,xCH,xVP,xVD,xVB,sMotivo,xui,xsuc,xdes,reimpresion,imprime,sbanco)
 local fh
 	ifnil(@imprime,.t.)
+	ifnil(@sbanco,"")
 	dbcommitall()
 	menDesde("Aguarde hasta que se imprima la tira")
 	while file(__tiraaux)
@@ -3637,7 +3638,11 @@ local fh
 		fWrite(fh,"Reimpresion de tira"+chr(13)+chr(10))
 	endif
 	fWrite(fh,"Tira: "+Str(xid,10)+""+chr(13)+chr(10))
-	fWrite(fh,"PASES  Fecha:"+dtoc(fec)+" SUC:"+str(xsuc,2)+""+chr(13)+chr(10))
+	if !empty(sbanco)
+		fWrite(fh,sbanco+"  Fecha:"+dtoc(fec)+" SUC:"+str(xsuc,2)+""+chr(13)+chr(10))
+	else
+		fWrite(fh,"PASES  Fecha:"+dtoc(fec)+" SUC:"+str(xsuc,2)+""+chr(13)+chr(10))
+	endif
 	fWrite(fh,"                      DES:"+str(xdes,2)+""+chr(13)+chr(10))
 	If !empty(sMotivo)
 		fWrite(fh,sMotivo+""+chr(13)+chr(10))
@@ -5841,8 +5846,8 @@ enddo
 restore Screen From Scr
 Return
 
-Procedure OPGasAboEGJ()
-//emision de ordenes de pago de gastos JUDICIALES por EGJ
+Procedure OPGasAboEGJ(xAlq)
+//emision de ordenes de pago de gastos JUDICIALES por EGJ o ALQ
 local scr:= saveScreen()
 local cFact:= space(15)
 local nEfec:= 0
@@ -5855,6 +5860,8 @@ local i
 local xmodo
 local aParam:= {}
 
+ifnil(@xAlq,.f.)
+
 if !n_Login()
    Return
 endif
@@ -5866,9 +5873,13 @@ xModo:= confirm("PAGO DE GASTOS:",{"AL ABOGADO","EN EL BANCO"})
 if xmodo==0
    return
 endif
-if select("FCLI")==0
-   FACIL:= "/datos/sistema/facil/"
-   nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+if xAlq
+   openalq()
+else
+   if select("FCLI")==0
+      FACIL:= "/datos/sistema/facil/"
+      nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+   endif
 endif
 
 cCH:= space(10)
@@ -5881,11 +5892,16 @@ while .t.
    aRec:= {}
    nRecu(3,5,20,70,"PAGO DE GASTOS "+If(xmodo==1,"AL ABOGADO","EN EL BANCO"))
    @ 6,6 Say "Abogado:" get xabog Picture "999" valid AyuAbogado(@xAbog)
-   @ 7,6 Say "Fecha de Carga" get xFecCar valid totgastEGJ(xAbog,@opTotal,@xFecCar,@aRec,xmodo)
-   @ 7,35 Say "Nº Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
+   if xAlq
+      @ 7,6 Say "Fecha de Carga" get xFecCar valid totgastAlqLeg(xAbog,@opTotal,@xFecCar,@aRec,xmodo)
+   else
+      //Cheques en Gestion Judicial
+      @ 7,6 Say "Fecha de Carga" get xFecCar valid totgastEGJ(xAbog,@opTotal,@xFecCar,@aRec,xmodo)
+   endif
+   @ 7,35 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
    @ 8,6 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0 when .f.
    @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-   @ 9,30 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
+   @ 9,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
    
    @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
    @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
@@ -5935,11 +5951,19 @@ while .t.
       opago->chprop:= nchprop
       opago->chterc:= nChTerc
       opago->abogado:= xabog
-      For i:= 1 to len(aRec)
-         ctagjch->(dbGoto(aRec[i]))
-         ctagjch->(nrlock())
-         ctagjch->nroop:= xid
-      endfor
+      if xalq
+         For i:= 1 to len(aRec)
+            gastosju->(dbGoto(aRec[i]))
+            gastosju->(nrlock())
+            gastosju->op:= xid
+         end for
+      else
+         For i:= 1 to len(aRec)
+            ctagjch->(dbGoto(aRec[i]))
+            ctagjch->(nrlock())
+            ctagjch->nroop:= xid
+         end for
+      endif
       if nchprop>0
          if !empty(cCH)
             aChProp:= {}
@@ -5947,7 +5971,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-	    aParam:= {}
+	         aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,xfirma})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -6017,25 +6041,43 @@ while .t.
       dbunlockall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
       ?
       ? "En concepto de pago de Factura:",alltrim(cFact),"/",alltrim(xconc)
-      ? "Gastos de Cheques en Gestion Judicial cargados el",xfeccar
+      if xalq
+         ? "Gastos por Contrato de Alquiler en Gestion Judicial"
+         ? "cargados el",xfeccar
+      else
+         ? "Gastos de Cheques en Gestion Judicial cargados el",xfeccar
+      endif
       if xmodo==2
-         ? "Detalle de Creditos/Tarjeta: "
-         //listar creditos y tarjetas que estoy pagando
-         For i:= 1 to len(aRec)
-            ctagjch->(dbGoto(aRec[i]))
-	    entgj->(dbSeek(ctagjch->(entgj_id),.f.))	    
-            fcli->(dbseek(entgj->cli_id,.f.))
-            ? padr(left(alltrim(fcli->nombre)+"/"+alltrim(ctagjch->comprob)+"/"+alltrim(ctagjch->obs),68),68)+" "+str(ctagjch->(debe-haber),10,2)
-            if prow() > 60
-               ? "*** continua ***"
-            endif
-         endfor
+         if xalq
+            ? "Detalle de Contratos de Alquiler: "
+            For i:= 1 to len(aRec)
+               gastosju->(dbgoto(aRec[i]))
+               contrato->(dbseek(gastosju->contrato,.f.))
+               apersonas->(dbseek(contrato->locador,.f.))
+               ? padr(left(alltrim(apersonas->nombre)+"/"+alltrim(gastosju->tipo),68),68)+" "+str(gastosju->monto,10,2)
+               if prow() > 60
+                  ? "*** continua ***"
+               endif
+            end for
+         else
+            ? "Detalle de Creditos/Tarjeta: "
+            //listar creditos y tarjetas que estoy pagando
+            For i:= 1 to len(aRec)
+               ctagjch->(dbGoto(aRec[i]))
+               entgj->(dbSeek(ctagjch->(entgj_id),.f.))	    
+               fcli->(dbseek(entgj->cli_id,.f.))
+               ? padr(left(alltrim(fcli->nombre)+"/"+alltrim(ctagjch->comprob)+"/"+alltrim(ctagjch->obs),68),68)+" "+str(ctagjch->(debe-haber),10,2)
+               if prow() > 60
+                  ? "*** continua ***"
+               endif
+            end for
+         endif
       endif
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
@@ -6080,16 +6122,16 @@ while .t.
                ? "     Pago a Cuenta:",Str(xPAC,10,2)
                ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
             endif
-         endfor
+         end for
       endif
       if nchprop<>0
          ? "Detalle de Cheques Propios:"
          for i:= 1 to len(aChProp)
             ? "Ch:",aCHProp[i,1],aChProp[i,2],aChProp[i,4],round(aChProp[i,3],2)
-         endfor
+         end for
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
@@ -6107,6 +6149,48 @@ while .t.
 enddo
 restore Screen From Scr
 Return
+
+Function totgastAlqLeg(xAbog,opTotal,xFecCar,aRec,xmodo)
+local xa
+local xadd:= .f.
+local aLista:= {}
+local aDatosAux:= {}
+local aRta:= {}
+local ca:= select()
+opTotal:= 0
+aRec:= {}
+select gastosju
+set filter to abogado==xabog .and. fecha==xfeccar .and. empty(op)
+dbgotop()
+while !Eof()
+   if xmodo==2
+      contrato->(dbseek(gastosju->contrato,.f.))
+      apersonas->(dbseek(contrato->locador,.f.))
+      aAdd(aLista,padr(left(alltrim(apersonas->nombre)+"/"+alltrim(gastosju->tipo),69),69)+" "+str(gastosju->monto,8,2)+" ")
+      aAdd(aDatosAux,{ctagjch->(recno()),"X",gastosju->monto})
+   else
+      opTotal+= gastosju->monto
+      aAdd(aRec,gastosju->(recno()))
+      xadd:= .t.
+   endif
+   dbSkip()
+   work()
+endDo
+set filter to
+select (ca)
+if xmodo==2
+   if len(aLista)>0
+      aRta:= nPickLst(aLista,5,0)
+      For i:= 1 to len(aRta)
+         xpos:= aRta[i]
+         opTotal+= aDatosAux[xpos,3]
+         xadd:= .t.
+         aAdd(aRec,aDatosAux[xpos,1])
+      EndFor
+   endif
+endif
+@ 8,6 Say "Total: "+str(opTotal,10,2)
+return xadd
 
 Function totgastEGJ(xAbog,opTotal,xFecCar,aRec,xmodo)
 local xa
@@ -6129,7 +6213,7 @@ while ctagjch->(!Eof() .and. fecha==xFecCar)
             opTotal+= ctagjch->(debe-haber)
             aAdd(aRec,ctagjch->(recno()))
             xadd:= .t.
-	 endif
+         endif
       endif
    endif
    ctagjch->(dbSkip())
@@ -6149,7 +6233,7 @@ if xmodo==2
 endif
 @ 8,6 Say "Total: "+str(opTotal,10,2)
 return xadd
-
+   
 Procedure OPGasAbo()
 //emision de ordenes de pago de gastos JUDICIALES
 //esta opcion sirve para registrar las ordenes de pago a pagar por el cajero
@@ -6189,11 +6273,11 @@ while .t.
    aRecTR:=  {}
    nRecu(3,5,20,70,"PAGO DE GASTOS "+If(xmodo==1,"AL ABOGADO","EN EL BANCO"))
    @ 6,6 Say "Abogado:" get xabog Picture "999" valid AyuAbogado(@xAbog)
-   @ 7,6 Say "Nº Int:" get xNroInt Picture "99999999" valid totgast(xAbog,@opTotal,@xNroInt,@aRecCR,@aRecTR,@aNroInt,xmodo)
-   @ 7,35 Say "Nº Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
+   @ 7,6 Say "N§ Int:" get xNroInt Picture "99999999" valid totgast(xAbog,@opTotal,@xNroInt,@aRecCR,@aRecTR,@aNroInt,xmodo)
+   @ 7,35 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
    @ 8,6 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0 when .f.
    @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-   @ 9,30 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
+   @ 9,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
    
    @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
    @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
@@ -6262,7 +6346,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-	    aParam:= {}
+	         aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,xfirma})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -7951,7 +8035,7 @@ if select("FCLI")==0
 endif
 while .t.
    nRecu(5,5,20,70,"CHEQUE DEVUELTO/CON PROBLEMAS")
-   @ 8,6 Say "Nº Cheque:" Get cCh Picture "@!" valid cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !cheq_ter->dev_che
+   @ 8,6 Say "N§ Cheque:" Get cCh Picture "@!" valid cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !cheq_ter->dev_che
    read
    if lastkey()==27
       exit
@@ -7978,13 +8062,11 @@ while .t.
       
       registrado:= respuesta(aRta,"REGISTRADO")[2]
       if registrado=="N"
-         error("deposito no encontrado")
-	 loop
+         error("deposito no encontrado, en mayor de banco")
       endif
       concilia:= respuesta(aRta,"CONCILIA")[2]
       if concilia=="S"
          error("deposito ya conciliado en el banco")
-	 loop
       endif
    endif   
 
@@ -11799,7 +11881,7 @@ if lastkey()==27
 endif
 abogado->(nrlock())
 xComprob:= abogado->nroint
-if Confirm("Nº Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
+if Confirm("N§ Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
    xComprob++
 endif
 While .t.

@@ -138,6 +138,22 @@ While .T.
 	//citiventas2()
 	//mailscobranzas()
 	//plazofijoonline()
+
+	/*
+  xrecibo:= "B2-463925     "
+  xfecha:= ctod("10/09/2021")
+  cobdni:= 5698136
+  while .t.
+    print_recibo(xrecibo,xfecha,cobdni)
+    xrecibo:= rec_fac->recibo
+    xfecha:= rec_fac->fecha
+    cod := rec_fac->codop
+    cre := rec_fac->nrocred
+    mae_cred->(cmpreturn(cod+str(cre,10),,3,.f.))
+    cobdni:= mae_cred->codsolic
+  enddo
+	*/
+
   Case op==998822
     MenuTit("Tiras")
 	lsttiras()

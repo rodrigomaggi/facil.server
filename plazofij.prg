@@ -168,24 +168,26 @@ if !Autorizado("EXTRASUP")
    Return
 endif
 While .t.
-   cCH:= space(10)
-   aChProp:= {}
-   nChProp:= 0
-   cCta:= "810       "
-   nReten:= 0
-   xmoneda:= "P"
-   xCF:= " "
-   nRecu(5,5,20,70)
+	cCH:= space(10)
+	aChProp:= {}
+	nChProp:= 0
+	cCta:= "810       "
+	nReten:= 0
+	xmoneda:= "P"
+	xCF:= " "
+	nRecu(5,5,20,70)
 	if xmodi
 		@ 6,06 Say "        Banco:" Get cCodBan  Picture "@!" valid ayuBco2(@cCodBan)
-		@ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.)) .and. plazofij->interno==0
+		@ 7,06 Say "N§ Plazo Fijo:" Get nPF      Picture "9999999999" Valid !Empty(nPF) .and. plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.)) // .and. plazofij->interno==0
 		Read
 		if lastkey()==27
 			exit
 		endif
-		if !empty(plazofij->feccob)
-			Error("Plazo fijo ya cobrado")
-			Loop
+		if plazofij->interno==0
+			if !empty(plazofij->feccob)
+				Error("Plazo fijo ya cobrado")
+				Loop
+			endif
 		endif
 		dVencim:= plazofij->vto
 		nImpo:= plazofij->Importe
@@ -219,22 +221,29 @@ While .t.
 			exit
 		endif
 	endif
-	@14,06 Say "        Total: "+str(nImpo+nIntGan-nReten,10,2)
+	@14,06 Say "        Total: "+str(nImpo+nIntGan-nReten,13,2)
 	if Confirm("Confirma Datos",{"Si","No"})==1
       //volver a confirmar numero de plazo fijo
 		if xmodi
 			if plazofij->(cmpreturn(cCodBan+Str(nPF,10),,1,.f.))
-				if !empty(plazofij->feccob)
-					Error("Plazo fijo ya cobrado")
-					Loop
-				endif
-				xdif:= 0
-				if plazofij->importe<>nImpo .and. !empty(xviepf)
-					//si se modifica el importe... y es una renovacion
-					//debo modificar el vieagrego
-					//y el agrego en el plazofij anterior
-					//la diferencia
-					xdif:= plazofij->importe-nImpo
+				if plazofij->interno==0
+					if !empty(plazofij->feccob)
+						Error("Plazo fijo ya cobrado")
+						Loop
+					endif
+					xdif:= 0
+					if plazofij->importe<>nImpo .and. !empty(xviepf)
+						//si se modifica el importe... y es una renovacion
+						//debo modificar el vieagrego
+						//y el agrego en el plazofij anterior
+						//la diferencia
+						xdif:= plazofij->importe-nImpo
+					endif
+				else
+					anuVencim:= plazofij->vto
+					anuImpo:= plazofij->Importe
+					anuIntGan:= plazofij->IntGan
+					anuReten:= plazofij->RetGan
 				endif
 				plazofij->(nrlock())
 				plazofij->vto:= dVencim
@@ -243,20 +252,32 @@ While .t.
 				plazofij->RetGan:= nReten
 				plazofij->userid:= n_userid()
 				plazofij->moneda:= xmoneda
-				if !empty(xviepf) .and. xdif<>0
-					plazofij->vieagrego:= plazofij->vieagrego-xdif
-					plazofij->(dbunlock())
-					plazofij->(dbcommit())
-					//busco el anterior
-					if plazofij->(cmpreturn(cCodBan+Str(xviepf,10),,1,.f.))
-						plazofij->(nrlock())
-						plazofij->agrego:= plazofij->agrego-xdif
+				if plazofij->interno==0
+					if !empty(xviepf) .and. xdif<>0
+						plazofij->vieagrego:= plazofij->vieagrego-xdif
+						plazofij->(dbunlock())
+						plazofij->(dbcommit())
+						//busco el anterior
+						if plazofij->(cmpreturn(cCodBan+Str(xviepf,10),,1,.f.))
+							plazofij->(nrlock())
+							plazofij->agrego:= plazofij->agrego-xdif
+						endif
 					endif
+				else
+					plazofij->feccob := dVencim
+					plazofij->cobuserid:= n_userid()
+					//anular plazofij->interno
+					//volver a hacer el nuevo asiento
+					asipf_online(plazofij->id,anuVencim,-anuImpo,-anuIntGan,-anuReten)
+					
+					plazofij->interno:= asipf_online(plazofij->id,plazofij->vto,plazofij->importe,plazofij->intgan,plazofij->retgan)
 				endif
 				plazofij->(dbunlock())
 				plazofij->(dbcommit())
-				if xv<>mydate()
-					Error("Reprocesar caja del dia",dtoc(xv))
+				if plazofij->interno==0
+					if xv<>mydate()
+						Error("Reprocesar caja del dia",dtoc(xv))
+					endif
 				endif
 			else
 				Error("Plazo Fijo no existe")

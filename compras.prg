@@ -699,7 +699,7 @@ local xscr
 if !n_Login()
    Return
 endif
-if !(Autorizado("EXTRASUP") .or. Autorizado("AUDITOR"))
+if !(Autorizado("EXTRASUP") .or. alltrim(n_WhoAmi())=="MARIANA")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
@@ -709,66 +709,64 @@ xPref:= 0
 xNro:= 0
 nRecu(5,5,22,maxcol())
 While .t.
-   @ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x} when xprov==0
-   @ 7,6 Say "Nombre:" color "W+/B"
-   @ 8,6 Say "Comprobante:" color "W+/B" Get xLetra Picture "!" 
-   @ 8,21 Get xPref Picture "9999" 
-   @ 8,26 Get xNro Picture "99999999" valid xnro>0 
+   //@ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x} when xprov==0
+   //@ 7,6 Say "Nombre:" color "W+/B"
+   @ 6,6 Say "Compr.Letra:" color "W+/B" Get xLetra Picture "!" 
+   @ 6,21 Get xPref Picture "9999" 
+   @ 6,26 Get xNro Picture "99999999" valid xnro>0 
    Read
    if lastkey()==27
       exit
    endif
 
    h:= 1
-   tsaldprov:= 0
-   aCompras:= {}
-   xsaldprov:= 0
-   
-   select ctaprov
-   dbSeek(str(xprov,10),.f.)
-   @ 9,6 say "-----------------------------------------------------------------------------" color "W+/B"
-   @10,6 Say "Fecha    Comprobante       Vto       Importe  Ord.Pago     Importe      Saldo" color "W+/B"
-   @11,6 Say "-----------------------------------------------------------------------------" color "W+/B"
-   // 12345678 123456789012345 12345678 1234567890 1234567890 1234567890 1234567890 123456789012345
 
-
+   startprn(,1)
    xcomp:= xletra+"-"+strzero(xPref,4)+"-"+strzero(xNro,8)
-   select ctaprov
-   dbSeek(str(xprov,10)+xcomp,.f.)
-   xsaldo:= 0
-   while !Eof() .and. prov_id==xprov .and. nrocomp==xcomp
-         xsaldo+= debe-haber
-         tsaldprov+= debe-haber
-         if codint==1
-            xfec:= fecha
-            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8)+DTOS(xFEC),.f.))
-               if compras->saldo > compras->total
-                  aAdd(aCompras,{fecha,nrocomp,vto,compras->total,compras->opago,compras->(total-saldo),compras->saldo,recno(),compras->servpers})
-               else
-                  aAdd(aCompras,{fecha,nrocomp,vto,debe,nroop,haber,xsaldo,recno(),compras->servpers})
-               endif
-            else
-               aAdd(aCompras,{fecha,nrocomp,vto,debe,nroop,haber,xsaldo,recno(),space(15)})
-            endif
-         else
-            aAdd(aCompras,{fecha,nrocomp,vto,debe,nroop,haber,xsaldo,recno(),compras->servpers})
-         endif
-         dbSkip()
-   EndDo
+   ? "---------------------------------------------------------------------------------------"
+   ? "CUIT          RAZON SOCIAL                        FECHA  PERIODO      TOTAL COMPROBANTE"
+   ? "         >>> IMPUESTOS"
+   ? "---------------------------------------------------------------------------------------"
+   // 30-12345678-1 123456789012345 12/1234 123456789012
+
    select compras
-   dbsetorder(1) //  STR(PROV_ID)+LETRA+STR(PREFIJO)+STR(NROCOMP)+DTOS(FECHA)
-   dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8),.f.)
-   while !Eof() .and. prov_id==xprov .and. letra==xletra .and. prefijo==xpref .and. nrocomp==xnro
-      if saldo==0
-         aAdd(aCompras,{fecha,xcomp,fecha,total,opago,total,0,recno(),compras->servpers})
+   set order to 1
+   set filter to if(xletra==" ",.t.,letra==xletra) .and. if(xpref==0,.t.,prefijo==xpref) .and. nrocomp==xnro
+   dbgotop()
+   while !eof()
+      ? compras->cuit,compras->razonsoc,compras->fecha,substr(dtoc(compras->periodo),4),compras->total,compras->(letra+"-"+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
+      ximp:= ""
+      if compras->neto<>0
+         ximp+= "(21% "+alltrim(str(compras->neto))+" "+alltrim(str(compras->iva))+") "
       endif
-      dbSkip()
-   EndDo
-   For i:= 1 to len(aCompras)
-      @ i+11,6 say dtoc(aCompras[i,1])+" "+aCompras[i,2]+" "+dtoc(aCompras[i,3])+" "+str(aCompras[i,4],10,2)+" "+str(aCompras[i,5],10)+" "+str(aCompras[i,6],10,2)+" "+str(aCompras[i,7],10,2) color "W+/B"
-   EndFor
-//   @ i+11,6 say "                                           Saldo Total: "+str(tSaldProv,10,2) color "W+/B"
-   
+      if compras->neto105<>0
+         ximp+= "(10.5% "+alltrim(str(compras->neto105))+" "+alltrim(str(compras->iva105))+") "
+      endif
+      if compras->neto27<>0
+         ximp+= "(27% "+alltrim(str(compras->neto27))+" "+alltrim(str(compras->iva27))+") "
+      endif
+      if compras->iva_adi<>0
+         ximp+= "(IVA ADI "+alltrim(str(compras->iva_adi))+") "
+      endif
+      if compras->perc_ret<>0
+         ximp+= "(PERC_RET "+alltrim(str(compras->perc_ret))+") "
+      endif
+      if compras->perc_ib<>0
+         ximp+= "(PERC_IB "+alltrim(str(compras->perc_ib))+") "
+      endif
+      if compras->imp_int<>0
+         ximp+= "(IMP INT "+alltrim(str(compras->imp_int))+") "
+      endif
+      if compras->exento<>0
+         ximp+= "(EXE "+alltrim(str(compras->exento))+") "
+      endif
+      if compras->ibmuni<>0
+         ximp+= "(IB MUNI "+alltrim(str(compras->ibmuni))+") "
+      endif
+      ? "         >>>",alltrim(ximp)
+      compras->(dbskip())
+   enddo  
+   endprn()
 enddo
 restore Screen From Scr
 return
@@ -2884,7 +2882,7 @@ while .t.
 
          //compra ya traspasada a la tesoreria
          //corregir el asiento
-		 afecha:= qfecha
+		   afecha:= qfecha
 
          xInterno:= ActRecurso(47)
          xnota:= compras->(LETRA+"-"+strzero(prefijo)+"-"+strzero(nrocomp)+"/"+razonsoc)

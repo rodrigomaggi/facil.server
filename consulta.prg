@@ -4640,6 +4640,7 @@ _tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
 _tnm:= (_tasa-(_tasa*0.2565))*100
 _tna:= _tnm*12
 _cft:= _tasa*100*12
+_TEA:= _tna * 1.17 // calculo correcto ... el contador quiere otro calculo (((1+((_TNA/100)/12))^12)-1)*100
 
 if mae_cred->tp == 0
    xtp:= mae_oper->tasaint*100
@@ -4648,7 +4649,7 @@ else
 endif
 xtp := xtp / 1.5 //para quitar el punitorio
 xtp := (xtp-(xtp*0.2565)) //quito los impuestos
-Error("TNA:"+str(_tna,6,2),"CFT:"+str(_cft,6,2),"TNM PUNIT."+str(xtp,6,3))
+Error("TNA:"+str(_tna,6,2)+" TNM:"+str(_tnm,6,2)+" TEA:"+str(_tea,6,2),"CFT:"+str(_cft,6,2),"TNM PUNIT."+str(xtp,6,3))
 restore screen from scr
 return
 
@@ -9276,8 +9277,9 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			xipyo:= round(aDatos[x,11]+aDatos[x,4]+aDatos[x,5]-aDatos[x,6],2)
 
 			xtotal+= max(xcapital+xipyo,0)
+			scx:= Round(SaldoCuota(aDatos[x,1]),2)
 
-			if Round(aDatos[x,7],2)<=0
+			if scx<=0
 				__monto:= 0
 				if xcapital<>0
 					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
@@ -9323,7 +9325,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 					__monto += xcapital
 				endif
 				if xipyo>0
-					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
+					/*10/09/2021 SE PUSO A CUENTA*/
+					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
 					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 					_tneto+= xipyo
 					__monto += xipyo
@@ -9333,12 +9336,14 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 							//ojo el descuento no puede ser mayor al monto del capital
 							//guardar el monto no descontado por exeder en xdescugral
 							xdescugral+= (-xipyo)-xcapital
-							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							/*10/09/2021 SE PUSO A CUENTA*/
+							_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
 							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
 							_texento-= xcapital
 							__monto -= xcapital
 						else
-							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
+							/*10/09/2021 SE PUSO A CUENTA*/
+							_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
 							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
 							_texento-= -xipyo
 							__monto -= -xipyo
@@ -9651,6 +9656,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	buff += "?>"
 
 	if !rta
+		/* borrado para que no imprima
 		ferase('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
 		fh:= fcreate('/srv/sistema/fe/'+alltrim(_provisorio)+'.php')
 		fwrite(fh,buff)
@@ -9662,8 +9668,10 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 		else
 			Error("ocurrio un error","no se genero el pdf",_provisorio)
 		endif
+		*/
 		xfactura:= ""
 	else
+		/* borrado para que no imprima
 		ferase('/srv/sistema/fe/'+alltrim(_rec)+'.php')
 		fh:= fcreate('/srv/sistema/fe/'+alltrim(_rec)+'.php')
 		fwrite(fh,buff)
@@ -9676,6 +9684,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 		else
 			Error("ocurrio un error","se facturo, pero no se genero el pdf",_rec)
 		endif
+		*/
 		xfactura:= _rec
 	endif
 	restore screen from __fescr
@@ -10921,15 +10930,26 @@ if if_conectada()
     recibofiscal(num_rec,0,nil)
 endif
 if fe_conectada()
-    recibofe(num_rec,0,nil,xformapago)
+    recibofe(num_rec,0,nil,xformapago) //forma vieja
+	close data
+	if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
+		// recibo de credito
+		__recibo:= cta_cte->recibo
+		__fecha := cta_cte->FecMov
+		__dni := cta_Cte->codigo
+		print_recibo(__recibo,__fecha,__dni)
+	else
+		Error(num_rec,"Error en archivo cta cte")
+	endif  
 endif
 
 Return nil
 
-Function saldoseguro(c)
+Function saldoseguro(c,xrecibo,xcobrado)
 local rta:= 0
 local rn:= cta_cte->(recno())
 local or:= cta_cte->(indexord())
+xcobrado:= 0
 if mae_cred->seguro>0 .and. c<mae_cred->cuotas .and. mae_cred->cuotadeu>0
    rta:= mae_cred->seguro
    cta_cte->(dbsetorder(1))
@@ -10937,6 +10957,11 @@ if mae_cred->seguro>0 .and. c<mae_cred->cuotas .and. mae_cred->cuotadeu>0
       while cta_cte->(!eof() .and. codop==mae_cred->codop .and. nrocred==mae_cred->nrocred .and. cuota==c)
          if alltrim(cta_cte->userid)=="SEG" .and. cta_cte->codint==2
             rta-= cta_cte->haber
+			if xrecibo<>nil
+				if cta_cte->recibo==xrecibo
+					xcobrado+= cta_cte->haber
+				endif
+			endif
 	     endif
          cta_cte->(dbskip())
       enddo
@@ -11950,53 +11975,6 @@ if xJud
 	/////////
 	if PagoCta>0
 		While .t.
-			/*
-			if str(year(xFecha),4)+str(month(xFecha),2)<xPuniMax
-				if !Empty(caj_cred->Fec2) .and. caj_cred->Fec2>caj_cred->fec3
-					if GastosCta>0
-						// ... gastos
-						For I:= 1 to mae_cred->cuotas
-							If Abs(Round(aGastos[I,1]-aGastos[I,2],2))>=0.01
-								if PagoCta>Round(aGastos[I,1]-aGastos[I,2],2)
-									aGastos[I,3]+= Round(aGastos[I,1]-aGastos[I,2],2)
-									PagoCta-= Round(aGastos[I,1]-aGastos[I,2],2)
-									GastosCta-= Round(aGastos[I,1]-aGastos[I,2],2)
-								else
-									aGastos[I,3]+= PagoCta
-									GastosCta-= PagoCta
-									PagoCta:= 0
-									exit
-								endif
-							EndIf
-						EndFor
-					endif
-					If PagoCta<=0
-						Exit
-					EndIf
-				endif
-			else
-				if GastosCta>0
-					// ... gastos
-					For I:= 1 to mae_cred->cuotas
-						If Abs(Round(aGastos[I,1]-aGastos[I,2],2))>=0.01
-							if PagoCta>Round(aGastos[I,1]-aGastos[I,2],2)
-								aGastos[I,3]+= Round(aGastos[I,1]-aGastos[I,2],2)
-								PagoCta-= Round(aGastos[I,1]-aGastos[I,2],2)
-								GastosCta-= Round(aGastos[I,1]-aGastos[I,2],2)
-							else
-								aGastos[I,3]+= PagoCta
-								GastosCta-= PagoCta
-								PagoCta:= 0
-								exit
-							endif
-						EndIf
-					EndFor
-				endif
-				If PagoCta<=0
-					Exit
-				EndIf
-			endif
-			*/
 			if CapiCta>0
 				// ... capital
 				For I:= 1 to mae_cred->cuotas
@@ -12662,7 +12640,7 @@ cta_cte->(ordSetFocus(1))
 cta_cte->(dbSeek(mae_cred->(codop+str(nrocred))+Str(x,2),.f.))
 While cta_cte->(!eof()) .and. cta_cte->(codop+str(nrocred))==mae_cred->(codop+str(nrocred)) .and. cta_cte->cuota==x
    if f==nil .or. cta_cte->fecmov<=f
-      if cta_cte->recibo==r
+      if alltrim(cta_cte->recibo)==alltrim(r)
          if !inc
             exit
          endif

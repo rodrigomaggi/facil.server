@@ -2066,7 +2066,7 @@ endcase
 ? "   ACLARACION: ___________________________"
 ?
 ? 
-? "DNI/L.C./L.E.: ___________________________"
+? "          DNI: ___________________________"
 ?
 ?
 ? "        FIRMA: ___________________________"
@@ -2202,7 +2202,7 @@ endif
 ? "   ACLARACION: ___________________________"
 ? 
 ?
-? "DNI/L.C./L.E.: ___________________________"
+? "          DNI: ___________________________"
 ?
 ?
 ? "        FIRMA: ___________________________"
@@ -2330,7 +2330,7 @@ endif
 ?
 ? "                          ACLARACION: ___________________________"
 ?
-? "                       DNI/L.C./L.E.: ___________________________"
+? "                                 DNI: ___________________________"
 setnegrita(.f.)
 setlpi()
 setcourier(.f.)
@@ -6151,7 +6151,7 @@ For III:= 1 to topeform
 	endif
 	?
 	? nNegrita("Recibi el importe "+xmoneda+Str(Mae_Cred->Capital,10,2)+" de conformidad.")
-	?
+	? nNegrita("Autorizo a FACIL S.A. a descontar las cuotas de este cr‚dito de mis haberes.")
 	? nNegrita("La firma del cliente da conformidad a lo expresado ut supra")
 	if xuserauto==nil
 		xuserauto:= "NA"
@@ -6284,8 +6284,6 @@ else
     endif
 endif
 Return
-
-
 
 Function valiAutor(DNAUTOR,COD,SDNI,GDNI,CAPI,CUOT,MCUOT)
 if Empty(dnAutor)
@@ -6518,7 +6516,7 @@ if Empty(x)
       _UltDni:= x
       if uif->(cmpreturn(x,,1,.f.))
          Error("Persona no autorizada por FACIL")
-	 return .f.
+	      return .f.
       endif      
       return .t.
    else

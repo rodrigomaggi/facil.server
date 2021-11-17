@@ -233,7 +233,7 @@ While .t.
 		while !Eof()
 			xCli:= Cliente
 			mae_cli->(cmpreturn(xCli,,1,.f.))
-			_ctrlcuit()
+			xletra:= _ctrlcuit()
 			totventa:= 0
 			totfg:= 0
 			totcomis:= 0
@@ -243,9 +243,9 @@ While .t.
 			if tipoiva==0
 				tipoiva:= 1
 			endif
-			xxxooo:= confirm("Facturar a cliente: "+alltrim(mae_cli->nombre)+" "+if(tipoiva<=2,"FAC A","FAC B"),{"Correcto","Corregir"})
+			xxxooo:= confirm("Facturar a cliente: "+alltrim(mae_cli->nombre)+" "+if(tipoiva<=2 .or. tipoiva==5,"FAC A","FAC B"),{"Correcto","Corregir"})
 			if xxxooo==1
-				if tipoiva<=2
+				if tipoiva<=2 .or. tipoiva==5
 					dnroFact:= ActRecurso(33)
 					dPrefijo:= "A-1-"
 				else
@@ -311,12 +311,14 @@ While .t.
 					totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
 				endif
 				totrete:= 0
+				/* 22/09/2021 pedido por contador
 				if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
 					totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_coti,2) //0.06
 					if totrete<paramret->minrg_coti
 						totrete:= 0
 					endif
 				endif
+				*/
 				CambioCh->(ndbAppend())
 				CambioCh->Date:= date()
 				CambioCh->Fecha:= nFecha
@@ -1312,7 +1314,7 @@ case _condiva==4
 	xletra:= "B"
 case _condiva==5
 	_tc:= "M"
-	xletra:= "B"
+	xletra:= "A" //antes era B monotributo cambiado en 6 de julio de 2021
 end case
 
 while .t.
@@ -1320,7 +1322,7 @@ while .t.
 	@ 5,6 Say "Cliente: "+str(mae_cli->codigo)+" "+mae_cli->nombre
     @ 6,6 Say "CUIT:" get _cuitcli Picture "99-99999999-9" valid !empty(_cuitcli)
     @ 7,6 Say "Letra:" Get xletra Picture "!" valid xletra$"AB"
-    @ 8,6 Say "Tipo Contribuyente: [I/E/M/C]" get _tc picture "!" valid if(xletra=="A",_tc$"I",_tc$"EMC")
+    @ 8,6 Say "Tipo Contribuyente: [I/E/M/C]" get _tc picture "!" valid if(xletra=="A",_tc$"IM",_tc$"EC") 
     Read
     if lastkey()==27
 		loop
@@ -1412,8 +1414,6 @@ else
 endif
 
 _comp_int:= comp_int(cambioch->compr,.f.)
-//
-//  if(left(cambioch->compr,1)=="A","4","8")+alltrim(substr(cambioch->compr,2))+"-"+strzero(day(date()),2)
 
 buff += "$escotiza = 'S';"
 buff += "$enconcepto = 'CESION DE VALORES';"
@@ -2881,12 +2881,14 @@ else
 		totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
 	endif
 	totrete:= 0
+	/* 22/09/2021 pedido por contador
 	if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
 		totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_coti,2) //0.06
 		if totrete<paramret->minrg_coti
 			totrete:= 0
 		endif
 	endif     
+	*/
   
 	? " IVA: ",str(totiva,10,2)
 	? "IIBB: ",str(totingbru,10,2)
