@@ -1,6 +1,0 @@
--Lc:\bcc55\lib\obj;c:\bcc55\lib;C:\harbour\lib;\lib -Gn -M -m -s -Tpe -ap +
-c0x32.obj obj\prestamo.obj obj\abm.obj obj\abmprov.obj obj\ac_jud.obj obj\archivo.obj obj\boletin.obj obj\browse.obj obj\carga.obj obj\cartas.obj obj\cartsev.obj obj\cobrador.obj obj\comercio.obj obj\comi.obj obj\compras.obj obj\consulta.obj obj\cupones.obj obj\debitos.obj obj\exo.obj obj\form.obj obj\fp.obj obj\fuera.obj obj\infoabog.obj obj\informe2.obj obj\informes.obj obj\ivavta.obj obj\lista.obj obj\listajud.obj obj\lst.obj obj\lvarios.obj obj\menupri2.obj obj\menuprin.obj obj\pagoscom.obj obj\plazofij.obj obj\prinliq.obj obj\puntos.obj obj\rutinas.obj obj\saldos.obj obj\seven.obj obj\soltarj.obj obj\tmenuitm.obj obj\tpase.obj obj\tpopup.obj obj\ttopbar.obj obj\tvarios.obj obj\utils.obj obj\varios.obj obj\variosaj.obj obj\vtarj.obj, +
-prestamo.exe,, +
-lang.lib vm.lib rtl.lib rdd.lib macro.lib pp.lib dbfntx.lib dbfcdx.lib common.lib gtwin.lib import32.lib cw32.lib, +
-, +
-

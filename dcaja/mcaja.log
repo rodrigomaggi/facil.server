@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'browse.prg'...
-100200300400100200300400500600700800Lines 891, Functions/Procedures 19
-Generating C source output to 'obj/browse.c'...
-Done.
-
-Building object module for 'obj/browse.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/browse.o obj/browse.c
-Done.
-Deleting: "obj/browse.c"
-Done.

@@ -1,6 +1,0 @@
-? '<html><head>'
-? '<title>'
-? '  Fill-Out Form Example #9'
-? '</title>'
-? '<link rel="StyleSheet" href="/stylesheets/ncsa.css" type="text/css">'
-? '</head>'
