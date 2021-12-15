@@ -1,13 +1,0 @@
-xHarbour Compiler build 0.99.50 (SimpLex)
-Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'lspooler.prg'...
-Lines 81, Functions/Procedures 2
-Generating C source output to 'obj/lspooler.c'...
-Done.
-
-Building object module for 'obj/lspooler.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/lspooler.o obj/lspooler.c
-Done.
-Deleting: "obj/lspooler.c"
-Done.

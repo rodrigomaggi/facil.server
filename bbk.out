@@ -1,13 +1,0 @@
-xHarbour Compiler build 0.99.50 (SimpLex)
-Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'borrabk.prg'...
-Lines 25, Functions/Procedures 1
-Generating C source output to 'obj/borrabk.c'...
-Done.
-
-Building object module for 'obj/borrabk.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/borrabk.o obj/borrabk.c
-Done.
-Deleting: "obj/borrabk.c"
-Done.

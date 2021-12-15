@@ -1,1 +1,0 @@
-copy fama2.exe fama.exe

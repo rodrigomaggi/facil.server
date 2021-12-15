@@ -1,3 +1,0 @@
-lisjud
-endcap
-logout

@@ -1,13 +1,0 @@
-xHarbour Compiler build 0.99.60 (SimpLex)
-Copyright 1999-2006, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'tpopup.prg'...
- 200 400 500Lines 622, Functions/Procedures 23
-Generating C source output to 'obj/tpopup.c'...
-Done.
-
-Building object module for 'obj/tpopup.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/tpopup.o obj/tpopup.c
-Done.
-Deleting: "obj/tpopup.c"
-Done.

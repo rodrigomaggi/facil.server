@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'proc_remoto.prg'...
-100100200300400100100200Lines 270, Functions/Procedures 10
-Generating C source output to 'obj/proc_remoto.c'...
-Done.
-
-Building object module for 'obj/proc_remoto.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/proc_remoto.o obj/proc_remoto.c
-Done.
-Deleting: "obj/proc_remoto.c"
-Done.

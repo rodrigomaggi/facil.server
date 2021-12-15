@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'infotarj.prg'...
-100100200300400100200300400500600Lines 626, Functions/Procedures 5
-Generating C source output to 'obj/infotarj.c'...
-Done.
-
-Building object module for 'obj/infotarj.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/infotarj.o obj/infotarj.c
-Done.
-Deleting: "obj/infotarj.c"
-Done.

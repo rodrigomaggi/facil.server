@@ -1,13 +1,0 @@
-xHarbour Compiler build 0.99.50 (SimpLex)
-Copyright 1999-2005, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'reconect.prg'...
-Lines 8, Functions/Procedures 1
-Generating C source output to 'obj/reconect.c'...
-Done.
-
-Building object module for 'obj/reconect.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc -c -I/usr/include/xharbour -O3 -oobj/reconect.o obj/reconect.c
-Done.
-Deleting: "obj/reconect.c"
-Done.

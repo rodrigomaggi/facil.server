@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'copypen.prg'...
-Lines 53, Functions/Procedures 2
-Generating C source output to 'obj/copypen.c'...
-Done.
-
-Building object module for 'obj/copypen.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/copypen.o obj/copypen.c
-Done.
-Deleting: "obj/copypen.c"
-Done.

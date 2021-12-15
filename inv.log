@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'inventar.prg'...
-100200300400500600700800900Lines 949, Functions/Procedures 16
-Generating C source output to 'obj/inventar.c'...
-Done.
-
-Building object module for 'obj/inventar.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/inventar.o obj/inventar.c
-Done.
-Deleting: "obj/inventar.c"
-Done.

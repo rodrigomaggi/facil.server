@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'obra.prg'...
-100100200300400100100200300400500600700800900100011001200Lines 1244, Functions/Procedures 34
-Generating C source output to 'obj/obra.c'...
-Done.
-
-Building object module for 'obj/obra.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/obra.o obj/obra.c
-Done.
-Deleting: "obj/obra.c"
-Done.

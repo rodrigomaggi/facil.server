@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'cumple.prg'...
-Lines 54, Functions/Procedures 3
-Generating C source output to 'obj/cumple.c'...
-Done.
-
-Building object module for 'obj/cumple.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/cumple.o obj/cumple.c
-Done.
-Deleting: "obj/cumple.c"
-Done.

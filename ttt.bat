@@ -1,3 +1,0 @@
-nueinv
-endcap
-logout

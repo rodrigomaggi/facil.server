@@ -1,13 +1,0 @@
-xHarbour Compiler build 1.2.0 (SimpLex) (Rev. 6402)
-Copyright 1999-2009, http://www.xharbour.org http://www.harbour-project.org/
-Compiling 'tcred.prg'...
-1002003004005006007008009001000110012001300140015001600170018001900Lines 1960, Functions/Procedures 11
-Generating C source output to 'obj/tcred.c'...
-Done.
-
-Building object module for 'obj/tcred.c'
-using C compiler 'gcc' as defined in '/etc/harbour.cfg'...
-Exec: gcc  -c -I/usr/include/xharbour -oobj/tcred.o obj/tcred.c
-Done.
-Deleting: "obj/tcred.c"
-Done.
