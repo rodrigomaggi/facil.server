@@ -1,6 +1,6 @@
 #include "print.ch"
 #include "inkey.ch"
-//xxx
+
 Procedure ABM_mails()
 Local aDatos:= {}, aIndices:= {}
 
