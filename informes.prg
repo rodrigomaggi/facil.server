@@ -2888,58 +2888,63 @@ While ConfDat->(!bof() .and. fecha>=mydate()-30)
    while ConfDat->(!bof() .and. fecha==xf)
       if empty(confdat->codop) .and. !"N"$confdat->(datosok+datosokemp)
          sic:= "S"
-		 dic:= ""
+		   dic:= ""
          //ver si esta autorizado el infocome
          infocome->(dbSetOrder(1))
          if infocome->(dbSeek(confdat->dni,.f.))
             while infocome->(!Eof() .and. dni==confdat->dni)
                if infocome->(empty(codop) .and. fecha>=myDate()-30)
                   if infocome->status=="V"
-				     sic:= "S"
+				         sic:= "S"
                   else
                      if infocome->DATOSOK=="N" //nota de esta forma queda la ultima opcion
-		        		sic:= "N"
+		        		      sic:= "N"
                      else
-				        sic:= "S"
+				            sic:= "S"
                      endif
-					     dic+= alltrim(infocome->observ)+"-"
+					      dic+= alltrim(infocome->observ)+"-"
                   endif
                endif
                infocome->(dbSkip())
             enddo
          endif
-		 //fin infocome
+		   //fin infocome
          if xop==2
             ? confdat->dni,confdat->nombre
          endif
-		 ximpo:= 0
-		 if ConfDat->garantede==0
+		   ximpo:= 0
+		   if ConfDat->garantede==0
             if ConfDat->capauto>0
                ximpo:= ConfDat->capauto
             else
-		       ximpo:= ConfDat->capital
+		         ximpo:= ConfDat->capital
             endif
-		 endif
-  		 if ConfDat->sucursal==4
-		    nSuc:= 2
-		 else
-		    nSuc:= 1
-		 endif
-		 if sic=="N"
+		   endif
+  		   if ConfDat->sucursal==4
+		      nSuc:= 2
+		   else
+		      nSuc:= 1
+		   endif
+		   if sic=="N"
             tnoauto[nSuc]+= ximpo
             dnoauto[nSuc]+= ximpo
-		 else
+		   else
             tauto[nSuc]+= ximpo
             dauto[nSuc]+= ximpo
-		 endif
+		   endif
          if xop==2
-		    if nSuc==1
+		      if nSuc==1
                ?? "",str(ximpo,10,2),space(10)
-		    else
+		      else
                ?? "",space(10),str(ximpo,10,2)
-	    	endif
-		    ?? "",sic,dic
-		 endif
+	    	   endif
+		      ?? "",sic,dic
+            if mae_cli->(cmpreturn(confdat->dni,,1,.f.))
+               if !empty(mae_cli->mailok)
+                  ? " Mail Confirmado:",mae_cli->email,mae_cli->mailok
+               endif
+            endif
+		   endif
       endif
       ConfDat->(dbskip(-1))
    enddo
@@ -3338,27 +3343,27 @@ While .t.
       if arqcaj->DifPesos<>0
          xxx:= "("+alltrim(str(xidp))+")"
          if arqcaj->DifPesos>0
-            xxx+= " Faltante Pesos: "
+            xxx+= " Fal. Pesos: "
          else
-            xxx+= " Sobrante Pesos: "
+            xxx+= " Sob. Pesos: "
          endif
          fWrite(fh,xxx+Str(abs(arqcaj->DifPesos),10,2)+""+chr(13)+chr(10))
       endif     
       if arqcaj->DifDolares<>0
          xxx:= "("+alltrim(str(xidd))+")"
          if arqcaj->DifDolares>0
-            xxx+= " Faltante Dolares: "
+            xxx+= " Fal. Dolares: "
          else
-            xxx+= " Sobrante Dolares: "
+            xxx+= " Sob. Dolares: "
          endif
          fWrite(fh,xxx+Str(abs(arqcaj->DifDolares),10,2)+""+chr(13)+chr(10))
       endif
       if arqcaj->DifEuros<>0
          xxx:= "("+alltrim(str(xide))+")"
          if arqcaj->DifEuros>0
-            xxx+= " Faltante Euros: "
+            xxx+= " Fal. Euros: "
          else
-            xxx+= " Sobrante Euros: "
+            xxx+= " Sob. Euros: "
          endif             
          fWrite(fh,xxx+Str(abs(arqcaj->DifEuros),10,2)+""+chr(13)+chr(10))
       endif

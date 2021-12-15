@@ -15,11 +15,11 @@ return
 
 static _ip_hasar:= "192.168.100.80" //245
 
-function if_conectada()
-return !(file(sinfiscal) .or. file(factelect))
+function if_conectada() //if no existe mas
+return .f. 
 
 function fe_conectada()
-return file(factelect)
+return .t. //file(factelect)
 
 function internet_conectado()
 return !file(sininternet)
@@ -317,7 +317,7 @@ endfor
 return
 
 Procedure SinInternet()
-local arch:= sininternet //ver archivo prestamo.prg /datos/sistema/sininternet.txt
+local arch:= sininternet //no se usa mas... la if no existe solo va por fe.
 local auxop:= 0
 if !n_Login()
    return
@@ -366,6 +366,7 @@ if !Autorizado({"SUPER","SUPLENTE"})
 endif
 do case
 case file(arch)
+	//estoy sin impresora fiscal
     buff:= memoread(arch)
     error("Sin impresora fiscal",buff)
     if confirm("Volver a conectar impresora fiscal?",{"Si","No"})==1
@@ -1347,61 +1348,15 @@ while .t.
     endif
     if xtotal>0 
 		if !empty(xcomp)
-	    	xopc:= confirm("Confirma Nota de Credito",{"No","Ctrl.Fiscal","Fact.Electronica"})
+	    	xopc:= confirm("Confirma Nota de Credito",{"No","Fact.Electronica"})
 		else
-		    xopc:= confirm("Confirma Factura",{"No","Ctrl.Fiscal","Fact.Electronica"})
+		    xopc:= confirm("Confirma Factura",{"No","Fact.Electronica"})
 		endif
 		__ok:= xopc>1
     else
 		__ok:= .f.
     endif
     if __ok
-	if xopc==2 
-	    cmd:= ""
-
-	    if xPE==1
-	        cmd+= ifcmd({"b",alltrim(xnombre),alltrim(str(xdni)),"C","2",alltrim(xDomicilio)})
-	        xletra:= "B"
-	    else
-	        cmd+= ifcmd({"b",alltrim(xnombre),alltrim(strtran(xcuit,"-","")),"C","C",alltrim(xDomicilio)})
-	        if xtc=="I"
-	    	    xletra:= "A"
-			else
-			    xletra:= "B"
-			endif
-	    endif
-	    if empty(xcomp)
-		//es factura
-    		cmd+= ifcmd({"@",xletra,"S"}) //es factura B
-	    else
-		//es nota de credito
-			cmd+= ifcmd({chr(147),"1",xcomp})
-
-			cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
-	
-	    endif
-
-	    cmd+= ifcmd({"A",alltrim(xnota1),"0"})
-	    cmd+= ifcmd({"A",alltrim(xnota2),"0"})
-
-	    if xneto>0
-			cmd+= ifcmd({"B","MONTO GRAVADO:","1.000",alltrim(str(xneto,12,2)),"21.00","M","0.00","0","B"})
-	    endif
-	    if xexento>0
-			cmd+= ifcmd({"B","MONTO EXENTO:","1.000",alltrim(str(xexento,12,2)),"0.00","M","0.00","0","B"})
-	    endif
-
-	    if empty(xcomp)
-			cmd+= ifcmd({"D","Su Pago",alltrim(str(xtotal,12,2)),"T","0"})
-			cmd+= ifcmd({"E","2"})
-			xfactura:= ""
-			rta:= sndcmd(cmd,"FACVS",xcomp,@xfactura)
-	    else
-    		cmd+= ifcmd({"","3"})
-			xfactura:= ""
-			rta:= sndcmd(cmd,"NC",xcomp,@xfactura)
-	    endif
-	else
 	    //va por webservice factura electronica
 
 	    if xPE==1
@@ -1409,9 +1364,9 @@ while .t.
 	    else
 	        if xtc=="I"
 	    	    xletra:= "A"
-		else
-		    xletra:= "B"
-		endif
+			else
+			    xletra:= "B"
+			endif
 	    endif
 
 	    buff += "$fecha = '"+dtoc(date())+"';"+rc
@@ -1430,46 +1385,40 @@ while .t.
 
 	    _texento:= xtotal-(_tneto+_tiva)
 
-    	    buff += "$neto = '"+str(_tneto,15,2)+"';"+rc
+    	buff += "$neto = '"+str(_tneto,15,2)+"';"+rc
 	    buff += "$iva = '"+str(_tiva,15,2)+"';"+rc
 	    buff += "$exento = '"+str(_texento,15,2)+"';"+rc
 
 	    if !empty(xcomp)
-		buff += "$dni = '"+alltrim(librovta->cuit)+"';"+rc
+			buff += "$dni = '"+alltrim(librovta->cuit)+"';"+rc
 
-		buff += '$nombre = "'+alltrim(librovta->nombre)+'";'+rc
+			buff += '$nombre = "'+alltrim(librovta->nombre)+'";'+rc
 
-		buff += '$domicilio = "'+alltrim(librovta->domicilio)+'";'+rc
+			buff += '$domicilio = "'+alltrim(librovta->domicilio)+'";'+rc
 
-		buff += "$tipo = 'NOTA CREDITO';"+rc
+			buff += "$tipo = 'NOTA CREDITO';"+rc
 
-		buff += "$recibo2 = '"+xcomp+"';"+rc
+			buff += "$recibo2 = '"+xcomp+"';"+rc
 
-		buff += "$esnc = 'SI';"+rc
+			buff += "$esnc = 'SI';"+rc
 
-		_letra:= xletra
-		_cuit:= '30694291674'
-		/*
-		_pvta:= substr(xcomp,2,4) //ojo si es de controlador fiscal...
-		if _pvta=="0007"
-		    _pvta:= "0011" //si es punto 7 pasa a 11
-		endif
-		*/
-		_pvta:= strzero(xpvta,4)
+			_letra:= xletra
+			_cuit:= '30694291674'
+			_pvta:= strzero(xpvta,4)
 
-		if xletra=="A"
-		    _tipocomp:= '03'
-		else
-		    _tipocomp:= '08'
-		endif
+			if xletra=="A"
+			    _tipocomp:= '03'
+			else
+		    	_tipocomp:= '08'
+			endif
 
-		_dni:= alltrim(librovta->cuit)
-		if librovta->td=="C"
-		    _tipodoc:= '80' //cuit
-		else
-		    _tipodoc:= '96' //dni
-		endif
-		_interno:= alltrim(xcomp)+"NC"
+			_dni:= alltrim(librovta->cuit)
+			if librovta->td=="C"
+		    	_tipodoc:= '80' //cuit
+			else
+		    	_tipodoc:= '96' //dni
+			endif
+			_interno:= alltrim(xcomp)+"NC"
 	    else
 			buff += "$dni = '"+alltrim(str(xdni))+"';"+rc
 
@@ -1627,15 +1576,12 @@ while .t.
 	    endif
 
 	    //fin webservice
-	endif
     else
-	exit
+		exit
     endif
 enddo
 restore screen from scr
 return rta
-
-Return
 
 
 function nota_credito_if(__fiscal,__nota,__nc)

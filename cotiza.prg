@@ -195,7 +195,7 @@ aAdd(aKey,{"ALT+A:","ANUL:",K_ALT_A,"ANULAFAC()"})
 aAdd(aKey,{"ALT+M:","MUT:",K_ALT_M,"MUTUOS()"})
 aAdd(aKey,{"ALT+N:","CORRE FAC:",K_ALT_N,"NUMFAC()"})
 aAdd(aKey,{"ALT+I:","INF.FIN.:",K_ALT_I,"INFOFINANC(field->cli2)"})
-aAdd(aKey,{"ALT+E:","EMPRESAS:",K_ALT_E," BuscaEmpresa()"})
+aAdd(aKey,{"ALT+E:","EMPRESAS:",K_ALT_E," BuscaEmpresa()"})
 aAdd(aKey,{"ALT+P:","REIMPRIME:",K_ALT_P,"REIMPRIME()"})
 
 op:= 1
@@ -341,14 +341,15 @@ While .t.
 
 				if nFecha==date()
 					//grabo la factura en la resma de ordenes de pagos a comercio "A1"
-					if !(if_conectada() .or. fe_conectada())
+					if !(if_conectada() .or. fe_conectada()) 
+                  //ya no puede entrar por aqui por que fe siempre esta conectada 23/11/21
 						dbunlockall()
 						dbcommitall()
 						Imprime(pLaser,1,dPrefijo,dNroFact,aLista,totventa,totfg,totcomis,totiva,totivani,tipoiva,,,totrete,totingbru)
 						xfactura:= ""
 						printmutuo(dNroFact,dprefijo)
 					else
-						if fe_conectada() //vuelta a activar 19/02/2019 antes .t.
+						if fe_conectada() //siempre ingresa por aqui 23/11/21
 							xfactura:= ""
 							rta:= printfe(@xfactura)
 							if empty(xfactura)
@@ -358,6 +359,7 @@ While .t.
 								error("Factura "+xfactura,"Emitida")
 							endif
 						else
+                     //esto ya no funciona mas 23/11/21
 							if cambioch->total<0
 								xtipo:= "C"
 							else
@@ -384,14 +386,13 @@ While .t.
 				else
 					//nfecha <> date()
 					xfactura:= ""
-					printmutuo(dNroFact,dprefijo)
-					
+					printmutuo(dNroFact,dprefijo)					
 				endif
 			else
 				for jj:= 1 to len(chefac)
 					dbgoto(chefac[jj])
 					dbdelete()
-				endfor	       
+				end for	       
 				dbgotop()
 				op:= 3
 				exit
@@ -1503,9 +1504,9 @@ _interno:= alltrim(cambioch->compr)
 
 if xfactura==nil .or. empty(xfactura) .or. alltrim(xfactura)=="ERROR"
 	if internet_conectado()
-	    bloqueafe()
+	   bloqueafe()
     	__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
-	    desbloqueafe()
+	   desbloqueafe()
     	reimpre:= .f.
 	else
 		reimpre:= .t.
@@ -1534,7 +1535,7 @@ endif
 rta:= .f.
 
 if _resultado<>nil
-    if _resultado=="A"
+   if _resultado=="A"
 		_Cuit:= leerfe(_ferta,"Cuit")
 		_CAE:= leerfe(_ferta,"CAE")
 		_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
@@ -1612,7 +1613,7 @@ if _resultado<>nil
 		    cambioch->(dbcommit())
         endif
 		rta:= .t.
-    else
+   else
 		rta:= .t.
 		_rec:= "P"+_pvta+"-"+strzero(actrecurso(_provrec),8) //24/06/2020
 		buff += "$recibo = '"+_rec+"';"+rc
@@ -1627,31 +1628,31 @@ if _resultado<>nil
 		if xcron==nil .or. !xcron
 			Error(_resultado,_code,_msg)
 		endif
-    endif
+   endif
 else
 	rta:= .t.
 	_rec:= "P"+_pvta+"-"+strzero(actrecurso(_provrec),8) //24/06/2020
 	buff += "$recibo = '"+_rec+"';"+rc
-    cambioch->(nrlock())
-    if esnc
-		cambioch->NC:= lower(_rec)
-    else
+   cambioch->(nrlock())
+   if esnc
+	   cambioch->NC:= lower(_rec)
+   else
 		cambioch->FISCAL:= _rec
-    endif
-    cambioch->(dbunlock())
-    cambioch->(dbcommit())
+   endif
+   cambioch->(dbunlock())
+   cambioch->(dbcommit())
 
 	if xcron==nil .or. !xcron
-	    Error("No se pudo facturar")
+	   Error("No se pudo facturar")
 	endif
 endif
 
 if !rta
     //_rec:= "" //16/06/2020
 	if empty(cambioch->fiscal)
-	    cambioch->(nrlock())
+	   cambioch->(nrlock())
     	cambioch->fiscal:= "ERROR"
-	    cambioch->(dbunlock())
+	   cambioch->(dbunlock())
     	cambioch->(dbcommit())
 	endif
 endif
@@ -1671,11 +1672,11 @@ if rta
 
 	xfactura:= _rec
 
-    __run('php -f /srv/sistema/fe/recibolargo.php '+alltrim(_rec)+'.php')
+   __run('php -f /srv/sistema/fe/recibolargo.php '+alltrim(_rec)+'.php')
 	hb_idlesleep(3)
-    __run('lp -d '+pLaser+' -n 3 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
+   __run('lp -d '+pLaser+' -n 3 -t '+alltrim(_rec)+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
 	if xcron==nil .or. !xcron
-	    Error("Buscar la factura en la impresora",pLaser)
+	   Error("Buscar la factura en la impresora",pLaser)
 		__run('evince'+' /srv/sistema/fe/'+alltrim(_rec)+'.pdf')
 	endif
 

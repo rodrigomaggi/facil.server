@@ -2765,13 +2765,14 @@ if mae_cli->(cmpreturn(xdni,,1,.f.))
 endif
 Return
 
-procedure grabatira(__tiraaux)
+procedure grabatira(__tiraaux,imprime) //imprime falso no sale en el visor de tiras
 local ca:= select()
 local __txt:= memoread(__tiraaux)
 local __reng:= ""
 local xid
 local xhora:= time()
 local xpv:= .t.
+ifnil(@imprime,.t.)
 tiras->(dbgobottom())
 xid:= tiras->id+1
 while !empty(__txt)
@@ -2791,6 +2792,11 @@ while !empty(__txt)
 	tiras->fecha:= date()
 	tiras->hora:= xhora
 	tiras->reng:= __reng
+   if !imprime
+      tiras->userid_vis:= "RECXBANCO"
+      tiras->fecha_vis:= date()
+      tiras->hora_vis:= xhora
+   endif
 	tiras->(dbunlock())
 	tiras->(dbcommit())
     endif
@@ -3698,7 +3704,7 @@ local fh
 	endif
 	*/
 	fClose(fh)
-	grabatira(__tiraaux)
+	grabatira(__tiraaux,imprime)
 	t:= spooler_tira(__tiraaux,__tira,imprime)
 	menhasta()
 Return
