@@ -694,7 +694,7 @@ endif
 xmensmail:= space(80)
 @ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999.99" valid xmaximo>=0
 @ 8,6 Say "Detalle:" get xobs Picture "@!"
-@ 9,6 Say "Mens para mail:" get xmensmail Picture "@!"
+@ 9,6 Say "Mens para mail:" get xmensmail Picture "@!@S43"
 Read
 if lastkey()<>27
    if lmodi
@@ -721,7 +721,7 @@ if lastkey()<>27
 	   confdat->capuserid:= n_userid()
 	   confdat->mens_mail:= xmensmail
 	   confdat->(dbunlock())
-       confdat->(dbcommit())
+      confdat->(dbcommit())
       mailconfirm()
    endif
 endif
