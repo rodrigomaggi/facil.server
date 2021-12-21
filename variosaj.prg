@@ -2857,12 +2857,12 @@ local __abo
 if mae_cred->(cmpreturn(xcod+str(xcred,10),,3,.f.))
    if !mae_cred->propio$NOPROPIO
       if en_ajc(mae_cred->codop,mae_cred->nrocred) .and. !empty(caj_cred->fec2) .and. empty(caj_cred->cancela)
-	 __abo:= caj_cred->abogado
+	      __abo:= caj_cred->abogado
          if !empty(caj_cred->fec3)
-	    if caj_cred->fec2<=caj_cred->fec3
-	       __abo:= 6
-	    endif
-	 endif
+	         if caj_cred->fec2<=caj_cred->fec3
+	            __abo:= 6
+	         endif
+	      endif
          if __abo==rabo
             rta:= .t.
          else

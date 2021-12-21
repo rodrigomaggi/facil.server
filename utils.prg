@@ -723,6 +723,8 @@ if lastkey()<>27
 	   confdat->(dbunlock())
       confdat->(dbcommit())
       mailconfirm()
+   else
+      mailpreaprobado()
    endif
 endif
 
@@ -6330,6 +6332,11 @@ else
    Error("Registro esta siendo confirmado en otra pantalla")
 endif
 restore screen from scr
+return
+
+function mailpreaprobado()
+   if "@"$maximo->email .and. "."$maximo->email
+   endif
 return
 
 function mailconfirm()
