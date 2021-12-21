@@ -659,7 +659,7 @@ if !Autorizado("EXTRASUP")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return .f.
 endif
-nRecu(5,5,11,75)
+nRecu(5,5,12,75)
 confdat->(dbsetorder(1))
 if confdat->(dbseek(xdni,.f.))
    while confdat->(!Eof() .and. dni==xdni)
@@ -695,6 +695,7 @@ xmensmail:= space(80)
 @ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999.99" valid xmaximo>=0
 @ 8,6 Say "Detalle:" get xobs Picture "@!"
 @ 9,6 Say "Mens para mail:" get xmensmail Picture "@!@S43"
+@11,6 Say "Mail: "+mae_cli->email
 Read
 if lastkey()<>27
    if lmodi
@@ -709,6 +710,7 @@ if lastkey()<>27
    maximo->maximo:= xmaximo
    maximo->obs:= xobs
    maximo->mens_mail:= xmensmail
+   maximo->email:= mae_cli->email
    maximo->userid:= n_userid()
    maximo->(dbunlock())
    maximo->(dbcommit())
@@ -727,7 +729,6 @@ if lastkey()<>27
       mailpreaprobado()
    endif
 endif
-
 restore screen from scr
 Return rta
 
@@ -6336,6 +6337,49 @@ return
 
 function mailpreaprobado()
    if "@"$maximo->email .and. "."$maximo->email
+   
+      Error("Enviando mail a",alltrim(maximo->email))
+
+      lf:= chr(10)
+      datos:= "<?php"+lf
+      datos+= "$dni = '"+alltrim(str(maximo->dni))+"';"+lf
+      datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
+      datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
+      datos+= "$email  = '"+alltrim(maximo->email)+"';"+lf
+      datos+= "$tema   = 'Credito preaprobado';"+lf
+      datos+= "$autorizado = '"+alltrim(str(maximo->maximo))+"';"+lf
+      datos+= "$mensaje = '"+alltrim(maximo->mens_mail)+"';"+lf
+
+      ctrlcart->(ndbappend())
+      ctrlcart->fecha:= mydate()
+      ctrlcart->hora:= time()
+      ctrlcart->dni:= maximo->dni
+      ctrlcart->tipocart:= "PREAPROBADO"
+      ctrlcart->email:= maximo->email
+      ctrlcart->adj:= 'preaprob.html'
+      ccrn:= ctrlcart->(recno())
+      ctrlcart->(dbunlock())
+      ctrlcart->(dbcommit())
+      
+      datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
+
+      datos+= "$body = file_get_contents('/var/www/phpmailer/preaprob.html', dirname(__FILE__));"+lf
+
+      datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
+      datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
+      datos+= "$body = str_replace('%dni%',$dni,$body);"+lf
+      datos+= "$body = str_replace('%email%',$email,$body);"+lf
+      datos+= "$body = str_replace('%autorizado%',$autorizado,$body);"+lf
+      datos+= "$body = str_replace('%mensaje%',$mensaje,$body);"+lf
+      datos+= "$body = str_replace('%ccrn%',$ccrn,$body);"+lf
+           
+      datos+= "?>"
+
+      memowrit('/datos/sistema/datos.php',datos)
+   
+      __run('php -f /var/www/phpmailer/enviar.php')
+
+      Error("OK")	       
    endif
 return
 
