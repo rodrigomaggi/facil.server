@@ -71,7 +71,13 @@ while .t.
 	_ultdni:= xdni
 	cobdni:= xdni
 	_nomb:= mae_cli->nombre
+	@ 0,30 Say mae_cli->email
 	@ 1,16 Say mae_cli->nombre
+	if !empty(mae_cli->email) .and. "@"$mae_cli->email
+		tienemail:= .t.
+	else
+		tienemail:= .f.
+	endif
 	//mostrar todos los creditos que tiene vigentes... sin cancelar y que no estan en abogado
 
 	xFormaPago:= 0
@@ -1034,9 +1040,9 @@ while .t.
 			case xformapago==2
 				buff += "$formapago = 'Efectivo';"+rc
 			case xformapago==3
-				buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
+				buff += "$formapago = 'Dep/Transf Bco Macro"+if(tienemail,""," (Sin Mail)")+"';"+rc
 			case xformapago==4
-				buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+				buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
 			endcase
 
 			r1:= r2:= r3:= ""

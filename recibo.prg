@@ -30,6 +30,11 @@ function print_recibo(xrecibo,xfecha,cobdni)
     //solo sirve para reimprimir el ultimo recibo   
 
     mae_cli->(cmpreturn(cobdni,,1,.f.))
+	if !empty(mae_cli->email) .and. "@"$mae_cli->email
+		tienemail:= .t.
+	else
+		tienemail:= .f.
+	endif
 
     buff += "//viene del modulo de impresion print_recibo de f8"+rc
     buff += "$tipo = 'RECIBO';"+rc
@@ -136,9 +141,9 @@ function print_recibo(xrecibo,xfecha,cobdni)
         case xformapago==2
             buff += "$formapago = 'Efectivo';"+rc
         case xformapago==3
-            buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
+            buff += "$formapago = 'Dep/Transf Bco Macro"+if(tienemail,""," (Sin Mail)")+"';"+rc
         case xformapago==4
-            buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+            buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
         endcase
 
         r1:= r2:= r3:= ""

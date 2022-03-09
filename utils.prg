@@ -652,6 +652,8 @@ local rta:= .f.
 local xsol:= 0
 local xfecsol:= ctod("")
 local xultreg:= 0
+local auxmail:= ""
+local auxnombre:= ""
 if !n_Login(,,"PARA AUTORIZAR UN MAXIMO")
    Return .f.
 endif
@@ -667,6 +669,8 @@ if confdat->(dbseek(xdni,.f.))
          xultreg:= confdat->(recno())
          xsol:= confdat->capital
          xfecsol:= confdat->fecha
+         auxmail:= confdat->email
+         auxnombre:= confdat->nombre
       else
          xsol:= 0 //esto es para borrar si ya di un credito nuevo 09/08/2016
          xfecsol:= ctod("")
@@ -674,11 +678,14 @@ if confdat->(dbseek(xdni,.f.))
       confdat->(dbskip())
    enddo
 endif
-mae_cli->(cmpreturn(xdni,,1,.f.))
+if mae_cli->(cmpreturn(xdni,,1,.f.))
+   auxnombre:= mae_cli->nombre
+   auxmail:= mae_cli->email
+endif
 if xsol<>0
-    @ 6,6 Say alltrim(mae_cli->nombre)+" Solicito: "+str(xsol,10,2)+" el "+dtoc(xfecsol)
+    @ 6,6 Say alltrim(auxnombre)+" Solicito: "+str(xsol,10,2)+" el "+dtoc(xfecsol)
 else
-    @ 6,6 Say alltrim(mae_cli->nombre)
+    @ 6,6 Say alltrim(auxnombre)
 endif
 
 maximo->(dbsetorder(1))
@@ -695,7 +702,7 @@ xmensmail:= space(80)
 @ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999.99" valid xmaximo>=0
 @ 8,6 Say "Detalle:" get xobs Picture "@!"
 @ 9,6 Say "Mens para mail:" get xmensmail Picture "@!@S43"
-@11,6 Say "Mail: "+mae_cli->email
+@11,6 Say "Mail: "+auxmail
 Read
 if lastkey()<>27
    if lmodi
@@ -710,7 +717,7 @@ if lastkey()<>27
    maximo->maximo:= xmaximo
    maximo->obs:= xobs
    maximo->mens_mail:= xmensmail
-   maximo->email:= mae_cli->email
+   maximo->email:= auxmail
    maximo->userid:= n_userid()
    maximo->(dbunlock())
    maximo->(dbcommit())

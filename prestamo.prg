@@ -150,7 +150,7 @@ StrFec :=Str(Day(myDate()),2)+' de '+AllTrim(tMes(Month(myDate())))+' de '+Str(y
 if "/P"$upper(param1)
 	//mails de cobranzas del dia ... se envian tipo 19:30 horas
 	//ver en el crontab
-	mailscobranzas(date())
+	mailscobranzas(date()-1)
    return
 endif
 

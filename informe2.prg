@@ -5978,6 +5978,7 @@ While .t.
    If lastkey()==27
       Exit
    EndIf
+   aResumen:= {}
    StartPrn(,1)
    if xOrdenPor=="C"
       ctaban->(dbSetOrder(2)) //por carga
@@ -5994,9 +5995,23 @@ While .t.
    case xCHC=="T"
       ifbl:= {|| .t.}
    endcase
+   aMov:= {}
    ctaban->(dbSeek(xBanco+dtos(xFec1),.t.))
    While ctaban->(Eval(bBloq))
       if ctaban->(Eval(ifbl))
+         xpos:= ascan(aResumen,{|x| x[1]==ctaban->codmov})
+         if xpos==0
+            aAdd(aResumen,{ctaban->codmov,0,0})
+            xpos:= len(aResumen)
+         endif
+         aResumen[xpos,2]+= ctaban->debe
+         aResumen[xpos,3]+= ctaban->haber
+         if xOrdenPor=="C"
+            aAdd(aMov,{"M",ctaban->(recno()),ctaban->fecemis})
+         else
+            aAdd(aMov,{"M",ctaban->(recno()),ctaban->fecAcre})
+         endif
+         /*
          ? ctaban->fecemis,;
            ctaban->codmov,;
            ctaban->compid,;
@@ -6005,12 +6020,96 @@ While .t.
            ctaban->haber,;
            ctaban->detalle,;
            ctaban->fecconf,;
-	   "MOV:"+str(ctaban->nromov),;
-	   "OP:"+str(ctaban->nroop),;
-	   "INT:"+str(ctaban->nroint)
+	         "MOV:"+str(ctaban->nromov),;
+	         "OP:"+str(ctaban->nroop),;
+	         "INT:"+str(ctaban->nroint)
+         */
       endif
       ctaban->(dbSkip())
    EndDo
+   if val(xbanco)==810
+      plazofij->(dbsetorder(2)) // dtos(fecha)
+      plazofij->(dbseek(dtos(xfec1),.t.))
+      while plazofij->(!eof() .and. fecha<=xfec2)
+         if plazofij->interno>0
+            //es online y del macro
+            if xOrdenPor=="C"
+               aAdd(aMov,{"P",plazofij->(recno()),plazofij->fecha})
+            else
+               aAdd(aMov,{"P",plazofij->(recno()),plazofij->feccob})
+            endif  
+            xpos:= ascan(aResumen,{|x| x[1]=="DEP-PFOL"})
+            if xpos==0
+               aAdd(aResumen,{"DEP-PFOL",0,0})
+               xpos:= len(aResumen)
+            endif
+            aResumen[xpos,2]+= plazofij->importe
+            aResumen[xpos,3]+= 0
+         endif
+         plazofij->(dbskip())
+      enddo
+      plazofij->(dbsetorder(3)) // dtos(feccob)
+      plazofij->(dbseek(dtos(xfec1),.t.))
+      while plazofij->(!eof() .and. feccob<=xfec2)
+         if plazofij->interno>0
+            //es online y del macro
+            if xOrdenPor=="C"
+               aAdd(aMov,{"C",plazofij->(recno()),plazofij->fecha})
+            else
+               aAdd(aMov,{"C",plazofij->(recno()),plazofij->feccob})
+            endif  
+            xpos:= ascan(aResumen,{|x| x[1]=="COB-PFOL"})
+            if xpos==0
+               aAdd(aResumen,{"COB-PFOL",0,0})
+               xpos:= len(aResumen)
+            endif
+            aResumen[xpos,2]+= 0
+            aResumen[xpos,3]+= plazofij->(importe-intgan-retgan)
+         endif
+         plazofij->(dbskip())
+      enddo
+   endif
+   aMov:= aSort(aMov,,,{|x,y| dtos(x[3])+x[1]+str(x[2],7)<dtos(y[3])+y[1]+str(y[2],7)})
+   for m:= 1 to len(aMov)
+      do case
+      case aMov[m,1]=="P"
+         plazofij->(dbgoto(aMov[m,2]))
+         ? plazofij->fecha,;
+           "DEP-PFOL",;
+           plazofij->id,;
+           plazofij->feccob,;
+           str(plazofij->importe,10,2),;
+           str(0,10,2),;
+           "Deposito Plazo Fijo Online"
+      case aMov[m,1]=="C"
+         plazofij->(dbgoto(aMov[m,2]))
+         ? plazofij->fecha,;
+            "COB-PFOL",;
+            plazofij->id,;
+            plazofij->feccob,;
+            str(0,10,2),;
+            str(plazofij->(importe-intgan-retgan),10,2),;
+            "Cobranza Plazo Fijo Online"
+      case aMov[m,1]=="M"
+         ctaban->(dbgoto(aMov[m,2]))
+         ? ctaban->fecemis,;
+            ctaban->codmov,;
+            ctaban->compid,;
+            ctaban->fecacre,;
+            ctaban->debe,;
+            ctaban->haber,;
+            ctaban->detalle,;
+            ctaban->fecconf,;
+            "MOV:"+str(ctaban->nromov),;
+            "OP:"+str(ctaban->nroop),;
+            "INT:"+str(ctaban->nroint)
+      endcase
+   endfor
+
+
+   For r:= 1 to len(aResumen)
+      ? padr(aResumen[r,1],10,"."),str(aResumen[r,2],15,2),str(aResumen[r,3],15,2),str(aResumen[r,2]-aResumen[r,3],15,2)
+   end for
    Eject
    EndPrn()
 EndDo

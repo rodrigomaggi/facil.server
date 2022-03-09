@@ -1,6 +1,66 @@
 #include "print.ch"
 #include "inkey.ch"
 
+function ctrldeudas()
+	xdesde:= ctod("22/12/2021")-90
+	xhasta:= ctod("22/12/2021")
+	select descauto
+	set filter to fecalta>=xdesde .and. fecalta<=xhasta
+	dbgotop()
+	aCred:= {}
+	while !eof()
+		xpos:= ascan(aCred,{|x| x[1]==codop .and. x[2]==nrocred })
+		if xpos==0
+			aAdd(aCred,{codop,nrocred,importe,fecalta,"M"})
+		else
+			aCred[xpos,3]:=importe
+			aCred[xpos,4]:=fecalta
+		endif
+		dbskip()
+	enddo
+	select mmmm
+	dbgotop()
+	while !eof()
+		xpos:= ascan(aCred,{|x| x[1]==codop .and. x[2]==nrocred })
+		if xpos==0
+			aAdd(aCred,{codop,nrocred,monto,fechamens,"E"})
+		else
+			if aCred[xpos,4] < fechamens
+				aCred[xpos,3]:= monto
+				aCred[xpos,4]:=fechamens
+				aCred[xpos,5]:="E"
+			endif
+		endif
+		dbskip()
+	enddo
+	startprn()
+	? date(),"SOBRE 90 DIAS ATRAS",xdesde,xhasta
+	? "CREDITO            DEUDA CALCULADA   DEUDA INFORMADA FECHA"
+	for x:= 1 to len(aCred)
+		mae_cred->(cmpreturn(aCred[x,1]+str(aCred[x,2],10),,3,.f.))
+		Cod:= mae_cred->codop
+		cre:= mae_cred->nrocred
+		Mae_Oper->(cmpReturn(cod,,1,.f.))
+		if en_AJC(cod,cre) .and. empty(caj_cred->cancela)
+			nnPagos:= nnGastos:= nnDeudaIni:= 0
+			xda:= 0
+			xfda:= ctod("")
+			xuda:= ""
+			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+			if empty(xfda)
+				xfda:= aCred[x,4]
+				xda:= aCred[x,3]
+			endif
+			if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
+				? cod,str(cre),str(nnDeudaIni+nnGastos+xPuniJ-nnPagos,15,2),str(xda,15,2),xfda
+				?? "",aCred[x,5]
+			endif
+		endif
+	endfor
+	eject
+	endprn()
+return
+
 function ayu_depositos(xdni,_monto,_bco)
 local ca:= select()
 local rta:= .f.
@@ -1691,7 +1751,7 @@ EndText
 			xuda:= ""
 			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 			if !empty(xfda) 
-				if xfda>=mydate()
+				if (xfda>=ctod("22/12/2021")-90 .and. xfda<=ctod("22/12/2021")) .or. xfda>=mydate()
 					_mc:= xda
 					@ 5,82 Say "CAN.:"+Str(_mc,10,2)
 					@ 6,82 Say n_whoami(xuda)
@@ -1719,6 +1779,9 @@ EndText
 			@ 3,82 Say "GTO.:"+Str(nnGastos,10,2)
 			@ 4,82 Say "PAGO:"+Str(nnPagos,10,2)
 			@ 5,82 Say "CAN.:"+Str(_mc,10,2)
+			if (nnDeudaIni+xPuniJ+nnGastos-nnPagos)-_mc>1000
+				Error("Deuda calculada: "+alltrim(str(nnDeudaIni+xPuniJ+nnGastos-nnPagos,15,0)),"Es mayor que la autorizada: "+alltrim(str(_mc,15,0)))
+			endif
 			Error("Deuda Inicial: "+AllTrim(Str(nnDeudaIni,10,2)),;
 					"Punitorios: "+AllTrim(Str(xPuniJ,10,2))+" Gastos: "+AllTrim(Str(nnGastos,10,2)),;
 					"Pagos: "+AllTrim(Str(nnPagos,10,2))+" Monto Canc:: "+AllTrim(Str(_mc,10,2)))
@@ -7120,6 +7183,7 @@ local ultb2:= 0
 local ultb3:= 0
 local ultb4:= 0
 local ultb5:= 0
+t:= mae_oper->tasajint //22-12-2021 antes entraba con 0.01 y ahora es 0.025
 ifnil(@xfectope,mydate())
 xuda:= ""
 if descauto->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
@@ -7166,11 +7230,11 @@ cta_cte->(dbSetOrder(1))
 cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred)),.f.))
 while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) .and. fecAlt<caj_cred->fec2)
     if !((cta_cte->debe==0 .and. cta_cte->haber==0) .or. alltrim(cta_cte->userid)=="SEG")
-	if cta_cte->fecalt<=xfectope
-	    if cta_Cte->Cuota>xCuotas
-    		xCuotas:= cta_Cte->Cuota
-	    endif
-	endif 
+		if cta_cte->fecalt<=xfectope
+			if cta_Cte->Cuota>xCuotas
+				xCuotas:= cta_Cte->Cuota
+			endif
+		endif 
     endif
     cta_cte->(dbSkip())
 enddo
@@ -7252,6 +7316,7 @@ if xdeudaini==0
       auxpuni:= (sCap)*(t/30)*xDias
       sInt+= auxpuni
       rta+= auxpuni
+	  //error("1-"+str(xdias,5),str(rta),str(auxpuni))
       xFecIni:= (caj_cred->fec2+90)
       xdias:= 0
       for p:= 1 to len(aPagos)
@@ -7276,6 +7341,7 @@ if xdeudaini==0
 		       auxpuni:= (sCap)*(t/30)*xDias
                sInt+= auxpuni
                rta+= auxpuni
+			   //error(str(p)+"-"+str(xdias,5),str(rta),str(auxpuni))
             endif
 	
       	    if auxipago>0 .and. sInt>0
@@ -7310,7 +7376,8 @@ if xdeudaini==0
          auxipuni:= (sCap)*(t/30)*xDias
          sInt+= auxipuni
          rta+= auxipuni
-      endif
+		 //error("fin-"+str(xdias,5),str(rta),str(auxpuni))
+	  endif
 
       rta:= round(rta,2)
 
@@ -7761,6 +7828,7 @@ if !rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 endif
 buff += "$tipo = 'RECIBO';"+rc
 buff += "$fecha = '"+dtoc(fecrec)+"';"+rc //date()
+tienemail:= .f.
 if es_exj
 	xcod:= rec_fac->codop
 	xcred:= rec_fac->nrocred
@@ -7783,7 +7851,11 @@ if es_exj
 	buff += "$domicilio = "+comillas+ctrlchar(alltrim(mae_cli->domicilio))+comillas+";"+rc
 	_nomb:= mae_cli->nombre
 	_domi:= mae_cli->domicilio
-
+	if !empty(mae_cli->email) .and. "@"$mae_cli->email
+		tienemail:= .t.
+	else
+		tienemail:= .f.
+	endif
 
 	//cmd+= ifcmd({"b",alltrim(mae_cli->nombre),alltrim(str(ddni,8)),"C","2",alltrim(mae_cli->Domicilio)})
 	abogado->(cmpreturn(xabog,,1,.f.))
@@ -7824,11 +7896,10 @@ do case
 case xformapago==2
 	buff += "$formapago = 'Efectivo';"+rc
 case xformapago==3
-	buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
+	buff += "$formapago = 'Dep/Transf Bco Macro"+if(tienemail,""," (Sin Mail)")+"';"+rc
 case xformapago==4
-	buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+	buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
 endcase
-
 
 
 tarjrepe:= {}

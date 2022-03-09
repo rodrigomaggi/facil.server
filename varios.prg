@@ -4979,17 +4979,17 @@ while .t.
    while opago->(!eof() .and. id==xid)
       if !opago->anulada 
          xtotefe+= opago->efectivo
-		 xchprop+= opago->chprop
-		 xchterc+= opago->chterc
-		 xcomppago+= alltrim(opago->compr)+" "
-		 xparcial:= .t.
+		   xchprop+= opago->chprop
+		   xchterc+= opago->chterc
+		   xcomppago+= alltrim(opago->compr)+" "
+		   xparcial:= .t.
          if !empty(opago->fecegr)
-		    xconfirmada:= .t.
-		 else
-		    xsinconf:= .t.
+		      xconfirmada:= .t.
+		   else
+		      xsinconf:= .t.
          endif
       else
-		 xcompnopago+= alltrim(opago->compr)+" "
+		   xcompnopago+= alltrim(opago->compr)+" "
          xanulada:= .t.
       endif
       opago->(dbSkip())

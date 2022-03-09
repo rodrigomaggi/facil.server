@@ -1816,7 +1816,8 @@ local xTSP:= "T"
 	          ok:= .f.
 	       else	  
                   if !(if(empty(xFEJ1),.t.,caj_tarj->fecha>=xFEJ1) .and. if(empty(xFEJ2),.t.,caj_tarj->fecha<=xFEJ2))
-                     ok:= .f.		     
+                     ok:= .f.
+		     
 		  endif
                endif
 	    else
@@ -3565,62 +3566,61 @@ local datos
 local lf
 
 ifnil(@escobranza,.f.)
-//si es cobranza... ya viene le rec_Fac posicionado
+   //si es cobranza... ya viene le rec_Fac posicionado
 
-      //envio mail
-      
-       lf:= chr(10)
-       datos:= "<?php"+lf
-       datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
-       datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-       datos+= "$email  = '"+alltrim(mae_cli->email)+"';"+lf
-       //datos+= "$email  = '"+"rodrigomaggi@gmail.com"+"';"+lf
-       datos+= "$tema   = 'Facil Prestamos Personales';"+lf
+   //envio mail
+   
+   lf:= chr(10)
+   datos:= "<?php"+lf
+   datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
+   datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
+   datos+= "$email  = '"+alltrim(mae_cli->email)+"';"+lf
+   //datos+= "$email  = '"+"rodrigomaggi@gmail.com"+"';"+lf
+   if escobranza 
+      datos+= "$tema   = 'Comprobante de Pago "+rec_fac->fiscal+" - Facil Prestamos Personales';"+lf
+   else
+      datos+= "$tema   = 'Facil Prestamos Personales';"+lf
+   endif
 
-       datos+= "$body = file_get_contents('"+xfile+"', dirname(__FILE__));"+lf
-       //datos+= "$body = eregi_replace('[\]','',$body);"+lf
+   datos+= "$body = file_get_contents('"+xfile+"', dirname(__FILE__));"+lf
 
-       datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
-       datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
-       datos+= "$body = str_replace('%email%',$email,$body);"+lf
+   datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
+   datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
+   datos+= "$body = str_replace('%email%',$email,$body);"+lf
 
-		if escobranza
+   if escobranza
 
-			datos+= "$credito  = '"+alltrim(rec_fac->codop)+"-"+alltrim(str(rec_fac->nrocred))+"';"+lf
-			datos+= "$body = str_replace('%credito%',$credito,$body);"+lf
+      datos+= "$recibo  = '"+alltrim(rec_fac->fiscal)+"';"+lf
+      datos+= "$body = str_replace('%recibo%',$recibo,$body);"+lf
 
-			datos+= "$recibo  = '"+alltrim(rec_fac->fiscal)+"';"+lf
-			datos+= "$body = str_replace('%recibo%',$recibo,$body);"+lf
+      datos+= "$fecha  = '"+dtoc(rec_fac->fecha)+"';"+lf
+      datos+= "$body = str_replace('%fecha%',$fecha,$body);"+lf
 
-			datos+= "$fecha  = '"+dtoc(rec_fac->fecha)+"';"+lf
-			datos+= "$body = str_replace('%fecha%',$fecha,$body);"+lf
+      datos+= "$pdf = '/srv/sistema/fe/"+rec_fac->fiscal+".pdf';"+lf
 
-			datos+= "$total  = '"+alltrim(str(rec_fac->total))+"';"+lf
-			datos+= "$body = str_replace('%total%',$total,$body);"+lf
-
-		endif
+   endif
 
 
-       datos+= "?>"
-       memowrit('/datos/sistema/datos.php',datos)
-	    
-       __run('php -f /var/www/phpmailer/enviar.php')
-      
-      //fin envio mail      
-ctrlcart->(ndbappend())
-ctrlcart->fecha:= mydate()
-ctrlcart->hora:= time()
-ctrlcart->dni:= xdni
-ctrlcart->tipocart:= tc
-ctrlcart->codop:= cod
-ctrlcart->nrocred:= cre
-ctrlcart->titular:= titu
-ctrlcart->email:= xmail
-ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
-ctrlcart->(dbunlock())
-ctrlcart->(dbcommit())
+   datos+= "?>"
+   memowrit('/datos/sistema/datos.php',datos)
+   
+   __run('php -f /var/www/phpmailer/enviar.php')
+   
+   //fin envio mail      
+   ctrlcart->(ndbappend())
+   ctrlcart->fecha:= mydate()
+   ctrlcart->hora:= time()
+   ctrlcart->dni:= xdni
+   ctrlcart->tipocart:= tc
+   ctrlcart->email:= xmail
+   if escobranza
+      ctrlcart->obs:= rec_fac->fiscal
+   endif
+   ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
+   ctrlcart->(dbunlock())
+   ctrlcart->(dbcommit())
 
-//error(mae_cli->nombre)
+   //error(mae_cli->nombre)
 
 Return
 

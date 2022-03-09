@@ -24,25 +24,30 @@ else
       mendesde("Procesando mails")
    endif
 endif
+aFiscal:= {}
 rec_fac->(dbseek(dtos(xtope),.f.))
 while rec_fac->(!eof() .and. fecha==xtope)
 	xcod:= rec_fac->codop
 	xcre:= rec_fac->nrocred
-	if str(rec_fac->abogado,1)$"045"
-		mae_cred->(dbSetOrder(3))
-		if mae_cred->(dbseek(xcod+str(xcre,10),.f.))
-			xdni := mae_cred->codsolic
-			mae_cli->(cmpreturn(xdni,,1,.f.))
-			xxxok:= .t. 
-			if !("@"$mae_cli->email .and. "."$mae_cli->email)
+	if str(rec_fac->abogado,1)$"045" .and. !empty(rec_fac->fiscal) .and. file("/srv/sistema/fe/"+rec_fac->fiscal+".pdf")
+		xpos:= aScan(aFiscal,rec_fac->fiscal)
+		if xpos==0
+			aAdd(aFiscal,rec_fac->fiscal)
+			mae_cred->(dbSetOrder(3))
+			if mae_cred->(dbseek(xcod+str(xcre,10),.f.))
+				xdni := mae_cred->codsolic
+				mae_cli->(cmpreturn(xdni,,1,.f.))
+				xxxok:= .t. 
+				if !("@"$mae_cli->email .and. "."$mae_cli->email)
+					xxxok:= .f.
+				endif
+			else
 				xxxok:= .f.
 			endif
-		else
-			xxxok:= .f.
+			if xxxok
+				AddMail(mae_cli->codigo,"FAC.ELEC",,,xdni,alltrim(mae_cli->email),'/var/www/phpmailer/pagorealizado.html',.t.,)
+			endif
 		endif
-		if xxxok
-	       AddMail(mae_cli->codigo,"PAGO REALIZADO",xcod,xcre,xdni,alltrim(mae_cli->email),'/var/www/phpmailer/pagorealizado.html',.t.)
-	    endif   
 	endif
 	rec_fac->(dbskip())
 enddo

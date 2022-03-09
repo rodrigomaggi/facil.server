@@ -450,7 +450,7 @@ while .t.
 	plazofij->(dbseek(dtos(xFC+1),.t.))
 	while plazofij->(!eof())
 	    if plazofij->fecha<=xFC
-		aAdd(aPF,plazofij->(bco+str(id)))
+			aAdd(aPF,plazofij->(bco+str(id)))
 	    endif
 	    plazofij->(dbskip())
 	enddo
@@ -493,7 +493,7 @@ if plazofij->(dbseek(_pf,.f.))
 	    ? ""
 	endif
 	? tab+if(tab=="",plazofij->bco,""),plazofij->id,plazofij->fecha,plazofij->vto,;
-	    plazofij->importe,plazofij->intgan,plazofij->retgan,str(plazofij->(importe+intgan-retgan),10,2),if(plazofij->retgan==0,"C","F")
+	    plazofij->importe,plazofij->intgan,plazofij->retgan,str(plazofij->(importe+intgan-retgan),10,2),if(plazofij->interno<>0,"O",if(plazofij->retgan==0,"C","F"))
 	if agreg<>0
 	    ?? "",str(agreg,10,2)
 	endif
