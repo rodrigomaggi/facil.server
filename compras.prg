@@ -3534,7 +3534,7 @@ while .t.
 				aAdd(aAL,{"   0%",str(0,11,2),str(0,10,2)})
 			endif
 
-			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,7,2),str(compras->perc_ib,7,2),str(compras->imp_int,7,2),str(compras->ibmuni,7,2),str(compras->exento,7,2),compras->total,_aux2
+			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,7,2),str(compras->perc_ib,7,2),str(compras->imp_int,7,2),str(compras->ibmuni,7,2),str(compras->exento,9,2),compras->total,_aux2
 			for a:= 2 to len(aAl)
 				? space(xxcol)+aAl[a,1],aAl[a,2],aAl[a,3]
 			endfor
@@ -3553,7 +3553,7 @@ while .t.
 	enddo
 	setcomp(.t.)
 	? "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,7,2),str(xpib,7,2),str(ximp_int,7,2),str(xibmuni,7,2),str(xexento,7,2),str(xtotal,10,2)
+	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,7,2),str(xpib,7,2),str(ximp_int,7,2),str(xibmuni,7,2),str(xexento,9,2),str(xtotal,10,2)
 	? "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
 	? "        NETO ALIC.         IVA"
 	? str(_netos0,12,2)," 0.00%",str(0,10,2)
