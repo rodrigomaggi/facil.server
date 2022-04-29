@@ -3561,7 +3561,7 @@ clientes->(dbunlock())
 clientes->(dbcommit())
 Return
 
-Procedure AddMail(xdni,tc,cod,cre,titu,xmail,xfile,escobranza)
+Procedure AddMail(xdni,tc,cod,cre,titu,xmail,xfile,escobranza,xabog)
 local datos
 local lf
 
@@ -3572,55 +3572,74 @@ ifnil(@escobranza,.f.)
    
    lf:= chr(10)
    datos:= "<?php"+lf
-   datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
-   datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-   datos+= "$email  = '"+alltrim(mae_cli->email)+"';"+lf
-   //datos+= "$email  = '"+"rodrigomaggi@gmail.com"+"';"+lf
-   if escobranza 
-      datos+= "$tema   = 'Comprobante de Pago "+rec_fac->fiscal+" - Facil Prestamos Personales';"+lf
-   else
-      datos+= "$tema   = 'Facil Prestamos Personales';"+lf
-   endif
+	if xabog==nil
+		datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
+		datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
+		datos+= "$email  = '"+alltrim(mae_cli->email)+"';"+lf
+		//datos+= "$email  = '"+"rodrigomaggi@gmail.com"+"';"+lf
+	else
+		datos+= "$nombre = '"+alltrim(abogado->nombre)+"';"+lf
+		datos+= "$htmlnombre = '"+alltrim(str2html(abogado->nombre))+"';"+lf
+		datos+= "$email  = '"+alltrim(abogado->mail)+"';"+lf
+	endif
+	if escobranza 
+      if xabog==nil
+         datos+= "$tema   = 'Comprobante de Pago "+rec_fac->fiscal+" - Facil Prestamos Personales';"+lf
+      else
+         datos+= "$tema   = 'Comprobante de Pago "+alltrim(rec_fac->recibo)+" - Facil Prestamos Personales';"+lf
+      endif
+	else
+		datos+= "$tema   = 'Facil Prestamos Personales';"+lf
+	endif
 
-   datos+= "$body = file_get_contents('"+xfile+"', dirname(__FILE__));"+lf
+	datos+= "$body = file_get_contents('"+xfile+"', dirname(__FILE__));"+lf
 
-   datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
-   datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
-   datos+= "$body = str_replace('%email%',$email,$body);"+lf
+	datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
+	datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
+	datos+= "$body = str_replace('%email%',$email,$body);"+lf
 
-   if escobranza
+	if escobranza
 
-      datos+= "$recibo  = '"+alltrim(rec_fac->fiscal)+"';"+lf
-      datos+= "$body = str_replace('%recibo%',$recibo,$body);"+lf
+      if xabog==nil
+         datos+= "$recibo  = '"+alltrim(rec_fac->fiscal)+"';"+lf
+      else
+         datos+= "$recibo  = '"+alltrim(rec_fac->recibo)+"';"+lf
+      endif
+		datos+= "$body = str_replace('%recibo%',$recibo,$body);"+lf
 
-      datos+= "$fecha  = '"+dtoc(rec_fac->fecha)+"';"+lf
-      datos+= "$body = str_replace('%fecha%',$fecha,$body);"+lf
+		datos+= "$fecha  = '"+dtoc(rec_fac->fecha)+"';"+lf
+		datos+= "$body = str_replace('%fecha%',$fecha,$body);"+lf
 
-      datos+= "$pdf = '/srv/sistema/fe/"+rec_fac->fiscal+".pdf';"+lf
+      if xabog==nil
+         datos+= "$pdf = '/srv/sistema/fe/"+rec_fac->fiscal+".pdf';"+lf
+      else
+         datos+= "$pdf = '/srv/sistema/fe/"+alltrim(rec_fac->recibo)+".pdf';"+lf
+      endif
 
-   endif
+	endif
 
 
-   datos+= "?>"
-   memowrit('/datos/sistema/datos.php',datos)
-   
-   __run('php -f /var/www/phpmailer/enviar.php')
-   
-   //fin envio mail      
-   ctrlcart->(ndbappend())
-   ctrlcart->fecha:= mydate()
-   ctrlcart->hora:= time()
-   ctrlcart->dni:= xdni
-   ctrlcart->tipocart:= tc
-   ctrlcart->email:= xmail
-   if escobranza
-      ctrlcart->obs:= rec_fac->fiscal
-   endif
-   ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
-   ctrlcart->(dbunlock())
-   ctrlcart->(dbcommit())
+	datos+= "?>"
+	memowrit('/datos/sistema/datos.php',datos)
 
-   //error(mae_cli->nombre)
+	__run('php -f /var/www/phpmailer/enviar.php')
+
+	if xabog==nil
+		//fin envio mail      
+		ctrlcart->(ndbappend())
+		ctrlcart->fecha:= mydate()
+		ctrlcart->hora:= time()
+		ctrlcart->dni:= xdni
+		ctrlcart->tipocart:= tc
+		ctrlcart->email:= xmail
+		if escobranza
+			ctrlcart->obs:= rec_fac->fiscal
+		endif
+		ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
+		ctrlcart->(dbunlock())
+		ctrlcart->(dbcommit())
+	endif
+	//error(mae_cli->nombre)
 
 Return
 

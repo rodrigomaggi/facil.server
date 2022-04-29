@@ -502,6 +502,7 @@ Local xMail:= " "
 Local scr
 Local smail:= mailabo
 Local cmail:= space(50)
+Local aCSV:= {}
 nRecu(10,10,20,70)
 @ 11,11 Say "Fecha desde:" Get xFec1 Valid !Empty(xFec1)
 @ 12,11 Say "Fecha hasta:" Get xFec2 Valid xFec2>=xFec1
@@ -528,6 +529,17 @@ dbSeek(Dtos(xFec1),.t.)
 Copy To /datos/traspaso/credito While FecEnv<=xFec2  for abogado==xabog
 use /datos/traspaso/credito
 Copy To /datos/traspaso/credito.csv DELIMITED
+dbgotop()
+while !eof()
+   if origen==3
+      csv:= ctactecsv(cuenta)
+      if !empty(csv)
+         aAdd(aCSV,csv)
+      endif
+   endif
+   dbskip()
+enddo
+dbgotop()
 Select Cuotas
 dbSeek(Dtos(xFec1),.t.)
 Copy To /datos/traspaso/cuotas While FecEnv<=xFec2   for abogado==xabog
@@ -543,15 +555,17 @@ if xMail=="N"
    mntfloppy(.f.)
 else
    scr:= saveScreen()
-   //__run("kmail -s 'traspaso de juicios "+dtoc(xfec1)+" - "+dtoc(xfec2)+" Abogado Nro:"+str(xabog,2)+"' --body 'Pase de juicios de Facil S.A.' "+alltrim(smail)+" --attach /datos/traspaso/personas.dbf --attach /datos/traspaso/cuotas.dbf --attach /datos/traspaso/credito.dbf --attach /datos/traspaso/cuentas.dbf")
    
    attach:= '"attachment='
    if xabog==2
-      attach+= "'file:///datos/traspaso/cuentas.csv,file:///datos/traspaso/personas.csv,file:///datos/traspaso/credito.csv,file:///datos/traspaso/cuotas.csv'"
+      attach+= "'file:///datos/traspaso/cuentas.csv,file:///datos/traspaso/personas.csv,file:///datos/traspaso/credito.csv,file:///datos/traspaso/cuotas.csv"
    else
-      attach+= "'file:///datos/traspaso/cuentas.dbf,file:///datos/traspaso/personas.dbf,file:///datos/traspaso/credito.dbf,file:///datos/traspaso/cuotas.dbf'"
+      attach+= "'file:///datos/traspaso/cuentas.dbf,file:///datos/traspaso/personas.dbf,file:///datos/traspaso/credito.dbf,file:///datos/traspaso/cuotas.dbf"
    endif      
-   attach+= '"'
+   for x:= 1 to len(aCSV)
+      attach+= ",file://"+aCSV[x]
+   endfor
+   attach+= "'"+'"'
    to:= '"to='
    to+= "'"+alltrim(smail)+"'"
    to+= '"'
@@ -573,16 +587,16 @@ else
       if abogado==xabog 
          if fotos->(dbseek(str(personas->documento),.f.))
 
-	    strfotos:= ""
+	         strfotos:= ""
             attach:= '"attachment='
             attach+= "'"
-	    while fotos->(!eof() .and. dni==personas->documento)
+	         while fotos->(!eof() .and. dni==personas->documento)
                attach+= "file:///datos/fotos/"+alltrim(fotos->foto)+","
-	       strfotos+= alltrim(fotos->foto)+" "
-	       fotos->(dbskip())
-	    enddo
+	            strfotos+= alltrim(fotos->foto)+" "
+	            fotos->(dbskip())
+	         enddo
 
-	    attach:= left(attach,len(attach)-1)	    
+	         attach:= left(attach,len(attach)-1)	    
             attach+= "'"+'"'
             to:= '"to='
             to+= "'"+alltrim(smail)+"'"
@@ -592,11 +606,11 @@ else
 
             __run(_mail+" -compose "+to+cc+",subject='"+sj+"',body=ver archivos adjuntos... "+strfotos+","+attach)
 
-	 endif
+	      endif
       endif
       dbskip()
 
-	restore screen from scr
+	   restore screen from scr
 
    enddo
 
@@ -606,47 +620,85 @@ Error("Datos Copiados")
 restore screen from scr
 Return
 
-/*
-respaldo
-   fotos->(dbsetorder(2))
-   Select Personas
-   dbSeek(Dtos(xFec1),.t.)
-   While !eof() .and. FecEnv<=xFec2 
-      if abogado==xabog 
-         if fotos->(dbseek(str(personas->documento),.f.))
-
-            bodyfotos+= "Fotos de "+alltrim(personas->apeynom)+" - "+alltrim(personas->tipodoc)+" "+str(personas->documento)+" Cuenta: "+alltrim(personas->cuenta)+"<br>"
-
-	    strfotos:= ""
-            attach:= '"attachment='
-            attach+= "'"
-	    while fotos->(!eof() .and. dni==personas->documento)
-               attach+= "file:///datos/fotos/"+alltrim(fotos->foto)+","
-	       strfotos+= alltrim(fotos->foto)+" "
-        	bodyfotos+= alltrim(fotos->foto)+" "
-	       fotos->(dbskip())
-	    enddo
-	    bodyfotos+= "<br>"
-	    bodyfotos+= "<br>"
-
-	    attach:= left(attach,len(attach)-1)	    
-            attach+= "'"+'"'
-            to:= '"to='
-            to+= "'"+alltrim(smail)+"'"
-            to+= '"'
-            sj:= "Fotos de "+alltrim(personas->apeynom)+" - "+alltrim(personas->tipodoc)+" "+str(personas->documento)+" Cuenta: "+alltrim(personas->cuenta)
-            _mail := '/usr/bin/thunderbird '
-
-            __run(_mail+" -compose "+to+cc+",subject='"+sj+"',body=ver archivos adjuntos... "+strfotos+","+attach)
-
-	 endif
+function ctactecsv(c)
+   local cod
+   local cred
+   local barg
+   local aRecCta:= {}
+   local rta:= ""
+   if !empty(c) .and. "/"$c
+      cod:= left(c,3)
+      cred:= val(substr(c,5))
+      if mae_cred->(cmpReturn(cod+str(cred,10),,3,.f.))
+         mae_cli->(cmpReturn(mae_cred->codsolic,,1,.f.))
+         cta_cte->(dbsetorder(1))
+         cta_cte->(cmpreturn(cod+str(cred,10),,1,.f.))
+         while cta_cte->(!EOF() .and. codop+str(nrocred)==cod+str(cred,10))
+            aAdd(aRecCta,{cta_cte->(recno()),cta_cte->(dtos(fecalt)+recibo+str(recno()))})
+            cta_cte->(dbskip())
+         enddo
+         aRecCta:= aSort(aRecCta,,,{|x,y| x[2]<y[2]})
+         
+         aCSV:= ""
+         tab:= chr(9)
+         cr:= chr(10)
+         aCSV+= tab+"CUENTA CORRIENTE CREDITO"+cr
+         aCSV+= "NOMBRE"+tab+mae_cli->nombre+cr
+         aCSV+= "DNI"+tab+str(mae_cli->codigo)+cr
+         aCSV+= "CREDITO"+tab+alltrim(cod)+" "+alltrim(str(cred))+cr
+         aCSV+= "FECHA"+tab+"DETALLE"+tab+"DEBE"+tab+"HABER"+tab+"SALDO"+cr
+         
+         mSald=0
+         mDebe= 0
+         mHaber=0
+         for jj:= 1 to len(aRecCta)
+            cta_cte->(dbgoto(aRecCta[jj,1]))
+            aCSV+= dtoc(cta_cte->fecmov)+tab
+            if cta_cte->USERID="SEG"
+               if cta_cte->codint==2
+                  des:= "PAGO SEG... "
+               else
+                  des:= "SEG. VIDA.. "
+               endif
+            else
+               if cta_cte->USERID="CER"
+                  des="ACT. X CER. "
+               else
+                  des=con_res->(cmpreturn(cta_cte->codint,{||alltrim(descrip)},1,.f.))
+               endif
+            endif
+            do case
+            case cta_cte->codint=1
+               des+=" (F. "+alltrim(mae_cred->factura)+")"
+            case cta_cte->codint>=2
+               if cta_cte->USERID="SEG" .and. mae_cred->fecalta>=ctod("13/03/2013")
+                  des+=" "+alltrim(str(cta_cte->cuota+1))+" "+alltrim(cta_cte->recibo)
+               else
+                  des+=" "+alltrim(str(cta_cte->cuota))+" "+alltrim(cta_cte->recibo)
+               endif
+               if !empty(cta_cte->recibo2) .and. cta_cte->recibo<>cta_cte->recibo2
+                  des+="/"+alltrim(cta_cte->recibo2)
+               endif
+            endcase
+            aCSV+= AllTrim(des)+tab
+            if round(cta_cte->debe,3)<>0.000
+               aCSV+= strtran(Transform(cta_cte->debe,"9999999.99"),".",",")+tab+tab
+               msald=msald+cta_cte->debe
+            else
+               aCSV+= tab+strtran(Transform(cta_cte->haber,"9999999.99"),".",",")+tab
+               msald=msald-cta_cte->haber
+            endif
+            mDebe+=cta_cte->debe
+            mhaber+=cta_cte->haber
+            aCSV+= strtran(Transform(msald,"9999999.99"),".",",")+cr
+         endfor
+         arch:= "cc-"+alltrim(cod)+"-"+alltrim(str(cred))+".csv"
+         memowrit("/datos/traspaso/"+arch,aCSV)
+         __run("chmod 777 /datos/traspaso/"+arch)
+         rta:= "/datos/traspaso/"+arch
       endif
-      dbskip()
-   enddo
-
-
-*/
-
+   endif
+   return rta
 
 Function EnviarFotos()
 Local xFec1:= xFec2:= mydate()
@@ -803,23 +855,23 @@ While !Eof() .and. FecEnv<=xFec2
          //credito
          ? "  * ORIGINAL SOLICITUD DE CREDITO * INFORME DE COBRADOR * FOTOCOPIA IMPUESTOS * FOTOCOPIA DNI * FOTOCOPIA RECIBO DE SUELDO"
          ? "  * FOTOCOPIA RECIBO AFJP * FOTOCOPIA CARNET OBRA SOCIAL * PAGARE * INFORME DE SEVEN * ORIGINAL ANEXO INEMBARGABILIDAD"
-	 ? "  * INVESTIGACIONES.-"
+	      ? "  * INVESTIGACIONES * CUENTA CORRIENTE.-"
       else
          //tarjeta
          ? "  * ORIGINAL: * SOLICITUD DE TARJETA * RECIBO * ANEXO INEMBARGABILIDAD * INFORMES DE COBRADOR * INFORME DE SEVEN"
          ? "  * FOTOCOPIA: * IMPUESTOS * DNI * RECIBO DE SUELDO * RECIBO AFJP * CARNET OBRA SOCIAL * CUPONES ___________.-"
-	 ? "  * INVESTIGACIONES.-"
+	      ? "  * INVESTIGACIONES.-"
       endif
       fotos->(dbsetorder(2))
       if fotos->(dbseek(str(personas->documento),.f.))
          ? "  * FOTOS: "
          while fotos->(!eof() .and. dni==personas->documento)
-	    if pcol()>100
-	       ? "  * FOTOS: "
-	    endif
-	    ?? alltrim(fotos->foto)+" - "
-	    fotos->(dbskip())
-	 enddo
+	         if pcol()>100
+	            ? "  * FOTOS: "
+	         endif
+	         ?? alltrim(fotos->foto)+" - "
+	         fotos->(dbskip())
+	      enddo
       endif
       setcomp(.f.)
       ?

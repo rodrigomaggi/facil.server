@@ -972,56 +972,6 @@ Eject()
 EndPrint()
 Return
 
-Procedure Nh65()
-//recorrer la cuenta corriente
-return
-rt:= {}
-select mae_cred
-dbsetorder(3)
-dbseek("NH         65")
-select cta_cte
-dbseek("NH         65")
-aCuenta:= {}
-While !eof() .and. codop=="NH " .and. nrocred==55
-   if !empty(recibo)
-      aAdd(aCuenta,{recno(),left(recibo,2)+str(val(substr(recibo,4)),10),cuota})
-      nrlock()
-      dbdelete()
-   endif
-   dbskip()
-enddo
-aCuenta:= aSort(aCuenta,,,{|x,y| x[2]+str(x[3],2)+str(x[1],8)<=y[2]+str(y[3],2)+str(y[1],8)})
-fin:= .f.
-xsi:= 1
-while !fin
-   dbgoto(aCuenta[xsi,1])
-   __recibo:= recibo
-   __cta:= cuota
-   __fecha:= fecalt
-   error(__recibo,str(__cta),dtos(__fecha))
-   if left(recibo,2)$"^B2^B4^"
-      xxx:= aCuenta[xsi,2]+str(aCuenta[xsi,3],2)
-      while xxx == aCuenta[xsi,2]+str(aCuenta[xsi,3],2)
-         dbgoto(aCuenta[xsi,1])
-         nrlock()
-         recall
-         xsi++
-      enddo
-      ImputaPagos(__Recibo,.f.,__cta,__fecha)
-   else
-      xxx:= aCuenta[xsi,2]
-      while xxx == aCuenta[xsi,2]
-         dbgoto(aCuenta[xsi,1])
-         nrlock()
-         recall
-         xsi++
-      enddo
-      ImputaPagos(__Recibo,.t.,0,__fecha)
-   endif
-   select cta_cte
-enddo
-Return
-
 Procedure ImpuPagoaCta()
 Local Scr:= SaveScreen()
 Local I,ADatos:= {},punitAux:= 0,tDias:= tPunit:= tSaldo:= carta:= saldCuot:= 0
@@ -1681,7 +1631,7 @@ EndText
 			@ auxren,82 Say "CANC.CON: "+alltrim(str(descauto->importe))
 			__cc:= descauto->importe
 			auxren++
-			@ auxren,82 Say dtoc(descauto->fecha)+" "+n_whoami(descauto->userid)
+			@ auxren,82 Say dtoc(descauto->fecalta)+" "+n_whoami(descauto->userid)
 			auxren++
 			__ccft:= descauto->fecha+10
 			ultfecha:= descauto->fecalta
@@ -1753,16 +1703,16 @@ EndText
 			if !empty(xfda) 
 				if (xfda>=ctod("22/12/2021")-90 .and. xfda<=ctod("22/12/2021")) .or. xfda>=mydate()
 					_mc:= xda
-					@ 5,82 Say "CAN.:"+Str(_mc,10,2)
-					@ 6,82 Say n_whoami(xuda)
+					@ 6,82 Say "CAN.:"+Str(_mc,10,2)
+					@ 7,82 Say n_whoami(xuda)
 					Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
 				else
 					if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
 						_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
 					else
 						_mc:= xda
-						@ 5,82 Say "CAN.:"+Str(_mc,10,2)
-						@ 6,82 Say n_whoami(xuda)
+						@ 6,82 Say "CAN.:"+Str(_mc,10,2)
+						@ 7,82 Say n_whoami(xuda)
 						Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
 					endif
 				endif   
@@ -1778,13 +1728,13 @@ EndText
 			@ 2,82 Say "PUN.:"+Str(xPuniJ,10,2)
 			@ 3,82 Say "GTO.:"+Str(nnGastos,10,2)
 			@ 4,82 Say "PAGO:"+Str(nnPagos,10,2)
-			@ 5,82 Say "CAN.:"+Str(_mc,10,2)
+			@ 5,82 Say "SALDO:"+Str(nnDeudaIni+xPuniJ+nnGastos-nnPagos,10,2)
 			if (nnDeudaIni+xPuniJ+nnGastos-nnPagos)-_mc>1000
 				Error("Deuda calculada: "+alltrim(str(nnDeudaIni+xPuniJ+nnGastos-nnPagos,15,0)),"Es mayor que la autorizada: "+alltrim(str(_mc,15,0)))
 			endif
 			Error("Deuda Inicial: "+AllTrim(Str(nnDeudaIni,10,2)),;
 					"Punitorios: "+AllTrim(Str(xPuniJ,10,2))+" Gastos: "+AllTrim(Str(nnGastos,10,2)),;
-					"Pagos: "+AllTrim(Str(nnPagos,10,2))+" Monto Canc:: "+AllTrim(Str(_mc,10,2)))
+					"Pagos: "+AllTrim(Str(nnPagos,10,2))+" Saldo:"+alltrim(str(nnDeudaIni+nnGastos+xPuniJ-nnPagos,15,2))+" Monto Canc: "+AllTrim(Str(_mc,10,2)))
 		endif
 	endif
 	Mae_oper->(cmpReturn(Cod,,1,.f.))
@@ -7316,7 +7266,6 @@ if xdeudaini==0
       auxpuni:= (sCap)*(t/30)*xDias
       sInt+= auxpuni
       rta+= auxpuni
-	  //error("1-"+str(xdias,5),str(rta),str(auxpuni))
       xFecIni:= (caj_cred->fec2+90)
       xdias:= 0
       for p:= 1 to len(aPagos)

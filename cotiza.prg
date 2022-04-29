@@ -1166,7 +1166,7 @@ StartPrint(plaser,1,,"S") //duplex
 ? nExpande('FACIL S.A.'),nNegrita("CUIT: 30-69429167-4  C¢rdoba, "+strfec)
 ? nNegrita('Av. Olmos 20 Subsuelo Local "A y B"')
 ? nNegrita('DESCUENTOS DE DOCUMENTOS, PAGARES, CHEQUES Y/O OTROS VALORES. INT:'+alltrim(cambioch->compr))
-? nNegrita("Comision y retenciones en Factura-mutuo nro: "+alltrim(_fac))
+? nNegrita("Comision y retenciones en Factura-mutuo nro: ________________") //+alltrim(_fac))
 ?                                                                               
 ? padr('Por la presente (el deudor) '+alltrim(cambioch->nombre)+', '+atc[cambioch->tipocont],80,'-')
 ? padr('CUIT '+cambioch->cuit+', domicilio en '+alltrim(mae_cli->domicilio)+', ',80,'-')

@@ -906,6 +906,7 @@ aAdd(aDatos,{"BARRIO"              ,"M","BARRIO"         ,"9999"      ,".T.","Ay
 aAdd(aDatos,{"NOMBRE"              ,"V","BARRIOS(BARRIO)","@!"        ,".T.",".T."                ,Nil    })
 aAdd(aDatos,{"CODIGO;POSTAL"       ,"M","CODPOST"        ,"9999999999",".T.",".T."                ,Nil    })
 aAdd(aDatos,{"TELEFONO"            ,"M","TELEFONO"       ,"@!"        ,".T.",".T."                ,Nil    })
+aAdd(aDatos,{"MAIL"                ,"M","MAIL"           ,""        ,".T.",".T."                ,Nil    })
 aAdd(aDatos,{"LOCALIDAD"           ,"M","LOCALIDAD"      ,"@!"        ,".T.",".T."                ,Nil    })
 aAdd(aDatos,{"ACTIVO"              ,"M","HABILITADO"     ,"!"         ,".T.","SN"                 ,Nil    })
 aAdd(aDatos,{"MATRICULA"           ,"M","MATRICULA"      ,"@!"        ,".T.",".T."                ,Nil    })
