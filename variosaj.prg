@@ -62,12 +62,12 @@ _totabona:= 0
 
 auxcred->(abmTabla(4,,20,,aDatos,3, , , , ,{|ob| _totabona:= poneTotalesNuevo(ob)}))
 
-xformapago:= confirm("Emite recibo de $"+alltrim(str(_totabona,15,2)),{"No","Efectivo","Macro","Roela"},15,40,"B")
+xformapago:= confirm("Emite recibo de $"+alltrim(str(_totabona,15,2)),{"No","Efectivo","Macro","Roela","M.P."},15,40,"B")
 
 // aca control banco
 if xformapago>=3
 	//controlar banco
-	__saldodepo:= get_saldo_depos(0,rabo,if(xformapago==3,"810","840"))
+	__saldodepo:= get_saldo_depos(0,rabo,if(xformapago==3,"810",if(xformapago==4,"840","870")))
 	if _totabona>__saldodepo
 		Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 		xformapago:= 0 //para cancelar la cobranza
@@ -649,7 +649,9 @@ if xformapago>=2
 							replace rec_fac->banco with "810" //macro
 						case xformapago==4
 							replace rec_fac->banco with "840" //roela
-						endcase
+                  case xformapago==5
+                     replace rec_fac->banco with "870" //m.p.
+                  endcase
 						if _recno_rf==0
 							_recno_rf:= rec_fac->(recno())
 						endif
@@ -719,51 +721,25 @@ local _mc:= nil
 			xuda:= ""
 			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 			if !empty(xfda) 
-				if xfda>=mydate()
+				//if xfda>=mydate() 15/6/22
 					_mc:= xda
-					/*
-					@ 5,82 Say "CAN.:"+Str(_mc,10,2)
-					@ 6,82 Say n_whoami(xuda)
-					Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
-					*/
-				else
+				/*else
 					if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
 						_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
 					else
 						_mc:= xda
-						/*
-						@ 5,82 Say "CAN.:"+Str(_mc,10,2)
-						@ 6,82 Say n_whoami(xuda)
-						Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
-						*/
 					endif
-				endif   
+				endif   */
 			else
 				_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
 			endif	    	 
 			if _mc<mae_cred->gastos
-				/*
-				Error("Monto para cancelar inferior a los gastos sin cobrar","Gastos:"+str(mae_cred->gastos,10,2),"monto para cancelar:"+str(_mc,10,2))
-				*/
 				_mc:= mae_cred->gastos
 			endif
-			//Error("Credito en Abogado:"+Abogado->(cmpReturn(caj_cred->abogado,{|| Nombre},1,.f.)),"Monto para cancelar "+AllTrim(Str(_mc,10,2)))
-			/*
-			@ 1,82 Say "D.I.:"+Str(nnDeudaIni,10,2)
-			@ 2,82 Say "PUN.:"+Str(xPuniJ,10,2)
-			@ 3,82 Say "GTO.:"+Str(nnGastos,10,2)
-			@ 4,82 Say "PAGO:"+Str(nnPagos,10,2)
-			@ 5,82 Say "CAN.:"+Str(_mc,10,2)
-			Error("Deuda Inicial: "+AllTrim(Str(nnDeudaIni,10,2)),;
-					"Punitorios: "+AllTrim(Str(xPuniJ,10,2))+" Gastos: "+AllTrim(Str(nnGastos,10,2)),;
-					"Pagos: "+AllTrim(Str(nnPagos,10,2))+" Monto Canc:: "+AllTrim(Str(_mc,10,2)))
-			*/
 		endif
 
 return {_mc,nndeudaini,nngastos,nnpagos,xPuniJ,xda,xfda,xuda}
 // _mc es igual nil es por que no esta en abogado....
-
-
 
 
 Function str2cred(_creditos)
@@ -798,16 +774,16 @@ local cre
 local aReng:= {}
 local aTot:= {0,0,0,0,0}
 
-select auxcred
-sum all CP to tCP for !empty(creditos)
-@ 21,65 Say "Cre. $" + Str(tCP ,9,2)
-dbgoto(rec)
+   select auxcred
+   sum all CP to tCP for !empty(creditos)
+   @ 21,65 Say "Cre. $" + Str(tCP ,9,2)
+   dbgoto(rec)
 
-aCreditos:= str2cred(auxcred->creditos)
+   aCreditos:= str2cred(auxcred->creditos)
 
-tnnPagos:= tnnGastos:= tnnDeudaIni:= 0
-t_mc:= 0
-t__obs:= ""
+   tnnPagos:= tnnGastos:= tnnDeudaIni:= 0
+   t_mc:= 0
+   t__obs:= ""
 
 
 	for cr:= 1 to len(aCreditos)
@@ -815,73 +791,73 @@ t__obs:= ""
 		cre:= aCreditos[cr,2]
 		if ValiCred(COD,CRE,rabo)
     		//ver monto para cancelar
-	      	Mae_oper->(cmpReturn(Cod,,1,.f.))
-			nnPagos:= nnGastos:= nnDeudaIni:= 0
-      		xda:= 0
-	      	xfda:= ctod("")
-    	  	xuda:= ""
-      		xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
-	      	__obs:= ""
-    	  	if !empty(xfda) 
-        		if xfda>=mydate()
-            		_mc:= xda
-            		__obs:= " Aut.: "+n_whoami(xuda)
-	        	else
-    	       		if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
-        	   			_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-            		else
-            			_mc:= xda
-            			__obs:= " Aut.: "+n_whoami(xuda)
-		    		endif
-	 			endif   
-	      	else
-    	    	_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-      		endif
-			t_mc+= _mc
-			if !empty(__obs)
-				t__obs+= alltrim(cod)+"/"+alltrim(str(cre))+":$"+alltrim(str(_mc,15,2))+" "+alltrim(__obs)
-			endif
-			aAdd(aReng,padr(alltrim(cod)+"/"+alltrim(str(cre)),10)+"|"+str(nnDeudaIni,10,2)+"|"+str(nnGastos,10,2)+"|"+str(xPuniJ,10,2)+"|"+str(nnpagos,10,2)+"|"+str(_mc,10,2)+"|"+alltrim(__obs) )
-			aTot[1]+= nnDeudaIni
-			aTot[2]+= nnGastos
-			aTot[3]+= xPuniJ
-			aTot[4]+= nnPagos
-			aTot[5]+= _mc
-		endif
-	endfor
+         Mae_oper->(cmpReturn(Cod,,1,.f.))
+         nnPagos:= nnGastos:= nnDeudaIni:= 0
+         xda:= 0
+         xfda:= ctod("")
+         xuda:= ""
+         xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+         __obs:= ""
+         if !empty(xfda) 
+            //if xfda>=mydate() 15/6/22
+               _mc:= xda
+               __obs:= " Aut.: "+n_whoami(xuda)
+            /*else
+               if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
+                  _mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+               else
+                  _mc:= xda
+                  __obs:= " Aut.: "+n_whoami(xuda)
+               endif
+            endif   */
+         else
+            _mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+         endif
+         t_mc+= _mc
+         if !empty(__obs)
+            t__obs+= alltrim(cod)+"/"+alltrim(str(cre))+":$"+alltrim(str(_mc,15,2))+" "+alltrim(__obs)
+         endif
+         aAdd(aReng,padr(alltrim(cod)+"/"+alltrim(str(cre)),10)+"|"+str(nnDeudaIni,10,2)+"|"+str(nnGastos,10,2)+"|"+str(xPuniJ,10,2)+"|"+str(nnpagos,10,2)+"|"+str(_mc,10,2)+"|"+alltrim(__obs) )
+         aTot[1]+= nnDeudaIni
+         aTot[2]+= nnGastos
+         aTot[3]+= xPuniJ
+         aTot[4]+= nnPagos
+         aTot[5]+= _mc
+      endif
+   endfor
 	
-if xcan=="S"
-	if len(aCreditos)>0
-		//@ 21,1 Say "Monto para cancelar: "+Str(t_mc,10,2)
-	    if cp > 0 .and. cp < round(t_mc,2)
-    		@ 03,45 Say "No alcanza para cancelar"
-	 		if !Autorizado("EXTRASUP")
-	    		auxcred->cp:= 0
-    	    else
-        		if empty(auxcred->sen)
-        			Error("Atencion no alcanza para cancelar","Faltan $"+str((t_mc)-cp,10,2))
+   if xcan=="S"
+	   if len(aCreditos)>0
+		   //@ 21,1 Say "Monto para cancelar: "+Str(t_mc,10,2)
+	      if cp > 0 .and. cp < round(t_mc,2)
+    		   @ 03,45 Say "No alcanza para cancelar"
+	 		   if !Autorizado("EXTRASUP")
+	    		   auxcred->cp:= 0
+    	      else
+        		   if empty(auxcred->sen)
+        			   Error("Atencion no alcanza para cancelar","Faltan $"+str((t_mc)-cp,10,2))
 	       			auxcred->sen:= "X"
 	    	   	endif
-    	    endif
-		else
-    	 	@ 03,45 Say "                        "
-	    endif
-	else
+    	      endif
+		   else
+    	 	   @ 03,45 Say "                        "
+	      endif
+	   else
 	   	@ 03,45 Say "                        "
    		//@ 21,01 Say "                                                 "
-	endif
-else
-	//@ 21,1 Say "Monto para cancelar: "+Str(t_mc,10,2)
-endif
-for cr:= 22 to maxrow()
-	@ cr,1 Say space(maxcol())
-endfor
-@ 21,1 Say "          |Deuda Ini.|Gastos Jud|Punitorios|     Pagos|P/Cancelar|Obs. "+"Rendicion $" + str(tCP,12,2)
-@ 22,1 Say "Total:    |"+str(aTot[1],10,2)+"|"+str(aTot[2],10,2)+"|"+str(aTot[3],10,2)+"|"+str(aTot[4],10,2)+"|"+str(aTot[5],10,2)+"|"
-for cr:= 1 to len(aReng)
-	@ 22+cr,1 Say aReng[cr]
-endfor
-setPos(r,c)
+	   endif
+   else
+	   //@ 21,1 Say "Monto para cancelar: "+Str(t_mc,10,2)
+   endif
+   for cr:= 22 to maxrow()
+	   @ cr,1 Say space(maxcol())
+   endfor
+   @ 21,1 Say "          |Deuda Ini.|Gastos Jud|Punitorios|     Pagos|P/Cancelar|Obs. "+"Rendicion $" + str(tCP,12,2)
+   @ 22,1 Say "Total:    |"+str(aTot[1],10,2)+"|"+str(aTot[2],10,2)+"|"+str(aTot[3],10,2)+"|"+str(aTot[4],10,2)+"|"+str(aTot[5],10,2)+"|"
+   for cr:= 1 to len(aReng)
+	   @ 22+cr,1 Say aReng[cr]
+   endfor
+   setPos(r,c)
 return tCP
 
 Function tcenabo(x,rabo)
@@ -996,11 +972,11 @@ aTarjetas:= {}
 totalgeneral:= 0
 __Recibo:= "" 
 
-xformapago:= confirm("Emite recibo $"+alltrim(str(_totabona,15,2)),{"No","Efectivo","Macro","Roela"},15,40,"B")
+xformapago:= confirm("Emite recibo $"+alltrim(str(_totabona,15,2)),{"No","Efectivo","Macro","Roela","M.P."},15,40,"B")
 
 if xformapago>=3
 	//controlar banco
-	__saldodepo:= get_saldo_depos(0,rabo,if(xformapago==3,"810","840"))
+	__saldodepo:= get_saldo_depos(0,rabo,if(xformapago==3,"810",if(xformapago==4,"840","870")))
 	if _totabona>__saldodepo
 		Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
 		xformapago:= 0 //para cancelar la cobranza
@@ -1147,7 +1123,9 @@ if xformapago>=2
 			replace rec_fac->banco with "810" //macro
 		case xformapago==4
 			replace rec_fac->banco with "840" //roela
-		endcase
+      case xformapago==5
+         replace rec_fac->banco with "870" //m.p.
+      endcase
 		 if _recno_rf==0
 			_recno_rf:= rec_fac->(recno())
 		 endif
@@ -2799,17 +2777,17 @@ if ValiCred(CODOP,NROCRED,rabo)
       xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
       __obs:= ""
       if !empty(xfda) 
-         if xfda>=mydate()
+         //if xfda>=mydate() 15/6/22
             _mc:= xda
             __obs:= " Aut.: "+n_whoami(xuda)
-         else
+         /*else 
             if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
                _mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
             else
                _mc:= xda
                __obs:= " Aut.: "+n_whoami(xuda)
-	    endif
-	 endif   
+	         endif
+	      endif*/
       else
          _mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
       endif	    	 

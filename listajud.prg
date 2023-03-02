@@ -3147,6 +3147,7 @@ xIncob:= " "
 xJudic:= " "
 xExtra:= " "
 xPg:= " "
+xSaldoaHoy:= "S"
 xFPag := myDate()
 xNRP := myDate()
 While .t.
@@ -3162,6 +3163,7 @@ While .t.
    @ 19,11 Say "Incluye Pagos (S/N/D):" Color nGetColor(6) get xPg Picture "!" valid xPg$"SND"
    @ 20,11 Say "Fecha Tope Pagos:" Color nGetColor(6) get xFPag when xPg<>"N"
    @ 21,11 Say "No registra pagos desde:" Color nGetColor(6) get xNRP when xPg<>"N"
+   @ 22,11 Say "Saldo a Hoy:" Color nGetColor(6) get xSaldoaHoy Picture "!" valid xSaldoaHoy$"SN"
    Read
    if lastkey()==27
       exit
@@ -3229,9 +3231,8 @@ While .t.
          saux:= {|| rangos(tfecpase(),xfec1,xfec2) .and. (xAbogado==999 .or. caj_tarj->abogado==xAbogado) .and. Ctrl(xCance,caj_tarj->cancela) .and. Ctrl(xIncob,caj_tarj->fec3) .and. Ctrl(xJudic,caj_tarj->fec2) .and. Ctrl(xExtra,caj_tarj->fec1)}
    endCase
    tot1:= tot2:= tot3:= tot4:= tot5:= 0
+   auxsaldohoy:= 0
    aRegistros:= {}
-   //StartPrn(,1)
-   //setOrientation(1)
    xpagostot:= 0
    ejxpagostot:= 0
    xgastostot:= 0
@@ -3240,44 +3241,30 @@ While .t.
    caj_tarj->(dbGoTop())
    While caj_Tarj->(!Eof())
       if eval(saux)
-         //tTrasLegTar(@h,op,subtit)
          xdeuda:= caj_tarj->deuda
          if caj_tarj->deudajudi<>0 .and. !empty(caj_tarj->fecjudi)
             xdeuda:= caj_tarj->deudajudi
          else
-	    cuentas->(dbsetorder(2))
+	         cuentas->(dbsetorder(2))
             if cuentas->(dbseek(caj_tarj->ntarj,.f.,.t.))//veo si fue a nudelman
                xdeuda:= cuentas->saldo
             endif
-	    cuentas->(dbsetorder(1))
+	         cuentas->(dbsetorder(1))
          endif
          tarjetas->(cmpreturn(caj_tarj->titular,,1,.f.))
-	 mae_cli->(cmpReturn(caj_Tarj->titular,{|| nombre},1,.f.))
-	 aAdd(aRegistros,{{""},caj_tarj->titular,left(mae_cli->nombre,28),caj_tarj->ntarj})
-	 rpos:= len(aRegistros)
-	 aRegistros[rpos,1,1]:= caj_tarj->ntarj+' '+str(tarjetas->nrosol,6)+' '+left(mae_cli->nombre,28)+' ';
+	      mae_cli->(cmpReturn(caj_Tarj->titular,{|| nombre},1,.f.))
+	      aAdd(aRegistros,{{""},caj_tarj->titular,left(mae_cli->nombre,28),caj_tarj->ntarj})
+	      rpos:= len(aRegistros)
+	      aRegistros[rpos,1,1]:= caj_tarj->ntarj+' '+str(tarjetas->nrosol,6)+' '+left(mae_cli->nombre,28)+' ';
            +dtoc(caj_Tarj->fecha)+' ';
            +dtoc(tFecPase())+' ';
            +dtoc(caj_Tarj->fec1)+' ';
            +dtoc(caj_Tarj->fec2)+' ';
-           +dtoc(caj_Tarj->fec3)+' ';
+           +dtoc(caj_Tarj->fec3)+' ';
            +dtoc(caj_Tarj->cancela)+' ';
            +str(xdeuda,10,2)+' ';
            +abogado->(cmpReturn(caj_Tarj->abogado,{|| left(nombre,6)},1,.f.))+' ';
-	   +left(jestado(),6)
-
-         /*SetComp(.t.)
-         ? caj_tarj->ntarj,str(tarjetas->nrosol,6),mae_cli->(cmpReturn(caj_Tarj->titular,{|| nombre},1,.f.)),;
-           caj_Tarj->fecha,;
-           tFecPase(),;
-           caj_Tarj->fec1,;
-           caj_Tarj->fec2,;
-           caj_Tarj->fec3,;
-           caj_Tarj->cancela,;
-           str(xdeuda,10,2),;
-           abogado->(cmpReturn(caj_Tarj->abogado,{|| left(nombre,10)},1,.f.)),jestado()
-         SetComp(.f.)
-	 */
+	        +left(jestado(),6)
 
          auxsaldo:= 0
          if xpg$"SD"
@@ -3292,9 +3279,9 @@ While .t.
                if cta_tarj->fecmov<=xFPag
                   if (cta_tarj->codint==2 .or. cta_tarj->codint==10) .and. left(cta_tarj->nrorec,2)$"^B3^B5^"
                      if xpg=="D"
-			aAdd(aRegistros[rpos,1],"")
-		        rrpos:= len(aRegistros[rpos,1])
-		        aRegistros[rpos,1,rrpos]+= "+----> EJ "+dtoc(cta_tarj->fecmov)+' '+str(cta_Tarj->(haber-debe),10,2)
+               			aAdd(aRegistros[rpos,1],"")
+		                  rrpos:= len(aRegistros[rpos,1])
+		                  aRegistros[rpos,1,rrpos]+= "+----> EJ "+dtoc(cta_tarj->fecmov)+' '+str(cta_Tarj->(haber-debe),10,2)
                      endif
                      ejfecultp:= cta_Tarj->fecmov
                      ejxpagos+= cta_Tarj->(haber-debe)
@@ -3307,66 +3294,89 @@ While .t.
             while aj_Tarj->(!Eof() .and. titular==caj_Tarj->titular)
                if aj_tarj->fecmov<=xFPag
                   if aj_tarj->codint==2
-		     if !empty(caj_Tarj->fecabog)
-			xdesde:= caj_Tarj->fecabog
-		     else
-		        xdesde:= caj_Tarj->fec2
-		     endif
+      		         if !empty(caj_Tarj->fecabog)
+			               xdesde:= caj_Tarj->fecabog
+		               else
+		                  xdesde:= caj_Tarj->fec2
+		               endif
                      if xpg=="D"
-			aAdd(aRegistros[rpos,1],"")
-		        rrpos:= len(aRegistros[rpos,1])
-			if aj_tarj->fecmov<xdesde .or. empty(xdesde)
-		    	    aRegistros[rpos,1,rrpos]+= "+----> AE "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(haber-debe),10,2)
-			else
-		    	    aRegistros[rpos,1,rrpos]+= "+----> JU "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(haber-debe),10,2)
-			endif
+			               aAdd(aRegistros[rpos,1],"")
+		                  rrpos:= len(aRegistros[rpos,1])
+			               if aj_tarj->fecmov<xdesde .or. empty(xdesde)
+		    	               aRegistros[rpos,1,rrpos]+= "+----> AE "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(haber-debe),10,2)
+			               else
+		    	               aRegistros[rpos,1,rrpos]+= "+----> JU "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(haber-debe),10,2)
+			               endif
                      endif
-		     if aj_tarj->fecmov<xdesde .or. empty(xdesde)
+		               if aj_tarj->fecmov<xdesde .or. empty(xdesde)
                         ejfecultp:= aj_Tarj->fecmov
                         ejxpagos+= aj_Tarj->(haber-debe)
-		     else
+		               else
                         fecultp:= aj_Tarj->fecmov
                         xpagos+= aj_Tarj->(haber-debe)
-		     endif
+		               endif
                   endif
                   if aj_tarj->codint==9 .or. aj_tarj->codint==3
                      if xpg=="D"
-			aAdd(aRegistros[rpos,1],"")
-		        rrpos:= len(aRegistros[rpos,1])
-		        aRegistros[rpos,1,rrpos]+= "+----> GT "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(debe-haber),10,2)+"  GASTO "
+			               aAdd(aRegistros[rpos,1],"")
+		                  rrpos:= len(aRegistros[rpos,1])
+		                  aRegistros[rpos,1,rrpos]+= "+----> GT "+dtoc(aj_tarj->fecmov)+' '+str(aj_Tarj->(debe-haber),10,2)+"  GASTO "
                      endif
                      xgastos+= aj_Tarj->(debe-haber)
                   endif
                endif
                aj_Tarj->(dbSkip())
             enddo
+
+            if xSaldoaHoy=="S"
+               aDatos:= {}
+
+               _obs:= ""
+               xda:= 0
+               xfda:= ctod("")
+               xuda:= ""
+
+               auxrn:= caj_tarj->(recno())
+
+               mSaldo:= Saldo_AJT(caj_tarj->titular,tarjetas->ntarj,@aDatos,.f.,@xda,@xfda,@xuda)
+
+               caj_tarj->(dbgoto(auxrn))
+               caj_tarj->(dbSetOrder(1))
+               aj_tarj->(dbSetOrder(1))
+            
+               _mc:= str(aDatos[1],10,2)
+               auxsaldohoy+= aDatos[1]
+            else
+               _mc:= str(xdeuda+xgastos-xpagos-ejxpagos,10,2)
+            endif
+   
             if xpg=="S"
-	       rrpos:= len(aRegistros[rpos,1])
-	       aRegistros[rpos,1,rrpos]+= " "+Str(ejxpagos,8,2)+' '+dtoc(ejfecultp)+" "+Str(xpagos,8,2)+' '+dtoc(fecultp)+' '+Str(xgastos,7,2)
+	            rrpos:= len(aRegistros[rpos,1])
+	            aRegistros[rpos,1,rrpos]+= " "+Str(ejxpagos,8,2)+' '+dtoc(ejfecultp)+" "+Str(xpagos,8,2)+' '+dtoc(fecultp)+' '+Str(xgastos,7,2)
                if xabogado==4 .or. xabogado==5
-  	          aRegistros[rpos,1,rrpos]+= " "+str(auxsaldo,7,2)
+  	               aRegistros[rpos,1,rrpos]+= " "+str(auxsaldo,7,2)
                endif
             else
-	       if ejxpagos>0
-	    	    aAdd(aRegistros[rpos,1],"")
-	    	    rrpos:= len(aRegistros[rpos,1])
-	    	    aRegistros[rpos,1,rrpos]+= "+----> TOTAL EJ.  "+' '+Str(ejxpagos,10,2)
-	       endif
-	       if xpagos>0
-	    	    aAdd(aRegistros[rpos,1],"")
-	    	    rrpos:= len(aRegistros[rpos,1])
-	    	    aRegistros[rpos,1,rrpos]+= "+----> TOTAL JUD. "+' '+Str(xpagos,10,2)
-	       endif
-	       if xgastos>0
-	    	    aAdd(aRegistros[rpos,1],"")
-	    	    rrpos:= len(aRegistros[rpos,1])
-	    	    aRegistros[rpos,1,rrpos]+= "+----> TOTAL GTOS."+' '+Str(xgastos,10,2)
-		endif
+	            if ejxpagos>0
+	    	         aAdd(aRegistros[rpos,1],"")
+	    	         rrpos:= len(aRegistros[rpos,1])
+	    	         aRegistros[rpos,1,rrpos]+= "+----> TOTAL EJ.  "+' '+Str(ejxpagos,10,2)
+	            endif
+	            if xpagos>0
+	    	         aAdd(aRegistros[rpos,1],"")
+	    	         rrpos:= len(aRegistros[rpos,1])
+	    	         aRegistros[rpos,1,rrpos]+= "+----> TOTAL JUD. "+' '+Str(xpagos,10,2)
+	            endif
+	            if xgastos>0
+	    	         aAdd(aRegistros[rpos,1],"")
+	    	         rrpos:= len(aRegistros[rpos,1])
+	    	         aRegistros[rpos,1,rrpos]+= "+----> TOTAL GTOS."+' '+Str(xgastos,10,2)
+		         endif
             endif
-	    rrpos:= len(aRegistros[rpos,1])
-	    aRegistros[rpos,1,rrpos]+= " "+Str(xdeuda+xgastos-xpagos-ejxpagos,10,2)
+	         rrpos:= len(aRegistros[rpos,1])
+	         aRegistros[rpos,1,rrpos]+= " "+_mc
             xpagostot+= xpagos
-	    ejxpagostot+= ejxpagos
+	         ejxpagostot+= ejxpagos
             xgastostot+= xgastos
             xdeudas+= xdeuda
          endif
@@ -3415,6 +3425,10 @@ While .t.
       ? "TOTAL DE GASTOS ->",Str(xGastosTot,12,2)
       ?
       ? "TOTAL DE SALDOS ->",Str(xDeudas+xGastosTot-xPagosTot-ejxpagostot,12,2)
+      if xSaldoaHoy=="S"
+         ?
+         ? "TOTAL SALDO A HOY ->",Str(auxsaldohoy,12,2)
+      endif
    EndIf
    Eject
    EndPrn()

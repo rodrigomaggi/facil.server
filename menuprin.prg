@@ -136,12 +136,12 @@ While .T.
 	//arrefoto()
 	//ctrlincob()
 	//citiventas2()
-	mailscobranzas()
+	//mailscobranzas()
 	//plazofijoonline()
-    //ctrldeudas()
+    //ctrldeudas()     
   Case op==998822
     MenuTit("Tiras")
-	lsttiras()
+  	lsttiras()
   Case op==50673
     MenuTit("Estaditicas de Mailing")
 	EstMailing()
@@ -414,7 +414,7 @@ While .T.
     MenuTit("Confirmacion de Vales")
     ConfVales()
 
-  // Creditos       ³³³
+  // Creditos       ---
   Case op==201
     MenuTit("Carga de Cr‚ditos")
     carga()
@@ -431,7 +431,7 @@ While .T.
     MenuTit("Cobranza Integrada")
     cobranzaintegrada()
   Case op==203
-    MenuTit("Cuenta Corriente de un Crédito")
+    MenuTit("Cuenta Corriente de un Cr‚dito")
     Listados("CC")
   Case op==2031
     MenuTit("Recibos Abogado Interno")
@@ -440,10 +440,10 @@ While .T.
     MenuTit("Recibos Tarjeta Abogado")
     CobTLegales()
   Case op==204
-    MenuTit("Anulación de Recibos")
+    MenuTit("Anulaci¢n de Recibos")
     Anula_Rec()
   Case op==205
-    MenuTit("Anulación de Créditos")
+    MenuTit("Anulaci¢n de Cr‚ditos")
     Anula_Cred()
   Case op==206
     MenuTit("Modificacion de Datos de Clientes")
@@ -458,13 +458,13 @@ While .T.
     MenuTit("Impresion de Recibo de Mutuales")
     PrintRecMut()
   Case op==209
-    MenuTit("Reimpresión de Recibos de Abogados Creditos")
+    MenuTit("Reimpresi¢n de Recibos de Abogados Creditos")
     ImpAbog()
   Case op==210
     MenuTit("Modificacion de Bonos")
     modiCecor()
   Case op==211
-    MenuTit("Créditos Exentos")
+    MenuTit("Cr‚ditos Exentos")
     creditoExento()
   Case op==212
     MenuTit("Ingreso/Egreso de Mutual")
@@ -497,9 +497,9 @@ While .T.
     MenuTit("Sellados de Pagare")
     LstSellados()
 
-  // Autorizaciones ³³³
+  // Autorizaciones ---
   Case op==301
-    MenuTit("Carga de Autorizaciones de Créditos y Tarjetas")
+    MenuTit("Carga de Autorizaciones de Cr‚ditos y Tarjetas")
     Autoxx()
   Case op==302
     MenuTit("Anulacion de Autorizaciones de Tarjetas")
@@ -520,21 +520,21 @@ While .T.
     MenuTit("Listado Ventas por Vendedor")
     lstCredVend()
 
-  // Cupones        ³³³
+  // Cupones        ---
   Case op==401
     MenuTit("Carga de Cupones")
     Cupones()
   Case op==4021
-    MenuTit("Emisión de Resúmenes")
+    MenuTit("Emisi¢n de Res£menes")
     Emite_Liq()
   Case op==40211
     MenuTit("Carga de Gasto de Resumen")
     SetGtoRes()
   Case op==4022
-    MenuTit("Impresión de Resúmenes")
+    MenuTit("Impresi¢n de Res£menes")
     Imprime_Liq()
   Case op==40221
-    MenuTit("Impresión de Resúmenes")
+    MenuTit("Impresi¢n de Res£menes")
     Imprime_Liq(.t.)
   Case op==40222
     MenuTit("Envio de Resumenes x Mail")
@@ -547,10 +547,10 @@ While .T.
     altas_nosis()
 
   Case op==4023
-    MenuTit("Informe de Resúmenes")
+    MenuTit("Informe de Res£menes")
     Res_Liq()
   Case op==40231
-    MenuTit("Informe de Resúmenes")
+    MenuTit("Informe de Res£menes")
     DetaRes_Liq()
   Case op==4024
     MenuTit("Impresi¢n de Res£menes Individuales")
@@ -559,7 +559,7 @@ While .T.
     MenuTit("Impresi¢n de Res£menes Individuales")
     Imprime_1Liq(.t.)
   Case op==4025
-    MenuTit("Resúmenes con saldo menor que 15 sin compras futuras")
+    MenuTit("Res£menes con saldo menor que 15 sin compras futuras")
     Res_LiqII()
   Case op==4026
     MenuTit("Pie del Resumen")
@@ -635,15 +635,15 @@ While .T.
     lstCrexCom()
 
   Case op==406
-    MenuTit("Modificación de Cupones")
+    MenuTit("Modificaci¢n de Cupones")
     Modi_Cupones()
   Case op==407
     MenuTit("Consulta de Cupones")
     ConsuCup()
 
-  // Varios         ³³³
+  // Varios         ---
   Case op==501
-    MenuTit("Indexación")
+    MenuTit("Indexaci¢n")
     nIndices()
   Case op==502
     MenDesde()
@@ -659,35 +659,35 @@ While .T.
     MenuTit("Cambio de Moneda")
     CambMon()
   Case op==504
-    MenuTit("Tabla de cálculo de monto de cuotas")
+    MenuTit("Tabla de c lculo de monto de cuotas")
     Listados("TC")
   Case op==5050
-    MenuTit("Emisión Cartas de Tarjeta y Credito")
+    MenuTit("Emisi¢n Cartas de Tarjeta y Credito")
     Cartas_CT()
   Case op==50502
-    MenuTit("Emisión Cartas de Invitacion a Credito")
+    MenuTit("Emisi¢n Cartas de Invitacion a Credito")
     CartasCCD2()
   Case op==50503
-    MenuTit("Emisión Cartas de Invitacion a Credito")
+    MenuTit("Emisi¢n Cartas de Invitacion a Credito")
     LSTCartasCCD2()
   Case op==50501
     MenuTit("Listado de Cartas de Tarjeta y Credito")
     ListoCarCT()
   Case op==5051
-    MenuTit("Emisión Cartas Mora 1")
+    MenuTit("Emisi¢n Cartas Mora 1")
     Cartas()
     //procCartaNueva()
   Case op==5052
-    MenuTit("Impresión Cartas Mora 1")
+    MenuTit("Impresi¢n Cartas Mora 1")
     Cartas_II()
   Case op==5053
-    MenuTit("Emisión Cartas FACIL CARD")
+    MenuTit("Emisi¢n Cartas FACIL CARD")
     Cartas_Blue()
   Case op==5054
-    MenuTit("Impresión Cartas FACIL CARD")
+    MenuTit("Impresi¢n Cartas FACIL CARD")
     CartasBlue_II()
   Case op==5055
-    MenuTit("Carga e Impresión Cartas FACIL CARD INDIVIDUAL")
+    MenuTit("Carga e Impresi¢n Cartas FACIL CARD INDIVIDUAL")
     IndCartasBlue()
   Case op==5056
     MenuTit("Anular Carga de Cartas Mora 1 y 2")
@@ -699,13 +699,13 @@ While .T.
     MenuTit("Listar Carga de Cartas de FACIL Card")
     ListoBCartas()
   Case op==5059
-    MenuTit("Carga Cartas Independiente Crédito")
+    MenuTit("Carga Cartas Independiente Cr‚dito")
     carta_indep()
   Case op==5060
-    MenuTit("Listar Carga de Cartas de Crédito")
+    MenuTit("Listar Carga de Cartas de Cr‚dito")
     ListoCartas()
   Case op==5061
-    MenuTit("Carga de pagos en Acción Judicial de FACIL Card")
+    MenuTit("Carga de pagos en Acci¢n Judicial de FACIL Card")
     TAccion_Jud()
   Case op==50611
     MenuTit("Pases de Tarjetas a Legales")
@@ -726,22 +726,22 @@ While .T.
     MenuTit("Cobrar creditos en Facil")
     CobroEnFacil()
   Case op==5063
-    MenuTit("Carga de Créditos en Legales")
+    MenuTit("Carga de Cr‚ditos en Legales")
     CAccion_Jud()
   Case op==50631
     MenuTit("Imprime Carta por pase a ExtraJudicial Credito/Tarjeta")
     CEJ()
   Case op==5064
-    MenuTit("Carga de Gastos en Créditos")
+    MenuTit("Carga de Gastos en Cr‚ditos")
     Carga_Gastos()
-  Case op==50642
-    MenuTit("Carga de Gastos de Iniciacion de Juicios en Créditos")
+  Case op==50642  
+    MenuTit("Carga de Gastos de Iniciacion de Juicios en Cr‚ditos")
     carga_judic()
   Case op==50643
-    MenuTit("Carga de Gastos de Judiciales en Créditos")
+    MenuTit("Carga de Gastos de Judiciales en Cr‚ditos")
     carga_gas_Leg()
   Case op==5067
-    MenuTit("Anular Cartas de Créditos Individual")
+    MenuTit("Anular Cartas de Cr‚ditos Individual")
     BorroIndCartas()
   Case op==50671
     MenuTit("Cartas a Empresas")
@@ -774,12 +774,12 @@ While .T.
   Case op==512
     Exit
 
-  // Informes       ³³³
+  // Informes       ---
   Case op==6011
-    MenuTit("Pronósticos de cobranzas total")
+    MenuTit("Pron¢sticos de cobranzas total")
     Cuadro_anual(.t.)
   Case op==6012
-    MenuTit("Pronósticos de cobranzas parcial")
+    MenuTit("Pron¢sticos de cobranzas parcial")
     Cuadro_anual(.f.)
   Case op==6013
     MenuTit("Deudores en Gestion Con Cuotas Impagas")
@@ -794,7 +794,7 @@ While .T.
     MenuTit("Control de Marketing")
     EstConocio()
   Case op==6031
-    MenuTit("Créditos dados de Alta")
+    MenuTit("Cr‚ditos dados de Alta")
     Listados("CA")
   Case op==6032
     MenuTit("Saldos de Cuentas Corrientes")
@@ -810,7 +810,7 @@ While .T.
     MenuTit("Informe de Recibos Emitidos")
     Listados("REM")
   Case op==6034
-    MenuTit("Informe de Créditos Cancelados")
+    MenuTit("Informe de Cr‚ditos Cancelados")
     Cred_Cance()
   Case op==6035
     MenuTit("Saldos de Tarjetas.")
@@ -825,7 +825,7 @@ While .T.
     MenuTit("Inventario de Tarjetas en Legales.")
     InvDepLeg()
   Case op==6036
-    MenuTit("Gastos de Créditos.")
+    MenuTit("Gastos de Cr‚ditos.")
     Lista_Gastos()
   Case op==60361
     MenuTit("Gastos de Tarjetas.")
@@ -853,22 +853,22 @@ While .T.
     MenuTit("Creditos En Legales.")
     consuImpu()
   Case op==6041
-    MenuTit("Informe de Autorizaciones de Créditos")
+    MenuTit("Informe de Autorizaciones de Cr‚ditos")
     Listados("AC")
   Case op==6042
-    MenuTit("Informe de Autorizaciones de Tarjetas de Créditos")
+    MenuTit("Informe de Autorizaciones de Tarjetas de Cr‚ditos")
     Listados("AT")
   Case op==6051
-    MenuTit("Proyección de Deudas de Tarjetas de Credito")
+    MenuTit("Proyecci¢n de Deudas de Tarjetas de Credito")
     Proye_Deuda()
   Case op==6052
     MenuTit("Informe de Cupones por Comercio")
     lCupCome()
   Case op==6053
-    MenuTit("Cupones Procesados en una liquidación")
+    MenuTit("Cupones Procesados en una liquidaci¢n")
     Info_Cupones()
   Case op==6054
-    MenuTit("Cupones Cargados en un día")
+    MenuTit("Cupones Cargados en un d¡a")
     Cupones_Dia()
   Case op==6055
     MenuTit("Pagos a comercios de un periodo")
@@ -877,7 +877,7 @@ While .T.
     MenuTit("Retenciones a Comercios de un periodo")
     lRetComerc()
   Case op==6056
-    MenuTit("Ordenes de Pagos a comercios de un día")
+    MenuTit("Ordenes de Pagos a comercios de un d¡a")
     lPProvComer()
   Case op==6057
     MenuTit("IVA de las Ordenes de Pagos Por Fecha de Pago")
@@ -913,31 +913,31 @@ While .T.
     MenuTit("Cobranzas de Tarjetas")
     Cob_Blue()
   Case op==60511
-    MenuTit("Resumen Cupones Procesados en una liquidación")
+    MenuTit("Resumen Cupones Procesados en una liquidaci¢n")
     Resu_Cupones()
   Case op==60512
     MenuTit("Listado de Tarjetas")
     LstTarjetas()
   Case op==6061
-    MenuTit("Informe de débitos, por Servicios.")
+    MenuTit("Informe de d‚bitos, por Servicios.")
     LDebitos("S")
   Case op==6062
-    MenuTit("Informe de débitos, por Titular.")
+    MenuTit("Informe de d‚bitos, por Titular.")
     LDebitos("T")
   Case op==6063
-    MenuTit("Informe de débitos por entrar.")
+    MenuTit("Informe de d‚bitos por entrar.")
     Print_DebAuto()
   Case op==6064
-    MenuTit("Bajas de Débitos Automaticos.")
+    MenuTit("Bajas de d‚bitos Automaticos.")
     lstBajaDA()
   Case op==6065
     MenuTit("Listado de Plazos Fijos.")
     lstPlazoFijo()
   Case op==6071
-    MenuTit("Control de Cambios al Boletín")
+    MenuTit("Control de Cambios al Bolet¡n")
     ControlBoletin()
   Case op==6072
-    MenuTit("Impresión del Boletín Protectivo")
+    MenuTit("Impresi¢n del Bolet¡n Protectivo")
     ImpreBoletin()
   Case op==6073
     MenuTit("Listado por motivo")
@@ -994,16 +994,16 @@ While .T.
     MenuTit("Tarjetas en Mora (Legales).")
     LisJMoraBlue()
   Case op==6086
-    MenuTit("Créditos en Mora.")
+    MenuTit("Cr‚ditos en Mora.")
     LisMoraCred()
   Case op==60861
-    MenuTit("Créditos por Empresas Sin Pagos.")
+    MenuTit("Cr‚ditos por Empresas Sin Pagos.")
     CredxEmpSP()
   Case op==60862
-    MenuTit("Créditos por Empresas por Periodo.")
+    MenuTit("Cr‚ditos por Empresas por Periodo.")
     CredxEmpRep()
   Case op==6087
-    MenuTit("Liquidación a Cobradores.")
+    MenuTit("Liquidaci¢n a Cobradores.")
     LiqCobrador()
   Case op==6088
     MenuTit("Listado de Empleados publicos.")
@@ -1036,13 +1036,13 @@ While .T.
     MenuTit("Tarjetas en legales.")
     DGILegTar()
   Case op==60872
-    MenuTit("Créditos en legales.")
+    MenuTit("Cr‚ditos en legales.")
     TrasLegCre()
   Case op==608729
-    MenuTit("Créditos en legales. Informe Especial")
+    MenuTit("Cr‚ditos en legales. Informe Especial")
     InfoEspTrasCre()
   Case op==608721
-    MenuTit("Créditos en legales.")
+    MenuTit("Cr‚ditos en legales.")
     dgiLegCre()
   Case op==608722
     MenuTit("Requerimiento de Expedientes.")
@@ -1084,18 +1084,18 @@ While .T.
     MenuTit("Saldos en Cuentas Bancarias de Juicios.")
     SaldoDepJud()
 
-// Debitos          ³³³
+// Debitos          ---
   Case op==701
-    MenuTit("Carga de los debitos automáticos." )
+    MenuTit("Carga de los debitos autom ticos." )
     ABM_BenSer()
   Case op==702
     MenuTit("Carga de Disco de Family." )
     DiscoFamily()
   Case op==7021
-    MenuTit("Generación Liquidación mensual de débitos automáticos.")
+    MenuTit("Generaci¢n Liquidaci¢n mensual de d‚bitos autom ticos.")
     GenLiqDeb()
   Case op==7022
-    MenuTit("Baja de Liquidación mensual de débitos automáticos.")
+    MenuTit("Baja de Liquidaci¢n mensual de d‚bitos autom ticos.")
     AnuLiqDeb()
 
   //otros
@@ -1127,7 +1127,7 @@ While .T.
     MenuTit("Ver Fotos.")
     verfotos()
   Case op==806
-    MenuTit("Vencimiento de Créditos.")
+    MenuTit("Vencimiento de Cr‚ditos.")
     ABM_VtoCred()
   Case op==807
     MenuTit("Informes de Abogado.")
@@ -1186,7 +1186,7 @@ While .T.
     MenuTit("Control de Cobrador")
     CtrlCob()
   Case op==813
-    MenuTit("Cumpleaños")
+    MenuTit("Cumplea¤os")
     LCumple()
   Case op==8191
     MenuTit("Mujeres Casadas")

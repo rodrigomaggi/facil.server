@@ -516,16 +516,16 @@ while .t.
 				Error(_m1,_m2,_m3)
 			endif
 		endif
-		xformapago:= confirm("Confirma emision de recibo por "+alltrim(str(totalabona,11,2)),{"No","Efectivo","Macro","Roela"},15,40,"B")
-		if xformapago>=2 //2 Efectivo 3 Macro 4 Roela
-			if xformapago>=3 //3 Macro 4 Roela
+		xformapago:= confirm("Confirma emision de recibo por "+alltrim(str(totalabona,11,2)),{"No","Efectivo","Macro","Roela","MP"},15,40,"B")
+		if xformapago>=2 //2 Efectivo 3 Macro 4 Roela 5 MP
+			if xformapago>=3 //3 Macro 4 Roela 5 MP
 				if !n_Login()
 					loop
 				endif
 				nu:= n_userid() //PONER EL LOGIN
 				// aca control banco
 				//validar que este autorizado
-				__saldodepo:= get_saldo_depos(cobdni,0,if(xformapago==3,"810","840"))
+				__saldodepo:= get_saldo_depos(cobdni,0,if(xformapago==3,"810",if(xformapago==4,"840","870")))
 				if round(totalabona,2)>round(__saldodepo,2)
 					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado "+alltrim(str(totalabona,15,2))+", es mayor")
 					loop
@@ -591,6 +591,8 @@ while .t.
 						replace rec_fac->banco with "810" //macro
 					case xformapago==4
 						replace rec_fac->banco with "840" //roela
+					case xformapago==5
+						replace rec_fac->banco with "870" //mp
 					endcase
 					if _recno_rf==0
 						_recno_rf:= rec_fac->(recno())
@@ -830,6 +832,8 @@ while .t.
 					replace rec_fac->banco with "810" //macro
 				case xformapago==4
 					replace rec_fac->banco with "840" //roela
+				case xformapago==5
+					replace rec_fac->banco with "870" //mp
 				endcase
                 if _recno_rf==0
 					_recno_rf:= rec_fac->(recno())
@@ -998,7 +1002,7 @@ while .t.
 			//fin de grabar tarjeta			
 			//grabar banco
 			if xformapago>=3 .and. totalabona>0
-				aID:= grabarbanco(xformapago,__recibo,cobdni,totalabona) //3 Macro 4 Roela
+				aID:= grabarbanco(xformapago,__recibo,cobdni,totalabona) //3 Macro 4 Roela 5 MP
 				rec_fac->(dbgoto(_recno_rf))
 				rec_Fac->(nrlock())
 				rec_fac->id1:= aID[1]
@@ -1043,6 +1047,8 @@ while .t.
 				buff += "$formapago = 'Dep/Transf Bco Macro"+if(tienemail,""," (Sin Mail)")+"';"+rc
 			case xformapago==4
 				buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
+			case xformapago==5
+				buff += "$formapago = 'Dep/Transf Mercado Pago"+if(tienemail,""," (Sin Mail)")+"';"+rc
 			endcase
 
 			r1:= r2:= r3:= ""
@@ -1270,6 +1276,9 @@ case xformapago==3
 case xformapago==4
 	xbanco:= "840" //roela
 	sbanco:= "ROELA"
+case xformapago==5
+	xbanco:= "870" //mp
+	sbanco:= "M.P."
 endcase
 
    xid1:= ActRecurso(56)

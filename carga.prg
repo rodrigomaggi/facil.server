@@ -74,7 +74,7 @@ Local xSeccion:= space(15)
 Local xCargo:= space(15)
 Local xTurno:= space(15)
 Local xFecIng:= ctod('')
-Local xNJub:= space(15)
+Local xNJub:= space(11)
 Local gsalario:= 0
 Local g2Salario:= 0
 Local xgLegajo:= 0
@@ -82,7 +82,12 @@ Local xgSeccion:= space(15)
 Local xgCargo:= space(15)
 Local xgTurno:= space(15)
 Local xgFecIng:= ctod('')
-Local xgNJub:= space(15)
+Local xgNJub:= space(11)
+Local xg2Legajo:= 0
+Local xg2Seccion:= space(15)
+Local xg2Cargo:= space(15)
+Local xg2Turno:= space(15)
+Local xg2FecIng:= ctod('')
 Local sconf:= .t.
 Local gconf:= .t.
 Local xCom:= 0
@@ -217,7 +222,8 @@ if !esadelanto
     @18,52 Say "CARGO..:" Color nGetColor(6) Get xCargo   Picture "@!" when {|| xCargo:= datosaux[4],.t.}
     @19,52 Say "TURNO..:" Color nGetColor(6) Get xTurno   Picture "@!" when {|| xTurno:= datosaux[5],.t.}
     @20,52 Say "F.INGR.:" Color nGetColor(6) Get xFecIng               when {|| xFecIng:= datosaux[6],.t.}
-    @21,52 Say "N低UIL.:" Color nGetColor(6) Get xNJub    Picture "@!" when {|| xNJub:= getcuil(sdni),empty(xNJUB)} valid valicuil(sdni,xnjub)
+    //{|| xNJub:= getcuil(sdni),empty(xNJUB)} when del cuil... quitado por pedido de matilde 8/11/2022
+    @21,52 Say "N低UIL.:" Color nGetColor(6) Get xNJub    Picture "@!" when .t. valid valicuil(sdni,xnjub)
     @22,52 Say "VTO.CON:" Color nGetColor(6) Get xVenContr valid empty(xvencontr) .or. xvencontr>=incmonth(FPV,cuot-1) when {|| xVenContr := getVencCont(sdni,empre),.t.}
     @20, 6 Say "SELLADO........:" Color nGetColor(6) Get xSellado Picture "999999.99" ;
     				    When GetSellado(@xSellado,cod,capi,mcuot,cuot)
@@ -229,7 +235,7 @@ else
     				    When GetSellado(@xSellado,cod,capi,mcuot,cuot)
     endif
     @17, 6 Say "SALARIO........:" Color nGetColor(6) Get SALARIO Picture "9999999.99" valid salario>0
-    @21,52 Say "N低UIL.:" Color nGetColor(6) Get xNJub    Picture "@!" when {|| xNJub:= getcuil(sdni),empty(xNJUB)} valid valicuil(sdni,xnjub)
+    @21,52 Say "N低UIL.:" Color nGetColor(6) Get xNJub    Picture "@!" when .t. valid valicuil(sdni,xnjub)
 endif
 if !esadelanto
     @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,2),Space(18)),.f.}
@@ -256,7 +262,7 @@ if lastkey()!=27
       @18,52 Say "CARGO..:" Color nGetColor(6) Get xgCargo   Picture "@!"
       @19,52 Say "TURNO..:" Color nGetColor(6) Get xgTurno   Picture "@!"
       @20,52 Say "F.INGR.:" Color nGetColor(6) Get xgFecIng
-      @21,52 Say "N低UIL.:" Color nGetColor(6) Get xgNJub    Picture "@!" when {|| xgNJub:= getcuil(gdni),empty(xGNJUB)} valid valicuil(gdni,xgnjub)
+      @21,52 Say "N低UIL.:" Color nGetColor(6) Get xgNJub    Picture "@!" when .t. valid valicuil(gdni,xgnjub)
       Read
    endif
    If gdni<>0 .and. gdni<>sdni .and. empreg2>0
@@ -647,6 +653,7 @@ if Lastkey()==13 .and. salok
          replace mae_cli->CODT with empresas->CodPost
          replace mae_cli->TELT with empresas->telefono
          replace mae_cli->EMPRECOD With Empreg
+         replace mae_cli->cuit with xgnjub
          mae_Cli->(ndbunlock())
          mae_Cli->(dbCommit())
       endif
@@ -723,6 +730,7 @@ if Lastkey()==13 .and. salok
       replace mae_cli->CODT with empresas->CodPost
       replace mae_cli->TELT with empresas->telefono
       replace mae_cli->EMPRECOD With Empre
+      replace mae_cli->cuit with xnjub
       mae_Cli->(ndbunlock())
       mae_Cli->(dbCommit())
       cta_Cte->(ndbAppend())
@@ -982,8 +990,8 @@ if Lastkey()==13 .and. salok
          amigo->(ndbunlock())
          amigo->(dbCommit())
       endif
-      addSalario(sdni,salario)
-      addSalario(gdni,gsalario)
+      addSalario(sdni,salario+ssalario)
+      addSalario(gdni,gsalario+g2Salario)
       xvco:= getVencCont(sdni,empre)
       if !empty(xVenContr)
          GrabaVtoCont(sdni,empre,xvenContr)
@@ -1354,9 +1362,24 @@ return xx
 Function getcuil(xdni)
 local rn:= mae_cli->(recno())
 local rta:= space(11)
+local xopc
+local strparecidos
 if mae_cli->(cmpReturn(xdni,,1,.f.))
-   if cuil->(cmpreturn(str(xdni,8)+mae_cli->sexo,,1,.f.))
-      rta:= cuil->cuil
+   strparecidos:= vercuitbcra(xdni,0,mae_cli->nombre)
+   if len(strparecidos)==1
+      rta:= left(strparecidos[1],11)
+   else
+      if len(strparecidos)>1
+         xopc:= confirm("Cuit en BCRA:",strparecidos,5,5,"M")
+         if xopc>0
+            rta:= left(strparecidos[xopc],11)
+         endif
+      endif
+   endif
+   if empty(rta)
+      if cuil->(cmpreturn(str(xdni,8)+mae_cli->sexo,,1,.f.))
+         rta:= cuil->cuil
+      endif
    endif
 endif
 return rta
@@ -2931,24 +2954,6 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
          ? "    ",nNegrita(alltrim(n_Whoami(Mae_Cred->SuperID3))+" Autoriza 30% Salario Inferior a la Cuota")
       endif
    endif
-   //ver seven
-   ? "   ",nNegrita("Control de Seven:")
-   xsexo:= ""
-   sevdni:= val(rdni(mae_cred->codsolic,@xsexo))
-   cantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
-   if cantseven[1]<0
-      ?? " ERROR EN SEVEN"
-   else
-      if cantseven[1]+cantseven[2]>0
-         ?? " EN SEVEN * "
-         if cantseven[1]>0
-            ?? "MASC."+str(cantseven[3],2)+"/"+str(cantseven[1],2)+" * "
-         endif
-         if cantseven[2]>0
-            ?? "FEM."+str(cantseven[4],2)+"/"+str(cantseven[2],2)+" * "
-         endif
-      endif
-   endif
    ? "    ",nNegrita("BIENES PERSONALES:")
    anexodp->(dbSetOrder(1))
    anexodp->(dbSeek(str(mae_cred->codsolic),.f.))
@@ -3779,26 +3784,6 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
     xrow++
     @ xrow,5 Say "Ingr.: "+nNegrita(str(mae_cred->sueldo,10,2))+" Vto.Cont.: "+dtoc(getVencCont(mae_cred->codsolic))+"|"+nNegrita(str(mae_cred->ssueldo,10,2))
     xrow++
-
-   //ver seven
-   @ xrow,5 Say "Control de Seven:"
-   xrow++
-   xsexo:= ""
-   sevdni:= val(rdni(mae_cred->codsolic,@xsexo))
-   cantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
-   if cantseven[1]<0
-      ?? " ERROR EN SEVEN"
-   else
-      if cantseven[1]+cantseven[2]>0
-         ?? " EN SEVEN * "
-         if cantseven[1]>0
-            ?? "MASC."+str(cantseven[3],2)+"/"+str(cantseven[1],2)+" * "
-         endif
-         if cantseven[2]>0
-            ?? "FEM."+str(cantseven[4],2)+"/"+str(cantseven[2],2)+" * "
-         endif
-      endif
-   endif
    @ xrow,5 Say "Cargado por:"
    ?? nComprime(alltrim(n_Whoami(Mae_Cred->UserID)))
    ? "    ",nNegrita("BIENES PERSONALES:")
@@ -4629,26 +4614,6 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
       xrow++
       @ xrow,5 Say "Ingr.: "+nNegrita(str(mae_cred->gsueldo,10,2))+" Vto.Cont.: "+dtoc(getVencCont(mae_cred->codgara))+"|"+nNegrita(str(mae_cred->g2sueldo,10,2))
       xrow++
-      
-      //ver seven
-      @ xrow,5 Say "Control de Seven:"
-      xrow++
-      xsexo:= ""
-      sevdni:= val(rdni(mae_cred->codgara,@xsexo))
-      cantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
-      if cantseven[1]<0
-         ?? " ERROR EN SEVEN"
-      else
-         if cantseven[1]+cantseven[2]>0
-            ?? " EN SEVEN * "
-            if cantseven[1]>0
-               ?? "MASC."+str(cantseven[3],2)+"/"+str(cantseven[1],2)+" * "
-            endif
-            if cantseven[2]>0
-               ?? "FEM."+str(cantseven[4],2)+"/"+str(cantseven[2],2)+" * "
-            endif
-         endif
-      endif
       @ xrow,5 Say "Cargado Por:"
       ?? nComprime(alltrim(n_Whoami(Mae_Cred->UserID)))
       ? "    ",nNegrita("BIENES PERSONALES:")
@@ -6266,7 +6231,6 @@ For III:= 1 to topeform
 		? "   Estimado cliente: usted puede abonar este credito en efectivo o tarjeta de"
 		? "   debito en nuestras oficinas Av Olmos 20 2do SubSuelo o San Martin 180 L.60"
 		? "   O bien puede efectuar transferencia bancaria en las siguientes cuentas:"
-		? "   Banco Roela: CBU: 2470005610000000304901 - CC$ 00053030490"
 		? "   Banco Macro: CBU: 2850754730000070083344 - CC$ 375400007008334"
 		? "   Si efectua una transferencia bancaria, debe informar por mail a:"
 		? "   facilcardsa@gmail.com adjuntando el comprobante y colocando su  numero  de"
@@ -6546,6 +6510,9 @@ Return mae_res->(cmpReturn(x,,1,.f.))
 Function AyuEmpre(x)
 local ok7
 local ok8
+local scr
+local dCuit:= space(11)
+local GetList:= {}
 nEmp:= Space(20)
 nDom:= Space(20)
 if Empty(x)
@@ -6573,6 +6540,22 @@ else
    if Rta
       if Empresas->Situacion>0
          Error("Atencion:"+Empresas->Nombre,"Situaci▋:"+DescSit(Empresas->Situacion),"Fecha:"+Dtoc(Empresas->Fecha))
+      endif
+   endif
+   if rta
+      if empty(empresas->cuit)
+         scr:= saveScreen()
+         dCuit:= empresas->cuit
+         nRecu(5,5,7,23)
+         @ 6,6 Say "Cuit:" get dCuit
+         read
+         if lastkey()==13
+            empresas->(nrlock())
+            empresas->cuit:= dcuit
+            empresas->(dbunlock())
+            empresas->(dbcommit())
+         endif
+         restore screen from scr
       endif
    endif
    Return Rta
@@ -6625,7 +6608,7 @@ While .t.
       for i:= 1 to len(aDni)
          aAdd(aStr,mae_cli->(cmpreturn(adni[i],{|| nombre},1,.f.)))
       endfor
-      Confirm("Compa鎑ros de Trabajo",aStr,4,4,"M")
+      Confirm("Compa叉ros de Trabajo",aStr,4,4,"M")
    endif
    exit
 enddo
@@ -6933,6 +6916,8 @@ Local dSexo:= " "
 Local dFecNac:= ctod('')
 Local aBienes:= {}
 Local ximp
+local gl
+local __scr
 ifnil(@impre,.f.)
 if empty(x)
    Return .f.
@@ -7013,6 +6998,50 @@ if domic->(cmpreturn(str(x,8),,1,.f.))
    xmodi:= Confirm("Modifica Datos?",{"No","Si","VER CAMBIOS DE DOMICILIO"})
 else
    xmodi:= Confirm("Modifica Datos?",{"No","Si"})
+endif
+if xmodi<=1
+   if mae_cli->emprecod>0
+      empresas->(cmpReturn(mae_cli->emprecod,,1,.f.))
+      if empty(empresas->cuit)
+         __scr:= saveScreen()
+         dCuit:= empresas->cuit
+         gl:= getlist
+         getlist:= {}
+         nRecu(5,5,8,23)
+         @ 6,6 Say empresas->nombre
+         @ 7,6 Say "Cuit:" get dCuit
+         read
+         if lastkey()==13
+            empresas->(nrlock())
+            empresas->cuit:= dcuit
+            empresas->(dbunlock())
+            empresas->(dbcommit())
+         endif
+         restore screen from __scr
+         getlist:= gl
+      endif
+   endif
+   if mae_cli->emprecod2>0
+      empresas->(cmpReturn(mae_cli->emprecod2,,1,.f.))
+      if empty(empresas->cuit)
+         __scr:= saveScreen()
+         dCuit:= empresas->cuit
+         gl:= getlist
+         getlist:= {}
+         nRecu(5,5,8,23)
+         @ 6,6 Say empresas->nombre
+         @ 7,6 Say "Cuit:" get dCuit
+         read
+         if lastkey()==13
+            empresas->(nrlock())
+            empresas->cuit:= dcuit
+            empresas->(dbunlock())
+            empresas->(dbcommit())
+         endif
+         restore screen from __scr
+         getlist:= gl
+      endif
+   endif
 endif
 if xmodi==2
    if n_Login()
@@ -7390,46 +7419,49 @@ Return
 
 ************************
 Function Carga_Empre(x)
-Local Scr:= SaveScreen(),GetList:= {},rta:= .f.
-Local dNombre:= SPACE(30)
-Local dBarrio:= 0
-Local dDomicilio:= SPACE(25)
-Local dLocalidad:= Space(20)
-Local dCodPost:= 0
-Local dTelefono:= Space(15)
-empresas->(ordSetFocus(1))
-empresas->(dbGoBottom())
-X:= empresas->codigo+1
-nRecu(10,10,18,70)
-@ 10,12 Say "EMPRESA" Color nGetColor(6)
-@ 11,11 Say "CODIGO..............:" Color nGetColor(6) Get X          Picture "999999"      When .f.
-@ 12,11 Say "RAZON SOCIAL........:" Color nGetColor(6) Get dnombre    Picture "@!"         Valid !Empty(dNombre)
-@ 13,11 Say "BARRIO..............:" Color nGetColor(6) Get dBarrio    Picture "9999"       Valid {|| xx:= ayuBarrio2(@dBarrio),xx:= if(!xx,xx:=Carga_Barrios(@dBarrio),xx), if(xx,Say(BARRIOS->DESCRIP,13,37),Say(Space(25),13,37)), xx}
-@ 14,11 Say "DOMICILIO...........:" Color nGetColor(6) Get dDomicilio Picture "@!"         Valid !Empty(dDomicilio)
-@ 15,11 Say "C.POSTAL............:" Color nGetColor(6) Get dCodPost   Picture "9999999999" Valid !Empty(dCodPost)
-@ 16,11 Say "TELEFONO............:" Color nGetColor(6) Get dTelefono  Picture "@!"
-@ 17,11 Say "LOCALIDAD...........:" Color nGetColor(6) Get dLocalidad Picture "@!"         Valid !Empty(dLocalidad)
-Read
-if LastKey()!=27 .and. Confirm("CONFIRMA ALTA?",{"SI","NO"})==1
+   Local Scr:= SaveScreen(),GetList:= {},rta:= .f.
+   Local dNombre:= SPACE(30)
+   Local dBarrio:= 0
+   Local dDomicilio:= SPACE(25)
+   Local dLocalidad:= Space(20)
+   Local dCodPost:= 0
+   Local dTelefono:= Space(15)
+   local dcuit:= space(11)
    empresas->(ordSetFocus(1))
    empresas->(dbGoBottom())
    X:= empresas->codigo+1
-   empresas->(ndbAppend())
-   replace empresas->codigo     with X
-   replace empresas->nombre     with dNombre
-   replace empresas->barrio     with dBarrio
-   replace empresas->domicilio  with dDomicilio
-   replace empresas->codpost    with dCodPost
-   replace empresas->telefono   with dTelefono
-   replace empresas->localidad  with dLocalidad
-   replace empresas->userid     with n_UserId()
-   empresas->(ndbunlock())
-   empresas->(dBCommit())
-   rta:= .t.
-Endif
-Restore Screen From Scr
-Return rta
-
+   nRecu(9,10,18,70)
+   @  9,12 Say "EMPRESA" Color nGetColor(6)
+   @ 10,11 Say "CODIGO..............:" Color nGetColor(6) Get X          Picture "999999"      When .f.
+   @ 11,11 Say "CUIT................:" Color nGetColor(6) Get dCuit      Picture "99999999999" Valid empty(dCuit) .or. (len(alltrim(dcuit))==11 .and. left(dcuit,1)<>"0")
+   @ 12,11 Say "RAZON SOCIAL........:" Color nGetColor(6) Get dnombre    Picture "@!"          Valid !Empty(dNombre)
+   @ 13,11 Say "BARRIO..............:" Color nGetColor(6) Get dBarrio    Picture "9999"        Valid {|| xx:= ayuBarrio2(@dBarrio),xx:= if(!xx,xx:=Carga_Barrios(@dBarrio),xx), if(xx,Say(BARRIOS->DESCRIP,13,37),Say(Space(25),13,37)), xx}
+   @ 14,11 Say "DOMICILIO...........:" Color nGetColor(6) Get dDomicilio Picture "@!"          Valid !Empty(dDomicilio)
+   @ 15,11 Say "C.POSTAL............:" Color nGetColor(6) Get dCodPost   Picture "9999999999"  Valid !Empty(dCodPost)
+   @ 16,11 Say "TELEFONO............:" Color nGetColor(6) Get dTelefono  Picture "@!"
+   @ 17,11 Say "LOCALIDAD...........:" Color nGetColor(6) Get dLocalidad Picture "@!"          Valid !Empty(dLocalidad)
+   Read
+   if LastKey()!=27 .and. Confirm("CONFIRMA ALTA?",{"SI","NO"})==1
+      empresas->(ordSetFocus(1))
+      empresas->(dbGoBottom())
+      X:= empresas->codigo+1
+      empresas->(ndbAppend())
+      replace empresas->codigo     with X
+      replace empresas->nombre     with dNombre
+      replace empresas->barrio     with dBarrio
+      replace empresas->domicilio  with dDomicilio
+      replace empresas->codpost    with dCodPost
+      replace empresas->telefono   with dTelefono
+      replace empresas->localidad  with dLocalidad
+      replace empresas->cuit       with dcuit
+      replace empresas->userid     with n_UserId()
+      empresas->(ndbunlock())
+      empresas->(dBCommit())
+      rta:= .t.
+   Endif
+   Restore Screen From Scr
+   Return rta
+   
 ************************
 Function Carga_Barrios(x)
 Local Scr:= SaveScreen(),GetList:= {},rta:= .f.
@@ -8174,6 +8206,7 @@ mae_cli->(dbGoto(rxr))
 
 posseven:= 0
 ifnil(@pregunta,.t.)
+/*
 if !sinseven
    fh:= ctod("")
    xfec:= ctod("")
@@ -8197,6 +8230,7 @@ else
    aAdd(aStr,PadR("SIN CONTROL DEL SEVEN",__a))
    posseven:= len(aStr)
 endif
+*/
 if len(aStr)!=auxil
    aAdd(aStr,Replicate('-',__a))
    auxil:= len(aStr)
@@ -8486,7 +8520,7 @@ else
 	posmail:= 0
 endif
 
-if Seven .or. nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarjeta .or. mborr .or. fotos
+if nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarjeta .or. mborr .or. fotos
    while .t.
       xtit:= "CONSULTA DNI"
       if !empty(mae_cli->fecdef)
@@ -8547,67 +8581,21 @@ if Seven .or. nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarje
            Error("Mail",alltrim(mae_cli->email),alltrim(mae_cli->mailok))
 			//aqui para llevar al procesos de reconfirmar
       Case newmsg==xOpc
-	   alta_mensaje(,x)
+	      alta_mensaje(,x)
       Case pPromesa==xOpc
            VerPromesas(x)
       Case pTlp==xOpc
            VerTeleprom(x)
       Case pWsp==xOpc
            VerWsp(x)
-      Case posseven==xOpc
-           //Esto es el seven.
-	   if mrta<>nil .and. len(mrta)>1
-	      //ver seven completo masculino
-	      verdetallessvn(mrta,"M")
-	   endif
-	   if frta<>nil .and. len(frta)>1
-	      //ver seven completo femenino
-	      verdetallessvn(frta,"F")
-	   endif
-           xarch:= ""
-           xfec:= ctod("")
-           versevhist(x,@xarch,@xfec)
-           if !empty(xfec)
-              _auxop:= confirm("Ver seven de fecha:"+dtoc(xfec),{"No","Si","Nueva Consulta"})
-	      if _auxop==2
-                 verSev(xarch,x)
-              endif
-	      if _auxop==3
-		 verBcra(x,x)
-              endif
-	   else
-	      if confirm("Consultar Pagina de Seven",{"Si","No"})==1
-		 verBcra(x,x)
-              endif
-           endif
-           if confirm(auxstrsev+"  Consulta otra vez?",{"No","Si"})==2
-              sStr:= {}
-              fh:= ctod("")
-              xfec:= ctod("")
-              auxstrsev:= ""
-              Seven:= CtrlSeven(x,@sStr,.t.,@fh,@xfec,@auxstrsev,@mrta,@frta)
-              if Seven
-                 aStr[posseven]:= sStr[1]
-              else
-                 auxstrsev:= "NO ESTA EN SEVEN   Fec."+dtoc(fh)
-                 if !empty(xfec)
-                    aStr[posseven]:= PadR("NO ESTA EN SEVEN   Fec."+dtoc(fh)+"  Ultimo Seven Grabado:"+dtoc(xfec),__a)
-                 else
-                    aStr[posseven]:= PadR("NO ESTA EN SEVEN   Fec."+dtoc(fh),__a)
-                 endif
-              endif
-           endif
       Case xposma==xOpc
-           //if !empty(maxfec)
-              //Error("Maximo autorizado por:"+maxuser+" "+dtoc(maxfec),"$"+str(maxmax,10,2),alltrim(maxobs))
-           //endif	         
            if maximoautorizado(x)
               aStr[xposma] := PadR("MAXIMO AUTORIZADO POR "+n_whoami(maximo->userid)+" $"+alltrim(str(maximo->maximo,10,2))+" "+alltrim(maximo->obs)+_xx,__a)
 		   endif
       Case xposf1>0 .and. xOpc>=xposf1 .and. xOpc<=xposf2
-		 if xopc=xposf2
-			verfotos(x)
-		 else
+		   if xopc=xposf2
+			   verfotos(x)
+		   else
 	         _foto:= aFotos[xOpc-xposf1+1]
     	     if file("/datos/fotos/"+alltrim(_foto))
 			    fotoscr:= savescreen()
@@ -8620,33 +8608,33 @@ if Seven .or. nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarje
 
       Case xposi1>0 .and. xOpc>=xposi1 .and. xOpc<=xposi2
          _investig:= aInvestig[xOpc-xposi1+1]
-	 investig->(dbgoto(_investig))
-	 do case 
-	 case investig->dt=="D"
-	    do case
-	    case investig->status==" "
-	       Error("Domicilio sin investigar")
-	    case investig->status=="O"
-	       Error("Domicilio OK - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
-	             "Vivienda: "+alltrim(investig->vivienda)+" Fachada: "+alltrim(investig->fachada),;
-		     "Izq: "+alltrim(investig->izquierdo)+" Der: "+alltrim(investig->derecho)+" Frente: "+alltrim(investig->frente))
-	    case investig->status=="M"
-	       Error("Domicilio Mal - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
-	             "Vivienda: "+alltrim(investig->vivienda)+" Fachada: "+alltrim(investig->fachada),;
-		     "Izq: "+alltrim(investig->izquierdo)+" Der: "+alltrim(investig->derecho)+" Frente: "+alltrim(investig->frente))
-	    end case
-	 case investig->dt=="T"
-	    do case
-	    case investig->status==" "
-	       Error("Empleo sin investigar")
-	    case investig->status=="O"
-	       Error("Empleo OK - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
-	             "Obs: "+alltrim(investig->obs))
-	    case investig->status=="M"
-	       Error("Empleo Mal - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
-	             "Obs: "+alltrim(investig->obs))
-	    end case
-	 end case
+         investig->(dbgoto(_investig))
+         do case 
+         case investig->dt=="D"
+            do case
+            case investig->status==" "
+               Error("Domicilio sin investigar")
+            case investig->status=="O"
+               Error("Domicilio OK - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
+                     "Vivienda: "+alltrim(investig->vivienda)+" Fachada: "+alltrim(investig->fachada),;
+               "Izq: "+alltrim(investig->izquierdo)+" Der: "+alltrim(investig->derecho)+" Frente: "+alltrim(investig->frente))
+            case investig->status=="M"
+               Error("Domicilio Mal - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
+                     "Vivienda: "+alltrim(investig->vivienda)+" Fachada: "+alltrim(investig->fachada),;
+               "Izq: "+alltrim(investig->izquierdo)+" Der: "+alltrim(investig->derecho)+" Frente: "+alltrim(investig->frente))
+            end case
+         case investig->dt=="T"
+            do case
+            case investig->status==" "
+               Error("Empleo sin investigar")
+            case investig->status=="O"
+               Error("Empleo OK - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
+                     "Obs: "+alltrim(investig->obs))
+            case investig->status=="M"
+               Error("Empleo Mal - Atendio: "+alltrim(investig->atendio)+" Fecha:"+dtoc(investig->fecconf),;
+                     "Obs: "+alltrim(investig->obs))
+            end case
+         end case
       OtherWise
            // es el seven o renglones sin datos
            Error("NO HAY MAS INFORMACION DISPONIBLE")
@@ -9336,7 +9324,7 @@ if rta1 .or. rta2
 	                xda:= "-DA$"+alltrim(str(descauto->importe))
 	             endif
 	          endif
-		  _cs:= cr_ctrlseven()
+		            _cs:= cr_ctrlseven()
                   aAdd(aStr,PadR(mae_cred->propio+'-'+"Gar.>"+mae_cred->codop+'-'+AllTrim(str(mae_cred->nrocred))+'- Cta.:'+Str(mae_cred->cuotadeu)+'/'+Str(mae_cred->cuotas)+' $'+Str(mae_cred->impcuota)+' Mora:'+Str(GetMora(),3)+xxx+if(str(stacta,1)$"12"," ACTA","")+_cs+if(enaj," Abo."+str(caj_cred->abogado,2)+if(empty(caj_cred->cancela),""," Can.")+xda,""),__a))
                   aAdd(cc,mae_cred->(codop+Str(nrocred)))
                endif
@@ -9741,6 +9729,8 @@ EndText
 	empre2:= mae_cred->empre2
 	empreg:= mae_cred->empregar
 	salario:= mae_Cred->sueldo
+	ssalario:= mae_Cred->ssueldo
+   g2Salario:= mae_Cred->g2SUELDO
 	if left(cod,2)=="MT"
 		xjub:= mae_cred->JUBILADO
 		xgar:= mae_cred->MUTUGARAN
@@ -9766,7 +9756,8 @@ EndText
 		@ 7, 6 Say "EMPRESA........:" Color nGetColor(6) Get EMPRE   Picture "999999"      valid {|| xx:= ayuEmpre(@EMPRE),xx:= if(!xx,xx:=Carga_Empre(@EMPRE),xx), if(xx,Say(EMPRESAS->NOMBRE,7,30),Say(Space(30),7,30)), xx}
 		@ 8, 6 Say "EMPRESA 2......:" Color nGetColor(6) Get EMPRE2  Picture "999999"      valid {|| xx:= empre2==-1 .or. ayuEmpre(@EMPRE2),xx:= if(!xx,xx:=Carga_Empre(@EMPRE2),xx), if(xx .and. empre2>0,Say(EMPRESAS->NOMBRE,8,30),Say(Space(30),8,30)), xx}
 		@ 9, 6 Say "EMPRESA GARANTE:" Color nGetColor(6) Get EMPREG  Picture "999999"      when xCodGara>0 valid {|| xx:= ayuEmpre(@EMPREG),xx:= if(!xx,xx:=Carga_Empre(@EMPREG),xx), if(xx,Say(EMPRESAS->NOMBRE,9,30),Say(Space(30),9,30)), xx}
-		@10, 6 Say "SALARIO........:" Color nGetColor(6) Get SALARIO Picture "9999999.99" valid if(Autorizado("EXTRASUP"),.T.,Rangos(Mae_Cred->impCuota,,Round(SALARIO*.30,2),{|| Error("El 30% del Sueldo tiene que ser","mayor que el valor de la cuota")}))
+		@10, 6 Say "SALARIO:" Color nGetColor(6) Get SALARIO Picture "9999999.99" valid if(Autorizado("EXTRASUP") .or. empre2>0,.T.,Rangos(Mae_Cred->impCuota,,Round(SALARIO*.30,2),{|| Error("El 30% del Sueldo tiene que ser","mayor que el valor de la cuota")}))
+		@10,28 Get sSALARIO Picture "9999999.99" when empre2>0 valid if(Autorizado("EXTRASUP"),.T.,Rangos(Mae_Cred->impCuota,,Round((SALARIO+Ssalario)*.30,2),{|| Error("El 30% del Sueldo tiene que ser","mayor que el valor de la cuota")}))
 		@12,06 Say "LEGAJO.:" Color nGetColor(6) Get xLegajo  Picture "9999999999"
 		@15,06 Say "SECCION:" Color nGetColor(6) Get xSeccion Picture "@!"
 		@16,06 Say "CARGO..:" Color nGetColor(6) Get xCargo   Picture "@!"
@@ -9785,8 +9776,8 @@ EndText
 				@12,52 Say "LEGAJO.:" Color nGetColor(6) Get xgLegajo  Picture "9999999999"
 				@15,52 Say "SECCION:" Color nGetColor(6) Get xgSeccion Picture "@!"
 				@16,52 Say "CARGO..:" Color nGetColor(6) Get xgCargo   Picture "@!"
-	            @17,52 Say "TURNO..:" Color nGetColor(6) Get xgTurno   Picture "@!"
-	            @18,52 Say "VTO.CON:" Color nGetColor(6) Get xsVenContr valid empty(xsvencontr) .or. xsvencontr>=incmonth(mae_cred->FECVTO,MAE_CRED->CUOTAS-1) .or. Autorizado("EXTRASUP")  when {|| xsVenContr := getVencCont(mae_cred->codgara),.t.}
+	         @17,52 Say "TURNO..:" Color nGetColor(6) Get xgTurno   Picture "@!"
+	         @18,52 Say "VTO.CON:" Color nGetColor(6) Get xsVenContr valid empty(xsvencontr) .or. xsvencontr>=incmonth(mae_cred->FECVTO,MAE_CRED->CUOTAS-1) .or. Autorizado("EXTRASUP")  when {|| xsVenContr := getVencCont(mae_cred->codgara),.t.}
 			endif
 			@19,52 Say "F.INGR.:" Color nGetColor(6) Get xgFecIng
 			if pcod==nil
@@ -9806,6 +9797,7 @@ EndText
 			Replace mae_cred->empre2 with empre2
 			Replace mae_Cred->empregar with empreg
 			Replace mae_Cred->sueldo with salario
+			Replace mae_Cred->ssueldo with ssalario
 			if left(cod,2)=="MT"
 				replace mae_cred->JUBILADO  with xjub
 				replace mae_cred->MUTUGARAN with xgar
@@ -9816,13 +9808,14 @@ EndText
 			replace mae_cred->Turno    with xTurno
 			replace mae_cred->NJub     with xNJub
 			replace mae_cred->gSUELDO  with gsalario
+			replace mae_cred->g2SUELDO  with g2salario
 			replace mae_cred->gLegajo  with xgLegajo
 			replace mae_cred->gSeccion with xgSeccion
 			replace mae_cred->gCargo   with xgCargo
 			replace mae_cred->gTurno   with xgTurno
 			replace mae_cred->gNJub    with xgNJub
-			addSalario(mae_cred->codsolic,salario)
-			addSalario(mae_cred->codgara,gsalario)
+			addSalario(mae_cred->codsolic,salario+Ssalario)
+			addSalario(mae_cred->codgara,gsalario+g2Salario)
 			//actualizar el contrato
 			xvco:= getVencCont(mae_cred->codsolic)
 			if !empty(xVenContr)
@@ -9857,6 +9850,7 @@ EndText
 				replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
 				replace mae_cli->CODT with empresas->CodPost
 				replace mae_cli->TELT with empresas->telefono
+            replace mae_cli->cuit with xnjub
 				Mae_Cli->(ndbunlock())
 				Mae_Cli->(dbCommit())
 			endif
@@ -9868,6 +9862,7 @@ EndText
 	            replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
 	            replace mae_cli->CODT with empresas->CodPost
 	            replace mae_cli->TELT with empresas->telefono
+               replace mae_cli->cuit with xgnjub
 	            Mae_Cli->(ndbunlock())
 	            Mae_Cli->(dbCommit())
 			endif

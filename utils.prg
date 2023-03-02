@@ -412,13 +412,14 @@ while .t.
 enddo
 return
 
+function email(_m)
+return hb_translate(alltrim(_m),"cp850","UTF8")
+
 procedure str2html(x)
 x:= strtran(x,"•","&Ntilde;")
 x:= strtran(x,"§","&Ntilde;")
 x:= strtran(x,"Ò","&Ntilde;")
 x:= strtran(x,"ö","&Uuml;")
-return x
-
 return x
 
 procedure arrectacte()
@@ -1695,40 +1696,55 @@ if rta>=20
 endif
 return rta
 
-function vercuitbcra(xxdni,xcuil)
+function vercuitbcra(xxdni,xcuil,xnombre)
 local rta:= .f.
-local xnombre:= ""
 local strparecido:= {}
 local vcuilorig:= xcuil
 local ini
 local res:= .f.
 local ca:= select()
+local pos
 xactividad:= ""
 if xxdni>0
-    rta:= .f.
-    cuits->(dbsetorder(2)) //dni
-    if cuits->(dbseek(strzero(xxdni,8),.f.))
-        //hay resulado
-        while cuits->(!eof() .and. substr(cuit,3,8)==strzero(xxdni,8))
-	    __cuit:= cuits->cuit
-	    __nombre:= cuits->nombre
-	    __act:= cuits->actividad
-	    xcuil:= val(__cuit)
-	    xactividad:= codact->(cmpreturn(__act,{|| descri},1,.f.))
-	    if empty(xactividad)
-	        xactividad:= "Act: "+__act
-	    endif
-    	    if xcuil==vcuilorig
-	        strparecido:= {}
-	    endif
-    	    aAdd(strparecido,str(xcuil,11)+" "+alltrim(__nombre)+" "+alltrim(xactividad))
-    	    if xcuil==vcuilorig
-	        exit
-	    endif
-	    cuits->(dbskip())
-	enddo
-    endif
-    cuits->(dbsetorder(1))
+   rta:= .f.
+   cuits->(dbsetorder(2)) //dni
+   if cuits->(dbseek(strzero(xxdni,8),.f.))
+      //hay resulado
+      while cuits->(!eof() .and. substr(cuit,3,8)==strzero(xxdni,8))
+	      __cuit:= cuits->cuit
+	      __nombre:= cuits->nombre
+	      __act:= cuits->actividad
+	      xcuil:= val(__cuit)
+	      xactividad:= codact->(cmpreturn(__act,{|| descri},1,.f.))
+	      if empty(xactividad)
+	         xactividad:= "Act: "+__act
+	      endif
+         if vcuilorig<>0
+    	      if xcuil==vcuilorig
+	            strparecido:= {}
+	         endif
+         else
+            if xnombre<>nil
+               if alltrim(__nombre)==alltrim(xnombre)
+                  strparecido:= {}
+               else
+                  pos:= at(" ",alltrim(xnombre))
+                  if pos>0
+                     if alltrim(__nombre)==left(alltrim(xnombre),pos-1)
+                        strparecido:= {}
+                     endif
+                  endif
+               endif
+            endif
+         endif
+    	   aAdd(strparecido,str(xcuil,11)+" "+alltrim(__nombre)+" "+alltrim(xactividad))
+    	   if xcuil==vcuilorig
+	         exit
+	      endif
+	      cuits->(dbskip())
+	   enddo
+   endif
+   cuits->(dbsetorder(1))
 endif
 select (ca)
 return strparecido
@@ -3267,6 +3283,11 @@ if defunc->(cmpreturn(x,,1,.f.))
    if !empty(defunc->codop)
       Error("Credito con seguro de vida",defunc->(codop+str(nrocred)))
    endif
+else
+   //agregado 16 nov 2022
+   if mae_cli->(cmpreturn(x,,1,.f.)) .and. !empty(mae_cli->fecdef)
+      Error("Cliente Fallecio el "+dtoc(mae_cli->fecdef))
+   endif
 endif
 Return rta
 
@@ -3287,7 +3308,7 @@ while .t.
    endif
    @ 7,6 Say "Cliente: "+mae_cli->nombre
    if xff<mydate()-365
-      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antig√ºa.",{"Volver","Continuar"})<>2
+      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antigÅa.",{"Volver","Continuar"})<>2
          loop
       endif
    endif
@@ -3324,7 +3345,7 @@ while .t.
    endif
    @ 7,6 Say "Cliente: "+mae_cli->nombre
    if xff<mydate()-365
-      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antig√ºa.",{"Volver","Continuar"})<>2
+      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antigÅa.",{"Volver","Continuar"})<>2
          loop
       endif
    endif
@@ -4469,6 +4490,7 @@ Say(PadC("¥"+Str+"√",maxCol()-2,"ƒ"),00,01,nGetColor(1))
 @ 01,75 Say ' '+GetEnv('SUC')+' '      color nGetColor(12)
 @ 02,01 Say direcc+' '+telef           color nGetColor(6)
 @ 0,63 SAY DTOC(myDate())+" "+TIME() COLOR "I"
+showmodocasa()
 Return
 
 
@@ -4725,6 +4747,7 @@ Function DispDNI(xDNI)
 if !empty(xdni) .and. mae_cli->(cmpReturn(xDni,,1,.f.))
    StartPrn(,1)
    ? "DNI:",mae_cli->CODIGO
+   ? "CUIT:",mae_cli->cuit
    ? "NOMBRE:",mae_cli->NOMBRE
    ? "DOMICILIO:",mae_cli->DOMICILIO
    ? "BARRIO:",mae_cli->BARRIO,BARRIOS(mae_cli->BARRIO)
@@ -4734,6 +4757,9 @@ if !empty(xdni) .and. mae_cli->(cmpReturn(xDni,,1,.f.))
       ? "CELULAR: +"+alltrim(str(mae_cli->pais))+" "+alltrim(str(mae_cli->celular))
    endif
    ? "LOCALIDAD:",mae_cli->LOCALIDAD
+   if !empty(mae_cli->email) .and. alltrim(mae_cli->email)<>"SIN MAIL"
+      ? "EMAIL:",mae_cli->email
+   endif
    if mae_cred->(cmpReturn(MAE_CLI->CODIGO,,1,.f.))
       ? ">>> CREDITOS <<<"
       mae_cred->(ordSetFocus(1))
@@ -5138,6 +5164,7 @@ Function verfotos(pdni)
 		 _html+= "</tr></table>"
 		 memowrit("fotos_"+alltrim(str(xdni))+".html",_html)
          __run(browser+" fotos_"+alltrim(str(xdni))+".html")
+         hb_idlesleep(3)
 		 ferase("fotos_"+alltrim(str(xdni))+".html")
       else
          error("Cliente no tiene fotos")   

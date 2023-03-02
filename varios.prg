@@ -2454,7 +2454,7 @@ While .t.
       movcaja->numtira:= prntira(aFP,alltrim(str(movcaja->id)),movcaja->fecha,if(xingegr=="I","ING.","EGR.")+alltrim(xdeta),,.t.,n_userid())
       dbunlockall()
       dbcommitall()
-      Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+      Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
    endif
    if !empty(xch)   
    /*
@@ -3430,7 +3430,7 @@ while file(__tiraaux)
 enddo
 fh:= fCreate(__tiraaux)
 fWrite(fh,chr(27)+"!0"+xAccion+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
-fWrite(fh,"CM Nº: "+Str(xid,10)+" SUC:"+str(xsuc,2)+chr(13)+chr(10))
+fWrite(fh,"CM N§: "+Str(xid,10)+" SUC:"+str(xsuc,2)+chr(13)+chr(10))
 fWrite(fh,"CAMBIO DE MONEDA  Fecha:"+dtoc(fec)+" "+xHora+""+chr(13)+chr(10))
 fWrite(fh,"Sr/a: "+xCliente+""+chr(13)+chr(10))
 if xCV==1
@@ -3777,7 +3777,7 @@ if !Autorizado({"EXTRASUP","SUPER","SUPLENTE"})
 endif
 While .t.
    nRecu(5,5,20,70)
-   @ 6,6 Say "Nº Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
+   @ 6,6 Say "N§ Movimiento:" Get nmov Picture "9999999999" valid !empty(nmov)
    @ 7,6 Say "    Tipo Mov.:"
    @ 8,20,15,40 Get tmov LISTBOX aTMov SCROLLBAR
    Read
@@ -4146,7 +4146,7 @@ While .t.
                hb_idlestate()
             enddo
             fh:= fCreate(__tiraaux)
-            fWrite(fh,"Comprobante Nº: "+alltrim(Str(nmov,10))+""+chr(13)+chr(10))
+            fWrite(fh,"Comprobante N§: "+alltrim(Str(nmov,10))+""+chr(13)+chr(10))
             fWrite(fh,"ENTREGA DE TARJETAS:"+dtoc(enviost->fecha)+""+chr(13)+chr(10))
             fWrite(fh,"ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÂÄÄÄ¿"+chr(13)+chr(10))
             fWrite(fh,"Reci. Tarjeta           Venc. ³Ent³Dev³"+chr(13)+chr(10))
@@ -4290,7 +4290,7 @@ endif
 aAdd(aDatos,{"??"                  ,"F","CONC()"           ,"@!"        ,".T.",".T."           ,Nil   })
 aAdd(aDatos,{"FECHA"               ,"V","FECACRE"          ,"@!"        ,".F.",".T."           ,Nil   })
 aAdd(aDatos,{"COD"                 ,"V","CODMOV"           ,"@!"        ,".T.",".T."           ,Nil   })
-aAdd(aDatos,{"NºCHEQUE"            ,"V","COMPID"           ,"@!"        ,".T.",".T."           ,Nil   })
+aAdd(aDatos,{"N§CHEQUE"            ,"V","COMPID"           ,"@!"        ,".T.",".T."           ,Nil   })
 aAdd(aDatos,{"DEBE"                ,"V","DEBE"             ,"9999999.99",".T.",".T."           ,Nil   })
 aAdd(aDatos,{"HABER"               ,"V","HABER"            ,"9999999.99",".T.",".T."           ,Nil   })
 
@@ -4299,7 +4299,7 @@ while .t.
    aRecConc:= {}
    nRecu(5,5,20,70,"CONCILIACION BANCARIA")
    @ 8,6 Say "BANCO.....:" get xbanco  Picture "@!" valid ayuBancos(@xbanco)
-   @ 9,6 Say "Nº RESUMEN:" get xNroRes Picture "@!" valid !Empty(xNroRes)
+   @ 9,6 Say "N§ RESUMEN:" get xNroRes Picture "@!" valid !Empty(xNroRes)
    Read
    if lastkey()==27
       exit
@@ -4392,7 +4392,7 @@ while .t.
       opago->numtira:= prntira(aFP,AllTrim(str(opago->id)),opago->fecha,"OP:",,.t.)
       dbUnLockAll()
       dbCommitAll()
-      Error("Tira Impresa Nº"+Str(opago->numtira))
+      Error("Tira Impresa N§"+Str(opago->numtira))
       exit
    endif
 enddo
@@ -5171,7 +5171,7 @@ while .t.
 
    StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "En concepto:",alltrim(xconc)
@@ -5213,7 +5213,7 @@ while .t.
       ? "                                            Rendido por"
       ? "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"
       ?
-      ? nNegrita("TALON PARA CAJA                   O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("TALON PARA CAJA                   O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Composicion de Ingreso de Caja:"
@@ -5483,7 +5483,7 @@ while .t.
       ? "                                            Rendido por"
       ? "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"
       ?
-      ? nNegrita("TALON PARA CAJA                   O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("TALON PARA CAJA                   O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Composicion de Ingreso de Caja:"
@@ -5820,7 +5820,7 @@ while .t.
       ? "                                            Rendido por"
       ? "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"
       ?
-      ? nNegrita("TALON PARA CAJA                   O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("TALON PARA CAJA                   O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ? "Composicion del Egreso:"
       if xingchqdev<>0
@@ -6422,14 +6422,14 @@ while .t.
       dbunlockall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
       ?
       ? "En concepto de pago de Factura:",alltrim(cFact),"/",alltrim(xconc)
       for xi:= 1 to len(aNroInt)
-         ? "     Nº Int:",alltrim(str(anroint[xi],10))
+         ? "     N§ Int:",alltrim(str(anroint[xi],10))
       endfor
       if xmodo==2
          ? "Detalle de Creditos/Tarjeta: "
@@ -6508,7 +6508,7 @@ while .t.
          endfor
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
@@ -6648,10 +6648,10 @@ while .t.
    nRecu(5,5,20,70)
    @ 6,6 Say "Firma:" get xfirma Picture "@!" valid !Empty(xfirma)
    @ 7,6 Say "Concepto:" get xconc Picture "@!" valid !Empty(xconc)
-   @ 8,6 Say "Nº Ch.:" get cNroCH Picture "@!" valid ValiCambioCh(@cNroCH,@opTotal,@aCambio)
+   @ 8,6 Say "N§ Ch.:" get cNroCH Picture "@!" valid ValiCambioCh(@cNroCH,@opTotal,@aCambio)
    @ 8,40 Say "Total:" get opTotal Picture "9999999.99" when .f.
    @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-   @ 9,40 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
+   @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
    @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
    @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
    read
@@ -6791,7 +6791,7 @@ while .t.
       dbcommitall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
@@ -6859,7 +6859,7 @@ while .t.
          endfor
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
@@ -7241,7 +7241,7 @@ while .t.
    @ 6,6 Say "Firma:" get xfirma Picture "@!" valid !Empty(xfirma)
    @ 7,6 Say "Fondo Gar.:" get opTotal Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@opTotal,0,@aFondoGar,3)
    @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-   @ 9,40 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+   @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
    @10,40 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
    @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
    @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
@@ -7381,7 +7381,7 @@ while .t.
       dbcommitall()
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
@@ -7392,7 +7392,7 @@ while .t.
       for i:= 1 to len(aFondoGar)
          if !empty(aFondoGar[i,3])
             ximpo:= aFondoGar[i,9]
-            ? "     Nº",cheq_ter->nrocheque,"$"+str(ximpo,10,2)
+            ? "     N§",cheq_ter->nrocheque,"$"+str(ximpo,10,2)
          endif
       endfor
       ?
@@ -7447,7 +7447,7 @@ while .t.
          endfor
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
@@ -7510,7 +7510,7 @@ while .t.
    if nValores>0
       nImporte:= nValores
       @15,6 Say " Librador:" Get nCli2    Picture "99999999" Valid FAyuCliCarga(@nCli2,"LIBRADOR")
-      @16,6 Say "Nº Cheque:" Get cCh Picture "@!" valid !cheq_ter->(cmpreturn(cCh,,2,.f.))
+      @16,6 Say "N§ Cheque:" Get cCh Picture "@!" valid !cheq_ter->(cmpreturn(cCh,,2,.f.))
       @17,6 Say "    Banco:" Get cBco Picture "@!" valid ayubco(cBco)
       @18,6 Say "  Importe:" Get nImporte Picture "9999999.99" when .f.
       @19,6 Say "  Vencim.:" Get dVto Valid !Empty(dVto)
@@ -7624,7 +7624,7 @@ endif
 while .t.
    cCh:= space(10)
    nRecu(5,5,20,70,"CHEQUES DE MOST. X CHQ.TERC.")
-   @ 8,6 Say "Nº Cheque:" Get cCh Picture "@!" valid cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !empty(cCh) .and. ((cheq_ter->NRODEOP==1 .and. empty(cheq_ter->egreso_che)) .or. (cheq_ter->NRODEOP==2 .and. !empty(cheq_ter->egreso_che)))
+   @ 8,6 Say "N§ Cheque:" Get cCh Picture "@!" valid cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !empty(cCh) .and. ((cheq_ter->NRODEOP==1 .and. empty(cheq_ter->egreso_che)) .or. (cheq_ter->NRODEOP==2 .and. !empty(cheq_ter->egreso_che)))
    read
    if lastkey()==27
       exit
@@ -7696,7 +7696,7 @@ while .t.
    nRecu(5,5,20,70,"CARGA DE CHEQUES")
    @ 8,6 Say "  Cliente:" Get nCliente Picture "99999999" Valid FAyuCliCarga(@nCliente,"CLIENTE")
    @ 9,6 Say " Librador:" Get nCli2    Picture "99999999" Valid FAyuCliCarga(@nCli2,"LIBRADOR")
-   @10,6 Say "Nº Cheque:" Get cCh Picture "@!" valid !cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !empty(cCh)
+   @10,6 Say "N§ Cheque:" Get cCh Picture "@!" valid !cheq_ter->(cmpreturn(cCh,,2,.f.)) .and. !empty(cCh)
    @11,6 Say "    Banco:" Get cBco Picture "@!" valid ayubco(cBco)
    @12,6 Say "  Importe:" Get nImporte Picture "9999999.99"
    @13,6 Say "  Vencim.:" Get dVto Valid !Empty(dVto)
@@ -8094,7 +8094,7 @@ while .t.
       aChTerc:= {}
       xTotal:= cheq_Ter->importe_ch+nGasto
       @14,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= xTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-      @14,30 Say "Nº Ch:" get cChP Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cchp)
+      @14,30 Say "N§ Ch:" get cChP Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cchp)
       @15,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,xTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= xTotal-(nEfec+nChProp),.t.}
       @16,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= xTotal-(nChTerc+nChProp),.t.}
       read
@@ -8290,7 +8290,7 @@ while .t.
             dbcommitall()
             StartPrn(.f.,1)
             ? nExpande(empresa)
-            ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+            ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
             ? nNegrita("                                      Fecha "+dtoc(myDate()))
             ?
             ? "Paguese a:",xfirma
@@ -8351,7 +8351,7 @@ while .t.
             ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             ? "Gastos:",Str(nGasto,10,2)
             ?
-            ? "     Tira Nº",Str(opago->numtira,10)
+            ? "     Tira N§",Str(opago->numtira,10)
             ?
             ?
             ?
@@ -8473,7 +8473,7 @@ while .t.
          dbcommitall()
          StartPrn(.f.,1)
          ? nExpande(empresa)
-         ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+         ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
          ? nNegrita("                                      Fecha "+dtoc(myDate()))
          ?
          ? "Paguese a:",xfirma
@@ -8534,7 +8534,7 @@ while .t.
          ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
          ? "Gastos:",Str(nGasto,10,2)
          ?
-         ? "     Tira Nº",Str(opago->numtira,10)
+         ? "     Tira N§",Str(opago->numtira,10)
          ?
          ?
          ?
@@ -8898,8 +8898,8 @@ if chqtmp->registro<>0
       if cheq_ter->(importe_ch-fondogar)+chqtmp->fondogar>0 .and. chqtmp->fondogar>0
          if confirm("Cambiar el fondo de garantia y el Valor del Documento?",{"No","Si"})==2
             xdif:= cheq_Ter->fondogar - chqtmp->fondogar
-	    ximpoant:= cheq_ter->importe_ch
-	    xfgant:= cheq_ter->fondogar
+	         ximpoant:= cheq_ter->importe_ch
+	         xfgant:= cheq_ter->fondogar
             cheq_ter->(nrlock())
             cheq_ter->importe_ch := cheq_ter->(importe_ch-fondogar)+chqtmp->fondogar
             cheq_ter->fondogar:= chqtmp->fondogar
@@ -8909,17 +8909,10 @@ if chqtmp->registro<>0
             //ajustar asiento
             xInterno:= ActRecurso(47)
             xnota:= "CAMBIO FONDO GARANTIA. CH:"+nrocheque
-            if xdif>0
-               //xActuCaja(29 ,mydate(),xdif,0,xnota,0,0,.F.,,,xInterno)
-               //xActuCaja(70 ,mydate(),0,xdif ,xnota,0,0,.F.,,,xInterno)
-            else
-               //xActuCaja(70 ,mydate(),abs(xdif),0,xnota,0,0,.F.,,,xInterno)
-               //xActuCaja(29 ,mydate(),0,abs(xdif),xnota,0,0,.F.,,,xInterno)
-            endif
-	    aParam:= {}
-	    aAdd(aParam,{"PARAMETROS",mydate(),xdif,xnota,xinterno})
+	         aParam:= {}
+	         aAdd(aParam,{"PARAMETROS",mydate(),xdif,xnota,xinterno})
             qpr("CAMFONGAR",aParam)
-	    //auditoria
+	         //auditoria
             cambios := "IMPORTE Y FG. (FG ANT:"+alltrim(str(xfgant,10,2))+")"
             audich->(ndbappend())
             audich->estacion:= lnetname()
@@ -9138,7 +9131,7 @@ While .t.
    xCC:= "N"
    xCL:= "N"
    xObs:= space(60)
-   @ 8,6 Say "Nº de Cheque:" Get nCh Picture "@!" valid {|| rta:= cheq_ter->(cmpreturn(nCh,,2,.f.)), nImpo:= cheq_ter->importe_ch, say(str(nImpo,10,2),9,20), dVto := cheq_ter->vtocheque, say(dtoc(dvto),10,20), say(chCli(),12,32), say(chLib(),13,32),rta}
+   @ 8,6 Say "N§ de Cheque:" Get nCh Picture "@!" valid {|| rta:= cheq_ter->(cmpreturn(nCh,,2,.f.)), nImpo:= cheq_ter->importe_ch, say(str(nImpo,10,2),9,20), dVto := cheq_ter->vtocheque, say(dtoc(dvto),10,20), say(chCli(),12,32), say(chLib(),13,32),rta}
    @ 9,31 Get xCI Picture "!" valid xCI$"SN"
    @ 9,6 Say "     Importe:" Get nImpo When {|| nImpo:= cheq_ter->importe_ch,xCI=="S"} Picture "9999999.99"
    @10,29 Get xCV Picture "!" valid xCV$"SN"
@@ -9161,8 +9154,8 @@ While .t.
       fcambios:= ""
       if (dVto<>cheq_ter->vtocheque)
          fcambios += "VTO "+dtoc(cheq_ter->vtocheque)+" x "+dtoc(dvto)
-	 xvto:= cheq_ter->vtocheque
-	 xvtonue:= dvto
+	      xvto:= cheq_ter->vtocheque
+	      xvtonue:= dvto
       endif
       if (nImpo<>cheq_ter->importe_ch) 
          fcambios += " IMPORTE "+str(cheq_ter->importe_ch,10,2)+" x "+str(nImpo,10,2)
@@ -9216,7 +9209,7 @@ endif
 While .t.
    nRecu(5,5,10,70)
    mae_bank->(dbSetOrder(2))
-   @ 6,6 Say "Nº Cheque:" Get cCh Picture "@!" Valid !Empty(cCh) .and. mae_bank->(dbSeek(cCh,.f.))
+   @ 6,6 Say "N§ Cheque:" Get cCh Picture "@!" Valid !Empty(cCh) .and. mae_bank->(dbSeek(cCh,.f.))
    Read
    if lastkey()==27
       exit
@@ -9262,7 +9255,7 @@ endif
 While .t.
    nRecu(5,5,10,70)
    mae_bank->(dbSetOrder(2))
-   @ 6,6 Say "Nº Cheque:" Get cCh Picture "@!" Valid !Empty(cCh) .and. mae_bank->(dbSeek(cCh,.f.))
+   @ 6,6 Say "N§ Cheque:" Get cCh Picture "@!" Valid !Empty(cCh) .and. mae_bank->(dbSeek(cCh,.f.))
    Read
    if lastkey()==27
       exit
@@ -9334,25 +9327,7 @@ While .t.
       aParam:= {}
       aAdd(aParam,{"PARAMETROS",cctacaj,xctacaj,xnro,auxint,ximporte})
       qpr("CAMBIOCUENTA",aParam)
-      
-      /*
-      car_caja->(dbsetorder(5))
-      car_caja->(dbseek(str(auxint,8),.f.))
-      while car_caja->(!eof() .and. nro_rec==str(auxint,8))
-         if round(car_caja->debe,2)==round(ximporte,2) .and. car_caja->codigo==cctacaj
-	    car_caja->(nrlock())
-	    car_caja->codigo:= xctacaj
-	    car_caja->nota := "CH:"+xNro+substr(car_caja->nota,14)
-	 endif
-         if round(car_caja->haber,2)==round(ximporte,2) .and. car_caja->codigo==897
-	    car_caja->(nrlock())
-	    car_caja->nota := "(ET)CH:"+xNro+substr(car_caja->nota,18)
-	 endif
-         car_caja->(dbskip())
-      enddo
-      car_caja->(dbsetorder(1))
-      */
-      
+           
       dbunlockall()
       dbcommitall()     
       
@@ -9377,7 +9352,7 @@ While .t.
    if xch==nil
       nRecu(5,5,10,70)
       cheq_ter->(dbSetOrder(2))
-      @ 6,6 Say "Nº Cheque:" Get cCh Picture "@!" Valid {|| cheq_ter->(dbSetOrder(2)),xrta:= !Empty(cCh) .and. cheq_ter->(dbSeek(cCh,.f.)),if(!xrta,ayuCheq(),nil),xrta}
+      @ 6,6 Say "N§ Cheque:" Get cCh Picture "@!" Valid {|| cheq_ter->(dbSetOrder(2)),xrta:= !Empty(cCh) .and. cheq_ter->(dbSeek(cCh,.f.)),if(!xrta,ayuCheq(),nil),xrta}
       Read
       if lastkey()==27
          exit
@@ -9401,7 +9376,7 @@ While .t.
       ? "Vto:",cheq_ter->VTOCHEQUE," $",cheq_ter->importe_ch
       if cheq_ter->fondogar<>0
          ?? " Fondo Gar.:",cheq_ter->fondogar
-	 ?? " Neto:",str(cheq_ter->(importe_ch-fondogar),10,2)
+	      ?? " Neto:",str(cheq_ter->(importe_ch-fondogar),10,2)
       endif
       ? " Cliente:",chCli()
       ? "Librador:",chLib()
@@ -9426,43 +9401,39 @@ While .t.
       else
          if !empty(cheq_ter->observ)
             ? "Obs:"+alltrim(cheq_ter->observ)
-	 endif
+	      endif
 
-         //if empty(fe) //.and. empty(cheq_Ter->depos_cta)
-         //    ? "Cheque en Cartera"
-         //else
-            if cheq_ter->dev_che
-               if cheq_Ter->dev_nroop==0
-                  ? "cheque devuelto el dia:",cheq_ter->dev_fecin
-                  sProv:= ""
-                  if cheq_ter->nro_op<>0
-                     opago->(dbSeek(cheq_ter->nro_op,.t.))
-                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
-                     ? "Cheque devuelto egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
-                  endif
-               else
-                  sProv:= ""
-                  if cheq_ter->nro_op<>0
-                     opago->(dbSeek(cheq_ter->nro_op,.t.))
-                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
-                     ? "Cheque devuelto egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
-                  endif
-                  sProv:= ""
-                  if cheq_ter->dev_nroop<>0
-                     opago->(dbSeek(cheq_ter->dev_nroop,.t.))
-                     sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
-                     ? "y se recupero el",cheq_ter->dev_fecout,"en OP:"+AllTrim(Str(cheq_Ter->dev_nroop,10)),sprov
-                  endif
+         if cheq_ter->dev_che
+            if cheq_Ter->dev_nroop==0
+               ? "cheque devuelto el dia:",cheq_ter->dev_fecin
+               sProv:= ""
+               if cheq_ter->nro_op<>0
+                  opago->(dbSeek(cheq_ter->nro_op,.t.))
+                  sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+                  ? "Cheque devuelto egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
                endif
             else
                sProv:= ""
                if cheq_ter->nro_op<>0
                   opago->(dbSeek(cheq_ter->nro_op,.t.))
                   sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
-                  ? "Cheque ya egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
+                  ? "Cheque devuelto egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
+               endif
+               sProv:= ""
+               if cheq_ter->dev_nroop<>0
+                  opago->(dbSeek(cheq_ter->dev_nroop,.t.))
+                  sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+                  ? "y se recupero el",cheq_ter->dev_fecout,"en OP:"+AllTrim(Str(cheq_Ter->dev_nroop,10)),sprov
                endif
             endif
-         //endif
+         else
+            sProv:= ""
+            if cheq_ter->nro_op<>0
+               opago->(dbSeek(cheq_ter->nro_op,.t.))
+               sProv:= AllTrim(opago->firma)+"/"+AllTrim(opago->detalle)
+               ? "Cheque ya egreso el",cheq_ter->egreso_che,"en OP:"+AllTrim(Str(cheq_Ter->nro_op,10)),sprov
+            endif
+         endif
       endif
    endif
    if cheq_Ter->PagoACta<>0
@@ -9482,7 +9453,7 @@ While .t.
    if audich->(dbseek(cCh,.f.))
       while audich->(!eof() .and. nrocheque==cCh)
          ? audich->fecha,n_whoami(audich->usuario),alltrim(audich->cambios),alltrim(audich->observ)
-	 audich->(dbskip())
+	      audich->(dbskip())
       enddo
    endif
    if xch==nil
@@ -9491,18 +9462,6 @@ While .t.
       if xop>0
          impop(xop)
       endif
-      /*
-      xObs:= cheq_ter->observ
-      @ 7,6 Say "Observaciones:" Get xobs Picture "@!@S30"
-      read
-      if lastkey()==13 
-         cheq_ter->(nrlock())
-	 cheq_ter->observ:= xobs
-	 cheq_ter->visto:= .f.
-	 cheq_ter->(dbunlock())
-	 cheq_ter->(dbcommit())
-      endif
-      */
    else
       ? "----------------------------------------------------------------"
       cheq_ter->(dbgoto(rn))
@@ -9533,7 +9492,7 @@ if cheq_ter->(dbSeek(chqtmp->nrocheque,.f.))
       rta:= .f.
    endif
 else
-   Error("Error en Nº de cheque","Cheque no encontrado")
+   Error("Error en N§ de cheque","Cheque no encontrado")
    AyuCheq()
    rta:= .f.
 endif
@@ -9647,7 +9606,7 @@ if cheq_ter->(dbSeek(chqtmp->nrocheque,.f.))
       endif
    endif
 else
-   Error("Error en Nº de cheque","Cheque no encontrado")
+   Error("Error en N§ de cheque","Cheque no encontrado")
    AyuCheq()
    rta:= .f.
 endif
@@ -9725,7 +9684,7 @@ While !fin
    @11,6 Say "            hasta:" get imp2 valid imp2>=imp1 when !empty(imp1) Picture "9999999.99"
    @12,6 Say "          Cliente:" get cli Picture "99999999" valid cli==-1 .or. fayucli(@cli)
    @13,6 Say "         Librador:" get lib Picture "99999999" valid lib==-1 .or. fayucli(@lib)
-   @14,6 Say "         Nº Aprox:" get numap
+   @14,6 Say "         N§ Aprox:" get numap
    @15,6 Say "En cartera(S/N/T):" get encartera Picture "!" valid encartera$"SNT"
    read
    if lastkey()==27
@@ -10038,7 +9997,7 @@ if cCH<>nil
       nChProp:= 0
       return .f.
    else
-      xop:= confirm("Cuenta Bancaria",{"Elija una","810-Bisel","840-Roela","815-Roela Imp"})
+      xop:= confirm("Cuenta Bancaria",{"Elija una","810-Bisel","840-Roela","815-Roela Imp","870-Mercado Pago"})
       if xop<2
          aChProp:= {}
          nChProp:= 0
@@ -10047,27 +10006,31 @@ if cCH<>nil
       if cCta==nil
          aChProp:= {}
          do case
-	 case xop==4
-	    auxCta:= "815       "
-	 case xop==2
-	    auxCta:= "810       "
-	 otherwise
-	    auxCta:= "840       "
-	 endcase
+	      case xop==5
+	         auxCta:= "870       "
+	      case xop==4
+	         auxCta:= "815       "
+	      case xop==2
+	         auxCta:= "810       "
+	      otherwise
+	         auxCta:= "840       "
+	      endcase
          aAdd(aChProp,{cch,auxcta,nChProp,mydate(),nChProp})
          cch:= space(10)
          return .t.
       else
          aChProp:= {}
          do case
-	 case xop==4
-	    cCta:= "815       "
-	 case xop==2
-	    cCta:= "810       "
-	 otherwise
-	    cCta:= "840       "
-	 endcase
-	 return .t.
+	      case xop==5
+	         cCta:= "870       "
+         case xop==4
+            cCta:= "815       "
+         case xop==2
+	         cCta:= "810       "
+	      otherwise
+	         cCta:= "840       "
+	      endcase
+	      return .t.
       endif
    endif
   endif
@@ -10295,7 +10258,7 @@ While .t.
    CtaBan->NroInt := nInterno
    dbunlockall()
    dbcommitall()
-   Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+   Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
 enddo
 restore Screen From Scr
 Return
@@ -10403,7 +10366,7 @@ While .t.
       endif
       dbunlockall()
       dbcommitall()
-      Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+      Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
    endif
 enddo
 restore Screen From Scr
@@ -10443,6 +10406,10 @@ Return
 Procedure IngEgr()
 local scr:= saveScreen()
 if !n_Login()
+   Return
+endif
+if !Autorizado("EXTRASUP")
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
 While .t.
@@ -10509,7 +10476,7 @@ While .t.
    movcaja->numtira:= prntira(aFP,alltrim(str(movcaja->id)),movcaja->fecha,if(xingegr=="I","ING.","EGR.")+alltrim(xdeta),,.t.,n_userid())
    dbunlockall()
    dbcommitall()
-   Error("MOVIMIENTO REGISTRADO Nº "+Str(xid,7))
+   Error("MOVIMIENTO REGISTRADO N§ "+Str(xid,7))
 enddo
 restore Screen From Scr
 Return
@@ -11420,7 +11387,7 @@ endif
 abogado->(nrlock())
 arn:= abogado->(recno())
 xComprob:= abogado->nroint
-if Confirm("Nº Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
+if Confirm("N§ Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
 	xComprob++
 endif
 aStru:= {}
@@ -11443,7 +11410,7 @@ While .t.
 	tMonto:= 0
 	nRecu(9,01,18,70)
 	ok5:= setkey(K_F5,{|| ayudacrsingto(@cod,@cre) })
-	@09,25 Say "F5 Ayuda. Nº Int:"+AllTrim(str(xComprob,10))
+	@09,25 Say "F5 Ayuda. N§ Int:"+AllTrim(str(xComprob,10))
 	@10,02 Say "Codigo:      Cr‚dito: "
 	@10,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
 	@10,22 Get Cre Picture "9999999999" Valid {|| xx:= ayudaCred(@Cre,@Cod,2),mae_cli->(cmpReturn(mae_Cred->codsolic,,1,.f.)),Say(mae_cli->nombre,10,35),xx}
@@ -11739,7 +11706,7 @@ if lastkey()==27
 endif
 abogado->(nrlock())
 xComprob:= abogado->nroint
-if Confirm("Nº Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
+if Confirm("N§ Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
    xComprob++
 endif
 While .t.
@@ -12158,7 +12125,7 @@ endif
 if xAbog<>0 .and. xAbog<>4
    abogado->(nrlock())
    xComprob:= abogado->nroint
-   if Confirm("Nº Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
+   if Confirm("N§ Int:"+AllTrim(str(xComprob,10))+". Iniciar nueva carga",{"Si","No"})==1
       xComprob++
    endif
 endif
@@ -12625,6 +12592,8 @@ Return rta
 
 ***************
 Function estaenseven(xDni,credi)
+return .f.
+/* desactivado por matilde 8/6/22
 local mDni:= rdni(xDni),rta:= .f.
 if moroso->(cmpReturn(mDni))
    while moroso->(!eof() .and. doc==mdni)
@@ -12636,6 +12605,7 @@ if moroso->(cmpReturn(mDni))
    enddo
 endif
 Return rta
+*/
 
 Function TransfoCred(x)
 local rta:= ''
@@ -12812,7 +12782,7 @@ if !n_Login()
 endif
 xlista:= 1
 nRecu(4,4,6,40)
-@ 5,5 Say "Lista Nº" Get xlista Picture "99999" valid xlista>=1 .and. ayulista(xlista)
+@ 5,5 Say "Lista N§" Get xlista Picture "99999" valid xlista>=1 .and. ayulista(xlista)
 read
 restore Screen from scr
 if lastkey()==27
@@ -13001,7 +12971,7 @@ while .t.
   if xop==nil
    xop:= 0
    nRecu(5,5,10,70)
-   @ 6,6 Say "Nº Orden de Pago" Get xop Picture "9999999999" valid opago->(cmpreturn(xop,,1,.f.))
+   @ 6,6 Say "N§ Orden de Pago" Get xop Picture "9999999999" valid opago->(cmpreturn(xop,,1,.f.))
    read
    if lastkey()==27
       exit
@@ -13068,7 +13038,7 @@ while .t.
    xuserid:= opago->supervisor
    StartPrn(,1)
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(opago->fecha))
    ?
    ? "Rendicion de comprobantes"
@@ -13182,7 +13152,7 @@ while .t.
   do case
   case xcodint==1 .or. xcodint==9
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    if xcodint==1
 	   ? nNegrita("                                      Fecha "+dtoc(xfecha))
    else
@@ -13267,7 +13237,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?
@@ -13315,7 +13285,7 @@ while .t.
    eject
   case xcodint==2
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -13394,7 +13364,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?
@@ -13408,7 +13378,7 @@ while .t.
    eject
   case xcodint==3
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -13434,7 +13404,7 @@ while .t.
    ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
    ? "Gastos:",Str(nGasto,10,2)
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?
@@ -13448,7 +13418,7 @@ while .t.
    eject
   case xcodint==4
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -13488,7 +13458,7 @@ while .t.
    endDo
    gastostr->(dbSetOrder(1))
    for xi:= 1 to len(aNroInt)
-      ? "     Nº Int:",alltrim(str(anroint[xi],10))
+      ? "     N§ Int:",alltrim(str(anroint[xi],10))
    endfor
    if len(aRecTR)+len(aRecCR) > 0
       ? "Detalle de Creditos/Tarjeta: "
@@ -13584,7 +13554,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?
@@ -13598,7 +13568,7 @@ while .t.
    eject
   case xcodint==5
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Firma:",nNegrita(xfirma)
@@ -13679,7 +13649,7 @@ while .t.
       ? "                    Otros:",str(xingotros ,12,2)
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ? "      ---------------------        ------------------------------"
@@ -13691,7 +13661,7 @@ while .t.
    ? "           Rendido Por                 Firma y Sello del Cajero"
    ? "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"
    ?
-   ? nNegrita("TALON PARA CAJA                   O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("TALON PARA CAJA                   O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Composicion de Ingreso de Caja:"
@@ -13715,7 +13685,7 @@ while .t.
    eject
   case xcodint==6
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -13806,7 +13776,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ? "      ---------------------        ------------------------------"
@@ -13819,7 +13789,7 @@ while .t.
    eject
   case xcodint==7
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -13907,7 +13877,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?
@@ -13921,7 +13891,7 @@ while .t.
    eject
   case xcodint==8
    ? nExpande(empresa)
-   ? nNegrita("                                  O.Pago Nº "+alltrim(str(xop,10)))
+   ? nNegrita("                                  O.Pago N§ "+alltrim(str(xop,10)))
    ? nNegrita("                                      Fecha "+dtoc(xfecha))
    ?
    ? "Paguese a:",xfirma
@@ -14034,7 +14004,7 @@ while .t.
       enddo
    endif
    ?
-   ? "     Tira Nº",Str(opago->numtira,10)
+   ? "     Tira N§",Str(opago->numtira,10)
    ?
    ?
    ?

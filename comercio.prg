@@ -1170,7 +1170,7 @@ While !Eof()
       aEval(ai,{|x| t2autor+= x[7]})
       calc:= CalculosTarj(tarjetas->titular,,,,,,.t.)
       //tCred:= CalculosCred(tarjetas->titular,lstday(myDate())+1) //13/1/04
-      tCred:= nCalcCred(tarjetas->titular,atod({01,xper[2],xper[1]})) //13/1/04
+      tCred:= nCalcCred(tarjetas->titular,atod({01,xxper[2],xxper[1]})) //13/1/04
       xPer:= aClone(xxPer)
       if !empty(xPer)
          xPer[2]++

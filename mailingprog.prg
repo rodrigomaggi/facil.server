@@ -17,7 +17,7 @@ procedure main()
    //por que gmail permite 500 mails diarios
    memowrit('/var/www/phpmailer/mailsprog/bloqueado.txt',dtos(date()+1)+time())
    
-   topemails:= 450
+   topemails:= 950
    finmails:= .f.
    aRec:= {}
    contador:= 0
@@ -44,9 +44,44 @@ procedure main()
             else
                copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/datos/sistema/datos.php')
                __run("chmod 777 /datos/sistema/datos.php")
-               __run('php -f /var/www/phpmailer/enviar.php')
-               copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/var/www/phpmailer/mailsend/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+               buff:= memoread("/datos/sistema/datos.php")
+               posrta:= at("respuesta",buff)
+               if posrta>0
+                  posfin:= at(".rta",substr(buff,posrta+13))                 
+                  if posfin>0
+                     _respuesta:= substr(buff,posrta+13,posfin+3)
+                  else
+                     _respuesta:= ""
+                  endif
+               else
+                  _respuesta:= ""
+               endif
+               if contador>450
+                  _mm:= "2"
+                  __run('php -f /var/www/phpmailer/enviar2.php')
+               else
+                  _mm:= "1"
+                  __run('php -f /var/www/phpmailer/enviar.php')
+               endif
+               if !empty(_respuesta)
+                  while !file(_respuesta)
+                  enddo
+                  buff:= memoread(_respuesta)
+                  mailok:= "mail enviado ok"$buff
+                  if mailok
+                     ferase(_respuesta)
+                  endif
+               else
+                  buff:= "sin archivo rta"
+                  mailok:= .t.
+               endif
+               if mailok
+                  copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/var/www/phpmailer/mailsend/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+               endif
+               ? ctrlcart->(recno()),ctrlcart->fecha,_mm,buff
    	         ctrlcart->hora:= time()
+               ctrlcart->respfile:= strtran(_respuesta,"/srv/sistema/mails/","")
+               ctrlcart->respuesta:= alltrim(buff)+"."+_mm
                ctrlcart->(dbunlock())
                ctrlcart->(dbcommit())
                contador++
@@ -79,7 +114,7 @@ procedure main()
          if !finmails
             ferase(('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)))
    	      //esperar 20 segundos
-            hb_idlesleep(20) 
+            hb_idlesleep(3) 
             if contador==topemails
                finmails:= .t.
             endif
@@ -89,6 +124,7 @@ procedure main()
    enddo
 
    for m:= 1 to len(aRec)
+      ctrlcart->(dbgoto(arec[m]))
       ctrlcart->(nrlock())
       __run("chmod 777 /var/www/phpmailer/mailsprog/"+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
       frename('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7),'/var/www/phpmailer/mailsprog/'+dtos(date()+1)+strzero(ctrlcart->(recno()),7))

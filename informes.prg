@@ -160,20 +160,27 @@ while .t.
 		if alltrim(ctrlcart->adj)=="MAILING"
 			xpos:= ascan(aResu,{|x| x[1]==ctrlcart->tipocart .and. x[2]==ctrlcart->fecha .and. x[4]==ctrlcart->imagen .and. x[6]==ctrlcart->filtro})
 			if xpos==0
-            aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema,ctrlcart->filtro})
+            aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema,ctrlcart->filtro,0,0})
             if !empty(ctrlcart->imagen)
                aAdd(aimg,alltrim(ctrlcart->imagen))
             endif
 				xpos:= len(aResu)
 			endif
 			aResu[xpos,3]++
+         if alltrim(ctrlcart->respuesta)=="mail enviado ok"
+			   aResu[xpos,7]++
+         else
+            if !empty(ctrlcart->respuesta)
+               aResu[xpos,8]++
+            endif
+         endif
 		endif
 		ctrlcart->(dbskip())
 	enddo
 	startprn(,1)
 	? "Resumen de mailing, periodo:",xfec1,xfec2
 	for xpos:= 1 to len(aResu)
-      ? aResu[xpos,1],aResu[xpos,2],aResu[xpos,3],aResu[xpos,4],aResu[xpos,5]
+      ? aResu[xpos,1],aResu[xpos,2],"(",aResu[xpos,3],aResu[xpos,7],aResu[xpos,8],")",aResu[xpos,4],aResu[xpos,5]
       if !empty(aResu[xpos,6])
          aRta:= leerfiltro(aResu[xpos,6])
          for xx:= 1 to len(aRta)

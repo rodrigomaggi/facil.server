@@ -91,8 +91,7 @@ Private Gstation:=Right(lnetname(),8)
    AdsSetFileType(ADS_NTX)
   */
 
-
-
+  
 tirap:= {}
 _lstVal:= 0
 _strVal:= ""
@@ -263,18 +262,6 @@ Setcal()
 *SetBlankScr()
 Set Confirm ON
 
-/*
-@ 0,0,maxrow(),maxcol() Box Replicate('¦',9) Color nGetColor(8)
-@ 5,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@ 6,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@ 7,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@ 8,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@ 9,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@10,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@11,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@12,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-@13,0 Say "¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦"  Color nGetColor(8)
-*/
 if empty(val(getEnv("SUC")))
    Error("Estacion no valida para operar","verifique!!!")
    Cls
@@ -344,110 +331,46 @@ DO WHILE .t.
          xxx:= '                           '
          @ 3,5 Say "BUSCAR:" get xxx
          read
-	 if lastkey()==27
-	    exit
+	      if lastkey()==27
+	         exit
          endif	
          aResult:= {}
          oResult:= {}
-	 nResult:= {}
+	      nResult:= {}
          //buscar en los caption
-	for m:= 1 to len(aBuscar)
-	    //if aBuscar[m,2]<>nil
-		ltc:= upper(strtran(alltrim(abuscar[m,1]+" | "+aBuscar[m,2]),'&',''))
-		if upper(alltrim(xxx))$ltc
-	    	    ///aca encontramos algo
-	    	    aAdd(aResult,{upper(strtran(alltrim(abuscar[m,1]),'&','')),upper(strtran(alltrim(aBuscar[m,2]),'&',''))})
-	    	    aAdd(oResult,aBuscar[m,4])
-		    aAdd(nResult,m)
-		endif
-	    //endif
+	      for m:= 1 to len(aBuscar)
+		      ltc:= upper(strtran(alltrim(abuscar[m,1]+" | "+aBuscar[m,2]),'&',''))
+		      if upper(alltrim(xxx))$ltc
+	    	      ///aca encontramos algo
+	    	      aAdd(aResult,{upper(strtran(alltrim(abuscar[m,1]),'&','')),upper(strtran(alltrim(aBuscar[m,2]),'&',''))})
+	    	      aAdd(oResult,aBuscar[m,4])
+		         aAdd(nResult,m)
+		      endif
          endfor	
          if len(aResult)>0
             mmm:= Confirm("Seleccione:",aResult,5,5,"M")
             if mmm>0
                if oResult[mmm]:ispopup()
-	          aR:= {}
-	          oR:= {}
+   	            aR:= {}
+	               oR:= {}
                   oSM:= oResult[mmm]:data
-	          //lmc:= alltrim(aResult[mmm])
-		  m:= nResult[mmm]
-      	          for sm:= 1 to oSM:itemcount
-		      aAdd(aR,{upper(strtran(alltrim(abuscar[m+sm,1]),'&','')),upper(strtran(alltrim(aBuscar[m+sm,2]),'&',''))})
-		      aAdd(oR,abuscar[m+sm,4])
-	          endfor	
+		            m:= nResult[mmm]
+      	         for sm:= 1 to oSM:itemcount
+		               aAdd(aR,{upper(strtran(alltrim(abuscar[m+sm,1]),'&','')),upper(strtran(alltrim(aBuscar[m+sm,2]),'&',''))})
+		               aAdd(oR,abuscar[m+sm,4])
+	               endfor	
                   smmm:= Confirm("Seleccione:",aR,5,5,"M")
-	          if smmm>0
-  	             EVAL( oR[smmm]:Data, oR[smmm] )
-	          endif
-	       else
-	          EVAL( oResult[mmm]:Data, oResult[mmm] )
-	       endif
+	               if smmm>0
+  	                  EVAL( oR[smmm]:Data, oR[smmm] )
+	               endif
+	            else
+	               EVAL( oResult[mmm]:Data, oResult[mmm] )
+	            endif
             endif
          endif
       enddo
       restore screen from __scr
    endif
-    /*
-   if nSele == 1
-      __scr:= savescreen()
-      while .t.
-         nRecu(2,4,4,50)
-         xxx:= '                           '
-         @ 3,5 Say "BUSCAR:" get xxx
-         read
-	 if lastkey()==27
-	    exit
-         endif	
-         aResult:= {}
-         oResult:= {}
-         //buscar en los caption
-         for t:= 1 to oInfo:itemcount
-             oM := oInfo:aItems[t]:data
-	     ltc:= alltrim(oInfo:aItems[t]:caption)
-	     for m:= 1 to oM:itemcount
-	         if upper(alltrim(xxx))$upper(strtran(oM:aItems[m]:caption+oM:aItems[m]:message,'&',''))
-	            ///aca encontramos algo
-		    aAdd(aResult,strtran(ltc+" | "+alltrim(oM:aItems[m]:caption)+" | "+alltrim(oM:aItems[m]:message),"&",""))
-		    aAdd(oResult,oM:aItems[m])
-	         endif
-	         if oM:aItems[m]:ispopup()	         	
-	            oSM:= oM:aItems[m]:data
-		    lmc:= alltrim(oM:aItems[m]:caption)
-      	            for sm:= 1 to oSM:itemcount
-  	                if upper(alltrim(xxx))$upper(strtran(oSM:aItems[sm]:caption+oSM:aItems[sm]:message,'&',''))
-  	                   ///aca encontramos algo
-   		           aAdd(aResult,strtran(ltc+" | "+lmc+" | "+alltrim(oSM:aItems[sm]:caption)+" | "+alltrim(oSM:aItems[sm]:message),"&",""))
-		           aAdd(oResult,oSM:aItems[sm])			
-	                endif
-	            endfor
-	         endif	
-	    endfor
-         endfor	
-         if len(aResult)>0
-            mmm:= Confirm("Seleccione:",aResult,5,5,"M")
-            if mmm>0
-               if oResult[mmm]:ispopup()
-	          aR:= {}
-	          oR:= {}
-                  oSM:= oResult[mmm]:data
-	          lmc:= alltrim(aResult[mmm])
-      	          for sm:= 1 to oSM:itemcount
-		      aAdd(aR,strtran(+alltrim(oSM:aItems[sm]:caption)+" | "+alltrim(oSM:aItems[sm]:message),"&",""))
-		      aAdd(oR,oSM:aItems[sm])			
-	          endfor	
-                  smmm:= Confirm("Seleccione:",aR,5,5,"M")
-	          if smmm>0
-  	             EVAL( oR[smmm]:Data, oR[smmm] )
-	          endif
-	       else
-	          EVAL( oResult[mmm]:Data, oResult[mmm] )
-	       endif
-            endif
-         endif
-      enddo
-      restore screen from __scr
-   endif
-    */
 ENDDO
 
 MenDesde()
@@ -632,6 +555,8 @@ oItem :=_MenuItem( "Abm de: T&ipos de Comercio     ",{|| menu1pr(1031) },,"Altas
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "Abm de: Co&digos de Operacion  ",{|| menu1pr(107) },,"Altas, bajas y modificaciones de Codigos de Operacion." )
 oPopUp:AddItem( oItem)
+oItem :=_MenuItem( "Abm de: &Preguntas Frecuentes  ",{|| menu1pr(1071) },,"Altas, bajas y modificaciones de Preguntas Frecuentes." )
+oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "Abm de: E&mpresas              ",{|| menu1pr(104) },,"Altas, bajas y modificaciones de Empresas." )
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "&Abm Tipo de Unidades ",{|| menu1pr(9971) },,"Tipo de Unidades")
@@ -713,8 +638,8 @@ oItem :=_MenuItem( "&Informe de Conf.de Datos",{|| menu1pr(215) },,"Informe de C
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "&Carga Rechazos de Creditos",{|| menu1pr(217) },,"Informe de Confirmacion de Datos.")
 oPopUp:AddItem( oItem)
-oItem :=_MenuItem( "&Consulta SEVEN          ",{|| menu1pr(2142) },,"Consulta SEVEN")
-oPopUp:AddItem( oItem)
+//oItem :=_MenuItem( "&Consulta SEVEN          ",{|| menu1pr(2142) },,"Consulta SEVEN") 8/6/22
+//oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "&Consulta BCRA           ",{|| menu1pr(21422) },,"Consulta BCRA")
 oPopUp:AddItem( oItem)
 
@@ -860,7 +785,7 @@ oPopUp := PopUp()
 oPopUp :ColorSpec:= "b/w,gr+/rb,r/w,g/rb,n+/w,w+/b"
 oTopBar:AddItem( _MenuItem ( "&Varios",oPopUp) )
 
-oItem :=_MenuItem( "&SEVEN COMPLETO    ",{|| menu1pr(50712)},,"Proceso de Seven Completo")
+/*oItem :=_MenuItem( "&SEVEN COMPLETO    ",{|| menu1pr(50712)},,"Proceso de Seven Completo") 8/6/22
 oPopUp:AddItem( oItem)
 
 oPopUp1:= popup()
@@ -910,7 +835,7 @@ oPopUp:AddItem( oItem)
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "No controlar un credito o tarjeta",{|| menu1pr(508731)},,"No controlar un credito o tarjeta")
    oPopUp1:AddItem( oItem)
-
+*/
 oItem :=_MenuItem( "&NOSIS Referencias Comerciales",{|| menu1pr(402231)},,"Referencias comerciales para Nosis y envio por mail")
 oPopUp:AddItem( oItem)
 
@@ -1020,10 +945,12 @@ oItem :=_MenuItem( "&Tabla de cuotas          ",{|| menu1pr(504) },,"Tabla de Mo
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "Consulta &Detallada",{|| menu1pr(509) },,"Consulta de Cliente.")
 oPopUp:AddItem( oItem)
+/* 8/6/22
 oItem :=_MenuItem( "Listado &Canc.A.J.  SEVEN ",{|| menu1pr(5082) },,"Listado de Cancelados de Accion judicial en Seven")
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "Listado Incobr. &no SEVEN ",{|| menu1pr(5083) },,"Listado de Incobrables que no figuren en SEVEN")
 oPopUp:AddItem( oItem)
+*/
 oItem :=_MenuItem( "&Control Tarjetas II      ",{|| menu1pr(511) },,"Importes no liquidados en el periodo xx.")
 oPopUp:AddItem( oItem)
 oPopUp1:= popup()
@@ -1854,6 +1781,7 @@ oTopBar:AddItem( _MenuItem ( "&Estudio Contable",oPopUp) )
    return ( oTopBar)
 
 Function DispKey()
+   /*
 Local aKey:= {{'F2' ,'DNI'     },;
               {'F3' ,'Autoriz.'},;
               {'F4' ,'Presup.' },;
@@ -1875,6 +1803,7 @@ For I:= 1 to Len(aKey)
    @ row(),col() Say aKey[i,1]     Color nGetColor(5)
    @ row(),col() Say '-'+aKey[i,2]+' ' Color nGetColor(6)
 EndFor
+*/
 Return
 
 Function SendMsg()

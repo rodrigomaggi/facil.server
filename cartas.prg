@@ -94,7 +94,7 @@ if !empty(xmail) .and. "@"$xmail .and. "."$xmail
          datos:= "<?php"+lf
          datos+= "$nombre = '"+alltrim(xnombre)+"';"+lf
          datos+= "$htmlnombre = '"+alltrim(str2html(xnombre))+"';"+lf
-         datos+= "$email  = '"+xmail+"';"+lf
+         datos+= "$email  = '"+email(xmail)+"';"+lf
          xtc:= "M"+alltrim(STR(xmora,3))+"-ALQ"
          datos+= "$tema   = 'AVISO DE DEUDA (M"+alltrim(STR(xmora,3))+")';"+lf
          datos+= "$cuenta = '"+xpropiedad+"';"+lf
@@ -236,7 +236,7 @@ endif
          datos:= "<?php"+lf
          datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
          datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-         datos+= "$email  = '"+xmail+"';"+lf
+         datos+= "$email = '"+email(xmail)+"';"+lf
          if auxmora==2
             if xaj
                xtc:= "M2-AJ"
@@ -384,7 +384,7 @@ while mae_cred->(!eof() .and. if(empty(xcod),.t.,mae_Cred->codop==xCod))
       datos:= "<?php"+lf
       datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
       datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-      datos+= "$email  = '"+xmail+"';"+lf
+      datos+= "$email = '"+email(xmail)+"';"+lf
       if auxmora==2
          if xaj
             xtc:= "M2-AJ"
@@ -565,8 +565,8 @@ while mae_cred->(!eof() .and. if(empty(xcod),.t.,mae_Cred->codop==xCod))
       datos:= "<?php"+lf
       datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
       datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-      datos+= "$email  = '"+xmail+"';"+lf
-      datos+= "$tema   = 'Recordatorio';"+lf
+      datos+= "$email = '"+email(xmail)+"';"+lf
+      datos+= "$tema = 'Recordatorio';"+lf
       datos+= "$vencimiento = '"+dtoc(vto)+"';"+lf
       datos+= "$cuenta = '"+mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))+"';"+lf
 
@@ -2314,7 +2314,7 @@ local xliq:= space(14)
 while .t.
    nRecu(4,5,20,70)
    @ 5,6 Say "Liquidacion:" Get xLiq Picture "@!" valid empty(xLiq) .or. liquida->(cmpreturn(xliq,,1,.f.))
-   @ 6,6 Say "Nº Carta:" Get xnumcarta Picture "9999999999" when {|| xnumcarta:= if(!empty(xliq),liquida->cartanum,xnumcarta),.t.} valid xnumcarta>0
+   @ 6,6 Say "N§ Carta:" Get xnumcarta Picture "9999999999" when {|| xnumcarta:= if(!empty(xliq),liquida->cartanum,xnumcarta),.t.} valid xnumcarta>0
    read
    if lastkey()==27
       exit
@@ -2485,16 +2485,16 @@ if h==1 .or. prow()>60
    setcomp(.t.)
    do case
    case xmodo==1
-      ? "  Carta Nº TIPO CART.   DNI    NOMBRE                                   CREDITO        TARJETA "
+      ? "  Carta N§ TIPO CART.   DNI    NOMBRE                                   CREDITO        TARJETA "
    //    1234567890 1234567890 12345678 1324567890123456789012345678901234567890 123 1234567890 12345678
    case xmodo==2
       ? "-------------------------------------------------------------------------------------------------------------------------------"
-      ? "  Carta Nº|NOMBRE                                  |FIRMA/ACLARACION/OBSERVACION"
+      ? "  Carta N§|NOMBRE                                  |FIRMA/ACLARACION/OBSERVACION"
       ? "-------------------------------------------------------------------------------------------------------------------------------"
    //    1234567890 1324567890123456789012345678901234567890 1234567890123456 1234567890123456
    case xmodo==3
       ? "------------------------------------------------------------"
-      ? "  Carta Nº|NOMBRE                                  "
+      ? "  Carta N§|NOMBRE                                  "
       ? "------------------------------------------------------------"
    //    1234567890 1324567890123456789012345678901234567890
    endcase
@@ -2626,7 +2626,7 @@ startprint(,1)
 ? nExpande(empresa)
 ? nNegrita("Prestamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime(direcc+" - "+telef)+nNegrita("  Nº"+Str(nCar,10))
+? nComprime(direcc+" - "+telef)+nNegrita("  N§"+Str(nCar,10))
 ?
 ?
 ?
@@ -2645,25 +2645,25 @@ AddCarta(ncar,mae_cli->codigo,"DECAMORA",cod,cre,xtitu,mae_cli->domicilio,mae_cl
 ?
 ? '                                     Decaimiento de moratoria por'
 if !empty(cod)
-   ? '                                     Crédito N°'+alltrim(cod)+"/"+alltrim(str(cre))
+   ? '                                     Cr‚dito N°'+alltrim(cod)+"/"+alltrim(str(cre))
 else
    ? '                                     Tarjeta N°'+tarjetas->ntarj
 endif
 ?
 ?
-? '   Emplazamosle término de 48 hs, abone la suma de $'+str(xsaldoven,7,2)+' correspon'
+? '   Emplazamosle t‚rmino de 48 hs, abone la suma de $'+str(xsaldoven,7,2)+' correspon'
 ?
 ? '   diente a las cuotas vencidas de fecha '+dtoc(xvto)+' mas intereses puni-'
 ?
-? '   torios, correspondientes a plan de refinanciación con quita de in-'
+? '   torios, correspondientes a plan de refinanciaci¢n con quita de in-'
 ?
 ? '   tereses de fecha '+dtoc(xfec)
 ?
 ? '   Caso contrario procederemos a decaer la moratoria suscripta, y vol'
 ?
-? '   ver a la deuda original más punitorios y gastos, tomando sus pagos'
+? '   ver a la deuda original m s punitorios y gastos, tomando sus pagos'
 ?
-? '   como "Pagos a Cuenta", e iniciando sin más trámites la acción judi'
+? '   como "Pagos a Cuenta", e iniciando sin m s tr mites la acci¢n judi'
 ?
 ? '   cial con embargo de bienes y haberes.'
 ?
@@ -2769,9 +2769,9 @@ startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime(direcc+" - "+telef)+nNegrita("  Nº"+Str(nCar,10))
+? nComprime(direcc+" - "+telef)+nNegrita("  N§"+Str(nCar,10))
 ?
 ?
 ?
@@ -2787,24 +2787,24 @@ mae_cli->(cmpreturn(xdni,,1,.f.))
 AddCarta(ncar,mae_cli->codigo,"U$SII",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"ATENCION CLIENTES","CREDITOS EN DOLARES")
 ?
 ?
-? '                       Ref. Crédito en DOLARES N°',alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
+? '                       Ref. Cr‚dito en DOLARES N°',alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
 ?
 ?
 ?
 ?
 ?
 ?
-? 'De nuestra consideración :'
+? 'De nuestra consideraci¢n :'
 ?
 ? '                          Le informamos que a raiz de no llegar a'
 ?
-? 'un acuerdo por su crédito obtenido en moneda de origen Dolares bi'
+? 'un acuerdo por su cr‚dito obtenido en moneda de origen Dolares bi'
 ?
-? 'lletes estadounidense, comunicado en carta de invitación de fecha'
+? 'lletes estadounidense, comunicado en carta de invitaci¢n de fecha'
 ?
-? 'Agosto/02; es que nos vemos en la obligación de informar ante  el'
+? 'Agosto/02; es que nos vemos en la obligaci¢n de informar ante  el'
 ?
-? 'SEVEN y VERAZ su situación de mora.  No obstante estamos  dispues'
+? 'SEVEN y VERAZ su situaci¢n de mora.  No obstante estamos  dispues'
 ?
 ? 'tos a llegar a un entendimiento y es por ello que reiteramos nues'
 ?
@@ -2829,9 +2829,9 @@ startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime(direcc+" - "+telef)+nNegrita("  Nº"+Str(nCar,10))
+? nComprime(direcc+" - "+telef)+nNegrita("  N§"+Str(nCar,10))
 ?
 ?
 ?
@@ -2847,14 +2847,14 @@ mae_cli->(cmpreturn(xdni,,1,.f.))
 AddCarta(ncar,mae_cli->codigo,"U$SVENC",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"ATENCION CLIENTES","CREDITOS EN DOLARES")
 ?
 ?
-? '                       Ref. Crédito en DOLARES N°',alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
+? '                       Ref. Cr‚dito en DOLARES N°',alltrim(mae_cred->codop)+"/"+alltrim(str(mae_cred->nrocred))
 ?
 ?
 ?
 ?
 ?
 ?
-? '   De nuestra consideración :'
+? '   De nuestra consideraci¢n :'
 ?
 ? '                             Le informamos que se encuentra  vencida'
 ?
@@ -2866,9 +2866,9 @@ AddCarta(ncar,mae_cli->codigo,"U$SVENC",mae_cred->codop,mae_cred->nrocred,0,mae_
 ?
 ? '   48 hs de recibida la presente abone la suma indicada;  caso  con-'
 ?
-? '   trario procederemos a la ejecucion de su deuda; con la  inclusión'
+? '   trario procederemos a la ejecucion de su deuda; con la  inclusi¢n'
 ?
-? '   en el Sistema de Información a Morosos Seven y Veraz.'
+? '   en el Sistema de Informaci¢n a Morosos Seven y Veraz.'
 ?
 ?
 ?
@@ -3339,9 +3339,9 @@ startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime(direcc+" - "+telef)+nNegrita("  Nº"+Str(nCar,10))
+? nComprime(direcc+" - "+telef)+nNegrita("  N§"+Str(nCar,10))
 ?
 ?
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -3370,7 +3370,7 @@ if sg=="S"
       AddCarta(ncar,mae_cli->codigo,"EMPEJ",cod,cre,xtarj,mae_cli->dirt,0,mae_cli->codt,"",mae_cli->trab,0,"DEPARTAMENTO PREJUDICIAL","CARTA AL JEFE DE PERSONAL")
    endif
    if !empty(cod)
-      ? "                       REF.CREDITO Nº",alltrim(cod)+"-"+alltrim(str(cre))
+      ? "                       REF.CREDITO N§",alltrim(cod)+"-"+alltrim(str(cre))
    endif
    if !empty(xtarj)
       ? "                       REF.TARJ.FACIL CARD:",tarjetas->ntarj
@@ -3390,7 +3390,7 @@ else
       AddCarta(ncar,mae_cli->codigo,"EMPEJG",cod,cre,xtarj,mae_cli->dirt,0,mae_cli->codt,"",mae_cli->trab,0,"DEPARTAMENTO PREJUDICIAL","CARTA AL JEFE DE PERSONAL")
    endif
    if !empty(cod)
-      ? "                       REF.GARANTE CREDITO Nº",alltrim(cod)+"-"+alltrim(str(cre))
+      ? "                       REF.GARANTE CREDITO N§",alltrim(cod)+"-"+alltrim(str(cre))
    endif
    if !empty(xtarj)
       ? "                       REF.GARANTE TARJ.FACIL CARD:",tarjetas->ntarj
@@ -3405,7 +3405,7 @@ endif
 ?
 ? 'a Ud. a fin de hacerle saber que el Sr',mae_cli->nombre
 ?
-? 'dependiente de esa firma, se encuentra en mora en el pago del  crédito  y/o'
+? 'dependiente de esa firma, se encuentra en mora en el pago del  cr‚dito  y/o'
 ?
 if sg=="S"
    ? 'tarjeta de Referencia obtenida en Facil S.A.'
@@ -3529,7 +3529,7 @@ if !empty(cod)
 	endif
 endif
 if !empty(titu)
-   xref+= "TARJETA Nº: "+alltrim(clientes->tarjeta)
+   xref+= "TARJETA N§: "+alltrim(clientes->tarjeta)
 endif
 clientes->referencia:= xref
 clientes->dpto      := xdepto
@@ -3564,23 +3564,29 @@ Return
 Procedure AddMail(xdni,tc,cod,cre,titu,xmail,xfile,escobranza,xabog)
 local datos
 local lf
+local respuesta
+local buff
+local mailok
 
-ifnil(@escobranza,.f.)
+   ifnil(@escobranza,.f.)
    //si es cobranza... ya viene le rec_Fac posicionado
 
    //envio mail
-   
    lf:= chr(10)
    datos:= "<?php"+lf
 	if xabog==nil
+      respuesta := '/srv/sistema/mails/'+dtos(date())+strtran(time(),':','')+strzero(mae_cli->codigo,8)+'.rta'
+      datos+= "$respuesta = '"+respuesta+"';"+lf
 		datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
 		datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
-		datos+= "$email  = '"+alltrim(mae_cli->email)+"';"+lf
+		datos+= "$email = '"+email(mae_cli->email)+"';"+lf
 		//datos+= "$email  = '"+"rodrigomaggi@gmail.com"+"';"+lf
 	else
+      respuesta := '/srv/sistema/mails/'+dtos(date())+strtran(time(),':','')+strzero(abogado->codigo,4)+'.rta'
+      datos+= "$respuesta = '"+respuesta+"';"+lf
 		datos+= "$nombre = '"+alltrim(abogado->nombre)+"';"+lf
 		datos+= "$htmlnombre = '"+alltrim(str2html(abogado->nombre))+"';"+lf
-		datos+= "$email  = '"+alltrim(abogado->mail)+"';"+lf
+		datos+= "$email  = '"+email(abogado->mail)+"';"+lf
 	endif
 	if escobranza 
       if xabog==nil
@@ -3625,19 +3631,27 @@ ifnil(@escobranza,.f.)
 	__run('php -f /var/www/phpmailer/enviar.php')
 
 	if xabog==nil
-		//fin envio mail      
-		ctrlcart->(ndbappend())
-		ctrlcart->fecha:= mydate()
-		ctrlcart->hora:= time()
-		ctrlcart->dni:= xdni
-		ctrlcart->tipocart:= tc
-		ctrlcart->email:= xmail
-		if escobranza
-			ctrlcart->obs:= rec_fac->fiscal
-		endif
-		ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
-		ctrlcart->(dbunlock())
-		ctrlcart->(dbcommit())
+      while !file(respuesta)
+      enddo
+      buff:= memoread(respuesta)
+      mailok:= "mail enviado ok"$buff
+      if mailok
+         ferase(respuesta) //si esta ok la borro
+      endif
+      ctrlcart->(ndbappend())
+      ctrlcart->fecha:= mydate()
+      ctrlcart->hora:= time()
+      ctrlcart->dni:= xdni
+      ctrlcart->tipocart:= tc
+      ctrlcart->email:= xmail
+      if escobranza
+         ctrlcart->obs:= rec_fac->fiscal
+      endif
+      ctrlcart->adj:= strtran(xfile,"/var/www/phpmailer/","")
+      ctrlcart->respfile:= strtran(respuesta,"/srv/sistema/mails/","")
+      ctrlcart->respuesta:= buff
+      ctrlcart->(dbunlock())
+      ctrlcart->(dbcommit())
 	endif
 	//error(mae_cli->nombre)
 
@@ -3658,7 +3672,7 @@ while .t.
       exit
    endif
    startprn(,1)
-   ? "Cartas Zona Nº",nzona1,nzona2,"Periodo:",xFec1,xFec2
+   ? "Cartas Zona N§",nzona1,nzona2,"Periodo:",xFec1,xFec2
    ?
    clubcd2->(dbSetOrder(1))
    clubcd2->(dbSeek(str(nzona1,3),.t.))
@@ -3680,7 +3694,7 @@ local scr:= saveScreen()
 local nzona:= 0
 while .t.
    nrecu(5,5,10,70)
-   @ 6,6 Say "Zona Nº" get nzona Picture "999"
+   @ 6,6 Say "Zona N§" get nzona Picture "999"
    read
    if lastkey()==27
       exit
@@ -3706,9 +3720,9 @@ while .t.
             ?
             ?
             ? nExpande(empresa)
-            ? nNegrita("Préstamos personales")
+            ? nNegrita("Pr‚stamos personales")
             ? "---------------------------------------------------------------------------"
-            ? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+            ? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
             ?
             ?
             setCourier(.t.,8)
@@ -3788,7 +3802,7 @@ if !n_Login()
 endif
 while .t.
    nRecu(5,5,20,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -3921,7 +3935,7 @@ while .t.
    if !enabo
       @ 9,6 Say " Deuda:" Get xdeuda Picture "9999999.99" when Autorizado("EXTRASUP")
       @10,6 Say "Cuotas:" Get xcuotas Picture "99" valid vc(xcuotas,xdeuda)
-      @11,6 Say "1º Vto:" Get xvto when Autorizado("EXTRASUP")
+      @11,6 Say "1§ Vto:" Get xvto when Autorizado("EXTRASUP")
       Read
       if lastkey()==27
          loop
@@ -3948,7 +3962,7 @@ while .t.
       xdeuda:= round(round(xdeuda/xcuotas,2)*xcuotas,2)
       @ 9,6 Say " Deuda: "+Str(xdeuda,10,2)
       @ 12,06 Say "COTIZACION: "+str(xcot,7,4)
-      xok:= Confirm("Confirma Acta de Cancelación",{"Si","No"})==1
+      xok:= Confirm("Confirma Acta de Cancelaci¢n",{"Si","No"})==1
       if !xok
          loop
       endif
@@ -3965,7 +3979,7 @@ while .t.
          ?
          ?
          ? nExpande(empresa)
-         ? nNegrita("Préstamos personales")
+         ? nNegrita("Pr‚stamos personales")
          ? "---------------------------------------------------------------------------"
          ? nComprime(direcc+" - "+telef)
          ?
@@ -3978,40 +3992,40 @@ while .t.
          ?
          ? "     DEUDOR:",mae_cli->nombre,"   FECHA:",myDate()
          ?
-         ? "        Entre la firma Facil S.A en su calidad de Acreedora del Crédito"
+         ? "        Entre la firma Facil S.A en su calidad de Acreedora del Cr‚dito"
          ? "     de referencia, y el Deudor",PadR(alltrim(mae_cli->nombre),38,"-")+","
-         ? "     convienen en celebrar el presente acta de cancelación de deuda  de"
+         ? "     convienen en celebrar el presente acta de cancelaci¢n de deuda  de"
          ? "     moneda de origen Dolar Estadounidense, considerando que:          "
          ? "        La acreedora se ha visto gravemente perjudicada por los efectos"
          ? "     negativos de la conversion a pesos de deudas en moneda  extranjera"
          ? "     dispuesta por la ley 25.561 y decreto 214/02 del PEN. Que en meri-"
-         ? "     to de ello y a los fines de encontrar una solución justa,  equita-"
+         ? "     to de ello y a los fines de encontrar una soluci¢n justa,  equita-"
          ? "     tiva y definitiva para ambas partes.                              "
          ? "        Se conviene en fijar un resarcimiento a la acreedora fijando un"
          ? "     valor del dolar estadounidense de $"+strtran(str(xcot,7,2),".",",")+" por cada dolar adeudado"
          ? "     desde la cuota con vencimento a partir del 10/02/2002, por ello el"
          ? "     deudor pagando la suma de $"+str(xdeuda,7,2)+", se libera de todo lo  adeudado"
-         ? "     y se le otorga carta de PAGO Y CANCELACION TOTAL  del  crédito  de"
+         ? "     y se le otorga carta de PAGO Y CANCELACION TOTAL  del  cr‚dito  de"
          ? "     referencia. Por otra parte  Facil  S.A.  renuncia  expresamente  a"
          ? "     cualquier compensacion monetaria que fije el Estado  Nacional  por"
-         ? "     aplicación del decreto 214/02 y su modificatoria  decreto  762/02,"
-         ? "     como asi también a la aplicación de clausulas de imprevisión  con-"
+         ? "     aplicaci¢n del decreto 214/02 y su modificatoria  decreto  762/02,"
+         ? "     como asi tambi‚n a la aplicaci¢n de clausulas de imprevisi¢n  con-"
          ? "     tractual reglamentado por el C.C."
          ? "        El deudor presta conformidad al presente convenio y se  compro-"
          if xcuotas>1
          ? "     mete a pagar la suma de $"+str(xdeuda,7,2)+" en "+str(xcuotas,2,0)+" cuotas iguales mensuales  y"
-         ? "     consecutivas de $"+str(xdeuda/xcuotas,7,2)+", 1º vto. "+dtoc(xvto)+" sin ningún tipo de  in-"
-         ? "     tereses y actualización.                                          "
+         ? "     consecutivas de $"+str(xdeuda/xcuotas,7,2)+", 1§ vto. "+dtoc(xvto)+" sin ningún tipo de  in-"
+         ? "     tereses y actualizaci¢n.                                          "
          else
          ? "     mete a pagar la suma de $"+str(xdeuda,7,2)+" en un pago con vencimento el     "
-         ? "     "+dtoc(xvto)+" sin ningún tipo de intereses y actualización.          "
+         ? "     "+dtoc(xvto)+" sin ningún tipo de intereses y actualizaci¢n.          "
          endif
          ? "        Asimismo autorizo a Facil S.A. a utilizar y efectuar el trata- "
-         ? "     miento de mis datos personales en relación  al  presente  acuerdo,"
+         ? "     miento de mis datos personales en relaci¢n  al  presente  acuerdo,"
          ? "     formando el presente acuerdo parte de la  solicitud  original  del"
-         ? "     crédito por lo tanto la falta de cumplimiento de este acuerdo  fa-"
+         ? "     cr‚dito por lo tanto la falta de cumplimiento de este acuerdo  fa-"
          ? "     culta a Facil S.A. a comunicar a las organizaciones de riesgo cre-"
-         ? "     diticio y efectuar declaración de solvencia que crea entender.    "
+         ? "     diticio y efectuar declaraci¢n de solvencia que crea entender.    "
          ? "                                                                       "
          ? "        En prueba de conformidad suscriben las partes.                 "
          if copia==2
@@ -4029,7 +4043,7 @@ while .t.
          for copia:= 1 to 2
          h:= 1
          linActa( nExpande(empresa) )
-         linActa( nNegrita("Préstamos personales") )
+         linActa( nNegrita("Pr‚stamos personales") )
          linActa( "---------------------------------------------------------------------------" )
          linActa( nComprime(direcc+" - "+telef) )
          linActa( )
@@ -4050,43 +4064,43 @@ while .t.
          linActa( "     en celebrar el presente acuerdo y considerando que:                  " )
          linActa( "        1) ANTECEDENTES                                                   " )
          linActa( "           A) Que FACIL ha otorgado al deudor mediante (prestamo,  hipote-" )
-         linActa( "           ca, prenda) un crédito designado como, en dolares billetes  es-" )
+         linActa( "           ca, prenda) un cr‚dito designado como, en dolares billetes  es-" )
          linActa( "           tadounidense, con mas  sus  intereses,  instrumentado  mediante" )
-         linActa( "           (pagaré, y detalle de prenda o hipoteca completando  todos  los" )
+         linActa( "           (pagar‚, y detalle de prenda o hipoteca completando  todos  los" )
          linActa( "           datos) en fecha "+dtoc(mae_cred->fecalta) )
          linActa( "           B) Que el deudor entrego a Facil la garantia de (prenda,  hipo-" )
-         linActa( "           teca o pagaré), la que subsiste a la fecha para este tipo de o-" )
-         linActa( "           peraciones, consistentes en (hipoteca, pagaré, prenda)         " )
+         linActa( "           teca o pagar‚), la que subsiste a la fecha para este tipo de o-" )
+         linActa( "           peraciones, consistentes en (hipoteca, pagar‚, prenda)         " )
          linActa( "           C) El deudor reconoce los efectos patrimoniales  negativos  su-" )
-         linActa( "           fridos por Facil, a causa de la  pesificación  asimetrica,  sin" )
+         linActa( "           fridos por Facil, a causa de la  pesificaci¢n  asimetrica,  sin" )
          linActa( "           ningún tipo de resarcimiento por parte del Estado Nacional  por" )
-         linActa( "           la reglamentación conforme a los art.11 de Ley Nº25.561 y art.8" )
+         linActa( "           la reglamentaci¢n conforme a los art.11 de Ley N§25.561 y art.8" )
          linActa( "           del decreto 214/02 y sus modificatorias o complementarias.     " )
-         linActa( "           D) Las partes convienen  negociar  la  reestructración  de  sus" )
+         linActa( "           D) Las partes convienen  negociar  la  reestructraci¢n  de  sus" )
          linActa( "           obligaciones   recíprocas ,  procurando   compartir  en   forma" )
-         linActa( "           equitativa los efectos de  la  modificación   de  la   relación" )
-         linActa( "           de  cambio  resultante  de  la  aplicación  de   normas   supra" )
+         linActa( "           equitativa los efectos de  la  modificaci¢n   de  la   relaci¢n" )
+         linActa( "           de  cambio  resultante  de  la  aplicaci¢n  de   normas   supra" )
          linActa( "           mencionadas ." )
          linActa( "           E) Que las partes en uso de las facultades  conferidas  por  la" )
          linActa( "           citada norma , tienen voluntad  libre  y  concurrente  para  la" )
-         linActa( "           suscripción del presente contrato, el que  se  regirá  por  las" )
-         linActa( "           siguientes cláusulas y estipuladas a saber :" )
+         linActa( "           suscripci¢n del presente contrato, el que  se  regir   por  las" )
+         linActa( "           siguientes cl usulas y estipuladas a saber :" )
          linActa( "" )
          linActa( "                                PRIMERA" )
          linActa( "" )
          linActa( "           A) El deudor se compromete a compensar a FACIL, la desvaloriza-" )
-         linActa( "           ción sufrida hasta el presente, en el valor de las cuotas  ori-" )
+         linActa( "           ci¢n sufrida hasta el presente, en el valor de las cuotas  ori-" )
          linActa( "           ginalmente convenidas en DOLARES BILLETES ESTADOUNIDENSES,  cu-" )
          linActa( "           yos vencimientos operaron con fecha posterior al 06 de  Febrero" )
-         linActa( "           de 2002 mediante la aplicación de un valor  dólar  de $"+strtran(str(xcot,7,2),".",",")+"," )
-         linActa( "           por cada dólar suscripto en operación de crédito mencionada." )
+         linActa( "           de 2002 mediante la aplicaci¢n de un valor  d¢lar  de $"+strtran(str(xcot,7,2),".",",")+"," )
+         linActa( "           por cada d¢lar suscripto en operaci¢n de cr‚dito mencionada." )
          linActa( "" )
-         linActa( "           B) Los vencimientos aún no  operados, se pagarán  conjuntamente" )
+         linActa( "           B) Los vencimientos aún no  operados, se pagar n  conjuntamente" )
          linActa( "           con los conceptos descriptos en el punto anterior,  conformando" )
          linActa( "           la acreencia del  deudor  que  se  obliga  a  pagar  y  que  se" )
          linActa( "           encuentra totalmente a partir de la presente PESIFICADA." )
          linActa( "" )
-         linActa( "           Diferencia por pesificación con intereses punitorios a $"+strtran(str(xcot,7,2),".",",") )
+         linActa( "           Diferencia por pesificaci¢n con intereses punitorios a $"+strtran(str(xcot,7,2),".",",") )
          linActa( "           por cada Dolar Estadounidense es igual a $"+str(xdeuda,10,2) )
          linActa( "" )
          linActa( "              cuotas a vencer con acuerdo" )
@@ -4124,8 +4138,8 @@ while .t.
          linActa( "" )
          linActa( "           Que por lo mencionado en  el  considerando  a  los  efectos  de" )
          linActa( "           repartir las cargas en forma equitativa y justa, FACIL renuncia" )
-         linActa( "           a  la  aplicación  del  método  de  ajuste  (CVS)  reglamentado" )
-         linActa( "           mediante decreto 762/2002 o cualquier  otro  método  de  ajuste" )
+         linActa( "           a  la  aplicaci¢n  del  m‚todo  de  ajuste  (CVS)  reglamentado" )
+         linActa( "           mediante decreto 762/2002 o cualquier  otro  m‚todo  de  ajuste" )
          linActa( "           a crearse que modifique los pactados en este acuerdo y el valor" )
          linActa( "           de las cuotas detalladas en el punto primero." )
          linActa( "" )
@@ -4133,8 +4147,8 @@ while .t.
          linActa( "                                TERCERA" )
          linActa( "" )
          linActa( "           Ambas partes declaran haber evaluado minuciosamente  el  riesgo" )
-         linActa( "           asumido . En consecuencia  no se  puede  esgrimir  imprevisión," )
-         linActa( "           excesiva onerosidad sobreviniente , lesión abuso de derecho, en" )
+         linActa( "           asumido . En consecuencia  no se  puede  esgrimir  imprevisi¢n," )
+         linActa( "           excesiva onerosidad sobreviniente , lesi¢n abuso de derecho, en" )
          linActa( "           orden de cancelar  cualquiera  de  sus  obligaciones  de  pago." )
          linActa( "           Consecuentemente el Deudor asume y toma a  su  cargo  cualquier" )
          linActa( "           circunstancia presente o futura que pudiera afectar lo pactado." )
@@ -4142,7 +4156,7 @@ while .t.
          linActa( "" )
          linActa( "                                CUARTA" )
          linActa( "" )
-         linActa( "           FACIL podrá exigir la cancelación anticipada de la totalidad de" )
+         linActa( "           FACIL podr  exigir la cancelaci¢n anticipada de la totalidad de" )
          linActa( "           las obligaciones emergentes en este contrato, como si fuera  de" )
          linActa( "           plazo vencido en caso de que: a) fuera decretado en contra  del" )
          linActa( "           deudor embargos, inhibiciones o cualquiera otras medidas  simi-" )
@@ -4158,24 +4172,24 @@ while .t.
          linActa( "           Las prorrogas o plazos que FACIL conceda eventualmente al  DEU-" )
          linActa( "           DOR para que el pago de las cuotas y los intereses  compensato-" )
          linActa( "           rios asi como los pagos que acepte en cualquier forma o  condi-" )
-         linActa( "           ción, no importan novación, renunciando expresamente el  DEUDOR" )
-         linActa( "           a hacer valer la presunción consagrada en el art. 746 del  C.C." )
+         linActa( "           ci¢n, no importan novaci¢n, renunciando expresamente el  DEUDOR" )
+         linActa( "           a hacer valer la presunci¢n consagrada en el art. 746 del  C.C." )
          linActa( "           Por lo que la tenecia de un pago no justifica haber abonado los" )
          linActa( "           vencimientos anteriores." )
          linActa( "" )
          linActa( "" )
          linActa( "                                SEXTA" )
          linActa( "" )
-         linActa( "           Todos los pagos deberán ser efectuados en el domicilio cito  en" )
-         linActa( "           Avda. Olmos 20 subsuelo local A, dentro del horario de atención" )
+         linActa( "           Todos los pagos deber n ser efectuados en el domicilio cito  en" )
+         linActa( "           Avda. Olmos 20 subsuelo local A, dentro del horario de atenci¢n" )
          linActa( "           al público, o donde FACIL disponga en el futuro" )
          linActa( "" )
          linActa( "" )
          linActa( "                                 SEPTIMA" )
          linActa( "" )
          linActa( "           Las partes expresamente pactan el presente contrato que implica" )
-         linActa( "           la novación de la deuda reconocida. Los términos y  condiciones" )
-         linActa( "           por el presente convienen importar la suscripción de  un  nuevo" )
+         linActa( "           la novaci¢n de la deuda reconocida. Los t‚rminos y  condiciones" )
+         linActa( "           por el presente convienen importar la suscripci¢n de  un  nuevo" )
          linActa( "           contrato." )
          linActa( "" )
          linActa( "                                 OCTAVA" )
@@ -4185,33 +4199,33 @@ while .t.
          linActa( "           instrumento la fiadora, enterada del contenido del presente, se" )
          linActa( "           constituye y mantiene su caracter de fiadora, solidaria, lisa ," )
          linActa( "           y llana principal pagadora de las obligaciones  asumidas por el" )
-         linActa( "           Deudor, renunciando a los beneficios  de  exclusión,  división," )
-         linActa( "           interpelación, aviso previo y a todos los que la ley acuerda  a" )
+         linActa( "           Deudor, renunciando a los beneficios  de  exclusi¢n,  divisi¢n," )
+         linActa( "           interpelaci¢n, aviso previo y a todos los que la ley acuerda  a" )
          linActa( "           los fiadores, firmando de prueba conformidad." )
          linActa( "" )
          linActa( "" )
          linActa( "                                 NOVENA" )
          linActa( "" )
-         linActa( "           En caso de ejecución, la interposición del Deudor y/o la fiado-" )
-         linActa( "           ra de cualquier excepción o defensa salvo el pago  del documen-" )
-         linActa( "           tado, determinara automáticamente la aplicación de los  intere-" )
-         linActa( "           ses y sansión que determina los art. 565 segunda parte del  có-" )
+         linActa( "           En caso de ejecuci¢n, la interposici¢n del Deudor y/o la fiado-" )
+         linActa( "           ra de cualquier excepci¢n o defensa salvo el pago  del documen-" )
+         linActa( "           tado, determinara autom ticamente la aplicaci¢n de los  intere-" )
+         linActa( "           ses y sansi¢n que determina los art. 565 segunda parte del  c¢-" )
          linActa( "           digo de comercio." )
          linActa( "" )
          linActa( "" )
          linActa( "                                 DECIMA" )
          linActa( "" )
-         linActa( "           Las partes convienen que el presente tiene carácter  de  título" )
+         linActa( "           Las partes convienen que el presente tiene car cter  de  título" )
          linActa( "           EJECUTIVO." )
          linActa( "" )
          linActa( "" )
          linActa( "                                 DECIMA PRIMERA" )
          linActa( "" )
-         linActa( "           Los impuestos a los sellos, Iva que gravan los intereses  serán" )
+         linActa( "           Los impuestos a los sellos, Iva que gravan los intereses  ser n" )
          linActa( "           soportados tal cual el convenio original  por  el  Deudor.  Las" )
          linActa( "           partes constituyen domicilio legal los  fijados  supra   y  por" )
-         linActa( "           cualquier divergencia se someten a la jurisdicción Ordinaria de" )
-         linActa( "           los Tribunales de la Ciudad de Córdoba ,  conforme  las  partes" )
+         linActa( "           cualquier divergencia se someten a la jurisdicci¢n Ordinaria de" )
+         linActa( "           los Tribunales de la Ciudad de C¢rdoba ,  conforme  las  partes" )
          linActa( "           firman dos ejemplares de igual tenor y a un solo efecto." )
          if copia==2
             linActa( )
@@ -4388,7 +4402,7 @@ if !n_Login()
 endif
 while .t.
    nRecu(5,5,20,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -4440,7 +4454,7 @@ if !Autorizado("SUPER")
 endif
 while .t.
    nRecu(5,5,10,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -4485,9 +4499,9 @@ while .t.
    ?
    ?
    ? nExpande(empresa)
-   ? nNegrita("Préstamos personales")
+   ? nNegrita("Pr‚stamos personales")
    ? "---------------------------------------------------------------------------"
-   ? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+   ? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
    ?
    ?
    ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -4505,16 +4519,16 @@ while .t.
    ? "     DE NUESTRA CONSIDERACION:"
    ?
    ? "                               Nos dirigimos a Usted, a los efectos de in-"
-   ? "     formarle que a la fecha no ha comunicado lo reglamentado en el art.3º"
+   ? "     formarle que a la fecha no ha comunicado lo reglamentado en el art.3§"
    ? '     del Decreto 1242/2002 "Vivienda única, familiar y permanente". Recor-'
-   ? "     damos que deberá hacerlo mediante declaración jurada con firma certi-"
+   ? "     damos que deber  hacerlo mediante declaraci¢n jurada con firma certi-"
    ? "     ficada, indicando que la garantia hipotecaria recae sobre un bien que"
-   ? "     reviste tal caracter. Además deberá aportar las pruebas que  hagan  a"
+   ? "     reviste tal caracter. Adem s deber  aportar las pruebas que  hagan  a"
    ? "     este derecho."
    ? "                               Se le recuerda que si en el plazo de 72 ho-"
-   ? "     ras no aportara la documentación, entenderemos que su crédito hipote-"
-   ? "     cario, no está regido por la aplicación del índice C.V.S. y a  partir"
-   ? "     del 01 de Octubre de 2002, se le aplicará el coeficiente C.E.R. sobre"
+   ? "     ras no aportara la documentaci¢n, entenderemos que su cr‚dito hipote-"
+   ? "     cario, no est  regido por la aplicaci¢n del índice C.V.S. y a  partir"
+   ? "     del 01 de Octubre de 2002, se le aplicar  el coeficiente C.E.R. sobre"
    ? "     su deuda, segun art.5 del mencionado Decreto."
    ?
    ? "                           SALUDAMOSLE CON LA MAYOR ESTIMA FACIL S.A.  "
@@ -4522,7 +4536,7 @@ while .t.
    ?
    ?
    ? nExpande(empresa)
-   ? nNegrita("Préstamos personales")
+   ? nNegrita("Pr‚stamos personales")
    ? "---------------------------------------------------------------------------"
    ? nComprime(direcc+" - "+telef)
    ?
@@ -4542,16 +4556,16 @@ while .t.
    ? "     DE NUESTRA CONSIDERACION:"
    ?
    ? "                               Nos dirigimos a Usted, a los efectos de in-"
-   ? "     formarle que a la fecha no ha comunicado lo reglamentado en el art.3º"
+   ? "     formarle que a la fecha no ha comunicado lo reglamentado en el art.3§"
    ? '     del Decreto 1242/2002 "Vivienda única, familiar y permanente". Recor-'
-   ? "     damos que deberá hacerlo mediante declaración jurada con firma certi-"
+   ? "     damos que deber  hacerlo mediante declaraci¢n jurada con firma certi-"
    ? "     ficada, indicando que la garantia hipotecaria recae sobre un bien que"
-   ? "     reviste tal caracter. Además deberá aportar las pruebas que  hagan  a"
+   ? "     reviste tal caracter. Adem s deber  aportar las pruebas que  hagan  a"
    ? "     este derecho."
    ? "                               Se le recuerda que si en el plazo de 72 ho-"
-   ? "     ras no aportara la documentación, entenderemos que su crédito hipote-"
-   ? "     cario, no está regido por la aplicación del índice C.V.S. y a  partir"
-   ? "     del 01 de Octubre de 2002, se le aplicará el coeficiente C.E.R. sobre"
+   ? "     ras no aportara la documentaci¢n, entenderemos que su cr‚dito hipote-"
+   ? "     cario, no est  regido por la aplicaci¢n del índice C.V.S. y a  partir"
+   ? "     del 01 de Octubre de 2002, se le aplicar  el coeficiente C.E.R. sobre"
    ? "     su deuda, segun art.5 del mencionado Decreto."
    ?
    ? "                           SALUDAMOSLE CON LA MAYOR ESTIMA FACIL S.A.  "
@@ -4583,7 +4597,7 @@ if !Autorizado("SUPER")
 endif
 while .t.
    nRecu(5,5,10,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -4644,9 +4658,9 @@ while .t.
    ?
    ?
    ? nExpande(empresa)
-   ? nNegrita("Préstamos personales")
+   ? nNegrita("Pr‚stamos personales")
    ? "---------------------------------------------------------------------------"
-   ? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+   ? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
    ?
    ?
    ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -4688,7 +4702,7 @@ while .t.
    ?
    ?
    ? nExpande(empresa)
-   ? nNegrita("Préstamos personales")
+   ? nNegrita("Pr‚stamos personales")
    ? "---------------------------------------------------------------------------"
    ? nComprime(direcc+" - "+telef)
    ?
@@ -4762,7 +4776,7 @@ while .t.
          endif
          ? nExpande(empresa)
          ? nNegrita("Listado de Notificacion de Seven No recibidas")
-         ? nNegrita("Periodo: "+dtoc(xFec1)+" - "+dtoc(xFec2)+"        Hoja Nº "+Str(h++,3))
+         ? nNegrita("Periodo: "+dtoc(xFec1)+" - "+dtoc(xFec2)+"        Hoja N§ "+Str(h++,3))
          ?
          ? "CRED/TARJ     MODO NOMBRE"
       endif
@@ -4801,7 +4815,7 @@ Local scr:= saveScreen()
 Local nCar:= 0
 While .t.
    nRecu(5,5,20,70)
-   @ 6,6 Say "Nº Carta:" Get nCar Picture "9999999999"
+   @ 6,6 Say "N§ Carta:" Get nCar Picture "9999999999"
    Read
    if lastkey()==27
       exit
@@ -4906,7 +4920,7 @@ while .t.
    xm:= " "
    xncd:= xnch:= 0
    nRecu(10,10,16,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 14,10 Say "Numero de Carta Desde:" Get xNCD Picture "9999999999" valid xNCD>=0
    @ 15,10 Say "                Hasta:" Get xNCH Picture "9999999999" valid xNCH>=0
    Read
@@ -5108,9 +5122,9 @@ local aTD:= {"L.E.",;
          ?
          ?
          ? nExpande(empresa)
-         ? nNegrita("Préstamos personales")
+         ? nNegrita("Pr‚stamos personales")
          ? "---------------------------------------------------------------------------"
-         ? nComprime(direcc+" - "+telef)+nNegrita("  Nº"+Str(nCar,10))
+         ? nComprime(direcc+" - "+telef)+nNegrita("  N§"+Str(nCar,10))
          if jc==1
             ?? "       Original"
          Else
@@ -5125,21 +5139,21 @@ local aTD:= {"L.E.",;
          ?
          ?
          ?
-         ? "            Por la presente le comunicamos a usted que la obligación emergente"
-         ? "   del contrato o crédito se encuentra pendiente de pago a la fecha."
+         ? "            Por la presente le comunicamos a usted que la obligaci¢n emergente"
+         ? "   del contrato o cr‚dito se encuentra pendiente de pago a la fecha."
          ? ""
-         ? "            A los fines de regularizar la situación del crédito (pendiente  de"
-         ? "   pago), y/o ratificar o rectificar los datos  consignados  deberá  concurrir"
-         ? "   dentro de los cinco (5) días hábiles de recibida la presente a FACIL  S.A.,"
+         ? "            A los fines de regularizar la situaci¢n del cr‚dito (pendiente  de"
+         ? "   pago), y/o ratificar o rectificar los datos  consignados  deber   concurrir"
+         ? "   dentro de los cinco (5) días h biles de recibida la presente a FACIL  S.A.,"
          ? "   "+__horario1
          ? "   "+__horario2
          ? ""
          ? "            Transcurrido el plazo establecido  precedentemente  de  cinco  (5)"
-         ? "   días sin respuesta de vuestra parte de lo requerido, se procederá a la  in-"
-         ? "   clusión de los datos abajo consignados en la Base de Datos de  Deudores  de"
+         ? "   días sin respuesta de vuestra parte de lo requerido, se proceder  a la  in-"
+         ? "   clusi¢n de los datos abajo consignados en la Base de Datos de  Deudores  de"
          ? "   Seven S.R.L."
          ? ""
-         ? "            Sus datos a publicar serán:"
+         ? "            Sus datos a publicar ser n:"
          ? ""
          if Gar>0
             rdni:= val(rdni(Gar))
@@ -5160,7 +5174,7 @@ local aTD:= {"L.E.",;
             if xMandoTr
                ?? "",strTran(str(tarjetas->titular),' ','0')
             endif
-            ? "            * Condición: MG/JG"
+            ? "            * Condici¢n: MG/JG"
          else
             if xMandoCr
                rdni:= val(rdni(mae_cred->codsolic))
@@ -5185,7 +5199,7 @@ local aTD:= {"L.E.",;
             if xMandoTr
                ?? "",strTran(str(tarjetas->titular),' ','0')
             endif
-            ? "            * Condición: M/AJ"
+            ? "            * Condici¢n: M/AJ"
          endif
          ?
          ?
@@ -5193,7 +5207,7 @@ local aTD:= {"L.E.",;
          ? ""
          ? "                          Aclaracion:_________________________________        "
          ? ""
-         ? "              Tipo y Nº de Documento:_________________________________        "
+         ? "              Tipo y N§ de Documento:_________________________________        "
          Eject
       endFor
    endif
@@ -5217,7 +5231,7 @@ StartPrint(,1)
 ? nComprime(direcc+" - "+telef)
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
 if nCar>0
-   ? nNegrita(PADL("Carta Nº "+alltrim(str(nCar)),70))
+   ? nNegrita(PADL("Carta N§ "+alltrim(str(nCar)),70))
 endif
 ?
 if gar>0
@@ -5226,7 +5240,7 @@ if gar>0
        ? "     DOMICILIO:",mae_cli->Domicilio
        ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "     LOCALIDAD:",mae_cli->localidad
-       ? "     COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "     COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"INC2",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    else
@@ -5235,7 +5249,7 @@ if gar>0
        ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "     LOCALIDAD:",mae_cli->localidad
        ? "     COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"INC2","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(tarjetas->titular)+' '+Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.)))
    endif
@@ -5245,10 +5259,10 @@ else
        ? "     DOMICILIO:",mae_cli->Domicilio
        ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "     LOCALIDAD:",mae_cli->localidad
-       ? "     COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "     COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"INC2",mae_cred->codop,mae_cred->nrocred,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
        if "T"$tipoop
-           ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+           ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        endif
    else
        ? "     SEÑOR/A..:",Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.))
@@ -5256,7 +5270,7 @@ else
        ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "     LOCALIDAD:",mae_cli->localidad
        ? "     COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"INC2","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
    endif
 endif
@@ -5343,12 +5357,12 @@ endif
 
 StartPrint(,1)
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
 if nCar>0
-   ? nNegrita(PADL("Carta Nº "+alltrim(str(nCar)),70))
+   ? nNegrita(PADL("Carta N§ "+alltrim(str(nCar)),70))
 endif
 ?
 if gar>0
@@ -5357,7 +5371,7 @@ if gar>0
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"INCO",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","GARANTE INCOBRABLES")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    else
@@ -5366,7 +5380,7 @@ if gar>0
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"INCO","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","GARANTE INCOBRABLES")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(tarjetas->titular)+' '+Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.)))
    endif
@@ -5376,10 +5390,10 @@ else
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"INCO",mae_cred->codop,mae_cred->nrocred,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
        if "T"$tipoop
-           ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+           ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        endif
    else
        ? "SEÑOR/A..:",Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.))
@@ -5387,7 +5401,7 @@ else
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"INCO","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"MOROSOS","INCOBRABLES")
    endif
 endif
@@ -5402,25 +5416,25 @@ case AllTrim(tipoop)=="C"
    ?
    ? nNegrita("                       Nos dirigimos a Usted a los efectos de informarle que")
    ?
-   ? nNegrita("     su crédito, ha pasado en el día de la fecha a Situación de  Incobrable.")
+   ? nNegrita("     su cr‚dito, ha pasado en el día de la fecha a Situaci¢n de  Incobrable.")
    ?
    ? nNegrita("     Esto significa que dado el monto de la deuda no justifica mayores  gas-")
    ?
    ? nNegrita("     tos como el Judicial para proseguir con su cobro.")
    ?
-   ? nNegrita("                       Pero es nuestra obligación el informarle que su  nom-")
+   ? nNegrita("                       Pero es nuestra obligaci¢n el informarle que su  nom-")
    ?
    ? nNegrita("     bre ha sido ya registrado en los servicios informativos de morosos como")
    ?
-   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrará imposibilitado  de")
+   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrar  imposibilitado  de")
    ?
-   ? nNegrita("     obtener créditos.")
+   ? nNegrita("     obtener cr‚ditos.")
    ?
    ? nNegrita("                       Sin duda que por el monto que se debe, puede  corres-")
    ?
    ? nNegrita("     ponder a un olvido. Es por ello que lo invitamos por nuestras  oficinas")
    ?
-   ? nNegrita("     a los fines de encontrarle una solución a su cuenta  y  liberación  del")
+   ? nNegrita("     a los fines de encontrarle una soluci¢n a su cuenta  y  liberaci¢n  del")
    ?
    ? nNegrita("     Seven.")
    ?
@@ -5434,25 +5448,25 @@ case AllTrim(tipoop)=="T"
    ?
    ? nNegrita("                       Nos dirigimos a Usted a los efectos de informarle que")
    ?
-   ? nNegrita("     su Tarjeta de crédito FACIL CARD, ha pasado en el día de la fecha a Si-")
+   ? nNegrita("     su Tarjeta de cr‚dito FACIL CARD, ha pasado en el día de la fecha a Si-")
    ?
-   ? nNegrita("     tuación de Incobrable. Esto significa que dado el monto de la deuda  no")
+   ? nNegrita("     tuaci¢n de Incobrable. Esto significa que dado el monto de la deuda  no")
    ?
    ? nNegrita("     justifica mayores gastos como el Judicial para proseguir con su cobro. ")
    ?
-   ? nNegrita("                       Pero es nuestra obligación el informarle que su  nom-")
+   ? nNegrita("                       Pero es nuestra obligaci¢n el informarle que su  nom-")
    ?
    ? nNegrita("     bre ha sido ya registrado en los servicios informativos de morosos como")
    ?
-   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrará imposibilitado  de")
+   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrar  imposibilitado  de")
    ?
-   ? nNegrita("     obtener créditos.")
+   ? nNegrita("     obtener cr‚ditos.")
    ?
    ? nNegrita("                       Sin duda que por el monto que se debe, puede  corres-")
    ?
    ? nNegrita("     ponder a un olvido. Es por ello que lo invitamos por nuestras  oficinas")
    ?
-   ? nNegrita("     a los fines de encontrarle una solución a su cuenta  y  liberación  del")
+   ? nNegrita("     a los fines de encontrarle una soluci¢n a su cuenta  y  liberaci¢n  del")
    ?
    ? nNegrita("     Seven.")
    ?
@@ -5466,25 +5480,25 @@ otherwise
    ?
    ? nNegrita("                       Nos dirigimos a Usted a los efectos de informarle que")
    ?
-   ? nNegrita("     su Crédito y Tarjeta FACIL CARD, ha pasado en el día de la fecha a  Si-")
+   ? nNegrita("     su Cr‚dito y Tarjeta FACIL CARD, ha pasado en el día de la fecha a  Si-")
    ?
-   ? nNegrita("     tuación de Incobrable. Esto significa que dado el monto de la deuda  no")
+   ? nNegrita("     tuaci¢n de Incobrable. Esto significa que dado el monto de la deuda  no")
    ?
    ? nNegrita("     justifica mayores gastos como el Judicial para proseguir con su cobro. ")
    ?
-   ? nNegrita("                       Pero es nuestra obligación el informarle que su  nom-")
+   ? nNegrita("                       Pero es nuestra obligaci¢n el informarle que su  nom-")
    ?
    ? nNegrita("     bre ha sido ya registrado en los servicios informativos de morosos como")
    ?
-   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrará imposibilitado  de")
+   ? nNegrita("     Seven y Veraz; por lo que en el futuro se encontrar  imposibilitado  de")
    ?
-   ? nNegrita("     obtener créditos.")
+   ? nNegrita("     obtener cr‚ditos.")
    ?
    ? nNegrita("                       Sin duda que por el monto que se debe, puede  corres-")
    ?
    ? nNegrita("     ponder a un olvido. Es por ello que lo invitamos por nuestras  oficinas")
    ?
-   ? nNegrita("     a los fines de encontrarle una solución a su cuenta  y  liberación  del")
+   ? nNegrita("     a los fines de encontrarle una soluci¢n a su cuenta  y  liberaci¢n  del")
    ?
    ? nNegrita("     Seven.")
    ?
@@ -5561,7 +5575,7 @@ if gar>0
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"LEGAL",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A EXTRAJUDICIAL")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    else
@@ -5570,7 +5584,7 @@ if gar>0
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"LEGAL","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A EXTRAJUDICIAL")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(tarjetas->titular)+' '+Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.)))
    endif
@@ -5580,7 +5594,7 @@ else
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"LEGAL",mae_cred->codop,mae_cred->nrocred,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A EXTRAJUDICIAL")
        if "T"$tipoop
            ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
@@ -5612,13 +5626,13 @@ case AllTrim(tipoop)=="C"
       ? nNegrita("     Sr/a. titular del cr‚dito de referencia:")
    endif
    ?
-   ? nNegrita("                                              Se comunica a Ud., que el cré-")
+   ? nNegrita("                                              Se comunica a Ud., que el cr‚-")
    ?
    ? nNegrita("     dito de referencia ha sido incorporado para su cobro via EXTRAJUDICIAL,")
    ?
    ? nNegrita("     por mora en el pago del mismo.                                         ")
    ?
-   ? nNegrita("     A tales efectos es nuestra obligación comunicarle que sus datos  perso-")
+   ? nNegrita("     A tales efectos es nuestra obligaci¢n comunicarle que sus datos  perso-")
    ?
    ? nNegrita("     nales han sido informados al servicio de datos de MOROSOS  SEVEN,  como")
    ?
@@ -5808,7 +5822,7 @@ if gar>0
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"PREJUD",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PRONTO PASE A JUICIO")
    else
        ? "SE¥OR/A..:",Mae_Cli->(cmpreturn(gar,{|| nombre},1,.f.))
@@ -5816,7 +5830,7 @@ if gar>0
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"PREJUD","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PRONTO PASE A JUICIO")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(tarjetas->titular)+' '+Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.)))
    endif
@@ -5838,14 +5852,14 @@ else
 		else
 			ref+= mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
 		endif
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",ref
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",ref
 		if aCreditos<>nil .and. len(aCreditos)>1
 	       AddCarta(nCar,mae_cli->codigo,"PREJUD",ref,,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PRONTO PASE A JUICIO")
 		else
 	       AddCarta(nCar,mae_cli->codigo,"PREJUD",mae_cred->codop,mae_cred->nrocred,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PRONTO PASE A JUICIO")
 		endif
        if "T"$tipoop
-           ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+           ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        endif
    else
        ? "SE¥OR/A..:",Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.))
@@ -5853,7 +5867,7 @@ else
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"PREJUD","",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PRONTO PASE A JUICIO")
    endif
 endif
@@ -6017,7 +6031,7 @@ StartPrint(,1)
 ? "---------------------------------------------------------------------------"
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
 if nCar>0
-   ? nNegrita(PADL("Carta Nº "+alltrim(str(nCar)),70))
+   ? nNegrita(PADL("Carta N§ "+alltrim(str(nCar)),70))
 endif
 ?
 setTimes(.t.,24)
@@ -6030,7 +6044,7 @@ if gar>0
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"JUDI"  ,mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A ESTUDIO JURIDICO")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    else
@@ -6039,7 +6053,7 @@ if gar>0
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"JUDI"  ,"",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A ESTUDIO JURIDICO")
        ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(tarjetas->titular)+' '+Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.)))
    endif
@@ -6049,10 +6063,10 @@ else
        ? "DOMICILIO:",mae_cli->Domicilio
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
-       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+       ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nCar,mae_cli->codigo,"JUDI"  ,mae_cred->codop,mae_cred->nrocred,if("T"$tipoop,tarjetas->titular,0),mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A ESTUDIO JURIDICO")
        if "T"$tipoop
-           ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+           ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        endif
    else
        ? "SEÑOR/A..:",Mae_Cli->(cmpreturn(tarjetas->titular,{|| nombre},1,.f.))
@@ -6060,7 +6074,7 @@ else
        ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
        ? "LOCALIDAD:",mae_cli->localidad
        ? "COD.POST.:",mae_cli->codpost
-       ? "                               REF.TARJETA FACIL CARD Nº",tarjetas->ntarj
+       ? "                               REF.TARJETA FACIL CARD N§",tarjetas->ntarj
        AddCarta(nCar,mae_cli->codigo,"JUDI"  ,"",0,tarjetas->titular,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA PASE A ESTUDIO JURIDICO")
    endif
 endif
@@ -6074,20 +6088,20 @@ setTimes(.f.)
 do case
 case AllTrim(tipoop)=="C"
    if gar>0
-      ? nNegrita("     Sr/a. garante del crédito de referencia:")
+      ? nNegrita("     Sr/a. garante del cr‚dito de referencia:")
    else
-      ? nNegrita("     Sr/a. titular del crédito de referencia:")
+      ? nNegrita("     Sr/a. titular del cr‚dito de referencia:")
    endif
    ?
-   ? nNegrita("                                              El crédito  de  referencia  ha")
+   ? nNegrita("                                              El cr‚dito  de  referencia  ha")
    ?
    ? nNegrita("     sido entregado a este Estudio Jurídico para su cobro judicial.         ")
    ?
    ? nNegrita("                                              Recordamosle a Ud que la falta")
    ?
-   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado crédito  autoriza")
+   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado cr‚dito  autoriza")
    ?
-   ? nNegrita("     la ejecución judicial de la totalidad del saldo adeudado  con  más  los")
+   ? nNegrita("     la ejecuci¢n judicial de la totalidad del saldo adeudado  con  m s  los")
    ?
    ? nNegrita("     intereses punitorios y/o compensatorios  convenidos;  haciendo  caducar")
    ?
@@ -6105,17 +6119,17 @@ case AllTrim(tipoop)=="C"
    ?
    ? nNegrita("     convenir mas la suma de $100 en concepto de honorarios profesionales.")
    ?
-   ? nNegrita("     Bajo apercibimiento de proceder sin más tramite a la acción judicial de")
+   ? nNegrita("     Bajo apercibimiento de proceder sin m s tramite a la acci¢n judicial de")
    ?
    ? nNegrita("     embargo de haberes o remate público de sus bienes, con el agravante  de")
    ?
-   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciación")
+   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciaci¢n")
    ?
    ? nNegrita("     de juicio.                                                             ")
    ?
    ? nNegrita("                                              Si hubiese regularizado su si-")
    ?
-   ? nNegrita("     tuación, haga caso omiso de la presente.                               ")
+   ? nNegrita("     tuaci¢n, haga caso omiso de la presente.                               ")
    ?
    ? nNegrita("                                              Importante: le informamos  que")
    ?
@@ -6148,17 +6162,17 @@ case AllTrim(tipoop)=="T"
    ?
    ? nNegrita("     convenir mas la suma de $100 en concepto de honorarios profesionales.")
    ?
-   ? nNegrita("     Bajo apercibimiento de proceder sin más tramite a la acción judicial de")
+   ? nNegrita("     Bajo apercibimiento de proceder sin m s tramite a la acci¢n judicial de")
    ?
    ? nNegrita("     embargo de haberes o remate público de sus bienes, con el agravante  de")
    ?
-   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciación")
+   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciaci¢n")
    ?
    ? nNegrita("     de juicio.                                                             ")
    ?
    ? nNegrita("                                              Si hubiese regularizado su si-")
    ?
-   ? nNegrita("     tuación, haga caso omiso de la presente.                               ")
+   ? nNegrita("     tuaci¢n, haga caso omiso de la presente.                               ")
    ?
    ? nNegrita("                                              Importante: le informamos  que")
    ?
@@ -6167,23 +6181,23 @@ case AllTrim(tipoop)=="T"
    ?
    ? nNegrita("                                                     ABOGADO                ")
 otherwise
-   ? nNegrita("     Sr/a. titular del crédito y tarjeta de referencia:")
+   ? nNegrita("     Sr/a. titular del cr‚dito y tarjeta de referencia:")
    ?
-   ? nNegrita("                                              El crédito  de  referencia  ha")
+   ? nNegrita("                                              El cr‚dito  de  referencia  ha")
    ?
    ? nNegrita("     sido entregado a este Estudio Jurídico para su cobro judicial.         ")
    ?
    ? nNegrita("                                              Recordamosle a Ud que la falta")
    ?
-   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado crédito  autoriza")
+   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado cr‚dito  autoriza")
    ?
-   ? nNegrita("     la ejecución judicial de la totalidad del saldo adeudado  con  más  los")
+   ? nNegrita("     la ejecuci¢n judicial de la totalidad del saldo adeudado  con  m s  los")
    ?
    ? nNegrita("     intereses punitorios y/o compensatorios  convenidos;  haciendo  caducar")
    ?
    ? nNegrita("     todos los plazos acordados y haciendo exigible el total de la deuda co-")
    ?
-   ? nNegrita("     mo si fuera de plazo vencido. Y se le comunica también que se encuentra")
+   ? nNegrita("     mo si fuera de plazo vencido. Y se le comunica tambi‚n que se encuentra")
    ?
    ? nNegrita("     adeudado su saldo de tarjeta FACIL CARD de Referencia.                 ")
    ?
@@ -6197,17 +6211,17 @@ otherwise
    ?
    ? nNegrita("     convenir mas la suma de $100 en concepto de honorarios profesionales.")
    ?
-   ? nNegrita("     Bajo apercibimiento de proceder sin más tramite a la acción judicial de")
+   ? nNegrita("     Bajo apercibimiento de proceder sin m s tramite a la acci¢n judicial de")
    ?
    ? nNegrita("     embargo de haberes o remate público de sus bienes, con el agravante  de")
    ?
-   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciación")
+   ? nNegrita("     incrementar significativamente los gastos y honorarios  por  iniciaci¢n")
    ?
    ? nNegrita("     de juicio.                                                             ")
    ?
    ? nNegrita("                                              Si hubiese regularizado su si-")
    ?
-   ? nNegrita("     tuación, haga caso omiso de la presente.                               ")
+   ? nNegrita("     tuaci¢n, haga caso omiso de la presente.                               ")
    ?
    ? nNegrita("                                              Importante: le informamos  que")
    ?
@@ -6408,7 +6422,7 @@ Cod:='   '
 Cre:= 0
 tCarta:= "  "
 nRecu(9,01,13,70)
-@10,02 Say "Codigo:      Crédito: "
+@10,02 Say "Codigo:      Cr‚dito: "
 @10,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
 @10,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
 @12,02 Say "Destino: [T]rabajo/[D]omicilio/[G]arante" Get tCarta Picture "!!" Valid tCarta$"^T ^D ^G ^GT^"
@@ -6961,7 +6975,7 @@ while .t.
    xm:= " "
    xncd:= xnch:= 0
    nRecu(10,10,16,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 12,11 Say "Mora: (0 -> total)" Color nGetColor(6) Get nMora Picture "9" valid nMora>=0
    @ 13,10 Say "[A]ctivos/[E]xtraJudi.:" Get xM Picture "!" valid xm$"AE"
    @ 14,10 Say "Numero de Carta Desde:" Get xNCD Picture "9999999999" valid xNCD>=0
@@ -7063,13 +7077,13 @@ if !Autorizado("EXTRASUP")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
-if confirm("Confirma anulación de cartas de mora 1,2 y 3?",{"No","Si"})!=2
+if confirm("Confirma anulaci¢n de cartas de mora 1,2 y 3?",{"No","Si"})!=2
    return
 endif
 while .t.
    xm:= "A"
    nRecu(10,10,13,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 15,14 Say "ANULA CARTAS DE MORA DE CREDITOS" Color nGetColor(6)
    Read
    if lastkey()==27
@@ -7139,7 +7153,7 @@ while .t.
    xCod:= "   "
    xm:= " "
    nRecu(10,10,13,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 12,11 Say "[A]ctivos/[E]xtraJudi.:" Get xM Picture "!" valid xm$"AE"
    @ 13,11 Say "Credito:" Get xCod Picture "@!" valid !Empty(xCod)
    @ 13,40 Get xNro Picture "9999999999" valid !Empty(xNro)
@@ -7201,12 +7215,12 @@ if !Autorizado("EXTRASUP")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
-if confirm("Confirma anulación de cartas de Facil Card?",{"No","Si"})!=2
+if confirm("Confirma anulaci¢n de cartas de Facil Card?",{"No","Si"})!=2
    return
 endif
 while .t.
    nRecu(10,10,12,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 14,14 Say "ANULA CARTAS DE MORA DE Facil CARD" Color nGetColor(6)
    Read
    if lastkey()==27
@@ -7279,7 +7293,7 @@ endif
 while .t.
    h:= 1
    nRecu(10,10,12,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    Read
    if lastkey()==27
       exit
@@ -7322,10 +7336,10 @@ while .t.
          if h>1
             eject
          endif
-         ? "Listado de cartas de mora de Creditos y Tarjetas  Hoja Nº",Str(h++,3)
+         ? "Listado de cartas de mora de Creditos y Tarjetas  Hoja N§",Str(h++,3)
          ? "*1 - CARTA NO ENVIADA AL SOLICITANTE"
          ? "*2 - CARTA NO ENVIADA AL GARANTE"
-         ? "Nº CARTA   CREDITO     MORA SALDO AL DIA *1 *2   DNI      CLIENTE"
+         ? "N§ CARTA   CREDITO     MORA SALDO AL DIA *1 *2   DNI      CLIENTE"
          ?
       endif
       if Cartas->(dbSeek(nCar,.f.))
@@ -7436,7 +7450,7 @@ endif
 while .t.
    h:= 1
    nRecu(10,10,12,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    Read
    if lastkey()==27
       exit
@@ -7453,10 +7467,10 @@ while .t.
          if h>1
             eject
          endif
-         ? "Listado de cartas de mora de Creditos  Hoja Nº",Str(h++,3)
+         ? "Listado de cartas de mora de Creditos  Hoja N§",Str(h++,3)
          ? "*1 - CARTA NO ENVIADA AL SOLICITANTE"
          ? "*2 - CARTA NO ENVIADA AL GARANTE"
-         ? "Nº CARTA   CREDITO     MORA SALDO AL DIA *1 *2   CLIENTE"
+         ? "N§ CARTA   CREDITO     MORA SALDO AL DIA *1 *2   CLIENTE"
          ?
       endif
       SetComp(.t.)
@@ -7516,7 +7530,7 @@ endif
 while .t.
    h:= 1
    nRecu(10,10,12,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    Read
    if lastkey()==27
       exit
@@ -7533,7 +7547,7 @@ while .t.
          if h>1
             eject
          endif
-         ? "Listado de cartas de mora de Facil Card  Hoja Nº",Str(h++,3)
+         ? "Listado de cartas de mora de Facil Card  Hoja N§",Str(h++,3)
          ? "*1 - CARTA NO ENVIADA AL SOLICITANTE"
          ? "*2 - CARTA NO ENVIADA AL GARANTE"
          ? "DNI     CLIENTE                           MORA CARTA *1 *2"
@@ -7588,11 +7602,11 @@ getnumlet(mae_cred->impcuota,2,70,70,70," ",@x1,@x2,@x3,"")
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ?
-? nComprime("Nº"+Str(nc,10))
+? nComprime("N§"+Str(nc,10))
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
 ?
 ?
@@ -7602,21 +7616,21 @@ do case
       ? "DOMICILIO:",mae_cli->Domicilio
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       ? "                     *** MUTUAL DEL SERVICIO PENITENCIARIO DE CORDOBA ***"
    case tCarta=="T"
       ? "SEÑOR/A..:",Mae_Cli->(cmpreturn(Mae_cred->codsolic,{|| nombre},1,.f.))
       ? "DOMICILIO:",mae_cli->Domicilio
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       ?
    case tCarta=="G"
       ? "SEÑOR/A..:",Mae_Cli->(cmpreturn(Mae_cred->codGara,{|| nombre},1,.f.))
       ? "DOMICILIO:",mae_cli->Domicilio
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    case tCarta=="GT"
       ? "SEÑOR/A:  ",Mae_Cli->(cmpreturn(Mae_cred->codGara,{|| nombre},1,.f.)),"  ULTIMO AVISO ANTES DE "
@@ -7625,13 +7639,13 @@ do case
          ? "   EMPRESA..:",empresas->nombre
          ? "   DOMICILIO:",empresas->domicilio
          ? "   BARRIO...:",Barrios(empresas->barrio)
-         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
          ? "   LOCALIDAD:",empresas->localidad
       else
          ? "EMPRESA..:",mae_cli->TRAB
          ? "DIRECCION:",mae_cli->DIRT
-         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
       endif
 endcase
@@ -7641,7 +7655,7 @@ endcase
 ?
 ? nNegrita("El motivo de la presente es hacerle conocer, que nos esta adeudando a la fecha")
 ?
-? nNegrita("la Cuota Nº "+Str(pca,2)+" ("+AllTrim(r1)+"), por un importe de $ "+str(mae_cred->impcuota))
+? nNegrita("la Cuota N§ "+Str(pca,2)+" ("+AllTrim(r1)+"), por un importe de $ "+str(mae_cred->impcuota))
 ?
 ? nNegrita("("+allTrim(x1))
 if !empty(x2)
@@ -7656,9 +7670,9 @@ endif
 ?
 ? nNegrita("mas los correspondientes gastos por recargos de punitorios.")
 ?
-? nNegrita("Ante lo expuesto solicitamos que en el término de 48 hs. de recibida la")
+? nNegrita("Ante lo expuesto solicitamos que en el t‚rmino de 48 hs. de recibida la")
 ?
-? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situación.")
+? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situaci¢n.")
 ?
 ? nNegrita("Le recordamos que esta empresa se encuentra adherida al Servicio Informativo")
 ?
@@ -7686,11 +7700,11 @@ getnumlet(mae_cred->impcuota,2,70,70,70," ",@x1,@x2,@x3,"")
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ?
-? nComprime("Nº"+Str(nc,10))
+? nComprime("N§"+Str(nc,10))
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
 ?
 ?
@@ -7700,7 +7714,7 @@ do case
       ? "DOMICILIO:",mae_cli->Domicilio
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ?
    case tCarta=="T"
@@ -7710,14 +7724,14 @@ do case
          ? "   EMPRESA..:",empresas->nombre
          ? "   DOMICILIO:",empresas->domicilio
          ? "   BARRIO...:",Barrios(empresas->barrio)
-         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          ? "   LOCALIDAD:",empresas->localidad
          AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
       else
          ? "EMPRESA..:",mae_cli->TRAB
          ? "DIRECCION:",mae_cli->DIRT
          ?
-         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
       endif
    case tCarta=="G"
@@ -7725,7 +7739,7 @@ do case
       ? "DOMICILIO:",mae_cli->Domicilio
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
        AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    case tCarta=="GT"
@@ -7735,7 +7749,7 @@ do case
          ? "   EMPRESA..:",empresas->nombre
          ? "   DOMICILIO:",empresas->domicilio
          ? "   BARRIO...:",Barrios(empresas->barrio)
-         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "   COD.POST.:",empresas->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
          ? "   LOCALIDAD:",empresas->localidad
@@ -7743,7 +7757,7 @@ do case
          ? "EMPRESA..:",mae_cli->TRAB
          ? "DIRECCION:",mae_cli->DIRT
          ?
-         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA1",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
       endif
@@ -7756,7 +7770,7 @@ if mae_cred->PROPIO==' '
    ?
    ? nNegrita("El motivo de la presente es hacerle conocer, que nos esta adeudando a la fecha")
    ?
-   ? nNegrita("la Cuota Nº "+Str(pca,2)+" ("+AllTrim(r1)+"), por un importe de $ "+str(mae_cred->impcuota))
+   ? nNegrita("la Cuota N§ "+Str(pca,2)+" ("+AllTrim(r1)+"), por un importe de $ "+str(mae_cred->impcuota))
    ?
    ? nNegrita("("+allTrim(x1))
    if !empty(x2)
@@ -7771,9 +7785,9 @@ if mae_cred->PROPIO==' '
    ?
    ? nNegrita("mas los correspondientes gastos por recargos de punitorios.")
    ?
-   ? nNegrita("Ante lo expuesto solicitamos que en el término de 48 hs. de recibida la")
+   ? nNegrita("Ante lo expuesto solicitamos que en el t‚rmino de 48 hs. de recibida la")
    ?
-   ? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situación.")
+   ? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situaci¢n.")
    ?
    ? nNegrita("Le recordamos que esta empresa se encuentra adherida al Servicio Informativo")
    ?
@@ -7789,9 +7803,9 @@ Else
    ?
    ?
    ?
-   ? nNegrita("Nos Permitimos molestarlo a fin de informarle que por reorganización de empresa")
+   ? nNegrita("Nos Permitimos molestarlo a fin de informarle que por reorganizaci¢n de empresa")
    ?
-   ? nNegrita("su crédito de FAMA S.R.L. designado en referencia ha sido transferido a la fir-")
+   ? nNegrita("su cr‚dito de FAMA S.R.L. designado en referencia ha sido transferido a la fir-")
    ?
    ? nNegrita("ma FACIL S.A., por lo tanto le informamos, que nos esta adeudando a la fecha la")
    ?
@@ -7809,9 +7823,9 @@ Else
    ?
    ? nNegrita("mas los correspondientes gastos por recargos de punitorios.")
    ?
-   ? nNegrita("Ante lo expuesto solicitamos que en el término de 48 hs. de recibida la")
+   ? nNegrita("Ante lo expuesto solicitamos que en el t‚rmino de 48 hs. de recibida la")
    ?
-   ? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situación.")
+   ? nNegrita("presente, pase por nuestra oficina a los efectos de regularizar su situaci¢n.")
    ?
    ? nNegrita("Le recordamos que esta empresa se encuentra adherida al Servicio Informativo")
    ?
@@ -7846,11 +7860,11 @@ getnumlet(mae_cred->impcuota*xpor,2,28,65,65," ",@x1,@x2,@x3,"")
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ?
-? nComprime("Nº"+Str(nc,10))
+? nComprime("N§"+Str(nc,10))
 ? "                                                        DEPARTAMENTO LEGAL"
 do case
    case tCarta=="D"
@@ -7858,7 +7872,7 @@ do case
       ? "DOMICILIO:",mae_cli->Domicilio,"     JUICIO Y EMBARGO"
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ?
    case tCarta=="T"
@@ -7868,14 +7882,14 @@ do case
          ? "   EMPRESA..:",empresas->nombre,"     JUICIO Y EMBARGO"
          ? "   DOMICILIO:",empresas->domicilio
          ? "   BARRIO...:",Barrios(empresas->barrio)
-         ? "   CODPOST..:",empresas->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "   CODPOST..:",empresas->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          ? "   LOCALIDAD:",empresas->localidad
          AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
          ?
       else
          ? "EMPRESA..:",mae_cli->TRAB,"                 JUICIO Y EMBARGO"
          ? "DIRECCION:",mae_cli->DIRT
-         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
          ?
       endif
@@ -7884,7 +7898,7 @@ do case
       ? "DOMICILIO:",mae_cli->Domicilio,"     JUICIO Y EMBARGO"
       ? "BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "LOCALIDAD:",mae_cli->localidad
-      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "COD.POST.:",mae_cli->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    case tCarta=="GT"
@@ -7894,14 +7908,14 @@ do case
          ? "   EMPRESA..:",empresas->nombre,"     JUICIO Y EMBARGO"
          ? "   DOMICILIO:",empresas->domicilio
          ? "   BARRIO...:",Barrios(empresas->barrio)
-         ? "   CODPOST..:",empresas->codpost,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "   CODPOST..:",empresas->codpost,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
          ? "   LOCALIDAD:",empresas->localidad
       else
          ? "EMPRESA..:",mae_cli->TRAB,"                 JUICIO Y EMBARGO"
          ? "DIRECCION:",mae_cli->DIRT
-         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "COD.POST.:",mae_cli->CODT,"                             REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA2",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
       endif
@@ -7913,9 +7927,9 @@ if MAE_CRED->PROPIO==' '
    ?
    ?
    ?
-   ? nNegrita("De nuestra consideración:")
+   ? nNegrita("De nuestra consideraci¢n:")
    ?
-   ? nNegrita("                            Emplazamsole término de 24 horas de recibida")
+   ? nNegrita("                            Emplazamsole t‚rmino de 24 horas de recibida")
    ?
    ? nNegrita("la presente a abonar la suma de $ "+str(mae_cred->impcuota*xpor)+" ("+allTrim(x1))
    if !empty(x2)
@@ -7928,11 +7942,11 @@ if MAE_CRED->PROPIO==' '
    endif
    ?? nNegrita(")")
    ?
-   ? nNegrita("más los correspondientes gastos por interes, recargos y actualizaciones")
+   ? nNegrita("m s los correspondientes gastos por interes, recargos y actualizaciones")
    ?
-   ? nNegrita("por el Crédito Obtenido Nº "+mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))+"; bajo apercibimiento de iniciar sin mas")
+   ? nNegrita("por el Cr‚dito Obtenido N§ "+mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))+"; bajo apercibimiento de iniciar sin mas")
    ?
-   ? nNegrita("trámites la acción judicial. Le comunicamos que su deuda sera informada")
+   ? nNegrita("tr mites la acci¢n judicial. Le comunicamos que su deuda sera informada")
    ?
    ? nNegrita("en la Base de Datos de Deudores de Seven S.R.L. (en caso de regularizar-")
    ?
@@ -7947,11 +7961,11 @@ Else
    ?
    ?
    ?
-   ? nNegrita("De nuestra consideración:")
+   ? nNegrita("De nuestra consideraci¢n:")
    ?
-   ? nNegrita("                            Le informamos que  por  reorganización de la")
+   ? nNegrita("                            Le informamos que  por  reorganizaci¢n de la")
    ?
-   ? nNegrita("empresa  FAMA S.R.L., ha  cedido su crédito de  referencia  a  la  firma")
+   ? nNegrita("empresa  FAMA S.R.L., ha  cedido su cr‚dito de  referencia  a  la  firma")
    ?
    ? nNegrita("FACIL S.A., por lo tanto le solicitamos que dentro de las 24 horas regu-")
    ?
@@ -7966,9 +7980,9 @@ Else
    endif
    ?? nNegrita(")")
    ?
-   ? nNegrita("más los correspondientes gastos por interes, recargos y actualizaciones.")
+   ? nNegrita("m s los correspondientes gastos por interes, recargos y actualizaciones.")
    ?
-   ? nNegrita("Caso contrario nos veremos obligados a  iniciar  sin  mas  trámites  las")
+   ? nNegrita("Caso contrario nos veremos obligados a  iniciar  sin  mas  tr mites  las")
    ?
    ? nNegrita("acciones judiciales correspondientes.")
    ?
@@ -7988,15 +8002,15 @@ function pCarta3(tCarta,xmora,nc)
 local xpor:= 0
 ifnil(@tCarta,"D")
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime(direcc+" - "+telef+"                                                                      Nº"+Str(nc,10))
+? nComprime(direcc+" - "+telef+"                                                                      N§"+Str(nc,10))
 ?
 setTimes(.t.,24)
 ? "     DEPARTAMENTO PREJUDICIAL"
 setTimes(.f.)
 ?
-? nNegrita("     Córdoba, "+upper(strFec))
+? nNegrita("     C¢rdoba, "+upper(strFec))
 ?
 do case
    case tCarta=="D"
@@ -8004,7 +8018,7 @@ do case
       ? "     DOMICILIO:",mae_cli->Domicilio
       ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "     LOCALIDAD:",mae_cli->localidad
-      ? "     COD.POST.:",mae_cli->codpost,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "     COD.POST.:",mae_cli->codpost,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ?
    case tCarta=="T"
@@ -8014,14 +8028,14 @@ do case
          ? "     EMPRESA..:",empresas->nombre
          ? "     DOMICILIO:",empresas->domicilio
          ? "     BARRIO...:",Barrios(empresas->barrio)
-         ? "     CODPOST..:",empresas->codpost,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "     CODPOST..:",empresas->codpost,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          ? "     LOCALIDAD:",empresas->localidad
          AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
          ?
       else
          ? "     EMPRESA..:",mae_cli->TRAB
          ? "     DIRECCION:",mae_cli->DIRT
-         ? "     COD.POST.:",mae_cli->CODT,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "     COD.POST.:",mae_cli->CODT,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
          ?
       endif
@@ -8030,7 +8044,7 @@ do case
       ? "     DOMICILIO:",mae_cli->Domicilio
       ? "     BARRIO...:",barrios->(cmpReturn(mae_cli->barrio,{|| descrip+" Z:"+str(zona) },1,.f.))
       ? "     LOCALIDAD:",mae_cli->localidad
-      ? "     COD.POST.:",mae_cli->codpost,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+      ? "     COD.POST.:",mae_cli->codpost,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
       AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,mae_cli->domicilio,mae_cli->barrio,mae_cli->codpost,mae_cli->localidad,,,"LEGAL","CARTA DE MORA")
       ? "                             ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
    case tCarta=="GT"
@@ -8041,13 +8055,13 @@ do case
          ? "     DOMICILIO:",empresas->domicilio
          ? "     BARRIO...:",Barrios(empresas->barrio)
          ? "     LOCALIDAD:",empresas->localidad
-         ? "     CODPOST..:",empresas->codpost,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "     CODPOST..:",empresas->codpost,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,empresas->domicilio,empresas->barrio,empresas->codpost,empresas->localidad,empresas->nombre,empresas->codigo,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
       else
          ? "     EMPRESA..:",mae_cli->TRAB
          ? "     DIRECCION:",mae_cli->DIRT
-         ? "     COD.POST.:",mae_cli->CODT,"                        REF.CREDITO Nº",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
+         ? "     COD.POST.:",mae_cli->CODT,"                        REF.CREDITO N§",mae_cred->(alltrim(codop)+"-"+alltrim(str(nrocred)))
          AddCarta(nc,mae_cli->codigo,"MORA3",mae_cred->codop,mae_cred->nrocred,0,mae_cli->DIRT,0,mae_cli->codt,"",mae_cli->TRAB,0,"LEGAL","CARTA DE MORA AL TRABAJO")
          ? "                          ",nComprime(" QUE ES GARANTIA DE "+Str(Mae_Cred->CodSolic)+' '+Mae_Cli->(cmpreturn(Mae_cred->codSolic,{|| nombre},1,.f.)))
       endif
@@ -8060,16 +8074,16 @@ if MAE_CRED->PROPIO==' '
    ?
    ?
    if "G"$tCarta
-      ? nNegrita("     Sr/a. garante del crédito de referencia:")
+      ? nNegrita("     Sr/a. garante del cr‚dito de referencia:")
    else
-      ? nNegrita("     Sr/a. titular del crédito de referencia:")
+      ? nNegrita("     Sr/a. titular del cr‚dito de referencia:")
    endif
    ?
    ? nNegrita("                                              Se comunica a Ud. que la falta")
    ?
-   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado crédito  autoriza")
+   ? nNegrita("     de pago de una sola de las cuotas pactadas del citado cr‚dito  autoriza")
    ?
-   ? nNegrita("     la ejecución judicial de la totalidad del saldo adeudado  con  más  los")
+   ? nNegrita("     la ejecuci¢n judicial de la totalidad del saldo adeudado  con  m s  los")
    ?
    ? nNegrita("     intereses punitorios y/o compensatorios  convenidos;  haciendo  caducar")
    ?
@@ -8083,13 +8097,13 @@ if MAE_CRED->PROPIO==' '
    ?
    ? nNegrita("     dad o parte de lo adeudado, en nuestras oficinas,  bajo  apercibimiento")
    ?
-   ? nNegrita("     de iniciar los trámites judiciales; proceder al embargo  de  haberes  o")
+   ? nNegrita("     de iniciar los tr mites judiciales; proceder al embargo  de  haberes  o")
    ?
    ? nNegrita("     remate de bienes oportunamente.                                        ")
    ?
    ? nNegrita("                                              Si hubiese regularizado su si-")
    ?
-   ? nNegrita("     tuación, haga caso omiso de la presente.                               ")
+   ? nNegrita("     tuaci¢n, haga caso omiso de la presente.                               ")
    ?
    ?
    ?
@@ -8101,11 +8115,11 @@ Else
    ?
    ?
    ?
-   ? nNegrita("De nuestra consideración:")
+   ? nNegrita("De nuestra consideraci¢n:")
    ?
-   ? nNegrita("                            Le informamos que  por  reorganización de la")
+   ? nNegrita("                            Le informamos que  por  reorganizaci¢n de la")
    ?
-   ? nNegrita("empresa  FAMA S.R.L., ha  cedido su crédito de  referencia  a  la  firma")
+   ? nNegrita("empresa  FAMA S.R.L., ha  cedido su cr‚dito de  referencia  a  la  firma")
    ?
    ? nNegrita("FACIL S.A., por lo tanto le solicitamos que dentro de las 24 horas regu-")
    ?
@@ -8120,9 +8134,9 @@ Else
    endif
    ?? nNegrita(")")
    ?
-   ? nNegrita("más los correspondientes gastos por interes, recargos y actualizaciones.")
+   ? nNegrita("m s los correspondientes gastos por interes, recargos y actualizaciones.")
    ?
-   ? nNegrita("Caso contrario nos veremos obligados a  iniciar  sin  mas  trámites  las")
+   ? nNegrita("Caso contrario nos veremos obligados a  iniciar  sin  mas  tr mites  las")
    ?
    ? nNegrita("acciones judiciales correspondientes.")
    ?
@@ -8511,7 +8525,7 @@ while .t.
    xMora:= 0
    xMora2:= 0
    nRecu(10,10,14,50)
-   @ 11,11 Say "Fecha de emisión de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
+   @ 11,11 Say "Fecha de emisi¢n de Cartas:" Color nGetColor(6) Get f Valid !empty(f)
    @ 12,11 Say "Mora Desde:" Color nGetColor(6) Get xMora Valid xMora>0
    @ 13,11 Say "     Hasta:" Color nGetColor(6) Get xMora2 Valid xMora2>=xMora
    Read
@@ -8570,7 +8584,7 @@ if liquida->Titular==tarjetas->titular
       param->(dbunlock())
       param->(dbcommit())
    endif
-   ? "                   CARTA Nº",Str(numcar,12)
+   ? "                   CARTA N§",Str(numcar,12)
    ?
    ? nExpande(nItalico("  Facil    "))
    ? nExpande(nItalico("    Card  ")),Space(25),nExpande(nItalico(empresa))
@@ -8609,7 +8623,7 @@ if liquida->Titular==tarjetas->titular
    ?
    ?
    ?
-   ? "REF:   tarjeta Facil CARD  Nº",tarjetas->ntarj
+   ? "REF:   tarjeta Facil CARD  N§",tarjetas->ntarj
    ?
    ? "       SALDO DE SU DEUDA   $",Transform(xSaldo,"@E 9,999,999.99"),"("+r1
    if !empty(r2)
@@ -8627,23 +8641,23 @@ if liquida->Titular==tarjetas->titular
    ?
    ? "  De acuerdo a nuestros registros, figura impago su saldo de referencia por la"
    ?
-   ? "Tarjeta de Crédito Facil CARD; es por ello que nos permitimos molestarlo a los"
+   ? "Tarjeta de Cr‚dito Facil CARD; es por ello que nos permitimos molestarlo a los"
    ?
    ? "efectos de que en la brevedad, pase por nuestras oficinas a abonarlo ya que en"
    ?
    ? "caso contrario nos veremos obligados a trabar la misma mediante boletín pro-"
    ?
-   ? "tectivo, y la posterior comunicación de su situación al Servicio Informativo"
+   ? "tectivo, y la posterior comunicaci¢n de su situaci¢n al Servicio Informativo"
    ?
    ? "de morosos (SEVEN)."
    ?
    ? "  Le recordamos que en caso de no poder cancelar esta suma, le ofrecemos nues-"
    ?
-   ? "tro sistema de crédito para cancelación de saldos de Tarjetas, con garantía."
+   ? "tro sistema de cr‚dito para cancelaci¢n de saldos de Tarjetas, con garantía."
    ?
    ?
    ?
-   ? "  Sin otro particular saludámosle muy atte.."
+   ? "  Sin otro particular salud mosle muy atte.."
    ?
    ?
    ?
@@ -8694,9 +8708,9 @@ Startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
 ?
 ?
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -8759,7 +8773,7 @@ endif
 ? "                             torios a la fecha."
 ?
 ? "                          B* Evitar gastos judiciales, Embargos de"
-? "                             sueldos y liberación en el seven"
+? "                             sueldos y liberaci¢n en el seven"
 ?
 ? "Como verÃ¡ es una oportunidad, que si la acepta en los distintos planes"
 ? "detallados al pie, podrÃ¡ beneficiarse con un importante descuento. Para"
@@ -8790,7 +8804,7 @@ endif
 
 if aMC==nil
 	if modo$"AC"
-	   ? "            CREDITO Nº "+cod+"-"+str(cre,10)+"      DEUDA A LA FECHA",xmoneda,Str(saldocr,10,2)
+	   ? "            CREDITO N§ "+cod+"-"+str(cre,10)+"      DEUDA A LA FECHA",xmoneda,Str(saldocr,10,2)
 	   ?
 	endif
 	if modo$"AT"
@@ -8899,7 +8913,7 @@ Startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
 ?

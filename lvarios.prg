@@ -80,7 +80,7 @@ while .t.
             eject
          endif
          ? "Tarjetas que no se cobra gasto de emision de Resumen"
-         ? "Periodo",xfec1,xfec2,"               Hoja Nº",str(h++,3)
+         ? "Periodo",xfec1,xfec2,"               Hoja N§",str(h++,3)
          ? "---------------------------------------------------------------------"
          ? "FECHA    DNI      NOMBRE                                      IMPORTE"
          ? "---------------------------------------------------------------------"
@@ -121,7 +121,7 @@ while .t.
                eject
             endif
             ? "Listado de confirmaciones pendientes de otorgamiento del credito"
-            ? "Periodo",xfec1,xfec2,"               Hoja Nº",str(h++,3)
+            ? "Periodo",xfec1,xfec2,"               Hoja N§",str(h++,3)
             ? "-----------------------------------------------------------------------------"
             ? "Fecha    DNI      NOMBRE                      Dom. Emp. Mail Rechazo"
             ? "-----------------------------------------------------------------------------"
@@ -322,7 +322,7 @@ if h==1 .or. prow()>60
    if h>1
       eject
    endif
-   ? space(40),"Hoja Nº "+str(h++,3)
+   ? space(40),"Hoja N§ "+str(h++,3)
    setcomp(.t.)
    ? "Listado de tarjetas con movimientos de compras y pagos en los ultimos 180 dias que no esten en legales."
    setcomp(.f.)
@@ -1323,7 +1323,7 @@ if h==1 .or. prow()>60
       eject
    endif
    ? nNegrita("Listado de Actas Canceladas")
-   ? "Periodo:",xfec1,xfec2,"                  Hoja Nº",Str(h++,3)
+   ? "Periodo:",xfec1,xfec2,"                  Hoja N§",Str(h++,3)
 endif
 return
 
@@ -1664,8 +1664,8 @@ fec1=fec2:=mydate()
 cop1="   "
 cop2="   "
 do while .t.
-  @ry,rx say   "Listar desde el día:" color ngetcolor(6) get fec1
-  @ry+1,rx say "       hasta el día:" color ngetcolor(6) get fec2;
+  @ry,rx say   "Listar desde el d¡a:" color ngetcolor(6) get fec1
+  @ry+1,rx say "       hasta el d¡a:" color ngetcolor(6) get fec2;
                        valid (fec1<=fec2).or.(lastkey()=K_UP)
   @ry+2,rx say "Listar desde cod.op:" Color nGetColor(6) Get cop1;
         picture "@!"  valid {|| xx:= ayuCodOper(cop1),;
@@ -1719,7 +1719,7 @@ enddo
 select (narea)
 go top
 if eof() .or. abimpr
-   error("No hay créditos que listar")
+   error("No hay creditos que listar")
    imlcasal()
    restore screen from pa
    return
@@ -1776,19 +1776,19 @@ do while !eof().and.!abimpr
               +transform(nrocred,"@B 999999")
         ??""+mae_cli->(cmpreturn((narea)->codis,{||Str(CODIGO)+" "+NOMBRE},1,.f.,.t.))
         select mae_cred
-        ??" "+cmpreturn(barg,{||str(capital,09,2)},3,.f.)
+        ??" "+cmpreturn(barg,{||str(capital,09,0)},3,.f.)
         ??transform(cuotas," 99 ")
-        ??Str(impcuota,08,2)+" "
-        ??transform(cuotas*impcuota,"999999.99")+" "
-        ??transform(sellado,"9999.99")
-        ??transform(cargos,"9999.99")
-        ??transform(seguro*(cuotas-(if(fact<ctod("13/03/2013"),1,0))),"9999.99")
+        ??Str(impcuota,08,0)+" "
+        ??transform(cuotas*impcuota,"999999999")+" "
+        ??transform(sellado,"9999999")
+        ??transform(cargos,"9999999")
+        ??transform(seguro*(cuotas-(if(fact<ctod("13/03/2013"),1,0))),"9999999")
         if !(nArea)->codig==0
            ? "   Gar."+mae_cli->(cmpreturn((narea)->codig,{||Str(CODIGO)+" "+NOMBRE},1,.f.,.t.))
         endif
 
         if !empty(cheque)
-           ? "        operacion con cheque nº:"+AllTrim(cheque)+" $"+alltrim(str(pagado,10,2))
+           ? "        operacion con cheque n§:"+AllTrim(cheque)+" $"+alltrim(str(pagado,10,2))
            totche+= pagado
         endif
           topc+=capital
@@ -1826,20 +1826,20 @@ do while !eof().and.!abimpr
      enddo
      
      ?replicate("-",131)
-     ?"Totales del Código de Operación --->"+" Número de créditos: ";
+     ?"Totales del C¢digo de Operaci¢n --->"+" Numero de creditos: ";
             +str(nocred,4)+space(53-39)
-     ??transform(topc,"99999999.99")
+     ??transform(topc,"99999999999")
      ??"    "
-     ??transform(topi,"99999.99")+" "
-     ??transform(topt,"999999.99")+" "
-     ??transform(tops,"9999.99")
-     ??transform(topcar,"9999.99")
-     ??transform(topseg,"9999.99")
+     ??transform(topi,"99999999")+" "
+     ??transform(topt,"999999999")+" "
+     ??transform(tops,"9999999")
+     ??transform(topcar,"9999999")
+     ??transform(topseg,"9999999")
      if topseg>0
-        ? "        total de seguro cobrado con el credito"+str(segcob,10,2)
+        ? "        total de seguro cobrado con el credito"+str(segcob,10,0)
      endif
      if totche>0
-        ? "        total op. con cheque:"+transform(totche,"9999999.99")
+        ? "        total op. con cheque:"+transform(totche,"9999999999")
      endif
      ?
      imlcatit(@hoja,60)
@@ -1853,17 +1853,17 @@ do while !eof().and.!abimpr
      nfcred+=nocred
      copact=codop
    enddo
-   ?"Totales de la Fecha --------------->"+" Número de créditos: ";
+   ?"Totales de la Fecha --------------->"+" Numero de creditos: ";
      +str(nfcred,4)+space(53-39)
-   ??transform(tfec,"99999999.99")
+   ??transform(tfec,"99999999999")
    ??"    "
-   ??transform(tfei,"99999.99")+" "
-   ??transform(tfet,"999999.99")+" "
-   ??transform(tfes,"9999.99")
-   ??transform(tfecar,"9999.99")
-   ??transform(tfeseg,"9999.99")
+   ??transform(tfei,"99999999")+" "
+   ??transform(tfet,"999999999")+" "
+   ??transform(tfes,"9999999")
+   ??transform(tfecar,"9999999")
+   ??transform(tfeseg,"9999999")
    if totchef>0
-      ? "        total op. con cheque:"+transform(totchef,"9999999.99")
+      ? "        total op. con cheque:"+transform(totchef,"9999999999")
    endif
    tgec+=tfec
    tgei+=tfei
@@ -1878,14 +1878,14 @@ enddo
 ?
 ?"TOTALES GENERALES ----------------->"+" Numero de creditos: ";
       +str(ntcred,4)+SPACE(53-40)
-??transform(tgec,"999999999.99")
+??transform(tgec,"999999999999")
 ??space(10)
-??transform(tget,"999999999.99")+" "
+??transform(tget,"999999999999")+" "
 ??transform(tges,"9999999")
 ??transform(tgecar,"9999999")
 ??transform(tgeseg,"9999999")
 if tgeche>0
-   ? "        total op. con cheque:"+transform(tgeche,"9999999.99")
+   ? "        total op. con cheque:"+transform(tgeche,"9999999999")
 endif
 setcomp(.f.)
 //sumar el total de infocome del dia
@@ -1990,14 +1990,14 @@ local s
    setcomp(.f.)
    ? nExpande("LISTADO DE CREDITOS DADOS DE ALTA")
    ? nNegrita("Desde el "+DtoC(fec1)+" al "+DtoC(fec2))
-   ? nNegrita("Códigos de op.: "+allTrim(cop1)+" al "+allTrim(cop2))
+   ? nNegrita("C¢digos de op.: "+allTrim(cop1)+" al "+allTrim(cop2))
    ??"                      Hoja:"+Transform(h,"999")
    ?
    ? nNegrita(empresa)
    ?? "    Movimientos del dia: "+nNegrita(Dtoc(fact))
    setcomp(.t.)
    ?replicate("-",131)
-   ?"FECHA   1ºVTO    CREDITO     NOMBRE DEL SOLICITANTE         "
+   ?"FECHA   1§VTO    CREDITO     NOMBRE DEL SOLICITANTE         "
    ??"                    CAPITAL  #C  MONTO C.  TOTAL  SELLADO CARGOS SEG."
    ?REPLICATE("-",131)
    h++
@@ -2017,8 +2017,8 @@ fec1=fec2:=mydate()
 come1=0
 come2=0
 do while .t.
-  @ry,rx say   "Listar desde el día..:" color ngetcolor(6) get fec1
-  @ry+1,rx say "       hasta el día..:" color ngetcolor(6) get fec2 ;
+  @ry,rx say   "Listar desde el d¡a..:" color ngetcolor(6) get fec1
+  @ry+1,rx say "       hasta el d¡a..:" color ngetcolor(6) get fec2 ;
                 valid (fec1<=fec2).or.(lastkey()=K_UP)
   @ry+2,rx say "Listar desde comercio:" color ngetcolor(6) get come1;
            picture "99999" valid {|| xx:= ayuComercios(@come1),xx}
@@ -2226,7 +2226,7 @@ local s
    ??"Hoja:"+Transform(h,"999")
    ?
    ?empresa
-   ??space(25-len(empresa))+nsubraya("Hoja actual")+":     día: "+Dtoc(fact)
+   ??space(25-len(empresa))+nsubraya("Hoja actual")+":     d¡a: "+Dtoc(fact)
    s=direcc+" "+telef
    ?ncomprime(s)+space(30-len(s)/2)+"    comercio: "+ltrim(str(cact))+" - "+comercio->(cmpreturn(cact,{||nombre},1,,.f.))
    IF !PRDEV()
@@ -2251,8 +2251,8 @@ fec1=fec2:=mydate()
 come1=0
 come2=0
 do while .t.
-  @ry,rx say   "Listar desde el día..:" color ngetcolor(6) get fec1
-  @ry+1,rx say "       hasta el día..:" color ngetcolor(6) get fec2 ;
+  @ry,rx say   "Listar desde el d¡a..:" color ngetcolor(6) get fec1
+  @ry+1,rx say "       hasta el d¡a..:" color ngetcolor(6) get fec2 ;
                 valid (fec1<=fec2).or.(lastkey()=K_UP)
   @ry+2,rx say "Listar desde comercio:" color ngetcolor(6) get come1;
            picture "99999" valid {|| xx:= ayuComercios(@come1),xx}
@@ -2445,7 +2445,7 @@ local s
    ??"Hoja:"+Transform(h,"999")
    ?
    ?empresa
-   ??space(25-len(empresa))+nsubraya("Hoja actual")+":     día: "+Dtoc(fact)
+   ??space(25-len(empresa))+nsubraya("Hoja actual")+":     d¡a: "+Dtoc(fact)
    s=direcc+" "+telef
    ?ncomprime(s)+space(30-len(s)/2)+"    comercio: "+ltrim(str(cact))+" - "+comercio->(cmpreturn(cact,{||nombre},1,,.f.))
    IF !PRDEV()
@@ -2504,8 +2504,8 @@ do while .t.
   ncod2="   "
   deta:= "N"
   cajas(ry-1,rx-2,ry+4,rx+40)
-  @ry,rx say   "Listar desde Código de Operacion:    " color ngetcolor(6)
-  @ry+1,rx say "       hasta Código de Operacion:    " color ngetcolor(6)
+  @ry,rx say   "Listar desde C¢digo de Operacion:    " color ngetcolor(6)
+  @ry+1,rx say "       hasta C¢digo de Operacion:    " color ngetcolor(6)
   @ ry,rx+34 Get ncod1 picture "@!" Valid {|| xx:= ayuCodOper(ncod1),xx} color ngetcolor(6)
   @ ry+1,rx+34 Get ncod2 picture "@!" Valid {|| xx:= ayuCodOper(ncod2),(xx .and. ncod2>=ncod1 ).or. lastkey()=K_UP} color ngetcolor(6)
   @ry+2,rx say "Detallado [S/N]:" color nGetColor(6) get Deta Picture "!" valid deta$"SN"
@@ -2690,8 +2690,8 @@ static Procedure imtitina(hoja,cod1,cod2,deta,sen)
    if hoja==1 .or. !prdev()
       ?nNegrita(empresa)
       ?nexpande("SALDOS DE LAS CUENTAS CORRIENTES")
-      ?"Desde el código "+cod1+"-"+mae_oper->(cmpreturn(cod1,{|| descrip},1,.f.,.t.))
-      ?"Hasta el código "+cod2+"-"+mae_oper->(cmpreturn(cod2,{|| descrip},1,.f.,.t.))
+      ?"Desde el c¢digo "+cod1+"-"+mae_oper->(cmpreturn(cod1,{|| descrip},1,.f.,.t.))
+      ?"Hasta el c¢digo "+cod2+"-"+mae_oper->(cmpreturn(cod2,{|| descrip},1,.f.,.t.))
       ??space(10)+"Hoja:"+Transform(hoja,"999")
    endif
    ?replicate("-",80)
@@ -2733,7 +2733,7 @@ print:= "L"
 aTasas:= {}
 cambiat:= "N"
 do while .t.
-  @ry,rx say " Código de operación:" Color nGetColor(6) Get cop;
+  @ry,rx say " C¢digo de operaci¢n:" Color nGetColor(6) Get cop;
         picture "@!"  valid {|| aTasas:= {},tablicod(cop,ry,rx)}
   @ry+1,rx say "               Rango:" Color nGetColor(6) Get paso;
         Picture "99999.99"  valid paso>0
@@ -2758,7 +2758,7 @@ if x=="S"
       mae_tas->(dbgotop())
       mae_tas->(CmpReturn(codiop,,1,.f.))
       if !(mae_tas->codop==codiop)
-         error("No se tienen Tasas para el código")
+         error("No se tienen Tasas para el c¢digo")
          return .f.
       endif
       do while mae_tas->codop==codiop  .and. mae_tas->(!eof())
@@ -2826,7 +2826,7 @@ if aTasas==Nil
    mae_tas->(dbgotop())
    mae_tas->(CmpReturn(codiop,,1,.f.))
    if !(mae_tas->codop==codiop)
-      error("No se tienen Tasas para el código")
+      error("No se tienen Tasas para el c¢digo")
       return
    endif
    do while mae_tas->codop==codiop  .and. mae_tas->(!eof())
@@ -2915,19 +2915,19 @@ procecuo:=0 //numero de cuotas procesadas
 
 // strings de inicio y fin de letra para cuadros
 for i=1 to nhojas
-   sxx:="Código de Operación: "+alltrim(codiop)+" - "+rtrim(mae_oper->(CmpReturn(codiop,{||descrip},1,.f.)))
+   sxx:="C¢digo de Operaci¢n: "+alltrim(codiop)+" - "+rtrim(mae_oper->(CmpReturn(codiop,{||descrip},1,.f.)))
    ?inits+nexpande(empresa)+space(20)+NEXPANDE("TABLA DE MONTO DE CUOTA")
    if m_npasos<34
       ?
    endif
    ?"+------------------+"+space(4)+"+"+replicate("-",74)+"+"
-   ?"³ Fecha de Emisión ³"+space(4)+"³"+padc(sxx,74)+"³"+space(6)+"Hoja:"+str(i,2)
+   ?"³ Fecha de Emisi¢n ³"+space(4)+"³"+padc(sxx,74)+"³"+space(6)+"Hoja:"+str(i,2)
    ?"³     "+dtoc(mydate())+"     ³"+space(4)+"³"+"  Activo  Sucursal  Moneda Firmas Jubilado Mutual Comercio Corte Vencim.  ³"
-   ?"+------------------+"+space(4)+"³"+mae_oper->("    "+  if(activo,"SI","NO")+"      "+xtos(sucursal)+"     "+IF(moneda=1 .or. moneda=3,"  Pesos  "," Dólares ")+str(firmas,4))
+   ?"+------------------+"+space(4)+"³"+mae_oper->("    "+  if(activo,"SI","NO")+"      "+xtos(sucursal)+"     "+IF(moneda=1 .or. moneda=3,"  Pesos  "," D¢lares ")+str(firmas,4))
    ??mae_oper->("     "+if(jubilado," SI "," NO ")+"    "+if(mutual," SI "," NO ")+"    ")
    ??mae_oper->(if(comercio," SI "," NO ")+str(diacorte,6))
    ??mae_oper->(str(diavenc,7))+"    ³"
-   ? "                    "+SPACE(4)+"³  Tasa Int.   Cap.Min.   Cap.Max.  Rango  Imp.Carta  Max.Cuotas  Período  ³"
+   ? "                    "+SPACE(4)+"³  Tasa Int.   Cap.Min.   Cap.Max.  Rango  Imp.Carta  Max.Cuotas  Per¡odo  ³"
    ?mae_oper->("                    "+SPACE(4)+"³"+"  "+str(tasaint)+"   "+str(capmin)+"    "+str(capmax)+""+str(rango)+"   "+str(impcarta)+str(maxcuotas,9)+str(periodo,11))+"     ³"
    ?space(24)+"+"+replicate("-",74)+"+"
    if m_npasos<34
@@ -3038,20 +3038,20 @@ procecuo:=0 //numero de cuotas procesadas
 // strings de inicio y fin de letra para cuadros
 for i=1 to nhojas
 
-   sxx:="Código de Operación: "+alltrim(codiop)+" - "+rtrim(mae_oper->(CmpReturn(codiop,{||descrip},1,.f.)))
+   sxx:="C¢digo de Operaci¢n: "+alltrim(codiop)+" - "+rtrim(mae_oper->(CmpReturn(codiop,{||descrip},1,.f.)))
    ?inits
    setelite(.t.)
    ??nexpande(empresa)+space(4)+NEXPANDE("TABLA DE MONTO DE CUOTA")
    ?
-   ?space(58)+"Fecha de Emisión:"+dtoc(mydate())+space(3)+"Hoja:"+str(i,2)
+   ?space(58)+"Fecha de Emisi¢n:"+dtoc(mydate())+space(3)+"Hoja:"+str(i,2)
    ?space(8)+"+"+replicate("-",74)+"+"
    ?space(8)+"³"+padc(sxx,74)+"³"
    ?space(8)+"³"+"  Activo  Sucursal  Moneda Firmas Jubilado Mutual Comercio Corte Vencim.  ³"
-   ?space(8)+"³"+mae_oper->("    "+  if(activo,"SI","NO")+"      "+xtos(sucursal)+"     "+IF(moneda=1 .or. moneda=3,"  Pesos  "," Dólares ")+str(firmas,4))
+   ?space(8)+"³"+mae_oper->("    "+  if(activo,"SI","NO")+"      "+xtos(sucursal)+"     "+IF(moneda=1 .or. moneda=3,"  Pesos  "," D¢lares ")+str(firmas,4))
    ??mae_oper->("     "+if(jubilado," SI "," NO ")+"    "+if(mutual," SI "," NO ")+"    ")
    ??mae_oper->(if(comercio," SI "," NO ")+str(diacorte,6))
    ??mae_oper->(str(diavenc,7))+"    ³"
-   ?space(8)+"³  Tasa Int.   Cap.Min.   Cap.Max.  Rango  Imp.Carta  Max.Cuotas  Período  ³"
+   ?space(8)+"³  Tasa Int.   Cap.Min.   Cap.Max.  Rango  Imp.Carta  Max.Cuotas  Per¡odo  ³"
    ?mae_oper->(SPACE(8)+"³"+"  "+str(tasaint)+"   "+str(capmin)+"    "+str(capmax)+""+str(rango)+"   "+str(impcarta)+str(maxcuotas,9)+str(periodo,11))+"     ³"
    ?space(8)+"+"+replicate("-",74)+"+"
    setelite(.f.)
@@ -3826,6 +3826,7 @@ While .t.
 
 	_tot_macro:= 0
 	_tot_roela:= 0
+	_tot_mp:= 0
 
     Go Top
     h:= 1
@@ -3935,6 +3936,10 @@ While .t.
 					_bco:= "R"
 					_tot_roela+= Total+tACta
 				endif
+				if banco=="870"
+					_bco:= "P"
+					_tot_mp+= Total+tACta
+				endif
 				?? _bco
 	    		if xiva<>"M"
 					if left(recibo,2)=="B3"
@@ -4023,6 +4028,10 @@ While .t.
 		if banco=="840"
 			_bco:= "R"
 			_tot_roela+= tTotal+tAntic
+		endif
+		if banco=="870"
+			_bco:= "P"
+			_tot_mp+= tTotal+tAntic
 		endif
 		?? _bco
         fecrec:= FecAlt
@@ -4282,6 +4291,7 @@ While .t.
    ?
    ? "TOTAL 810:",str(_tot_macro,15,2)
    ? "TOTAL 840:",str(_tot_roela,15,2)
+   ? "TOTAL 870:",str(_tot_mp,15,2)
 
    //honorarios a cuenta
    ximptot:= 0
@@ -4460,7 +4470,7 @@ While .t.
 			? nNegrita(empresa)
 			? "Fecha:",mydate()
 			? "Listado por fecha de carga"
-			? "Periodo:",xfec1,xfec2,"                      Hoja Nº",Str(h++,3)
+			? "Periodo:",xfec1,xfec2,"                      Hoja N§",Str(h++,3)
 			if xAbog>0
 				? "Abogado:",abogado->nombre
 			endif
@@ -4503,7 +4513,7 @@ While .t.
     	    	    	? nNegrita(empresa)
         		    	? "Fecha:",mydate()
         		    	? "Listado por fecha de carga"
-        	    		? "Periodo:",xfec1,xfec2,"                      Hoja Nº",Str(h++,3)
+        	    		? "Periodo:",xfec1,xfec2,"                      Hoja N§",Str(h++,3)
 	        	    	if xAbog>0
     	        			? "Abogado:",abogado->nombre
         		    	endif
@@ -4636,7 +4646,7 @@ While .t.
                ? nNegrita(empresa)
                ? "Fecha:",mydate()
                ? "Listado de Promesas por fecha de promesa de pago"
-               ? "Desde:",xfec1,"                      Hoja Nº",Str(h++,3)
+               ? "Desde:",xfec1,"                      Hoja N§",Str(h++,3)
                SetComp(.t.)
                ? "Fec.Car.   DNI    NOMBRE                                   TELEFONO       PROMETIO CARGADO POR"
                SetComp(.f.)
@@ -4694,7 +4704,7 @@ While .t.
             ? nNegrita(empresa)
             ? "Fecha:",mydate()
             ? "Listado de Cambios de Domicilios"
-            ? "Periodo:",xfec1,xfec2,"                      Hoja Nº",Str(h++,3)
+            ? "Periodo:",xfec1,xfec2,"                      Hoja N§",Str(h++,3)
             ? "Fecha      DNI    NOMBRE                                   USUARIO"
             // 12345678 12345678 1234567890123456789012345678901234567890
          endif

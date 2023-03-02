@@ -103,6 +103,7 @@ while .t.
 	tError:= 0
 	t810:= 0
 	t840:= 0
+	t870:= 0
 	startprn()
 	? "Planilla de Depositos y Transferencias        Fecha:",xfecha
 	? "--------------------------------------------------------------------------------------"
@@ -120,6 +121,9 @@ while .t.
 				if xbco=="840"
 					t840+= imp_bco->importe
 				endif
+				if xbco=="870"
+					t870+= imp_bco->importe
+				endif
 			else
 				? imp_bco->recibo,"ERROR",imp_bco->importe,n_whoami(imp_bco->userid)
 				tError+= imp_bco->importe
@@ -130,6 +134,7 @@ while .t.
 	? "-----------------------------------------------------------------------"
 	? "Total Banco Macro:",str(t810,15,2)
 	? "Total Banco Roela:",str(t840,15,2)
+	? "Total MercadoPago:",str(t870,15,2)
 	if tError<>0
 		? "Total con Error..:",str(tError,15,2)
 	endif
@@ -145,7 +150,9 @@ while .t.
 			? fec_transf,importe,nomb(),v_autorizar(),alltrim(alltrim(ref)+" "+alltrim(conc)+" "+alltrim(obs))
 			if imp_bco->(dbseek(auto_bco->id,.f.))
 				while imp_bco->(!eof() .and. autobco_id==auto_bco->id)
-					? "   \--->",imp_bco->recibo,imp_bco->importe,n_whoami(imp_bco->userid)
+					if empty(imp_bco->anulado)
+						? "   \--->",imp_bco->recibo,imp_bco->importe,n_whoami(imp_bco->userid)
+					endif
 					imp_bco->(dbskip())
 				enddo
 				? "             Saldo pendiente:",str(importe-tomado,15,2)
@@ -163,7 +170,29 @@ while .t.
 			? fec_transf,importe,nomb(),v_autorizar(),alltrim(alltrim(ref)+" "+alltrim(conc)+" "+alltrim(obs))
 			if imp_bco->(dbseek(auto_bco->id,.f.))
 				while imp_bco->(!eof() .and. autobco_id==auto_bco->id)
-					? "   \--->",imp_bco->recibo,imp_bco->importe,n_whoami(imp_bco->userid)
+					if empty(imp_bco->anulado)
+						? "   \--->",imp_bco->recibo,imp_bco->importe,n_whoami(imp_bco->userid)
+					endif
+					imp_bco->(dbskip())
+				enddo
+				? "             Saldo pendiente:",str(importe-tomado,15,2)
+			endif
+			dbskip()
+		enddo
+	endif
+	set filter to bco=="870" .and. empty(completado)
+	dbgotop()
+	if !eof()
+		? "-----------------------------------------------------------------------"
+		? "Pendientes MercadoPago"
+		? " Transf.         Importe Nombre          Autorizado Ref"
+		while !eof()
+			? fec_transf,importe,nomb(),v_autorizar(),alltrim(alltrim(ref)+" "+alltrim(conc)+" "+alltrim(obs))
+			if imp_bco->(dbseek(auto_bco->id,.f.))
+				while imp_bco->(!eof() .and. autobco_id==auto_bco->id)
+					if empty(imp_bco->anulado)
+						? "   \--->",imp_bco->recibo,imp_bco->importe,n_whoami(imp_bco->userid)
+					endif
 					imp_bco->(dbskip())
 				enddo
 				? "             Saldo pendiente:",str(importe-tomado,15,2)
@@ -207,7 +236,7 @@ else
 	_superv:= .f.
 endif
 
-xformapago:= confirm("Banco:",{"Macro","Roela"})
+xformapago:= confirm("Banco:",{"Macro","Roela","M.P."})
 if xformapago==0
 	return
 endif
@@ -220,7 +249,11 @@ select auto_bco
 if xformapago==1
 	set filter to bco=="810" .and. empty(completado)
 else
-	set filter to bco=="840" .and. empty(completado)
+	if xformapago==2
+		set filter to bco=="840" .and. empty(completado)
+	else
+		set filter to bco=="870" .and. empty(completado)
+	endif
 endif
 
 aAdd(aDatos,{"ID","V","ID" ,"999999",".T.",".T.",Nil   })
@@ -283,6 +316,9 @@ function wcancelar()
 			xformapago:= 4 //roela
 			if auto_bco->bco=="810"
 				xformapago:= 3 //macro
+			endif
+			if auto_bco->bco=="870"
+				xformapago:= 5 //mp
 			endif
 			grabarbanco(xformapago, "AJ"+_aju, auto_bco->dni, saldo_pend, auto_bco->abog)
 
@@ -499,6 +535,8 @@ case b=="810"
 	return "MACRO"
 case b=="840"
 	return "ROELA"
+case b=="870"
+	return "M.P."
 end case
 return "     "
 
@@ -517,7 +555,11 @@ local xauto:= " "
 if xformapago==1
 	auxbco:= "810"
 else
-	auxbco:= "840"
+	if xformapago==2
+		auxbco:= "840"
+	else
+		auxbco:= "870"
+	endif
 endif
 
 nRecu(5,5,11,70)
@@ -587,7 +629,11 @@ if lastkey()==13
 	if xformapago==1
 		set filter to bco=="810" .and. empty(completado)
 	else
-		set filter to bco=="840" .and. empty(completado)
+		if xformapago==2
+			set filter to bco=="840" .and. empty(completado)
+		else
+			set filter to bco=="870" .and. empty(completado)
+		endif
 	endif
 	dbgoto(rn)
 	if rraux>0 .or. rraux2>0 .or. rraux3>0 .or. rraux4>0
@@ -671,7 +717,11 @@ if alta
 	if xformapago==1
 		auto_bco->bco := "810"
 	else
-		auto_bco->bco := "840"
+		if xformapago==2
+			auto_bco->bco := "840"
+		else
+			auto_bco->bco := "870"
+		endif
 	endif
 	auto_bco->fecha:= mydate()
 	auto_bco->hora:= time()
@@ -693,7 +743,11 @@ if alta
 	if xformapago==1
 		set filter to bco=="810" .and. empty(completado)
 	else
-		set filter to bco=="840" .and. empty(completado)
+		if xformapago==2
+			set filter to bco=="840" .and. empty(completado)
+		else
+			set filter to bco=="870" .and. empty(completado)
+		endif
 	endif
 endif
 Restore Screen From Scr
@@ -1622,8 +1676,10 @@ EndText
 	//fin agregar gastos
 	vermsgcred(aMsg)
 	//
+	__cancelacon:= nil
 	auxren:= 10
 	if descauto->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
+		__cancelacon:= 0
 		__cc:= 0
 		__ccft:= ctod("")
 		__ccint:= 0
@@ -1643,6 +1699,7 @@ EndText
 		enddo
 		//cargar intereses mensuales //agrego matilde el 30/10/14
 		//mae_oper->tasajint
+		__cancelacon:= __cc
 		if mydate()>__ccft
 			__ccdias:= mydate()-ultfecha
 			__ccint:= round(__cc*(mae_oper->tasajint/30*__ccdias),2)
@@ -1650,6 +1707,7 @@ EndText
 			auxren++
 			@ auxren,82 Say "Tot: "+alltrim(str(__cc+__ccint,10,2))
 			auxren++
+			__cancelacon:= __cc+__ccint
 		endif
 		xp1:= 0
 		cta_cte->(dbseek(mae_cred->(codop+str(nrocred)),.f.)) 
@@ -1684,9 +1742,9 @@ EndText
 			auxren++
 			@ auxren,82 Say "SALDO: "+alltrim(str(max(__cc+__ccint-xp1,0),10,2))
 			auxren++
+			__cancelacon:= max(__cc+__ccint-xp1,0)
 		endif
-      
-	endif
+    endif
    
 	//
 	//ConsRec(cod,cre,,.t.)
@@ -1700,25 +1758,29 @@ EndText
 			xfda:= ctod("")
 			xuda:= ""
 			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
-			if !empty(xfda) 
-				if (xfda>=ctod("22/12/2021")-90 .and. xfda<=ctod("22/12/2021")) .or. xfda>=mydate()
-					_mc:= xda
-					@ 6,82 Say "CAN.:"+Str(_mc,10,2)
-					@ 7,82 Say n_whoami(xuda)
-					Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
-				else
-					if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
-						_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-					else
+			if __cancelacon<>nil
+				_mc:= __cancelacon 
+			else
+				if !empty(xfda) 
+					if (xfda>=ctod("22/12/2021")-90 .and. xfda<=ctod("22/12/2021")) .or. xfda>=mydate()
 						_mc:= xda
 						@ 6,82 Say "CAN.:"+Str(_mc,10,2)
 						@ 7,82 Say n_whoami(xuda)
 						Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
-					endif
-				endif   
-			else
-				_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-			endif	    	 
+					else
+						if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
+							_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+						else
+							_mc:= xda
+							@ 6,82 Say "CAN.:"+Str(_mc,10,2)
+							@ 7,82 Say n_whoami(xuda)
+							Error("Monto para cancelar: "+str(xda,10,2),"Autorizado por: "+n_whoami(xuda))
+						endif
+					endif   
+				else
+					_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+				endif	    	 
+			endif
 			if _mc<mae_cred->gastos
 				Error("Monto para cancelar inferior a los gastos sin cobrar","Gastos:"+str(mae_cred->gastos,10,2),"monto para cancelar:"+str(_mc,10,2))
 				_mc:= mae_cred->gastos
@@ -3175,8 +3237,6 @@ EndText
 			sssaaa:= .t.
 			nRecu(10,10,14,40)
 			@ 11,11 Say "Cancela:" Get xCancela Picture "!" valid xCancela$"SN"
-			//@ 12,11 Say "Imprime:" Get impreJu Picture "!" valid impreJu$"SN" when !(Rangos(caj_cred->abogado,20,40) .or. str(caj_cred->abogado,1)$"0456")
-			//@ 13,11 Say "Martillero:" Get xMarti Picture "!" valid xMarti$"SN"
 			impreJu:= "S"
 			xMarti:= "N"
 			Read
@@ -3228,19 +3288,23 @@ EndText
 					xfda:= ctod("")
 					xuda:= ""
 					xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
-					if !empty(xfda) 
-						if xfda>=mydate()
-							_mc:= xda
-						else
-							if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
-								_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-							else
-								_mc:= xda
-							endif
-						endif   
+					if __cancelacon<>nil
+						_mc:= __cancelacon
 					else
-						_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
-					endif	    	 
+						if !empty(xfda) 
+							if xfda>=mydate()
+								_mc:= xda
+							else
+								if nnDeudaIni+nnGastos+xPuniJ-nnPagos>xda
+									_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+								else
+									_mc:= xda
+								endif
+							endif   
+						else
+							_mc:= nnDeudaIni+nnGastos+xPuniJ-nnPagos
+						endif	    	 
+					endif
 					//controlar si el saldo + punitorios de judiciales <= pago
 					if Round(_mc,2)>Round(abona+Mae_cred->Gastos,2)
 						Error("No se puede cancelar","Saldo+Gastos+Punitorios Judiciales-Pagos a Cuenta:"+Str(_mc,10,2),"Pago:"+Str(abona+Mae_cred->Gastos,10,2))
@@ -3266,7 +3330,6 @@ EndText
 						auddescu:= .t.
 						descauto:= descu
 						nu:= n_UserId()
-			
 					endif
 				else
 					//aca falta el control de lo que falta para cancelar
@@ -3289,8 +3352,7 @@ EndText
 						descu:= tsaldo-abona
 						auddescu:= .t.
 						descauto:= descu
-						nu:= n_UserId()
-		  
+						nu:= n_UserId() 
 					else
 						if round(abona,2)>round(tSaldo-descu,2)
 							//poner recargo
@@ -3326,8 +3388,7 @@ EndText
 					//poner descuento
 					descu:= tsaldo-abona
 					descauto:= descu
-					nu:= n_UserId()
-		  
+					nu:= n_UserId()		  
 				endif
 			endif
 		endif
@@ -3510,8 +3571,8 @@ EndText
 		aTeams:= {}
 	
 		xfp:= 0
-		if lastkey()!=27 .and. (emiteanti .or. str(xfp := Confirm("SELECCIONE:",{"EFECTIVO","MACRO","ROELA","CANCELAR"},23),1)$"123")
-			if str(xfp,1)$"23"
+		if lastkey()!=27 .and. (emiteanti .or. str(xfp := Confirm("SELECCIONE:",{"EFECTIVO","MACRO","ROELA","M.P.","CANCELAR"},23),1)$"1234")
+			if str(xfp,1)$"234"
 				if !n_Login()
 					loop
 				endif
@@ -3526,7 +3587,7 @@ EndText
 				endif
 
 				// aca control banco
-				__saldodepo:= get_saldo_depos(if(rabo==0,cobdni,0),rabo,if(xfp==2,"810","840"))
+				__saldodepo:= get_saldo_depos(if(rabo==0,cobdni,0),rabo,if(xfp==2,"810",if(xfp==3,"840","870")))
 
 				if round(xpesos+abonaseg+tarje+gastotarj+dtarje,2) > round(__saldodepo,2)
 					Error("Saldo de Depositos en Banco",str(__saldodepo,15,2),"El monto abonado es mayor")
@@ -3850,6 +3911,8 @@ EndText
 							replace rec_fac->banco with "810" //macro
 						case xformapago==4
 							replace rec_fac->banco with "840" //roela
+						case xformapago==5
+							replace rec_fac->banco with "870" //mp
 						endcase
 						if _recno_rf==0
 							_recno_rf:= rec_fac->(recno())
@@ -4379,6 +4442,8 @@ EndText
 				replace rec_fac->banco with "810" //macro
 			case xformapago==4
 				replace rec_fac->banco with "840" //roela
+			case xformapago==5
+				replace rec_fac->banco with "870" //mp
 			endcase
 			if _recno_rf==0
 				_recno_rf:= rec_fac->(recno())
@@ -4971,11 +5036,18 @@ Procedure AddMsg(aMsg,pcre)
              if infocob->dta=="T"
                 aAdd(aMsg[len(aMsg)],"Informe solicitado: Laboral")
              endif
+             if infocob->dta=="A"
+                aAdd(aMsg[len(aMsg)],"Informe solicitado: Domiciliario y Laboral")
+             endif
              if !empty(AllTrim(infoCob->porque))
                 aAdd(aMsg[len(aMsg)],"Motivo:"+ AllTrim(infoCob->porque))
              endif
              if !empty(AllTrim(infoCob->(informe1+informe2+informe3)))
-                aAdd(aMsg[len(aMsg)],"Fecha del informe: "+dtoc(infoCob->fecinfo))
+                aAdd(aMsg[len(aMsg)],"Fecha del informe domiciliario: "+dtoc(infoCob->fecinfo))
+			 else
+				if infocob->dta$"DA"
+					aAdd(aMsg[len(aMsg)],"Falta informe domiciliario")
+				endif				
              endif
              if !empty(AllTrim(infoCob->informe1))
                 aAdd(aMsg[len(aMsg)],AllTrim(infoCob->informe1))
@@ -4988,6 +5060,10 @@ Procedure AddMsg(aMsg,pcre)
              endif
              if !empty(AllTrim(infoCob->(informe1T+informe2T+informe3T)))
                 aAdd(aMsg[len(aMsg)],"Fecha del informe laboral: "+dtoc(infoCob->fecinfoT))
+ 			 else
+				if infocob->dta$"TA"
+					aAdd(aMsg[len(aMsg)],"Falta informe laboral")
+				endif				
              endif
              if !empty(AllTrim(infoCob->informe1T))
                 aAdd(aMsg[len(aMsg)],AllTrim(infoCob->informe1T))
@@ -5014,6 +5090,9 @@ Procedure AddMsg(aMsg,pcre)
              if infocob->dta=="T"
                 aAdd(aMsg[len(aMsg)],"Informe solicitado: Laboral")
              endif
+             if infocob->dta=="A"
+                aAdd(aMsg[len(aMsg)],"Informe solicitado: Domiciliario y Laboral")
+             endif
              if !empty(AllTrim(infoCob->porque))
                 aAdd(aMsg[len(aMsg)],"Motivo:"+ AllTrim(infoCob->porque))
              endif
@@ -5028,6 +5107,10 @@ Procedure AddMsg(aMsg,pcre)
              endif
              if !empty(AllTrim(infoCob->(informe1+informe2+informe3)))
                 aAdd(aMsg[len(aMsg)],"Fecha del informe: "+dtoc(infoCob->fecinfo))
+ 			 else
+				if infocob->dta$"DA"
+					aAdd(aMsg[len(aMsg)],"Falta informe domiciliario")
+				endif				
              endif
              if !empty(AllTrim(infoCob->informe1T))
                 aAdd(aMsg[len(aMsg)],AllTrim(infoCob->informe1T))
@@ -5040,6 +5123,10 @@ Procedure AddMsg(aMsg,pcre)
              endif
              if !empty(AllTrim(infoCob->(informe1T+informe2T+informe3T)))
                 aAdd(aMsg[len(aMsg)],"Fecha del informe laboral: "+dtoc(infoCob->fecinfoT))
+			 else
+				if infocob->dta$"TA"
+					aAdd(aMsg[len(aMsg)],"Falta informe laboral")
+				endif				
              endif
              pv:= .f.
              infoCob->(dbSkip())
@@ -5056,6 +5143,9 @@ Procedure AddMsg(aMsg,pcre)
              if infocob->dta=="T"
                 aAdd(aMsg[len(aMsg)],"Informe solicitado: Laboral")
              endif
+             if infocob->dta=="A"
+                aAdd(aMsg[len(aMsg)],"Informe solicitado: Laboral y Domiciliario")
+             endif
              if !empty(AllTrim(infoCob->porque))
                 aAdd(aMsg[len(aMsg)],"Motivo:"+ AllTrim(infoCob->porque))
              endif
@@ -5070,7 +5160,11 @@ Procedure AddMsg(aMsg,pcre)
              endif
              if !empty(AllTrim(infoCob->(informe1+informe2+informe3)))
                 aAdd(aMsg[len(aMsg)],"Fecha del informe: "+dtoc(infoCob->fecinfo))
-             endif
+			 else
+				if infocob->dta$"AD"
+					aAdd(aMsg[len(aMsg)],"Falta informe domiciliario")
+				endif
+			 endif
              if !empty(AllTrim(infoCob->informe1T))
                 aAdd(aMsg[len(aMsg)],AllTrim(infoCob->informe1T))
              endif
@@ -5082,6 +5176,10 @@ Procedure AddMsg(aMsg,pcre)
              endif
              if !empty(AllTrim(infoCob->(informe1T+informe2T+informe3T)))
                 aAdd(aMsg[len(aMsg)],"Fecha del informe laboral: "+dtoc(infoCob->fecinfoT))
+			 else
+				if infocob->dta$"AT"
+					aAdd(aMsg[len(aMsg)],"Falta informe laboral")
+				endif
              endif
              pv:= .f.
              infoCob->(dbSkip())
@@ -7188,6 +7286,7 @@ while cta_cte->(!Eof() .and. codop+str(nrocred)==mae_cred->(codop+str(nroCred)) 
     endif
     cta_cte->(dbSkip())
 enddo
+//cta_Cte->(dbSeek(mae_cred->(codop+str(nroCred))+str(xCuotas,2),.f.)) //agregado el 29/12/2022 por que sino no me computa los pagos a cuenta
 aPagos:= {}
 xPagos:= 0
 pGastos:= auxigto
@@ -7263,9 +7362,11 @@ if xdeudaini==0
       rta:= 0
       sInt:= 0
       xDias:= (caj_cred->fec2+90)-xFecIni
-      auxpuni:= (sCap)*(t/30)*xDias
-      sInt+= auxpuni
-      rta+= auxpuni
+	  if xdias>0
+      	auxpuni:= (sCap)*(t/30)*xDias
+      	sInt+= auxpuni
+      	rta+= auxpuni
+	  endif
       xFecIni:= (caj_cred->fec2+90)
       xdias:= 0
       for p:= 1 to len(aPagos)
@@ -7290,7 +7391,6 @@ if xdeudaini==0
 		       auxpuni:= (sCap)*(t/30)*xDias
                sInt+= auxpuni
                rta+= auxpuni
-			   //error(str(p)+"-"+str(xdias,5),str(rta),str(auxpuni))
             endif
 	
       	    if auxipago>0 .and. sInt>0
@@ -7325,7 +7425,6 @@ if xdeudaini==0
          auxipuni:= (sCap)*(t/30)*xDias
          sInt+= auxipuni
          rta+= auxipuni
-		 //error("fin-"+str(xdias,5),str(rta),str(auxpuni))
 	  endif
 
       rta:= round(rta,2)
@@ -7339,7 +7438,7 @@ else
    xfda:= ctod("")
    xda:= 0
 endif
-Return round(rta,0) //6/ene/21
+Return round(rta,0)
 
 Function ReciboFiscalAbog(num_rec,xabog,escancelacion) //abogado
 local cmd:= ""
@@ -7848,6 +7947,8 @@ case xformapago==3
 	buff += "$formapago = 'Dep/Transf Bco Macro"+if(tienemail,""," (Sin Mail)")+"';"+rc
 case xformapago==4
 	buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
+case xformapago==5
+	buff += "$formapago = 'Dep/Transf MercadoPago"+if(tienemail,""," (Sin Mail)")+"';"+rc
 endcase
 
 
@@ -8659,6 +8760,8 @@ case xformapago==3
 	buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
 case xformapago==4
 	buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+case xformapago==5
+	buff += "$formapago = 'Dep/Transf Mercado Pago';"+rc
 endcase
 
 
@@ -9162,6 +9265,8 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			buff += "$formapago = 'Dep/Transf Bco Macro';"+rc
 		case xformapago==4
 			buff += "$formapago = 'Dep/Transf Bco Roela';"+rc
+		case xformapago==5
+			buff += "$formapago = 'Dep/Transf Mercado Pago';"+rc
 		endcase
 
 

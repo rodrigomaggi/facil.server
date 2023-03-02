@@ -278,7 +278,7 @@ if autom .or. confirm("Confirma bajas CD",{"No","Si"})==2
       xtl:= caj_tarj->(cmpreturn(clubpref->dni,,1,.f.))
       xcls:= .f.
       xclg:= .f.
-      xseven := verseven(clubpref->dni,.f.) //moroso->(cmpreturn(rdni(clubpref->dni),,1,.f.))
+      xseven := .f. //8/6/22 verseven(clubpref->dni,.f.) //moroso->(cmpreturn(rdni(clubpref->dni),,1,.f.))
       //ver tarjeta
       xats:= .f.
       xtarjs:= tarjetas->(cmpreturn(xdni,,1,.f.))
@@ -1825,7 +1825,7 @@ if confirm("Proceso de altas al Club CD",{"Continuar","Cancelar"})==1
                      exit
                   endif
                endif
-               xseven := verseven(xdni,.t.) //moroso->(cmpreturn(rdni(xdni),,1,.f.))
+               xseven := .f. //8/6/22 verseven(xdni,.t.) //moroso->(cmpreturn(rdni(xdni),,1,.f.))
                //no seven
                if xseven
                   exit

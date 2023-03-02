@@ -14,7 +14,7 @@ While .T.
   Close Data
   DispKey()
   Do Case
-  // Archivos       ¦¦¦
+  // Archivos      
   Case op==50901
     MenuTit("Llamados a mora por teleprom Creditos")
     crllamadas()
@@ -144,10 +144,10 @@ While .T.
     MenuTit("Informe Actas Vencidas")
     lstMoraActas()
   Case op==1081
-    MenuTit("Consultas de Tarjetas de Crédito")
+    MenuTit("Consultas de Tarjetas de Cr‚dito")
     abm_Tarjetas()
   Case op==1082
-    MenuTit("Modificaciones de Tarjetas de Crédito")
+    MenuTit("Modificaciones de Tarjetas de Cr‚dito")
     abm_Tarj(.f.)
   Case op==10821
     MenuTit("Recibe resumen de Tarjeta")
@@ -165,28 +165,28 @@ While .T.
     MenuTit("Anulacion Recibo de Diferencia de Actualizacion.")
     AnuRecActa()
   Case op==1083
-    MenuTit("Altas de Tarjetas de Crédito")
+    MenuTit("Altas de Tarjetas de Cr‚dito")
     Alta_Tarj()
   Case op==10831
-    MenuTit("Altas de Tarjetas de Crédito Provisorias")
+    MenuTit("Altas de Tarjetas de Cr‚dito Provisorias")
     TarjProv()
   Case op==1084
-    MenuTit("Modificaciones de Vencimientos de Tarjetas de Crédito")
+    MenuTit("Modificaciones de Vencimientos de Tarjetas de Cr‚dito")
     abm_Tarj(.t.)
   Case op==1085
-    MenuTit("Control de Cambios de Tarjetas de Crédito")
+    MenuTit("Control de Cambios de Tarjetas de Cr‚dito")
     ctrl_Cambios_Tarj()
   Case op==1086
-    MenuTit("Carga de Tarjetas de Crédito (Nuevas)")
+    MenuTit("Carga de Tarjetas de Cr‚dito (Nuevas)")
     Tar_Nue()
   Case op==1087
-    MenuTit("Carga de Disco de Tarjetas de Crédito (Nuevas)")
+    MenuTit("Carga de Disco de Tarjetas de Cr‚dito (Nuevas)")
     Disco_Tarj()
   Case op==10871
-    MenuTit("Listado de Disco de Tarjetas de Crédito (Nuevas)")
+    MenuTit("Listado de Disco de Tarjetas de Cr‚dito (Nuevas)")
     LstDisco_Tarj()
   Case op==1088
-    MenuTit("Control de Tarjetas de Crédito (Nuevas)")
+    MenuTit("Control de Tarjetas de Cr‚dito (Nuevas)")
     Listado_Tarj()
   Case op==1089
     MenuTit("Abm de Planes Especiales de Tarjetas de Credito.")
@@ -213,7 +213,7 @@ While .T.
     MenuTit("Carga de Limites.")
     CargoLimites()
   Case op==1092
-    MenuTit("Cambios de Nº Solicitud.")
+    MenuTit("Cambios de N§ Solicitud.")
     CambiarSol()
   Case op==1097
     MenuTit("Repedido de tarjeta.")
@@ -273,19 +273,19 @@ While .T.
     MenuTit("Listado de Tarjetas que no tienen el archivo WAB.")
     WavSinGrabar()
   Case op==109
-    MenuTit("Abm de Motivos de Cambio de Tarjetas de Crédito")
+    MenuTit("Abm de Motivos de Cambio de Tarjetas de Cr‚dito")
     abm_Motivos()
   Case op==110
     MenuTit("Abm de Feriados Nacionales")
     abm_Feriados()
   Case op==111
-    MenuTit("Abm de Fechas de Cierre de Tarjetas de Crédito")
+    MenuTit("Abm de Fechas de Cierre de Tarjetas de Cr‚dito")
     abm_Cierres()
   Case op==112
-    MenuTit("Abm de Fechas de servicios con débitos automáticos.")
+    MenuTit("Abm de Fechas de servicios con d‚bitos autom ticos.")
     abm_Servicio()
   Case op==113
-    MenuTit("Abm de Boletín Protectivo.")
+    MenuTit("Abm de Bolet¡n Protectivo.")
     abm_Boletin()
   Case op==114
     MenuTit("Abm de Abogados.")
@@ -346,11 +346,14 @@ While .T.
     MenuTit("Abm de Rubros")
     abm_Rubros()
   Case op==106
-    MenuTit("Abm de Estados de Crédito")
+    MenuTit("Abm de Estados de Cr‚dito")
     abm_Estados()
   Case op==107
-    MenuTit("Abm de Códigos de Operación")
+    MenuTit("Abm de C¢digos de Operaci¢n")
     abm_CodOper()
+  Case op==1071
+    MenuTit("Abm de Preguntas Frecuentes")
+    abm_PreguntasFrecuentes()  
   Case op==826
     MenuTit("Ingresos/Egresos Varios.")
     IngEgr()

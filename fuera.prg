@@ -45,6 +45,7 @@ STATIC lstport:= ""
 STATIC lstarch:= ""
 STATIC aprn:= {}
 STATIC Estado:=0 // Estado indica el modo del modulo de mensajes
+STATIC __modocasa:= .f.
 
 #define GSV_KILLREAD       1
 #define GSV_BUMPTOP        2
@@ -274,6 +275,34 @@ for i:= 1 to len(scr)
 endfor
 return rta
 
+function modocasa()
+   local h
+   setkey(K_CTRL_P, nil)
+   __modocasa:= !__modocasa
+   showmodocasa()
+   if __modocasa
+      h:= fcreate(lnetname()+".casa")
+      fwrite(h,dtos(date())+time())
+      fclose(h)
+      //Error("MODO CASA","ACTIVADO")
+   else
+      ferase(lnetname()+".casa")
+      //Error("MODO CASA","DESACTIVADO")
+   endif
+   setkey(K_CTRL_P, {|| modocasa()})
+return
+
+function showmodocasa()
+   if __modocasa
+      SAY("Casa "+time(), maxrow(), 1,"W+/N")
+   else
+      SAY("     "+time(), maxrow(), 1,"W+/N")
+   endif
+return __modocasa
+
+function getmodocasa()
+return __modocasa
+
 PROCEDURE CARRED(modo)
 PUBLIC SHARED,OFF,ALL,ON,EXCLUSIVE,INDEX,zInSitu:=.F.
 
@@ -284,10 +313,11 @@ HB_SETTERMCP('ES850C')
 HB_LANGSELECT('ES')
 
 setkey(K_ALT_T, {|| inskey()})
-setkey(K_CTRL_P, {|| prnscr()})
-//setkey(K_CTRL_V, {|| keyb(OL_WINCBCOPY())})
-//setkey(K_CTRL_C, {|| OL_WINCBPASTE(txtscr())})
-//ol_autoyield(.t.)
+
+if alltrim(upper(getenv("USER")))$"^MATILDE^CONTADOR^RODRIGO^"
+   hb_idleAdd( {|| showmodocasa() } )
+   setkey(K_CTRL_P, {|| modocasa()})
+endif
 
 ifnil(@modo,.t.)
 STORE 0   TO SHARED
@@ -313,6 +343,14 @@ endif
 ErrorBlock( {|e| DefError(e)} )
 SetCancel(.f.)
 SetKey(K_ALT_C,{|cProc,nLine,cVar| altc(cProc,nLine,cVar)})
+
+if alltrim(upper(getenv("USER")))$"^MATILDE^CONTADOR^RODRIGO^"
+   __modocasa:= file(lnetname()+".casa")
+   showmodocasa()
+else
+   __modocasa:= .f.
+endif
+
 RETURN
 
 **********
@@ -1154,8 +1192,9 @@ Return
 ************
 
 Function EndPrint(t,c,filepdf,Bandeja)
-local _pdf
 local stitle:= ""
+local _xcola
+local _xpdf
 if t<>nil
    stitle:= " -t "+alltrim(t)
 endif
@@ -1166,24 +1205,29 @@ Set Print Off
 Set Print to
 Set Device To Screen
 if filepdf<>nil
-    __run("pcl2pdf "+lnetname()+".prn "+filepdf)
+   __run("pcl2pdf "+lnetname()+".prn "+filepdf)
 else
-    if !"/"$lstport
-		if lstport=='salon'
-	         hb_idlesleep(1)
-			_pdf:= alltrim(lnetname())+dtos(date())+strtran(time(),":","")
-			__run("cp "+lnetname()+".prn /srv/spooler/"+lstport+"/"+_pdf+".pcl")
-		else
-			_opt:= " -o inputslot="+Bandeja+" " 
-			__run("lp -n "+str(c,1)+" -d "+lstport+stitle+" "+_opt+lnetname()+".prn")
-			__run("pcl2pdf "+lnetname()+".prn "+lnetname()+".pdf")
-			__run("chmod 777 "+lnetname()+".pdf")
-			if lstport=="hp1600"
-				dbcommitall() //para prevenir que se grabe todo
-				__run("evince "+lnetname()+".pdf")
-			endif
-		endif
-    endif
+   if !"/"$lstport
+      dbcommitall() //para prevenir que se grabe todo
+      _opt:= " -o inputslot="+Bandeja+" " 
+      if !getmodocasa()
+         __run("lp -n "+str(c,1)+" -d "+lstport+stitle+" "+_opt+lnetname()+".prn")
+      endif
+      if lstport=="hp1600" .or. getmodocasa()
+         //cola de impresion
+         _xcola:= getenv("HOME")+"/pdfs"
+         makedir(_xcola)
+         while .t.
+            _xpdf:= _xcola+"/"+dtos(date())+"_"+strtran(time(),":","-")+".pdf"
+            if !file(_xpdf)
+               exit
+            endif
+         enddo
+         __run("pcl2pdf "+lnetname()+".prn "+_xpdf)
+         __run("chmod 777 "+_xpdf)
+         __run("evince "+_xpdf)
+      endif
+   endif
 endif
 prdev:= .f.
 prdev2:= .f.
@@ -1342,14 +1386,18 @@ Else
             Exit
          EndIf
       EndIf
-      if upper(LPT)=="LPT1"
-         PrnOk:= isPrinter()
-         While !PrnOk
-            If Confirm('IMPRESORA FUERA DE LINEA !!!',If(Conf, {'Reintentar','Cancelar'}, {'Reintentar'}),10,22,"B") == 2
-               Exit
-            EndIf
+      if !getmodocasa()
+         if upper(LPT)=="LPT1"
             PrnOk:= isPrinter()
-         EndDo
+            While !PrnOk
+               If Confirm('IMPRESORA FUERA DE LINEA !!!',If(Conf, {'Reintentar','Cancelar'}, {'Reintentar'}),10,22,"B") == 2
+                  Exit
+               EndIf
+               PrnOk:= isPrinter()
+            EndDo
+         else
+            PrnOk:= .t.
+         endif
       else
          PrnOk:= .t.
       endif
@@ -1361,9 +1409,9 @@ Else
             @ maxrow()-2,01 Say "Cantidad de copias:" Color textosinv Get nCopy Picture "999" Valid nCopy>0
             @ maxrow()-2,35 Say "Hoja (Desde/Hasta)" Color textosinv Get prnHojaIni Picture "99999" Valid prnHojaIni>=0
             @ maxrow()-2,60 Say "/" Color textosinv Get prnHojaFin Picture "99999" Valid prnHojaIni>=0
-	    	if printer==1
+	    	   if printer==1
                @ maxrow()-2,69 Say "Duplex" Color textosinv Get cDuplex Picture "!" valid cDuplex$"SN"	
-	    	else
+	    	   else
 	       		cDuplex:="N"
             endif	
          	@ maxrow()-2,80 Say lpt Color textosinv
@@ -1374,10 +1422,10 @@ Else
          DispBox(MaxRow()-3,0, MaxRow()-1,MaxCol()-1, B_SINGLE+" ",cajass)
          @ maxrow()-2,01 Say PadC("Imprimiendo datos."+If(Conf," <Esc> Cancela Impresi¢n.",""),78) Color textosinv
          For I:= 1 To nCopy
-             PrnCancel:= PrnFile( Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf,Bandeja)
-             If PrnCancel==1
-                Exit
-             EndIf
+            PrnCancel:= PrnFile( Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf,Bandeja)
+            If PrnCancel==1
+               Exit
+            EndIf
          EndFor
          Restore Screen From Scr
          If PrnCancel!=2 .and. (!Conf .Or. PrnCancel==1 .Or. Confirm('Impresi¢n correcta?',{'Si','No'})==1)
@@ -1430,7 +1478,8 @@ Function PrnFile(Conf, lpt, prnHojaIni, prnHojaFin, cDuplex,_title,filepdf,Bande
 
 Local Rta:= 0, PrnOk:= .T., auxDbf, curarea:= select(),prnHoja:= 1,ctrlHF:= .f.
 Local __lpt
-Local _pdf
+local _xcola
+local _xpdf
 
 ifnil(@Bandeja,"TRAY1")
 ifNil(@prnHojaIni,0)
@@ -1446,7 +1495,7 @@ if "/"$lpt
       while file(__lpt)
          __lpt:= lpt+time()+".rpv"
       enddo
-      Set Print to (__lpt) //&lpt
+      Set Print to (__lpt)
       lstport:= __lpt
       lstarch:= __lpt
    else
@@ -1454,12 +1503,12 @@ if "/"$lpt
       while file(__lpt)
          __lpt:= lpt+time()+".prn"
       enddo
-      Set Print to (__lpt) //&lpt
+      Set Print to (__lpt)
       lstport:= __lpt
       lstarch:= __lpt
    endif
 else
-   Set Print to (lnetname()+".prn") //&lpt
+   Set Print to (lnetname()+".prn")
    lstport:= (lnetname()+".prn")
    lstarch:= (lnetname()+".prn")
 endif
@@ -1505,12 +1554,12 @@ do case
       Qout("[data]"+chr(13))
 endcase
 auxarea:= aPrn[len(aPrn),3]
-Select (auxarea) //fPrint
+Select (auxarea)
 Go Top
 
 While !Eof()
       If Conf .and. nInkey()==27
-         Rta:= Confirm('Seleccione:',{'Cancela','Reinicia','Continúa'},10,25,"B")
+         Rta:= Confirm('Seleccione:',{'Cancela','Reinicia','Contin£a'},10,25,"B")
          if Rta==1 .or. Rta==2
             Exit
          else
@@ -1544,26 +1593,29 @@ Set Console On
 if filepdf<>nil
     __run("pcl2pdf "+lnetname()+".prn "+filepdf)
 else
-    if !"/"$lpt
-		if lpt=='salon'
-	         hb_idlesleep(1)
-			_pdf:= alltrim(lnetname())+dtos(date())+strtran(time(),":","")
-    	    __run("cp "+lnetname()+".prn /srv/spooler/"+lpt+"/"+_pdf+".pcl")
-		else
-			_opt:= " -o inputslot="+Bandeja+" " 
-    	    __run("lp -d "+lpt+_title+" "+_opt+lnetname()+".prn")
-			__run("pcl2pdf "+lnetname()+".prn "+lnetname()+".pdf")
-    	    //__run("lp -d "+lpt+_title+" "+_opt+lnetname()+".pdf")
-			__run("chmod 777 "+lnetname()+".pdf")
-			if lpt=="hp1600"
-				dbcommitall()
-				__run("evince "+lnetname()+".pdf")
-			endif
-		endif
-    endif
+   if !"/"$lpt
+      dbcommitall()
+      _opt:= " -o inputslot="+Bandeja+" "
+      if !getmodocasa()
+         __run("lp -d "+lpt+_title+" "+_opt+lnetname()+".prn")
+      endif
+      if lpt=="hp1600" .or. getmodocasa()
+         //cola de impresion
+         _xcola:= getenv("HOME")+"/pdfs"
+         makedir(_xcola)
+         while .t.
+            _xpdf:= _xcola+"/"+dtos(date())+"_"+strtran(time(),":","-")+".pdf"
+            if !file(_xpdf)
+               exit
+            endif
+         enddo
+         __run("pcl2pdf "+lnetname()+".prn "+_xpdf)
+         __run("chmod 777 "+_xpdf)
+         __run("evince "+_xpdf)
+      endif
+   endif
 endif
 select (curarea)
-
 Return Rta
 
 function xstr(n,l,d)
@@ -2114,7 +2166,7 @@ Function Confirm(msg,opt,row,col,modo,noRestore,fstOpt)
 /* msg : Mensaje a mostrar antes de las opciones
    opt : matriz de cadenas conteniendo el texto de las opciones
   [row],[col]: fila y columna de la esq. sup. izq. de la ventana
-  modo : col#nil   modo="M" : tipo menú vertical:  |  msg  |
+  modo : col#nil   modo="M" : tipo men£ vertical:  |  msg  |
                                                    |  opc1 |
                                                    |  opc2 |
                    modo="B" : es asi: |        msg        |
@@ -5689,8 +5741,8 @@ Return Nil
 * Fechas..: Fecha del movimiento
 * de,ha...: Créditos y/o débitos del movimento
 * mNota...: Nota Explicativa del movimiento
-* mNro_op.: Número de orden de pago involucrada
-* mNro_Rec: Número de recibo involucrado
+* mNro_op.: N£mero de orden de pago involucrada
+* mNro_Rec: N£mero de recibo involucrado
 * Modif...: Si es una modificación o un Alta de movimiento de caja
 
 Function ActuCaja(codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,nrotraspaso)

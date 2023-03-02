@@ -1,6 +1,58 @@
 #include "print.ch"
 #include "inkey.ch"
-//xxx
+
+Procedure ABM_preguntasfrecuentes()
+   Local aDatos:= {}, aIndices:= {}
+   
+   if !n_Login()
+      Return
+   endif 
+  
+   aAdd(aDatos,{"EDITAR"    ,"F","'Editar'"        ,"@!"        ,"Editar(id)",".T."        ,Nil   })
+   aAdd(aDatos,{"PREGUNTA"  ,"V","left(PREGUNTA,80)"  ,"" ,".T.",".T.",Nil   })
+   
+   
+   pf->(abmTabla(,,maxrow()-3,,aDatos,,,,{|oB| Alta_PF(oB)}))
+   
+   Return
+   
+Procedure Alta_pf(oB)
+   Editar(0)
+return .f.
+
+
+Procedure Editar(x)
+   local getlist:= {}
+   local scr:= savescreen()
+   local newid
+   if x==0
+      _pregunta:= space(100)
+      _respuesta:= space(600)
+   else
+      _pregunta:= pf->pregunta
+      _respuesta:= pf->respuesta
+   endif
+   nRecu(maxrow()-3,4,maxrow(),86)
+   @ maxrow()-2,5 Say " Pregunta:" Get _pregunta Picture "@S70"
+   @ maxrow()-1,5 Say "Respuesta:" Get _respuesta Picture "@S70"
+   Read
+   if lastkey()==13
+      if x==0
+         pf->(dbGoBottom())
+         newid:= pf->id+1
+         pf->(ndbappend())
+         pf->id:= newid
+      else
+         pf->(nrlock())
+      endif
+      pf->pregunta:= _pregunta
+      pf->respuesta:= _respuesta
+      pf->(dbunlock())
+      pf->(dbcommit())
+   endif
+   restore Screen from scr
+return .f.
+
 Procedure ABM_mails()
 Local aDatos:= {}, aIndices:= {}
 

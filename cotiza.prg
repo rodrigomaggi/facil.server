@@ -6,12 +6,6 @@
 function iibbexento(_alic)
 local _cuit:= val(strtran(mae_cli->cuit,"-",""))
 _alic:= 0
-/*
-if (left(alltrim(mae_cli->ingbru),1)=="9") .or. alltrim(upper(mae_cli->ingbru))=="EXENTO"
-    rta:= .t.
-endif
-5/6/2019
-*/
 if alic->(dbseek(str(_cuit,11)+"R"+dtos(fstday(nFecha)),.f.))
 	_alic:= alic->alicuota/100
 else

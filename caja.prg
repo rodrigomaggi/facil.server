@@ -700,7 +700,7 @@ Local Campos:={'{"NroCheque      ","M",".T.       ","ExisChe(NroCheque)  "}',;
 Local Descris:={'{"CHEQUE                   ","","@!"        }',;
                 '{"CUENTA                   ","","@!"        }',;
                 '{"VENCIMIENTO              ","","99/99/9999"}',;
-                '{"IMPORTE                  ","","99,999.99 "}',;
+                '{"IMPORTE                  ","","999999.99 "}',;
                 '{"PROVEEDOR                ","","9999"      }',;
                 '{"ORD.PAGO                 ","","9999"      }'}
 
@@ -768,7 +768,7 @@ Local Campos:={'{"NroCheque      ","M",".T.       ",".T.                 "}',;
 Local Descris:={'{"CHEQUE                   ","","@!"        }',;
                 '{"CUENTA                   ","","@!"        }',;
                 '{"VENCIMIENTO              ","","99/99/9999"}',;
-                '{"IMPORTE                  ","","99,999.99" }',;
+                '{"IMPORTE                  ","","999999.99" }',;
                 '{"PROVEEDOR                ","","9999"      }',;
                 '{"ORD.PAGO                 ","","9999"      }',;
                 '{"FIRMA                    ","","@!"        }',;
@@ -835,19 +835,19 @@ While .T.
       ihab:= 0
    endif
    @ 23,01 SAY "INGRESOS ->"
-   @ 23,13 SAY ideb PICT "999,999.99"
+   @ 23,13 SAY ideb PICT "9999999.99"
    @ 22,26 SAY "Â"
    @ 23,26 SAY "³"
    @ 24,26 SAY "Á"
    @ 23,28 SAY "EGRESOS ->"
-   @ 23,39 SAY ihab PICT "999,999.99"
+   @ 23,39 SAY ihab PICT "9999999.99"
    @ 22,52 SAY "Â"
    @ 23,52 SAY "³"
    @ 24,52 SAY "Á"
    @ 23,53 SAY "SALDO AL DIA"
    skip -1
    salant:= saldoaldia
-   @ 23,67 SAY salant+ideb-ihab PICT "@E 9,999,999.99"
+   @ 23,67 SAY salant+ideb-ihab PICT "@E 999999999.99"
    @ 12,03 SAY "C¢digo de la Cuenta ->" GET codi PICT "999" VALID VERCAJA(@codi)
    READ
    IF LASTKEY()=27
@@ -870,8 +870,8 @@ While .T.
          cdcom=0
       ENDIF
       SELE tab_caja
-      @ 14,03 SAY "Ingresos de CAJA ->" GET c_debe PICT "@E 999,999.99"
-      @ 16,03 SAY "Egresos de CAJA  ->" GET c_haber PICT "@E 999,999.99"
+      @ 14,03 SAY "Ingresos de CAJA ->" GET c_debe PICT "@E 9999999.99"
+      @ 16,03 SAY "Egresos de CAJA  ->" GET c_haber PICT "@E 9999999.99"
       @ 18,03 SAY "NOTA EXPLICATIVA ->" GET notaexp PICT "@!@S30"
       imput="S"
       IF cdcom=0
@@ -1643,8 +1643,8 @@ ELSE
           notas=nota
           mNro_op=Nro_Op
           mNro_Rec=Val(Nro_Rec)
-          @ 14,03 SAY "Ingresos :" GET de PICT "9,999,999.99"
-          @ 16,03 SAY "Egresos :" GET ha PICT "9,999,999.99"
+          @ 14,03 SAY "Ingresos :" GET de PICT "999999999.99"
+          @ 16,03 SAY "Egresos :" GET ha PICT "999999999.99"
           @ 18,03 SAY "Nota Explicativa :" GET notas PICT "@!@S30"
           READ
           IF LASTKEY()=27
@@ -1891,7 +1891,7 @@ While tolo=0
     IF pri=0
 	if !_auditor
            setComp(.t.)
-           ? Space(11)+"SALDO ULTIMA MAYORIZACION AL "+DTOC(fecha_1-1)+" INCLUSIVE"+"                                        "+Transform(salult,"@E 9,999,999.99")
+           ? Space(11)+"SALDO ULTIMA MAYORIZACION AL "+DTOC(fecha_1-1)+" INCLUSIVE"+"                                        "+Transform(salult,"@E 999999999.99")
            setComp(.f.)
 	endif
         pri=1
@@ -1902,9 +1902,9 @@ While tolo=0
             STORE (saldo+haber-debe) to saldo
             setComp(.t.)
             ? DTOC(fecha)+"   "+nota+" "
-            ??If(!Empty(Haber),Transform(haber,"@E 9,999,999.99"),Space(12))+" "
-            ??If(!Empty(Debe) ,Transform(debe, "@E 9,999,999.99"),Space(12))+" "
-            ??If(!Empty(Saldo),Transform(saldo,"@E 9,999,999.99"),Space(12))
+            ??If(!Empty(Haber),Transform(haber,"@E 999999999.99"),Space(12))+" "
+            ??If(!Empty(Debe) ,Transform(debe, "@E 999999999.99"),Space(12))+" "
+            ??If(!Empty(Saldo),Transform(saldo,"@E 999999999.99"),Space(12))
             setComp(.f.)
             de=de+debe
             ha=ha+haber
@@ -1920,7 +1920,7 @@ While tolo=0
             STORE 1 TO tolo,tala
             ? REPLI("=",80)
             setComp(.t.)
-            ? Space(72)+transform(ha,"@E 9,999,999.99")+" "+Transform(De,"@E 9,999,999.99")+" "+Transform(ha-de,"@E 9,999,999.99")
+            ? Space(72)+transform(ha,"@E 999999999.99")+" "+Transform(De,"@E 999999999.99")+" "+Transform(ha-de,"@E 999999999.99")
             setComp(.f.)
             Eject
             EndPrn(,,11,,35)
@@ -2122,9 +2122,9 @@ While tolo=0
             STORE (saldo+haber-debe) to saldo
             setComp(.t.)
             ? DTOC(fechaAcre)+"   "+nota+" "
-            ??If(!Empty(Haber),Transform(haber,"@E 9,999,999.99"),Space(12))+" "
-            ??If(!Empty(Debe) ,Transform(debe, "@E 9,999,999.99"),Space(12))+" "
-            ??If(!Empty(Saldo),Transform(saldo,"@E 9,999,999.99"),Space(12))
+            ??If(!Empty(Haber),Transform(haber,"@E 999999999.99"),Space(12))+" "
+            ??If(!Empty(Debe) ,Transform(debe, "@E 999999999.99"),Space(12))+" "
+            ??If(!Empty(Saldo),Transform(saldo,"@E 999999999.99"),Space(12))
             setComp(.f.)
             de=de+debe
             ha=ha+haber
@@ -2140,7 +2140,7 @@ While tolo=0
             STORE 1 TO tolo,tala
             ? REPLI("=",80)
             setComp(.t.)
-            ? Space(72)+transform(ha,"@E 9,999,999.99")+" "+Transform(De,"@E 9,999,999.99")+" "+Transform(ha-de,"@E 9,999,999.99")
+            ? Space(72)+transform(ha,"@E 999999999.99")+" "+Transform(De,"@E 999999999.99")+" "+Transform(ha-de,"@E 999999999.99")
             setComp(.f.)
             Eject
             EndPrn(,,11,,35)
@@ -2367,39 +2367,39 @@ While .T.
         linea=linea+1
         @ linea,000 SAY STR(codigo,3)+"-"+concepto
         SELE 5
-        @ linea,038 SAY uno                 PICT "@E 9,999,999.99"
-        @ linea,054 SAY dos                 PICT "@E 9,999,999.99"
-        @ linea,070 SAY tres                PICT "@E 9,999,999.99"
-        @ linea,086 SAY cuatro              PICT "@E 9,999,999.99"
-        @ linea,102 SAY cinco               PICT "@E 9,999,999.99"
-        @ linea,118 SAY seis                PICT "@E 9,999,999.99"
-        @ linea,134 SAY siete               PICT "@E 9,999,999.99"
-        @ linea,150 SAY ocho                PICT "@E 9,999,999.99"
-        @ linea,166 SAY nueve               PICT "@E 9,999,999.99"
-        @ linea,182 SAY diez                PICT "@E 9,999,999.99"
+        @ linea,038 SAY uno                 PICT "@E 999999999.99"
+        @ linea,054 SAY dos                 PICT "@E 999999999.99"
+        @ linea,070 SAY tres                PICT "@E 999999999.99"
+        @ linea,086 SAY cuatro              PICT "@E 999999999.99"
+        @ linea,102 SAY cinco               PICT "@E 999999999.99"
+        @ linea,118 SAY seis                PICT "@E 999999999.99"
+        @ linea,134 SAY siete               PICT "@E 999999999.99"
+        @ linea,150 SAY ocho                PICT "@E 999999999.99"
+        @ linea,166 SAY nueve               PICT "@E 999999999.99"
+        @ linea,182 SAY diez                PICT "@E 999999999.99"
         linea=linea+1
-        @ linea,038 SAY once                PICT "@E 9,999,999.99"
-        @ linea,054 SAY doce                PICT "@E 9,999,999.99"
-        @ linea,070 SAY trece               PICT "@E 9,999,999.99"
-        @ linea,086 SAY catorce             PICT "@E 9,999,999.99"
-        @ linea,102 SAY quince              PICT "@E 9,999,999.99"
-        @ linea,118 SAY diesiseis           PICT "@E 9,999,999.99"
-        @ linea,134 SAY diesisiete          PICT "@E 9,999,999.99"
-        @ linea,150 SAY diesiocho           PICT "@E 9,999,999.99"
-        @ linea,166 SAY diesinueve          PICT "@E 9,999,999.99"
-        @ linea,182 SAY veinte              PICT "@E 9,999,999.99"
+        @ linea,038 SAY once                PICT "@E 999999999.99"
+        @ linea,054 SAY doce                PICT "@E 999999999.99"
+        @ linea,070 SAY trece               PICT "@E 999999999.99"
+        @ linea,086 SAY catorce             PICT "@E 999999999.99"
+        @ linea,102 SAY quince              PICT "@E 999999999.99"
+        @ linea,118 SAY diesiseis           PICT "@E 999999999.99"
+        @ linea,134 SAY diesisiete          PICT "@E 999999999.99"
+        @ linea,150 SAY diesiocho           PICT "@E 999999999.99"
+        @ linea,166 SAY diesinueve          PICT "@E 999999999.99"
+        @ linea,182 SAY veinte              PICT "@E 999999999.99"
         linea=linea+1
-        @ linea,038 SAY veintiuno           PICT "@E 9,999,999.99"
-        @ linea,054 SAY veintidos           PICT "@E 9,999,999.99"
-        @ linea,070 SAY veintitres          PICT "@E 9,999,999.99"
-        @ linea,086 SAY veinticuat          PICT "@E 9,999,999.99"
-        @ linea,102 SAY veinticinc          PICT "@E 9,999,999.99"
-        @ linea,118 SAY veintiseis          PICT "@E 9,999,999.99"
-        @ linea,134 SAY veintisiet          PICT "@E 9,999,999.99"
-        @ linea,150 SAY veintiocho          PICT "@E 9,999,999.99"
-        @ linea,166 SAY veintinuev          PICT "@E 9,999,999.99"
-        @ linea,182 SAY treinta             PICT "@E 9,999,999.99"
-        @ linea,198 SAY treintaiun          PICT "@E 9,999,999.99"
+        @ linea,038 SAY veintiuno           PICT "@E 999999999.99"
+        @ linea,054 SAY veintidos           PICT "@E 999999999.99"
+        @ linea,070 SAY veintitres          PICT "@E 999999999.99"
+        @ linea,086 SAY veinticuat          PICT "@E 999999999.99"
+        @ linea,102 SAY veinticinc          PICT "@E 999999999.99"
+        @ linea,118 SAY veintiseis          PICT "@E 999999999.99"
+        @ linea,134 SAY veintisiet          PICT "@E 999999999.99"
+        @ linea,150 SAY veintiocho          PICT "@E 999999999.99"
+        @ linea,166 SAY veintinuev          PICT "@E 999999999.99"
+        @ linea,182 SAY treinta             PICT "@E 999999999.99"
+        @ linea,198 SAY treintaiun          PICT "@E 999999999.99"
         a1=a1+uno
         a2=a2+dos
         a3=a3+tres
@@ -2435,7 +2435,7 @@ While .T.
         aa=once+doce+trece+catorce+quince+diesiseis+diesisiete+diesiocho+diesinueve+veinte
         cc=veintiuno+veintidos+veintitres+veinticuat+veinticinc+veintiseis+veintisiet+veintiocho+veintinuev+treinta+treintaiun
         ttotal=tt+aa+cc
-        @ linea,215 SAY ttotal              PICT "@E 9,999,999.99"
+        @ linea,215 SAY ttotal              PICT "@E 999999999.99"
         SetComp(.f.)
         SKIP
    ENDDO
@@ -2448,43 +2448,43 @@ While .T.
    ENDIF
    SetComp(.t.)
    @ linea,000 SAY "TOTALES GENERALES "
-   @ linea,038 SAY a1                  PICT "@E 9,999,999.99"
-   @ linea,054 SAY a2                  PICT "@E 9,999,999.99"
-   @ linea,070 SAY a3                  PICT "@E 9,999,999.99"
-   @ linea,086 SAY a4                  PICT "@E 9,999,999.99"
-   @ linea,102 SAY a5                  PICT "@E 9,999,999.99"
-   @ linea,118 SAY a6                  PICT "@E 9,999,999.99"
-   @ linea,134 SAY a7                  PICT "@E 9,999,999.99"
-   @ linea,150 SAY a8                  PICT "@E 9,999,999.99"
-   @ linea,166 SAY a9                  PICT "@E 9,999,999.99"
-   @ linea,182 SAY a10                 PICT "@E 9,999,999.99"
+   @ linea,038 SAY a1                  PICT "@E 999999999.99"
+   @ linea,054 SAY a2                  PICT "@E 999999999.99"
+   @ linea,070 SAY a3                  PICT "@E 999999999.99"
+   @ linea,086 SAY a4                  PICT "@E 999999999.99"
+   @ linea,102 SAY a5                  PICT "@E 999999999.99"
+   @ linea,118 SAY a6                  PICT "@E 999999999.99"
+   @ linea,134 SAY a7                  PICT "@E 999999999.99"
+   @ linea,150 SAY a8                  PICT "@E 999999999.99"
+   @ linea,166 SAY a9                  PICT "@E 999999999.99"
+   @ linea,182 SAY a10                 PICT "@E 999999999.99"
    linea=linea+1
-   @ linea,038 SAY a11                 PICT "@E 9,999,999.99"
-   @ linea,054 SAY a12                 PICT "@E 9,999,999.99"
-   @ linea,070 SAY a13                 PICT "@E 9,999,999.99"
-   @ linea,086 SAY a14                 PICT "@E 9,999,999.99"
-   @ linea,102 SAY a15                 PICT "@E 9,999,999.99"
-   @ linea,118 SAY a16                 PICT "@E 9,999,999.99"
-   @ linea,134 SAY a17                 PICT "@E 9,999,999.99"
-   @ linea,150 SAY a18                 PICT "@E 9,999,999.99"
-   @ linea,166 SAY a19                 PICT "@E 9,999,999.99"
-   @ linea,182 SAY a20                 PICT "@E 9,999,999.99"
+   @ linea,038 SAY a11                 PICT "@E 999999999.99"
+   @ linea,054 SAY a12                 PICT "@E 999999999.99"
+   @ linea,070 SAY a13                 PICT "@E 999999999.99"
+   @ linea,086 SAY a14                 PICT "@E 999999999.99"
+   @ linea,102 SAY a15                 PICT "@E 999999999.99"
+   @ linea,118 SAY a16                 PICT "@E 999999999.99"
+   @ linea,134 SAY a17                 PICT "@E 999999999.99"
+   @ linea,150 SAY a18                 PICT "@E 999999999.99"
+   @ linea,166 SAY a19                 PICT "@E 999999999.99"
+   @ linea,182 SAY a20                 PICT "@E 999999999.99"
    linea=linea+1
-   @ linea,038 SAY a21                 PICT "@E 9,999,999.99"
-   @ linea,054 SAY a22                 PICT "@E 9,999,999.99"
-   @ linea,070 SAY a23                 PICT "@E 9,999,999.99"
-   @ linea,086 SAY a24                 PICT "@E 9,999,999.99"
-   @ linea,102 SAY a25                 PICT "@E 9,999,999.99"
-   @ linea,118 SAY a26                 PICT "@E 9,999,999.99"
-   @ linea,134 SAY a27                 PICT "@E 9,999,999.99"
-   @ linea,150 SAY a28                 PICT "@E 9,999,999.99"
-   @ linea,166 SAY a29                 PICT "@E 9,999,999.99"
-   @ linea,182 SAY a30                 PICT "@E 9,999,999.99"
-   @ linea,198 SAY a31                 PICT "@E 9,999,999.99"
+   @ linea,038 SAY a21                 PICT "@E 999999999.99"
+   @ linea,054 SAY a22                 PICT "@E 999999999.99"
+   @ linea,070 SAY a23                 PICT "@E 999999999.99"
+   @ linea,086 SAY a24                 PICT "@E 999999999.99"
+   @ linea,102 SAY a25                 PICT "@E 999999999.99"
+   @ linea,118 SAY a26                 PICT "@E 999999999.99"
+   @ linea,134 SAY a27                 PICT "@E 999999999.99"
+   @ linea,150 SAY a28                 PICT "@E 999999999.99"
+   @ linea,166 SAY a29                 PICT "@E 999999999.99"
+   @ linea,182 SAY a30                 PICT "@E 999999999.99"
+   @ linea,198 SAY a31                 PICT "@E 999999999.99"
    tt=a1+a2+a3+a4+a5+a6+a7+a8+a9+a10+a11+a12+a13+a14+a15+a16+a17+a18+a19+a20
    aa=a21+a22+a23+a24+a25+a26+a27+a28+a29+a30+a31
    ttotal=tt+aa
-   @ linea,215 SAY ttotal              PICT "@E 9,999,999.99"
+   @ linea,215 SAY ttotal              PICT "@E 999999999.99"
    SetComp(.f.)
    linea=linea+1
    @ linea,00 SAY nComprime(Replicate("Ä",226))
@@ -4904,7 +4904,7 @@ While .T.
     ENDDO
     ? REplicate("Ä",80)
     ?
-    ?  " TOTALES:                                          ",TRANSFORM(TOTAL,"@E 999,999.99")
+    ?  " TOTALES:                                          ",TRANSFORM(TOTAL,"@E 9999999.99")
     ?
     ? REplicate("Ä",80)
     EJECT
@@ -4954,8 +4954,8 @@ While .T.
       IF EMPTY(EGRESO_CHE) .AND. DEPOS_CTA='   ' .AND. COD_PROVEE=0
         IF FEC2<>VTOCHEQUE
           ?
-          ?  " TOTAL DEL DIA :"+DTOC(FEC2)+"                             ",TRANSFORM(TOTALPAR,"@E 999,999.99")
-          ?  " ACUMULADO     :                                     ",TRANSFORM(TOTAL,"@E 999,999.99")
+          ?  " TOTAL DEL DIA :"+DTOC(FEC2)+"                             ",TRANSFORM(TOTALPAR,"@E 9999999.99")
+          ?  " ACUMULADO     :                                     ",TRANSFORM(TOTAL,"@E 9999999.99")
           ?
           TOTALPAR=0
           FEC2=VTOCHEQUE
@@ -4973,11 +4973,11 @@ While .T.
       SKIP
     ENDDO
   ENDIF
-  ?  " TOTAL DEL DIA :"+DTOC(FEC2)+"                             ",TRANSFORM(TOTALPAR,"@E 999,999.99")
+  ?  " TOTAL DEL DIA :"+DTOC(FEC2)+"                             ",TRANSFORM(TOTALPAR,"@E 9999999.99")
   ?
   ? Replicate("Ä",80)
   ?
-  ?  " TOTALES GENERAL :                                 ",TRANSFORM(TOTAL,"@E 999,999.99")
+  ?  " TOTALES GENERAL :                                 ",TRANSFORM(TOTAL,"@E 9999999.99")
   ?
   ? REplicate("Ä",80)
   EJECT
@@ -5141,7 +5141,7 @@ While .T.
   ENDIF
   ? REplicate("Ä",80)
   ?
-  ?  " TOTALES GENERAL :                                 ",TRANSFORM(TOTAL,"@E 999,999.99")
+  ?  " TOTALES GENERAL :                                 ",TRANSFORM(TOTAL,"@E 9999999.99")
   ?
   ? REplicate("Ä",80)
   EJECT
@@ -5293,16 +5293,16 @@ DO CASE
         @ linea+1,00 SAY REPLICATE("_",80)
         linea=linea+5
         @ linea,10 SAY "Cheques al portador: "
-        @ linea,50 SAY tot1 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot1 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Cheques a nombre de "+alltrim(empresa)+" :"
-        @ linea,50 SAY tot2 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot2 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Documentos a Cobrar :"
-        @ linea,50 SAY tot3 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot3 PICT "@E 99999999999.99"
         @ linea+1,10 SAY "Total General: "
         totgen=tot1+tot2+tot3
-        @ linea+1,50 SAY totgen PICT "@E 999,999,999.99"
+        @ linea+1,50 SAY totgen PICT "@E 99999999999.99"
         @ linea+2,00 SAY REPLICATE("_",80)
         @ linea+3,00 SAY " "
         eject
@@ -5341,16 +5341,16 @@ DO CASE
         @ linea+1,00 SAY REPLICATE("_",80)
         linea=linea+5
         @ linea,10 SAY "Cheques al portador: "
-        @ linea,50 SAY tot1 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot1 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Cheques a nombre de "+alltrim(empresa)+" :"
-        @ linea,50 SAY tot2 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot2 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Documentos a Cobrar :"
-        @ linea,50 SAY tot3 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot3 PICT "@E 99999999999.99"
         @ linea+1,10 SAY "Total General: "
         totgen=tot1+tot2+tot3
-        @ linea+1,50 SAY totgen PICT "@E 999,999,999.99"
+        @ linea+1,50 SAY totgen PICT "@E 99999999999.99"
         @ linea+2,00 SAY REPLICATE("_",80)
         @ linea+3,00 SAY " "
         eject
@@ -5391,16 +5391,16 @@ DO CASE
         @ linea+1,00 SAY REPLICATE("_",80)
         linea=linea+5
         @ linea,10 SAY "Cheques al portador: "
-        @ linea,50 SAY tot1 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot1 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Cheques a nombre de "+alltrim(empresa)+" :"
-        @ linea,50 SAY tot2 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot2 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Documentos a Cobrar :"
-        @ linea,50 SAY tot3 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot3 PICT "@E 99999999999.99"
         @ linea+1,10 SAY "Total General: "
         totgen=tot1+tot2+tot3
-        @ linea+1,50 SAY totgen PICT "@E 999,999,999.99"
+        @ linea+1,50 SAY totgen PICT "@E 99999999999.99"
         @ linea+2,00 SAY REPLICATE("_",80)
         @ linea+3,00 SAY " "
         eject
@@ -5448,13 +5448,13 @@ DO CASE
         do case
           case pp=1
             @ linea,10 SAY "Cheques al portador: "
-            @ linea,50 SAY tot1 PICT "@E 999,999,999.99"
+            @ linea,50 SAY tot1 PICT "@E 99999999999.99"
           case pp=2
             @ linea,10 SAY "Cheques a nombre de "+alltrim(empresa)+" :"
-            @ linea,50 SAY tot2 PICT "@E 999,999,999.99"
+            @ linea,50 SAY tot2 PICT "@E 99999999999.99"
           case pp=3
             @ linea,10 SAY "Documentos a Cobrar :"
-            @ linea,50 SAY tot3 PICT "@E 999,999,999.99"
+            @ linea,50 SAY tot3 PICT "@E 99999999999.99"
         endcase
         @ linea+2,00 SAY REPLICATE("_",80)
         @ linea+3,00 SAY " "
@@ -5496,16 +5496,16 @@ DO CASE
         @ linea+1,00 SAY REPLICATE("_",80)
         linea=linea+5
         @ linea,10 SAY "Cheques al portador: "
-        @ linea,50 SAY tot1 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot1 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Cheques a nombre de "+alltrim(empresa)+" :"
-        @ linea,50 SAY tot2 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot2 PICT "@E 99999999999.99"
         linea=linea+1
         @ linea,10 SAY "Documentos a Cobrar :"
-        @ linea,50 SAY tot3 PICT "@E 999,999,999.99"
+        @ linea,50 SAY tot3 PICT "@E 99999999999.99"
         @ linea+1,10 SAY "Total General: "
         totgen=tot1+tot2+tot3
-        @ linea+1,50 SAY totgen PICT "@E 999,999,999.99"
+        @ linea+1,50 SAY totgen PICT "@E 99999999999.99"
         @ linea+2,00 SAY REPLICATE("_",80)
         @ linea+3,00 SAY " "
         eject
@@ -5744,7 +5744,7 @@ While .T.
    ENDDO
    @lino,00 SAY REPLICATE('-',59)+nComprime(REPLICATE('-',30))
    lino=lino+1
-   @ lino,00 SAY nComprime(Space(30))+Space(34)+"TOTAL: "+Transform(totpar,"@E 999,999,999,999.99")
+   @ lino,00 SAY nComprime(Space(30))+Space(34)+"TOTAL: "+Transform(totpar,"@E 999999999999999.99")
    lino=lino+1
    @lino,00 SAY REPLICATE('-',59)+nComprime(REPLICATE('-',30))
    Eject
@@ -5837,7 +5837,7 @@ While .T.
    ENDDO
    @lino,00 SAY REPLICATE('-',59)+nComprime(REPLICATE('-',30))
    lino=lino+1
-   @ lino,00 SAY nComprime(Space(30))+Space(34)+"TOTAL: "+Transform(totpar,"@E 999,999,999,999.99")
+   @ lino,00 SAY nComprime(Space(30))+Space(34)+"TOTAL: "+Transform(totpar,"@E 999999999999999.99")
    lino=lino+1
    @lino,00 SAY REPLICATE('-',59)+nComprime(REPLICATE('-',30))
    Eject
@@ -6308,7 +6308,7 @@ tipocom:=SPACE(15)
 @ 16,30 SAY "N§ de Comprobante :" GET numcom PICT "@!"
 @ 17,30 SAY "Firma :" GET firmas PICT "@!" valid !empty(firmas)
 @ 18,30 SAY "Fecha de Pago :" GET fech
-@ 19,30 SAY "Importe :" GET imabcl PICT "999,999.99" valid imabcl<>0
+@ 19,30 SAY "Importe :" GET imabcl PICT "9999999.99" valid imabcl<>0
 @ 20,30 SAY "Cod.Caja Prov:" Get CajProv PICT "999" Valid VerCaja(@CajProv)
 READ
 TOTIMP=IMABCL
@@ -6357,13 +6357,13 @@ While .T.
   While .T.
     @  7,2  SAY "PROVEEDOR     :"+descripc
     @  8,2  SAY "Importe Total   :"
-    @  8,25 SAY TOTIMABCL PICTURE "@E 9,999,999.99"
+    @  8,25 SAY TOTIMABCL PICTURE "@E 999999999.99"
     @  9,2  SAY "Cuenta :"
     @  9,11 SAY  Str(cajprov,3)+"-"+TAB_CAJA->Concepto
     @ 10,2  SAY "Importe Asignado:"
-    @ 10,25 SAY (TCONTADO+TBONOS+TCHEQUET+TCHEQUEP) PICTURE "@E 9,999,999.99"
+    @ 10,25 SAY (TCONTADO+TBONOS+TCHEQUET+TCHEQUEP) PICTURE "@E 999999999.99"
     @ 11,2  SAY "Saldo           :"
-    @ 11,25 SAY ROUND(TOTIMABCL-(TCONTADO+TBONOS+TCHEQUET+TCHEQUEP),2) PICTURE "@E 9,999,999.99"
+    @ 11,25 SAY ROUND(TOTIMABCL-(TCONTADO+TBONOS+TCHEQUET+TCHEQUEP),2) PICTURE "@E 999999999.99"
     @ 07,52 PROMPT    "PARTE CONTADO :"
     @ 08,52 PROMPT    "PARTE BONOS   :"
     @ 09,52 PROMPT    "CHEQ.TERCEROS :"
@@ -6693,7 +6693,7 @@ CHEQDIAS=DIAS/CONT
 GO C
 A=ROW()
 B=COL()
-@ 20,Z-13 SAY TOTALCHEQ PICTURE "9,999,999.99"
+@ 20,Z-13 SAY TOTALCHEQ PICTURE "999999999.99"
 @ 21,Z-06 SAY CHEQDIAS PICTURE "999.9"
 @ A,B SAY ""
 RETURN
@@ -6925,7 +6925,7 @@ CHEQDIAS=DIAS/CONT
 GO C
 A=ROW()
 B=COL()
-@ 20,Z-13 SAY TOTALCHEQ PICTURE "9,999,999.99"
+@ 20,Z-13 SAY TOTALCHEQ PICTURE "999999999.99"
 @ 21,Z-06 SAY CHEQDIAS PICTURE "999.9"
 @ A,B SAY ""
 RETURN
@@ -7133,7 +7133,7 @@ While .T.
     @ 12,19 SAY "De Banco : " GET primban PICT "@!" VALID AyuCuenta(Primban)
     @ 14,19 SAY "A Banco  : " GET seguban PICT "@!" VALID LastKey()=K_UP.or.(AyuCuenta(Seguban).and.PrimBan<>SeguBan)
     @ 16,19 SAY "N§Cheque : " GET nrocheq PICT "@!"
-    @ 16,42 SAY "Importe : " GET importe PICT "@E 999,999.99"
+    @ 16,42 SAY "Importe : " GET importe PICT "@E 9999999.99"
     @ 18,19 SAY "Fecha Transferencia :" GET fec
     READ
     SET CONFIRM ON
@@ -7272,8 +7272,8 @@ ELSE
           SET ORDER TO 2
           de=debe
           ha=haber
-          @ 14,03 SAY "Ingresos :" GET de PICT "9,999,999.99"
-          @ 16,03 SAY "Egresos :" GET ha PICT "9,999,999.99"
+          @ 14,03 SAY "Ingresos :" GET de PICT "999999999.99"
+          @ 16,03 SAY "Egresos :" GET ha PICT "999999999.99"
           nRLock()
           @ 18,03 SAY "Nota Explicativa :" GET nota PICT "@!"
           READ
@@ -8288,7 +8288,7 @@ While .T.
         CASE COND_CHEQ="5" .OR. COND_CHEQ="0"
           COND="DOC. "
         ENDCASE
-        ? VTOCHEQUE," ",NROCHEQUE,CHR(15),BANCOS->DENOMBANCO,CHR(18),TRANSFORM(IMPORTE_CH,"999,999.99")," ",COND," ",EGRESO_CHE,CHR(15),ALLTRIM(TAB_BANC->TB_DENOM),ALLTRIM(MAE_PROV->MPR_DENOM),CHR(18)
+        ? VTOCHEQUE," ",NROCHEQUE,CHR(15),BANCOS->DENOMBANCO,CHR(18),TRANSFORM(IMPORTE_CH,"9999999.99")," ",COND," ",EGRESO_CHE,CHR(15),ALLTRIM(TAB_BANC->TB_DENOM),ALLTRIM(MAE_PROV->MPR_DENOM),CHR(18)
         REN=REN+1
         IF REN>55
           EJECT
@@ -8300,7 +8300,7 @@ While .T.
     ENDDO
     ? REplicate("Ä",80)
     ?
-    ?  " TOTALES:                                          ",TRANSFORM(TOTAL,"@E 999,999.99")
+    ?  " TOTALES:                                          ",TRANSFORM(TOTAL,"@E 9999999.99")
     ?
     ? REplicate("Ä",80)
     EJECT
@@ -8364,7 +8364,7 @@ While .T.
       ENDDO
       IF (TOTP+TOTT+DOC)>0
         MAE_CLI->(DBSEEK(CLIANT,.F.))
-        ? STR(CLIANT,8),MAE_CLI->NOMBRE,TRANSFORM(TOTP,"999,999.99")+" "+TRANSFORM(TOTT,"999,999.99")+" "+TRANSFORM(DOC,"999,999.99")+" "+TRANSFORM(TOTP+TOTT,"999,999.99")
+        ? STR(CLIANT,8),MAE_CLI->NOMBRE,TRANSFORM(TOTP,"9999999.99")+" "+TRANSFORM(TOTT,"9999999.99")+" "+TRANSFORM(DOC,"9999999.99")+" "+TRANSFORM(TOTP+TOTT,"9999999.99")
       ENDIF
       TTOTP+=TOTP
       TTOTT+=TOTT
@@ -8379,7 +8379,7 @@ While .T.
   ENDIF
   ? REplicate("Ä",80)
   ?
-  ? SPACE(28),TRANSFORM(TTOTP,"9,999,999.99")+" "+TRANSFORM(TTOTT,"9,999,999.99")+" "+TRANSFORM(TDOC,"9,999,999.99")+" "+TRANSFORM(TTOTP+TTOTT,"9,999,999.99")
+  ? SPACE(28),TRANSFORM(TTOTP,"999999999.99")+" "+TRANSFORM(TTOTT,"999999999.99")+" "+TRANSFORM(TDOC,"999999999.99")+" "+TRANSFORM(TTOTP+TTOTT,"999999999.99")
   ?
   ? REplicate("Ä",80)
   EJECT
@@ -8799,7 +8799,7 @@ Local Campos:={'{"NroCtaBan      ","M",".T.       ","AyuCuenta(NroCtaBan)"}',;
 Local Descris:={'{"CUENTA                   ","","@!"        }',;
                 '{"CHEQUE                   ","","@!"        }',;
                 '{"VENCIMIENTO              ","","99/99/9999"}',;
-                '{"IMPORTE                  ","","99,999.99" }',;
+                '{"IMPORTE                  ","","999999.99" }',;
                 '{"PROVEEDOR                ","","9999"      }',;
                 '{"ORD.PAGO                 ","","9999"      }'}
 

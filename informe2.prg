@@ -213,7 +213,7 @@ while .t.
             if h>1
                eject
             endif
-            ? "Vtos. de contratos de trabajo",xfec1,xfec2," Fecha:",mydate()," Nº",Str(h++,3)
+            ? "Vtos. de contratos de trabajo",xfec1,xfec2," Fecha:",mydate()," N§",Str(h++,3)
             ? replicate("-",80)
          endif
          ? str(aRec[r],8),getnomcli(aRec[r]),xvto
@@ -1074,7 +1074,7 @@ While .t.
             for i:= ntope-ndecla+1 to ntope
                TITU_CtaDecImp(@H)
                ? "+-> "
-               ?? PadL(AllTrim(Str(i,3))+"º Vto.",10),left(cmonth(nvto),3),str(year(nvto)-1900,2),Str(mae_cred->(Capital/ncuotas),12,2),Str(mae_cred->(impcuota-(Capital/ncuotas)),12,2),Str(mae_cred->impcuota,12,2)
+               ?? PadL(AllTrim(Str(i,3))+"§ Vto.",10),left(cmonth(nvto),3),str(year(nvto)-1900,2),Str(mae_cred->(Capital/ncuotas),12,2),Str(mae_cred->(impcuota-(Capital/ncuotas)),12,2),Str(mae_cred->impcuota,12,2)
                capi+= mae_cred->(Capital/ncuotas)
                inte+= mae_cred->(impcuota-(Capital/ncuotas))
                pcapi+= mae_cred->(Capital/ncuotas)
@@ -1216,7 +1216,7 @@ if lastkey()==K_ENTER .and. confirm("Confirma Listado",{"Si","No"})==1
                         eject
                      endif
                      setComp(.f.)
-                     ? "LISTADO DE CREDITOS NO CANCELADOS ACTIVOS Y EX.JUD.",mydate(),"  HOJA Nº",Str(h++,3)
+                     ? "LISTADO DE CREDITOS NO CANCELADOS ACTIVOS Y EX.JUD.",mydate(),"  HOJA N§",Str(h++,3)
                      do case
 		     case xPS=="S"
 		        ? "PAGARES SELLADOS"
@@ -1262,7 +1262,7 @@ if lastkey()==K_ENTER .and. confirm("Confirma Listado",{"Si","No"})==1
                if h>1
                   eject
                endif
-               ? "LISTADO DE CREDITOS NO CANCELADOS ACTIVOS",mydate(),"  HOJA Nº",Str(h++,3)
+               ? "LISTADO DE CREDITOS NO CANCELADOS ACTIVOS",mydate(),"  HOJA N§",Str(h++,3)
                ? "VENCIMIENTO:",xperi
                do case
    	       case xPS=="S"
@@ -1544,7 +1544,7 @@ While .t.
          ? nNegrita(empresa)
          ? "Fecha:",mydate()
          ? "Listado de bajas por fecha de promesa de pago"
-         ? "Periodo:",xfec1,xfec2,"                      Hoja Nº",Str(h++,3)
+         ? "Periodo:",xfec1,xfec2,"                      Hoja N§",Str(h++,3)
          ?
       endif
       SetComp(.t.)
@@ -1938,7 +1938,7 @@ While .t.
             endif
             ? "                               Emitido el:",date(),time()
             ? "Liquidacion al cobrador:",cobrador->(cmpReturn(xcob,{|| nombre},1,.f.))
-            ? "Periodo:",xFec1,xFec2,"                                  Hoja Nº",str(h++,3)
+            ? "Periodo:",xFec1,xFec2,"                                  Hoja N§",str(h++,3)
             setcomp(.t.)
             ? "   DNI   CLIENTE           PEDIDO RECIBIDO FEC.INF. INFORME"
             setcomp(.f.)
@@ -3258,11 +3258,11 @@ if h==1 .or. prow()>60
       eject
    endif
    ? "                               Emitido el:",date(),time()
-   ? nExpande(empresa),"                    Hoja Nº",Str(h,3)
+   ? nExpande(empresa),"                    Hoja N§",Str(h,3)
    ? "Control de Cargas de Ctas.Bancarias. Periodo:",xFecP1,xFecP2
    setComp(.t.)
    ? "-----------------------------------------------------------------------------------------------------------------------------------"
-   ? "  Nº Cuenta    Nombre                                  Cta.Bancaria                    Abogado                                     "
+   ? "  N§ Cuenta    Nombre                                  Cta.Bancaria                    Abogado                                     "
    ? "-----------------------------------------------------------------------------------------------------------------------------------"
    setComp(.f.)
    h++
@@ -3495,7 +3495,7 @@ While .t.
          setComp(.t.)
          ? "      FACIL S.A. C/"+aLista[xreng,5]
          setComp(.f.)
-         ?? " CTA.Nº",nNegrita(aLista[xreng,6])
+         ?? " CTA.N§",nNegrita(aLista[xreng,6])
       endfor
       ?
       ?
@@ -3544,7 +3544,7 @@ if h==1 .or. prow()>55
       eject
    endif
    if xdiri==1
-      ? nExpande(empresa),"                    Hoja Nº",Str(h,3)
+      ? nExpande(empresa),"                    Hoja N§",Str(h,3)
       ?
    else
       ? "                                   Cordoba, ",strfec
@@ -3566,7 +3566,7 @@ if h==1 .or. prow()>55
    if xdiri==1
       setComp(.t.)
       ? "--------------------------------------------------------------------"
-      ? "  Nº Cuenta    Nombre                                  Cta.Bancaria "
+      ? "  N§ Cuenta    Nombre                                  Cta.Bancaria "
       ? "--------------------------------------------------------------------"
       setComp(.f.)
    endif
@@ -3652,7 +3652,7 @@ While .t.
                setComp(.t.)
                ? "      FACIL S.A. C/"+mae_cli->(cmpreturn(mae_cred->codsolic,{|| nombre},1,.f.))
                setComp(.f.)
-               ?? " CTA.Nº",nNegrita(xctaban)
+               ?? " CTA.N§",nNegrita(xctaban)
             endif
          endif
       endif
@@ -3702,7 +3702,7 @@ While .t.
                setComp(.t.)
                ? "      FACIL S.A. C/"+mae_cli->(cmpreturn(caj_tarj->titular,{|| nombre},1,.f.))
                setComp(.f.)
-               ?? " CTA.Nº",nNegrita(xctaban)
+               ?? " CTA.N§",nNegrita(xctaban)
             endif
          endif
       endif
@@ -3727,7 +3727,7 @@ if h==1 .or. prow()>60
    if h>1
       eject
    endif
-   ? nExpande(empresa),"                    Hoja Nº",Str(h,3)
+   ? nExpande(empresa),"                    Hoja N§",Str(h,3)
    ?
    if h==1
       ? "Dr.:",abogado->(cmpreturn(xabog,{|| nombre},1,.f.))
@@ -3745,11 +3745,11 @@ if h==1 .or. prow()>60
    SetComp(.t.)
    if empty(xtp)
       ? "--------------------------------------------------------------------------------------------"
-      ? "  Nº Credito        Nombre                              Fecha Juicio Cta.Bancaria           "
+      ? "  N§ Credito        Nombre                              Fecha Juicio Cta.Bancaria           "
       ? "--------------------------------------------------------------------------------------------"
    else
       ? "--------------------------------------------------------------------------------------------"
-      ? "  Nº Credito        Nombre                              Ultimo Pago  Cta.Bancaria           "
+      ? "  N§ Credito        Nombre                              Ultimo Pago  Cta.Bancaria           "
       ? "--------------------------------------------------------------------------------------------"
    endif
    SetComp(.f.)
@@ -3784,11 +3784,11 @@ While .t.
       saladm->(dbSkip(-1))
       ? "Caja Administracion: ",fec1
       setcomp(.t.)
-      ? "----------------------------------------------------------------------------------"
-      ? "COMPROB.   DETALLE     FECHA          TOTAL        PESOS      DOLARES        EUROS"
-      ? "----------------------------------------------------------------------------------"
-      // 1234567890 1234567890 12345678 123456789012 123456789012 123456789012 123456789012
-      ? "           SALDO ANT.",saladm->fecha,saladm->saldo,saladm->psaldo,saladm->dsaldo,saladm->esaldo
+      ? "------------------------------------------------------------------------------------"
+      ? "COMPROB.     DETALLE     FECHA          TOTAL        PESOS      DOLARES        EUROS"
+      ? "------------------------------------------------------------------------------------"
+      // 123456789012 1234567890 12345678 123456789012 123456789012 123456789012 123456789012
+      ? "             SALDO ANT.",saladm->fecha,saladm->saldo,saladm->psaldo,saladm->dsaldo,saladm->esaldo
       setcomp(.f.)
       salp:= saladm->psaldo
       sald:= saladm->dsaldo
@@ -3799,51 +3799,51 @@ While .t.
       dbSetOrder(1)
       dbSeek(dtos(fec1),.T.)
       while !Eof() .and. Fecha<=fec1
-        titMovCaj(@h,fec1)
-	if destino==0 
-	 if sucursal<>0
-          if ingegr=="I"
-            setcomp(.t.)
-            ? str(id,10),"MOV.A CAJA",fecha,str(-(pesos+valep+cheques+dolar+euros+valed+bonos+lecop+valeb),12,2),str(-(pesos+valep+cheques),12,2),str(-(dolar+valed),12,2),str(-(euros),12,2)
-            setcomp(.f.)
-            salp-= pesos+valep+cheques
-            sald-= dolar+valed
-	    sale-= euros
-            salb-= bonos+valeb
-            salbn-= lecop
-          else
-            setcomp(.t.)
-            ? str(id,10),"MOV.DE CAJ",fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
-            setcomp(.f.)
-            salp+= pesos+valep+cheques
-            sald+= dolar+valed
-	    sale+= euros
-            salb+= bonos+valeb
-            salbn+= lecop
-          endif
-	 else
-	  //canje de moneda en echo en administracion
-	    xmov:= "MOV.VARIOS"
-	    do case
-	    case ingegr=="C"
-		xmov:= "CANJE VAL."
-	    case ingegr=="R"
-		xmov:= "RETIRO FON"
-	    case ingegr=="A"
-		xmov:= "APORTE FON"
-	    endcase
-            setcomp(.t.)
-            ? str(id,10),xmov,fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
-            setcomp(.f.)
-            salp+= pesos+valep+cheques
-            sald+= dolar+valed
-	    sale+= euros
-            salb+= bonos+valeb
-            salbn+= lecop 	  
-	 endif
-	endif 
-        dbSkip()
-        work()
+         titMovCaj(@h,fec1)
+	      if destino==0 
+	         if sucursal<>0
+               if ingegr=="I"
+                  setcomp(.t.)
+                  ? str(id,12),"MOV.A CAJA",fecha,str(-(pesos+valep+cheques+dolar+euros+valed+bonos+lecop+valeb),12,2),str(-(pesos+valep+cheques),12,2),str(-(dolar+valed),12,2),str(-(euros),12,2)
+                  setcomp(.f.)
+                  salp-= pesos+valep+cheques
+                  sald-= dolar+valed
+	               sale-= euros
+                  salb-= bonos+valeb
+                  salbn-= lecop
+               else
+                  setcomp(.t.)
+                  ? str(id,12),"MOV.DE CAJ",fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+                  setcomp(.f.)
+                  salp+= pesos+valep+cheques
+                  sald+= dolar+valed
+	               sale+= euros
+                  salb+= bonos+valeb
+                  salbn+= lecop
+               endif
+	         else
+	            //canje de moneda en echo en administracion
+               xmov:= "MOV.VARIOS"
+               do case
+               case ingegr=="C"
+                  xmov:= "CANJE VAL."
+               case ingegr=="R"
+                  xmov:= "RETIRO FON"
+               case ingegr=="A"
+                  xmov:= "APORTE FON"
+               endcase
+               setcomp(.t.)
+               ? str(id,12),xmov,fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+               setcomp(.f.)
+               salp+= pesos+valep+cheques
+               sald+= dolar+valed
+	            sale+= euros
+               salb+= bonos+valeb
+               salbn+= lecop 	  
+	         endif
+	      endif 
+         dbSkip()
+         work()
       Enddo
       select depobco
       dbSetOrder(1)
@@ -3852,7 +3852,7 @@ While .t.
             titMovCaj(@h,fec1)
             setcomp(.t.)
             if depext=="E"
-               ? str(id,10),depext+str(id,4)+"/"+left(bco,4),fecha,str(monto,12,2)
+               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(monto,12,2)
                do case
                case moneda=="D"
                   ?? "",Str(0,12,2),Str(monto,12,2),Str(0,12)
@@ -3871,7 +3871,7 @@ While .t.
                   salp+= monto
                endcase
             else
-               ? str(id,10),depext+str(id,4)+"/"+left(bco,4),fecha,str(-monto,12,2)
+               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(-monto,12,2)
                do case
                case moneda=="D"
                   ?? "",Str(0,12,2),Str(-monto,12,2),Str(0,12,2)
@@ -3900,70 +3900,70 @@ While .t.
          plazofij->(dbSetOrder(2))
          plazofij->(DBSeek(Dtos(fec1),.t.))
          while plazofij->(!EOF() .and. fecha==fec1)
-			if plazofij->interno==0
-            titMovCaj(@h,fec1)
-            setcomp(.t.)
-	    	if plazofij->moneda=="D"
-               ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
-               ?? "",Str(0,12,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
-               sald-= plazofij->importe
-	    	else
-               ? "PF"+str(plazofij->id,8),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
-               ?? "",Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
-               salp-= plazofij->importe
-		    endif
-            setcomp(.f.)
-			endif
+            if plazofij->interno==0
+               titMovCaj(@h,fec1)
+               setcomp(.t.)
+               if plazofij->moneda=="D"
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
+                  ?? "",Str(0,12,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
+                  sald-= plazofij->importe
+               else
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
+                  ?? "",Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+                  salp-= plazofij->importe
+               endif
+               setcomp(.f.)
+            endif
             plazofij->(dbSkip())
          enddo
          plazofij->(dbSetOrder(3))
          plazofij->(DBSeek(Dtos(fec1),.t.))
          while plazofij->(!EOF() .and. feccob==fec1)
-			if plazofij->interno==0
-            titMovCaj(@h,fec1)
-            setcomp(.t.)
-	    	if plazofij->moneda=="D"
-               ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
-               ?? "",Str(0,12,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
-               sald+= plazofij->(importe+intgan-retgan)
-	    	else
-               ? "PF"+str(plazofij->id,8),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
-               ?? "",Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
-               salp+= plazofij->(importe+intgan-retgan)
-	    	endif
-            setcomp(.f.)
-			endif
+            if plazofij->interno==0
+               titMovCaj(@h,fec1)
+               setcomp(.t.)
+               if plazofij->moneda=="D"
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
+                  ?? "",Str(0,12,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
+                  sald+= plazofij->(importe+intgan-retgan)
+               else
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
+                  ?? "",Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+                  salp+= plazofij->(importe+intgan-retgan)
+               endif
+               setcomp(.f.)
+            endif
             plazofij->(dbSkip())
          enddo
       endif
 
       titMovCaj(@h,fec1)
       setcomp(.t.)
-      ? "           SALDO ACT.",fec1,str(salp+sald+sale+salb+salbn,12,2),str(salp,12,2),str(sald,12,2),str(sale,12,2)
+      ? "             SALDO ACT.",fec1,str(salp+sald+sale+salb+salbn,12,2),str(salp,12,2),str(sald,12,2),str(sale,12,2)
       setcomp(.f.)
       //fin ver caja de matilde
    endif
    /// pases entre suc
-      ? "PASES ENTRE SUCURSALES"
-      select transval
-      dbSetOrder(1)
-      dbSeek(dtos(fec1),.T.)
-      while !Eof() .and. Fecha<=fec1
-        titMovCaj(@h,fec1)
-	if destino<>0
+   ? "PASES ENTRE SUCURSALES"
+   select transval
+   dbSetOrder(1)
+   dbSeek(dtos(fec1),.T.)
+   while !Eof() .and. Fecha<=fec1
+      titMovCaj(@h,fec1)
+	   if destino<>0
          if ingegr=="I"
             setcomp(.t.)
-            ? str(id,10),"De "+str(destino,2)+" a "+str(sucursal,2),fecha,str((pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb),12,2),str((pesos+valep+cheques),12,2),str((dolar+valed),12,2),str(euros,12,2)
+            ? str(id,12),"De "+str(destino,2)+" a "+str(sucursal,2),fecha,str((pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb),12,2),str((pesos+valep+cheques),12,2),str((dolar+valed),12,2),str(euros,12,2)
             setcomp(.f.)
          else
             setcomp(.t.)
-            ? str(id,10),"De "+str(sucursal,2)+" a "+str(destino,2),fecha,str(pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+            ? str(id,12),"De "+str(sucursal,2)+" a "+str(destino,2),fecha,str(pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
             setcomp(.f.)
          endif
-	endif 
-        dbSkip()
-        work()
-      Enddo
+	   endif 
+      dbSkip()
+      work()
+   Enddo
 
    /// fin pases
 
@@ -3976,7 +3976,7 @@ While .t.
       titMovCaj(@h,fec1)
       ? "CAMBIO DE MONEDA"
       ? "------------------------------------------------------------------------------"
-      ? "Nº OP.     OPERACION"
+      ? "N§ OP.     OPERACION"
       ? "------------------------------------------------------------------------------"
       while !Eof() .and. Fecha<=fec1
          xaccion:= ""
@@ -4292,7 +4292,7 @@ While .t.
       titMovCaj(@h,fec1)
       ? "OPERACIONES A3/EGRESOS VARIOS"
       ? "------------------------------------------------------------------------------"
-      ? "Nº OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
+      ? "N§ OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
       ? "FIRMA/DETALLE"
       ? "------------------------------------------------------------------------------"
       // 1234567890 123456789012345 123456789012 123456789012 123456789012 123456789012
@@ -4318,7 +4318,7 @@ While .t.
 	               xtotpesos+= opago->pesos
 	               ? "  ",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
 	               if opago->numtira<>0
-	                  ? "Tira Nº",AllTrim(str(opago->numtira))
+	                  ? "Tira N§",AllTrim(str(opago->numtira))
 	               endif
 	               DetaCh(opago->id,@h,fec1)
 	               xtotop+= opago->efectivo
@@ -4353,7 +4353,7 @@ While .t.
 	               xtotpesos+= opago->pesos
 	               ? "  ",alltrim(opago->firma)+"/"+alltrim(opago->detalle)
 	               if opago->numtira<>0
-	                  ? "Tira Nº",AllTrim(str(opago->numtira))
+	                  ? "Tira N§",AllTrim(str(opago->numtira))
 	               endif
 	               DetaCh(opago->id,@h,fec1)
 	               xtotop+= opago->efectivo
@@ -4394,7 +4394,7 @@ While .t.
       ? "EGRESO DE CH.TERCEROS"
       setComp(.t.)
       ? "--------------------------------------------------------------------------------------------------------"
-      ? "Nº OP.     FACTURA             EFECTIVO        BONOS REC. CH.DEV.   REC.GASTOS  DEPOS.BANCO   EGR.VARIOS"
+      ? "N§ OP.     FACTURA             EFECTIVO        BONOS REC. CH.DEV.   REC.GASTOS  DEPOS.BANCO   EGR.VARIOS"
       ? "--------------------------------------------------------------------------------------------------------"
       setComp(.f.)
       // 1234567890 123456789012345 123456789012 123456789012 123456789012 123456789012 123456789012 123456789012
@@ -4422,7 +4422,7 @@ While .t.
                xtotdolar+= opago->dolar
                xtotpesos+= opago->pesos
                if opago->numtira<>0
-                  ? "Tira Nº",AllTrim(str(opago->numtira))
+                  ? "Tira N§",AllTrim(str(opago->numtira))
                endif
                DetaCh(opago->id,@h,fec1)
                xtot1+= opago->ingefec
@@ -4478,7 +4478,7 @@ While .t.
             xegr+= monto
          endif
          if movcaja->numtira<>0
-            ? "Tira Nº",AllTrim(str(movcaja->numtira))
+            ? "Tira N§",AllTrim(str(movcaja->numtira))
             if movcaja->pesos<>0
                ?? " $",AllTrim(Str(movcaja->pesos))
             endif
@@ -4703,7 +4703,7 @@ While .t.
       titMovCaj(@h,fec1)
       ? "INGRESO POR CH.DEVUELTO"
       ? "---------------------------------------------"
-      ? "NºCHEQUE   BCO.   VENC.    IMPORTE CUENTA"
+      ? "N§CHEQUE   BCO.   VENC.    IMPORTE CUENTA"
       ? "---------------------------------------------"
       // 1234567890 123 12345678 1234567890 1234567890
       While !Eof()
@@ -4801,7 +4801,7 @@ Procedure DetaCh(xop,h,fec1)
    if chtpac->(dbSeek(str(xop,10),.f.))
       While chtpac->(!Eof() .and. nroop==xop)
          if aScan(aRec,chtpac->(recno()))==0
-            ? "Pago a Cta Chº:",chtpac->nrocheque,"$",chtpac->importe
+            ? "Pago a Cta Ch§:",chtpac->nrocheque,"$",chtpac->importe
          endif
          chtpac->(dbSkip())
       enddo
@@ -4848,11 +4848,11 @@ While .t.
                eject
             endif
             ? nExpande(empresa)
-            ? nNegrita("Creditos otorgados al comercio:"+comercio->nombre+"   Hoja Nº:"+str(h++,3))
+            ? nNegrita("Creditos otorgados al comercio:"+comercio->nombre+"   Hoja N§:"+str(h++,3))
             ? "Periodo:",xfec1,xfec2,"       Emitido el:",mydate()
             SetComp(.t.)
             ? "--------------------------------------------------------------------------------------------------"
-            ? "COD.   CREDITO      DNI NOMBRE                                      CAPITAL CTAS. MORA 1ºCT.ADEUD."
+            ? "COD.   CREDITO      DNI NOMBRE                                      CAPITAL CTAS. MORA 1§CT.ADEUD."
             ? "--------------------------------------------------------------------------------------------------"
              //123 1234567890 12345678 1234567890123456789012345678901234567890 1234567890 12/12 1234 12 12345678
             SetComp(.f.)
@@ -4899,7 +4899,7 @@ while .t.
    ?
    ? "Gastos Con Orden de Pago"
    setcomp(.t.)
-   ? "   Nº OP.    FECHA  FIRMA           CONCEPTO                 COMPROBANTE              IMPORTE"
+   ? "   N§ OP.    FECHA  FIRMA           CONCEPTO                 COMPROBANTE              IMPORTE"
    setcomp(.f.)
    select opago
    dbSetOrder(3)
@@ -4923,7 +4923,7 @@ while .t.
    ?
    ?
    ? "Gastos Sin Orden de Pago"
-   ? " Nº MOV. FECHA    COMPROB.          CONCEPTO             IMPORTE"
+   ? " N§ MOV. FECHA    COMPROB.          CONCEPTO             IMPORTE"
    xing:= xegr:= 0
    select movcaja
    dbSetOrder(1)
@@ -4982,7 +4982,7 @@ While .t.
    ? "EGRESO DE CH.TERCEROS x BANCO/EFECTIVO"
    setComp(.t.)
    ? "-----------------------------------------------------------------------------------------------------------------"
-   ? "FECHA    Nº OP.     FACTURA             EFECTIVO        BONOS REC. CH.DEV.   REC.GASTOS  DEPOS.BANCO   EGR.VARIOS"
+   ? "FECHA    N§ OP.     FACTURA             EFECTIVO        BONOS REC. CH.DEV.   REC.GASTOS  DEPOS.BANCO   EGR.VARIOS"
    ? "-----------------------------------------------------------------------------------------------------------------"
    setComp(.f.)
    // 1234567890 123456789012345 123456789012 123456789012 123456789012 123456789012 123456789012
@@ -5233,7 +5233,7 @@ While .t.
    ? "OPERACIONES A3"
    SetComp(.t.)
    ? "---------------------------------------------------------------------------------------"
-   ? "FECHA    Nº OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
+   ? "FECHA    N§ OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
    ? "FIRMA/DETALLE"
    ? "---------------------------------------------------------------------------------------"
    SetComp(.f.)
@@ -5305,7 +5305,7 @@ While .t.
    ? "EGRESOS VARIOS CON ORDEN DE PAGO"
    SetComp(.t.)
    ? "---------------------------------------------------------------------------------------"
-   ? "FECHA    Nº OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
+   ? "FECHA    N§ OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
    ? "FIRMA/DETALLE"
    ? "---------------------------------------------------------------------------------------"
    SetComp(.f.)
@@ -5344,7 +5344,7 @@ While .t.
    ? "GASTOS JUDICIALES"
    SetComp(.t.)
    ? "---------------------------------------------------------------------------------------"
-   ? "FECHA    Nº OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
+   ? "FECHA    N§ OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
    ? "FIRMA/DETALLE"
    ? "---------------------------------------------------------------------------------------"
    SetComp(.f.)
@@ -5805,7 +5805,7 @@ While .t.
       ? nNegrita("Plazo Fijo")
       setComp(.t.)
       ? "-------------------------------------------------------------------------------"
-      ? "Nº P.Fijo  BCO EST.  VENCIM. IMP.DEPOS.   INT.GAN.  F.CARGA   RET.GAN.   EGRESO"
+      ? "N§ P.Fijo  BCO EST.  VENCIM. IMP.DEPOS.   INT.GAN.  F.CARGA   RET.GAN.   EGRESO"
       ? "-------------------------------------------------------------------------------"
       //   1234567890 123 cart 12345678 1234567890 1234567890 12345678 1234567890 12345678
       setComp(.f.)
@@ -5881,9 +5881,9 @@ if h==1 .or. prow()>60
    endif
    ? "                               Emitido el:",date(),time()
    if PF
-      ? "Listado de Plazos Fijos                  Hoja Nº",Str(h++,3)
+      ? "Listado de Plazos Fijos                  Hoja N§",Str(h++,3)
    else
-      ? "Listado de Cheques de Terceros:          Hoja Nº",Str(h++,3)
+      ? "Listado de Cheques de Terceros:          Hoja N§",Str(h++,3)
    endif
    ? nNegrita(tit1)
    ? nNegrita(tit2)
@@ -5891,7 +5891,7 @@ if h==1 .or. prow()>60
    if pf
       setComp(.t.)
       ? "-------------------------------------------------------------------------------"
-      ? "Nº P.Fijo  BCO EST.  VENCIM. IMP.DEPOS.   INT.GAN.  F.CARGA   RET.GAN.   EGRESO"
+      ? "N§ P.Fijo  BCO EST.  VENCIM. IMP.DEPOS.   INT.GAN.  F.CARGA   RET.GAN.   EGRESO"
       ? "-------------------------------------------------------------------------------"
       //   1234567890 123 cart 12345678 1234567890 1234567890 12345678 1234567890 12345678
       setComp(.f.)
@@ -6147,7 +6147,7 @@ While .t.
    ? "O.PAGOS SIN CONFIRMAR"
    SetComp(.t.)
    ? "---------------------------------------------------------------------------------------"
-   ? "FECHA    Nº OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
+   ? "FECHA    N§ OP.     FACTURA             EFECTIVO     CH.PROP.     CH.TERC.    REC.GASTO"
    ? "FIRMA/DETALLE"
    ? "---------------------------------------------------------------------------------------"
    SetComp(.f.)
@@ -6201,7 +6201,7 @@ while .t.
          endif
          ? "                               Emitido el:",date(),time()
          ? nExpande(empresa)
-         ? nNegrita("Listado de Debitos Automaticos pagados         Nº"+str(h++,3))
+         ? nNegrita("Listado de Debitos Automaticos pagados         N§"+str(h++,3))
          ? "Periodo:",xfec1,xfec2
          ? "Fec.Pago    Cupon Cuenta     Total Pag."
          ? "---------------------------------------"
@@ -7126,7 +7126,7 @@ While .t.
                setComp(.t.)
                ? "      FACIL S.A. C/"+mae_cli->(cmpreturn(mae_cred->codsolic,{|| nombre},1,.f.))
                setComp(.f.)
-               ?? " CTA.Nº",nNegrita(auxicta)
+               ?? " CTA.N§",nNegrita(auxicta)
             endif
          endif
       endif
@@ -7179,7 +7179,7 @@ While .t.
                setComp(.t.)
                ? "      FACIL S.A. C/"+mae_cli->(cmpreturn(caj_tarj->titular,{|| nombre},1,.f.))
                setComp(.f.)
-               ?? " CTA.Nº",nNegrita(auxicta)
+               ?? " CTA.N§",nNegrita(auxicta)
             endif
          endif
       endif
@@ -7212,7 +7212,7 @@ if h==1 .or. prow()>55
       eject
    endif
    if xdiri==1
-      ? nExpande(empresa),"                    Hoja Nº",Str(h,3)
+      ? nExpande(empresa),"                    Hoja N§",Str(h,3)
       ?
    else
       ? "                                   Cordoba, ",strfec
@@ -7235,7 +7235,7 @@ if h==1 .or. prow()>55
    if xdiri==1
       SetComp(.t.)
       ? "--------------------------------------------------------------------------------------------"
-      ? "  Nº Credito        Nombre                              Ultimo Pago  Cta.Bancaria           "
+      ? "  N§ Credito        Nombre                              Ultimo Pago  Cta.Bancaria           "
       ? "--------------------------------------------------------------------------------------------"
       SetComp(.f.)
    endif
