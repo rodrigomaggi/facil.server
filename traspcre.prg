@@ -501,7 +501,7 @@ Local xFec1:= xFec2:= mydate()
 Local xMail:= " "
 Local scr
 Local smail:= mailabo
-Local cmail:= space(50)
+Local cmail:= ccmailabo
 Local aCSV:= {}
 nRecu(10,10,20,70)
 @ 11,11 Say "Fecha desde:" Get xFec1 Valid !Empty(xFec1)

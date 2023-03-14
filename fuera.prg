@@ -1211,6 +1211,7 @@ else
       dbcommitall() //para prevenir que se grabe todo
       _opt:= " -o inputslot="+Bandeja+" " 
       if !getmodocasa()
+         //__run("pcl2ps "+lnetname()+".prn "+lnetname()+".ps")
          __run("lp -n "+str(c,1)+" -d "+lstport+stitle+" "+_opt+lnetname()+".prn")
       endif
       if lstport=="hp1600" .or. getmodocasa()
@@ -1597,6 +1598,7 @@ else
       dbcommitall()
       _opt:= " -o inputslot="+Bandeja+" "
       if !getmodocasa()
+         //__run("pcl2ps "+lnetname()+".prn "+lnetname()+".ps")
          __run("lp -d "+lpt+_title+" "+_opt+lnetname()+".prn")
       endif
       if lpt=="hp1600" .or. getmodocasa()

@@ -71,6 +71,7 @@ if lastkey()==27 .or. xAbog==0
 endif
 cabog:= abogado->nombre
 mailabo:= abogado->mail
+ccmailabo:= abogado->ccmail
 @ 8,6 Say cabog
 addmenubar("Cr‚ditos")
 addmenuitem(">/Traspaso de Cr‚ditos ",101,"Traspaso de Cr‚ditos.")

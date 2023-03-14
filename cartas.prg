@@ -3587,6 +3587,9 @@ local mailok
 		datos+= "$nombre = '"+alltrim(abogado->nombre)+"';"+lf
 		datos+= "$htmlnombre = '"+alltrim(str2html(abogado->nombre))+"';"+lf
 		datos+= "$email  = '"+email(abogado->mail)+"';"+lf
+      if !empty(abogado->ccmail)
+         datos+= "$ccemail  = '"+email(abogado->ccmail)+"';"+lf
+      endif
 	endif
 	if escobranza 
       if xabog==nil

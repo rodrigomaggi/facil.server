@@ -1074,7 +1074,7 @@ xabog:= 0
 
 while .t.
    nRecu(5,5,11,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    @ 08,06 Say "Abogado:" color ngetcolor(6) Get xAbog  Picture "999" Valid {|| x:= AyuAbogado(@xAbog),say(abogado->nombre,8,40),x}
@@ -1169,7 +1169,7 @@ endif
 
 while .t.
    nRecu(5,5,10,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    @ 08,06 Say "Honorarios:" Get auxhono Picture "9999999.99" valid auxhono>=0
@@ -1230,7 +1230,7 @@ endif
 
 while .t.
    nRecu(5,5,10,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -1290,7 +1290,7 @@ endif
 
 while .t.
    nRecu(5,5,10,70)
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -1354,7 +1354,7 @@ aAdd(aDatos,{"IMPORTE","M","IMPORTE","9999999.99" ,".T.","importe>=0",Nil   })
 while .t.
    nRecu(5,5,10,70)
    @ 06,06 Say "Tarjeta:" Get xDNI Picture "99999999" Valid {|| xx:= xdni==0 .or. ayuTarj(@xDNI,@Tarj,.t.), If(xx .and. xdni>0,Say(mae_cli->nombre,06,45),Say(space(50),06,45)),xx}
-   @ 07,06 Say "Codigo:      Crédito: "
+   @ 07,06 Say "Codigo:      Cr‚dito: "
    @ 07,14 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1) when xdni==0
    @ 07,28 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2) when xdni==0
    Read
@@ -1764,9 +1764,9 @@ Startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
 ?
 ?
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -2268,7 +2268,7 @@ While .t.
    condescu:= .f. //ti_desc->(cmpreturn(tarjetas->titular,,1,.f.))
    if condescu
       xcarta:= 0
-      @ 1,1 Say "Nº de Carta:" Get xcarta valid xcarta==ti_desc->numcarta .or. xcarta==0
+      @ 1,1 Say "N§ de Carta:" Get xcarta valid xcarta==ti_desc->numcarta .or. xcarta==0
       read
       if lastkey()==27 .or. xcarta==0
          condescu:= .f.
@@ -2915,7 +2915,7 @@ While .t.
       End_TTS()
       boleAutom(8,xdni) //extrajudicial
       //ver creditos
-      //pasar todos los créditos que tenga con saldo previo preguntar
+      //pasar todos los cr‚ditos que tenga con saldo previo preguntar
       aCre:= {}
       crta1:= mae_Cred->(cmpReturn(xDni,,1,.f.))
       // me fijo por garante
@@ -3769,7 +3769,7 @@ if aj_tarj->(cmpReturn(DtoS(myDate())+Str(Num_Rec,10),,3,.f.))
    SetPageL(51)
    ?
    ?
-   ? Space(50),fecRec,'Nº:B3-'+AllTrim(Str(num_rec,10))
+   ? Space(50),fecRec,'N§:B3-'+AllTrim(Str(num_rec,10))
    ?
    ?
    ?
@@ -3866,7 +3866,7 @@ if cta_tarj->(cmpReturn(Num_Rec,,3,.f.))
    SetPageL(51)
    ?
    ?
-   ? Space(50),fecRec,'Nº:'+AllTrim(num_rec)
+   ? Space(50),fecRec,'N§:'+AllTrim(num_rec)
    ?
    ?
    ?
@@ -5431,7 +5431,7 @@ While .t.
    xCodigo:= 0
    xnumcar:= 0
    nRecu(09,01,20,70)
-   @ 10,02 Say "Codigo:      Crédito: "
+   @ 10,02 Say "Codigo:      Cr‚dito: "
    @ 10,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 10,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    @ 11,10 get xnumcar Picture "99999"
@@ -5511,7 +5511,7 @@ While .t.
    aDatos:= {}
    xCodigo:= 0
    nRecu(10,10,22,70)
-   @ 10,02 Say "Codigo:      Crédito: "
+   @ 10,02 Say "Codigo:      Cr‚dito: "
    @ 10,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 10,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
    Read
@@ -7154,7 +7154,7 @@ Startprint(,1)
 ? "                Entrega:",str(moracred->anti,10,2)
 ? "                  Saldo:",moracred->(str(plan_a-anti,10,2))
 ?
-? "        Plan elegido Cuotas Nº",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1º Vto.:",moracred->primvto
+? "        Plan elegido Cuotas N§",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1§ Vto.:",moracred->primvto
 ?
 ? '     Por la presente presto conformidad el plan de refinanciación de'
 ? '     deuda con quita de intereses, mediante pago en cuotas mensuales'
@@ -7177,7 +7177,7 @@ Procedure PrnPlanAbo()
 Startprint(,1)
 ?
 ?
-? "Abogado Nº",caj_cred->abogado
+? "Abogado N§",caj_cred->abogado
 ?
 ?
 ? nNegrita("     Acuerdo entre las partes.    Córdoba, "+dtoc(moracred->fecha))
@@ -7198,9 +7198,9 @@ else
 ? "     Saldo..:",moracred->(str(plan_a-anti,10,2))
 endif
 ?
-? "     Plan elegido Cuotas Nº",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1º Vto.:",moracred->primvto
+? "     Plan elegido Cuotas N§",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1§ Vto.:",moracred->primvto
 if moracred->nctahono>0
-   ? "       Honorarios Cuotas Nº",moracred->nctahono,"Monto: $ ",alltrim(moracred->(str((hono-antihono)/nctahono,10,2)))," 1º Vto.:",moracred->primvto
+   ? "       Honorarios Cuotas N§",moracred->nctahono,"Monto: $ ",alltrim(moracred->(str((hono-antihono)/nctahono,10,2)))," 1§ Vto.:",moracred->primvto
 endif
 ?
 ? '     Por la presente presto conformidad el plan de refinanciación de'
@@ -7249,7 +7249,7 @@ Startprint(,1)
 ? "                Entrega:",str(moratarj->anti,10,2)
 ? "                  Saldo:",moratarj->(str(plan_a-anti,10,2))
 ?
-? "        Plan elegido Cuotas Nº",moratarj->cuotas,"Monto: $ ",moratarj->(alltrim(str(plan_c/cuotas,10,2)))," 1º Vto.:",moratarj->primvto
+? "        Plan elegido Cuotas N§",moratarj->cuotas,"Monto: $ ",moratarj->(alltrim(str(plan_c/cuotas,10,2)))," 1§ Vto.:",moratarj->primvto
 ?
 ? '     Por la presente presto conformidad el plan de refinanciación de'
 ? '     deuda con quita de intereses, mediante pago en cuotas mensuales'
@@ -8648,7 +8648,7 @@ Startprint(,1)
 ?
 ? "     C) Monto moratoria:",str(moracred->plan_c,10,2)
 ?
-? "        Plan elegido Cuotas Nº",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1º Vto.:",moracred->primvto
+? "        Plan elegido Cuotas N§",moracred->cuotas,"Monto: $ ",alltrim(moracred->(str(plan_c/cuotas,10,2)))," 1§ Vto.:",moracred->primvto
 ?
 ? '     Por la presente presto conformidad el plan de refinanciación de'
 ? '     deuda con quita de intereses, mediante pago en cuotas mensuales'
@@ -8729,8 +8729,8 @@ if xModoc==1 .or. xModoc==2
    xHonoCR:= moracred->HONO
 endif
 nRecu(06,10,23,70)
-@ 07,11 Say "Venc. Crédito:" color nGetColor(6) Get xFecc valid xFecc>=myDate()
-@ 08,11 Say "Monto Crédito:" color nGetColor(6) Get xMontoCR  Picture "9999999.99" Valid xMontoCR>0
+@ 07,11 Say "Venc. Cr‚dito:" color nGetColor(6) Get xFecc valid xFecc>=myDate()
+@ 08,11 Say "Monto Cr‚dito:" color nGetColor(6) Get xMontoCR  Picture "9999999.99" Valid xMontoCR>0
 @ 08,40 Say "Honorarios:" Get xHonoCR Picture "9999999.99" Valid xHonoCR >= 0
 if xModoc<2
    Read
@@ -8863,9 +8863,9 @@ Startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
 ?
 ?
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -8959,9 +8959,9 @@ Startprint(,1)
 ?
 ?
 ? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
-? nExpande(direcc+" - "+telef+"    Carta Nº "+alltrim(str(ncarta)))
+? nExpande(direcc+" - "+telef+"    Carta N§ "+alltrim(str(ncarta)))
 ?
 ?
 ? nNegrita(PADL("CORDOBA, "+upper(strFec),70))
@@ -8989,7 +8989,7 @@ endif
 ? "                         Ponemos a  su  dispocición, la  posibilidad"
 ? "de cancelar la totalidad de su deuda, beneficiándose de lo siguiente:"
 ?
-? "                          A* Condonación de Interés, recargos y puni-"
+? "                          A* Condonación de Inter‚s, recargos y puni-"
 ? "                             torios hasta la fecha."
 ?
 ? "                          B* La liberación de su nombre en el SEVEN."
@@ -9014,7 +9014,7 @@ if garcred>0 .or. garcred+gartarj==0
    else
       xmoneda:= "$"
    endif
-   ? "            CREDITO Nº "+cod+"-"+str(cre,10)+"      PAGO DE CONTADO "+xMoneda,allTrim(str(morator->montoCR))
+   ? "            CREDITO N§ "+cod+"-"+str(cre,10)+"      PAGO DE CONTADO "+xMoneda,allTrim(str(morator->montoCR))
 endif
 ?
 if gartarj>0 .or. garcred+gartarj==0
@@ -9258,7 +9258,7 @@ if h==1 .or. prow()>60
    ? nNegrita("Periodo:"+dtoc(xFec1)+"-"+dtoc(xFec2)+"          Hoja:"+Str(h,3))
    ? nNegrita("Emisión:"+dtoc(myDate()))
    SetComp(.t.)
-   ? "Crédito/Tarjeta Fecha   Vencim.   Plan A     Plan B     Plan C"
+   ? "Cr‚dito/Tarjeta Fecha   Vencim.   Plan A     Plan B     Plan C"
    SetComp(.f.)
    h++
 endif
@@ -9957,7 +9957,7 @@ while .t.
                   ? "CLIENTES EN COBRADOR:",COBRADOR->(CMPRETURN(XCOBRADOR,{|| NOMBRE},1,.F.))
 	       endif
                ?
-               ? "FECHA",myDate(),"       PERIODO:",XFEC1,XFEC2,"     HOJA Nº",Str(h,3)
+               ? "FECHA",myDate(),"       PERIODO:",XFEC1,XFEC2,"     HOJA N§",Str(h,3)
                do case
                case xinfo=="S"
                   ? "CON INFORMES CARGADOS"
@@ -10115,10 +10115,10 @@ if h==1 .or. prow()>50 .or. forzado
          endif
          ?
          ?
-         ? nExpande("Facil S.A."),nComprime("                                       Av. Olmos 20 2º Subsuelo Local A,B y C - Cordoba - Argentina")
+         ? nExpande("Facil S.A."),nComprime("                                       Av. Olmos 20 2§ Subsuelo Local A,B y C - Cordoba - Argentina")
          ? Space(30),                                                nComprime("          Tel.: (0351)4218991 - Email: facil@powernet.net.ar")
          ? "---------------------------------------------------------------------------"
-         ? nNegrita("Préstamos personales")
+         ? nNegrita("Pr‚stamos personales")
          ?
          ?
          mae_cli->(cmpReturn(tarjetas->titular,,1,.f.))

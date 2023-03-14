@@ -2362,6 +2362,7 @@ Return .f.
 
 Function validni_limite(tDNI,dLimCre,dLimCom)
 local rta:= ayuCli(@tDNI) .and. ctrldni(tdni,.f.) .AND. setlimcre(tdni,@dlimcre,@dlimcom)
+local lrta
 if !rta
     if confdat->(dbseek(tDni,.f.,.t.))
 		Error("Cliente no registrado en la base de datos","pero con pedido de informe",str(tdni,8)+" "+alltrim(confdat->nombre))
@@ -2371,6 +2372,12 @@ if !rta
 		Error("No es cliente ni tiene pedido de informes")
 		verfotos(tdni)
     endif
+endif
+if rta
+   lrta := getlimcre(tdni)
+   if !empty(lrta[3])
+      Error("Fecha: "+dtoc(lrta[3]),"Limites cargados por "+n_WhoAmi(lrta[4]),alltrim(str(lrta[1],15,2))+" - "+alltrim(str(lrta[2],15,2)))
+   endif
 endif
 return rta
 

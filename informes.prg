@@ -152,6 +152,7 @@ while .t.
 	if lastkey()==27
 		exit
    endif
+   aError:= {}
    aimg:= {}
 	aResu:= {}
 	ctrlcart->(dbsetorder(1))
@@ -162,16 +163,19 @@ while .t.
 			if xpos==0
             aAdd(aResu,{ctrlcart->tipocart,ctrlcart->fecha,0,ctrlcart->imagen,ctrlcart->tema,ctrlcart->filtro,0,0})
             if !empty(ctrlcart->imagen)
-               aAdd(aimg,alltrim(ctrlcart->imagen))
+               if aScan(aimg,alltrim(ctrlcart->imagen))==0
+                  aAdd(aimg,alltrim(ctrlcart->imagen))
+               endif
             endif
 				xpos:= len(aResu)
 			endif
 			aResu[xpos,3]++
-         if alltrim(ctrlcart->respuesta)=="mail enviado ok"
+         if "mail enviado ok"$alltrim(ctrlcart->respuesta)
 			   aResu[xpos,7]++
          else
             if !empty(ctrlcart->respuesta)
                aResu[xpos,8]++
+               aAdd(aError,{xpos,ctrlcart->(recno())})
             endif
          endif
 		endif
@@ -193,7 +197,13 @@ while .t.
          endfor
          ?
       endif
-	endfor
+      for e:= 1 to len(aError)
+         if aError[e,1]==xpos
+            ctrlcart->(dbgoto(aError[e,2]))
+            ? ctrlcart->dni,ctrlcart->email,hb_Translate(ctrlcart->respuesta,"UTF8","cp850")
+         endif
+      end for
+	end for
    endprn()
    if !empty(aImg)
       while .t.
