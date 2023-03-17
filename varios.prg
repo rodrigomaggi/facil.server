@@ -9104,21 +9104,23 @@ local c:= col()
 setpos(r,c)
 return
 
-Procedure ModiVto()
+Procedure ModiVto(xch)
 Local scr:= saveScreen()
 Local nCH:= Space(10)
 Local dVto:= ctod('')
 Local nImpo:= 0
 Local nCliente:= 0
 Local nCli2:= 0
-if !n_Login()
-   Return
-endif
-if !Autorizado("EXTRASUP")
-   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-   Return
-endif
 
+if xch==nil
+   if !n_Login()
+      Return
+   endif
+   if !Autorizado("EXTRASUP")
+      Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+      Return
+   endif
+endif
 if select("FCLI")==0
    FACIL:= "/datos/sistema/facil/"
    nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
@@ -9131,7 +9133,19 @@ While .t.
    xCC:= "N"
    xCL:= "N"
    xObs:= space(60)
-   @ 8,6 Say "N§ de Cheque:" Get nCh Picture "@!" valid {|| rta:= cheq_ter->(cmpreturn(nCh,,2,.f.)), nImpo:= cheq_ter->importe_ch, say(str(nImpo,10,2),9,20), dVto := cheq_ter->vtocheque, say(dtoc(dvto),10,20), say(chCli(),12,32), say(chLib(),13,32),rta}
+   if xch==nil
+      @ 8,6 Say "N§ de Cheque:" Get nCh Picture "@!" valid {|| rta:= cheq_ter->(cmpreturn(nCh,,2,.f.)), nImpo:= cheq_ter->importe_ch, say(str(nImpo,10,2),9,20), dVto := cheq_ter->vtocheque, say(dtoc(dvto),10,20), say(chCli(),12,32), say(chLib(),13,32),rta}
+   else
+      nCH:= xch
+      cheq_ter->(cmpreturn(nCh,,2,.f.))
+      nImpo:= cheq_ter->importe_ch
+      say(str(nImpo,10,2),9,20)
+      dVto := cheq_ter->vtocheque
+      say(dtoc(dvto),10,20)
+      say(chCli(),12,32)
+      say(chLib(),13,32)
+      @ 8,6 Say "N§ de Cheque: "+nCh
+   endif
    @ 9,31 Get xCI Picture "!" valid xCI$"SN"
    @ 9,6 Say "     Importe:" Get nImpo When {|| nImpo:= cheq_ter->importe_ch,xCI=="S"} Picture "9999999.99"
    @10,29 Get xCV Picture "!" valid xCV$"SN"
@@ -9346,6 +9360,13 @@ local xop
 local rn:= 0
 local or:= 0
 local aStatus:= {"EN CARTERA","EN TRANSITO","EGRESADO","DEVUELTO","RECUPERADO","EN ABOGADO","RECUP.ABOGADO"}
+if !n_Login()
+   Return
+endif
+if !Autorizado("EXTRASUP")
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+   Return
+endif
 FACIL:= "/datos/sistema/facil/"
 nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
 While .t.
@@ -9468,10 +9489,40 @@ While .t.
       cheq_ter->(dbsetorder(or))
       exit
    endif      
+   auxopc:= confirm("Cheque: "+cCh,{"Continuar","Modificar","Eliminar"})
+   if auxopc==2
+      ModiVto(cch)
+   endif
+   if auxopc==3
+      BorrarCH(cch)
+   endif
 enddo
 fcli->(nuse())
 Restore Screen From Scr
 Return
+
+Function BorrarCH(cCh)
+   local rn
+   cheq_ter->(cmpreturn(cCH,,2,.f.))
+   if confirm("Confirma baja del cheque",{"No","Si"})==2
+      cheq_ter->(nrlock())
+      audich->(ndbappend())
+      audich->estacion:= lnetname()
+      audich->usuario:= n_userid()
+      audich->fecha:= date()
+      audich->hora:= time()
+      audich->nrocheque:= cheq_ter->nrocheque
+      audich->importe:= cheq_ter->importe_ch
+      audich->cambios:= cheq_ter->("BAJA - VTO:"+dtoc(vtocheque)+" $"+str(importe_ch,10,2))
+      audich->(dbunlock())
+      audich->(dbcommit())
+      cheq_ter->(dbdelete())
+      cheq_ter->(dbunlock())
+      cheq_ter->(dbcommit())
+      Error("Cheque "+cCh,"Eliminado")
+   endif
+return
+   
 
 Function valiFGchter()
 local rta,rrr,xtotal,aLista

@@ -3002,6 +3002,14 @@ local xfec1
 local xfec2
 xfec1:= myDate()
 xfec2:= myDate()
+if !n_Login()
+   Return
+endif
+if !Autorizado("EXTRASUP")
+   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+   Return
+endif
+
 While .t.
    nRecu(5,5,11,70)
    @ 7,6 Say "Fecha desde:" color ngetcolor(6) Get xFec1 valid !empty(xFec1)
@@ -3033,6 +3041,28 @@ While .t.
    enddo
    eject
    endprn()
+   if xfec2<date()-90
+      if confirm("Desea Borrar estos registros de auditoria?",{"No","Si"})==2
+         audich->(ndbappend())
+         audich->fecha:= date()
+         audich->hora:= time()
+         audich->usuario:= n_userid()
+         audich->estacion:= lnetname()
+         audich->cambios:= "Baja Per:"+dtoc(xfec1)+" "+dtoc(xfec2)
+         audich->(dbunlock())
+         audich->(dbcommit())
+         audich->(dbSetOrder(2))
+         audich->(dbSeek(dtos(xFec1),.t.))
+         while audich->(!eof() .and. fecha<=xFec2)
+            audich->(nrlock())
+            audich->(dbdelete())
+            audich->(dbskip())
+         enddo
+         audich->(dbunlockall())
+         audich->(dbcommitall())     
+         Error("Auditoria de cheques borrada","Periodo: "+dtoc(xfec1)+" "+dtoc(xfec2))
+      endif
+   endif
 enddo
 Return
 

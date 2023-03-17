@@ -1412,8 +1412,6 @@ oPopUp:AddItem( oItem)
       oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Consulta Ch.Terceros  ",{|| menu1pr(849) },,"Consulta de Cheques de Terceros")
       oPopUp1:AddItem( oItem)
-      oItem :=_MenuItem( "&Auditoria Ch.Terceros ",{|| menu1pr(8492) },,"Auditoria de Cheques de Terceros")
-      oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Cuenta Corriente Clientes Ch",{|| menu1pr(8493) },,"Cuenta Corriente Clientes de Cheques de Terceros")
       oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Buscar Facturas       ",{|| menu1pr(82632)},,"Buscar Facturas de Ventas")
@@ -1778,7 +1776,14 @@ oTopBar:AddItem( _MenuItem ( "&Estudio Contable",oPopUp) )
    oItem :=_MenuItem( "&Libro IVA Compras    " ,{|| menu1pr(10006)  },,"Libro IVA Compras" )
    oPopUp:AddItem( oItem)
 
-   return ( oTopBar)
+oPopUp := PopUp()
+oPopUp :ColorSpec:= "b/w,gr+/rb,r/w,g/rb,n+/w,w+/b"
+oTopBar:AddItem( _MenuItem ( "&Auditoria",oPopUp) )
+   
+   oItem :=_MenuItem( "&Auditoria Ch.Terceros ",{|| menu1pr(8492) },,"Auditoria de Cheques de Terceros")
+   oPopUp:AddItem( oItem)
+   
+return ( oTopBar)
 
 Function DispKey()
    /*

@@ -42,7 +42,7 @@ if len(ProceMal)>0
 endif
 lf:= chr(10)
 datos:= "<?php"+lf
-datos+= "$email  = 'matisusana@gmail.com';"+lf
+datos+= "$email  = 'gerencia.facilsa@gmail.com';"+lf
 if len(ProceMal)>0
 	datos+= "$mail->AddCC('rodrigomaggi@gmail.com', 'Rodrigo Maggi');"+lf
 	datos+= "$mail->AddCC('facilcardsa@gmail.com', 'Facil Card SA');"+lf
@@ -77,7 +77,7 @@ datos+= "$body = str_replace('%procemal%',$procemal,$body);"+lf
 datos+= "$body = str_replace('%email%',$email,$body);"+lf
 datos+= "?>"
 memowrit('/datos/sistema/datos.php',datos)
-__run('php -f /var/www/phpmailer/enviar.php')
+__run('php -f /var/www/phpmailer/enviargerencia.php')
 
 
 return
