@@ -228,7 +228,7 @@ if !esadelanto
     @20, 6 Say "SELLADO........:" Color nGetColor(6) Get xSellado Picture "999999.99" ;
     				    When GetSellado(@xSellado,cod,capi,mcuot,cuot)
     @21, 6 Say "CARGO..........:" Color nGetColor(6) Get xCargos   Picture "999999.99" ;
-    				    When {|| xCargos:= GetCargo(cod,capi),.f.}
+    				    When {|| xCargos:= GetCargo(cod,capi,cuot),.f.}
 else
     if cod<>"CEI"
 		@11,70 Say "SELLADO........:" Color nGetColor(6) Get xSellado Picture "999999.99" ;
@@ -1531,11 +1531,16 @@ if xSellado<sMin
 endif
 Return .f.
 
-Function GetCargo(x,cap)
+Function GetCargo(x,cap,cuo)
 local rta:= 0
 gasotor->(dbseek(x+str(cap,10,2),.t.))
 if gasotor->(!eof() .and. codop==x .and. caphasta>=cap)
    rta:= gasotor->cargo
+endif
+if Mae_Tas->(cmpReturn(x+Str(cuot,2),,1,.f.))
+   if mae_tas->cargos>0
+      rta+= cap*mae_tas->cargos/100
+   endif
 endif
 return rta
 
@@ -5465,14 +5470,22 @@ While .t.
 				endif
 			enddo
 			if xautorizado
-				xsalario:= getsalario(_dni)
+            //se puede actualizar con un salario cargado antes marzo 2023
+            //
+				xsalario:= getsalario(_dni,,ctod("30/03/2023"))
+            /*
 				@ 8,6 Say "Salario:" Get xsalario Picture "9999999.99" valid xsalario>0
 				Read
 				if lastkey()==27
 					Loop
 				endif
 				addsalario(_dni,xsalario)
-				addlimite(_dni,xsalario*0.3,xsalario*1.80) //cambiado por matilde 6/3/2019 0.3 antes 0.6
+            */
+            if alc[1]<(xsalario*0.3) .or. alc[2]<xsalario*1.80
+				   addlimite(_dni,max(xsalario*0.3,alc[1]),max(xsalario*1.80,alc[2])) //cambiado por matilde 6/3/2019 0.3 antes 0.6
+            else
+               error("No se puede actualizar el limite","Ver con Matilde")
+            endif
 			endif
         endif
     endif
@@ -5550,7 +5563,7 @@ While .t.
 			xSellado:= 0
 			xCargo:= 0
 			@ 9, 6 Say "CUOTAS.........:" Color nGetColor(6) Get CUOT    Picture "99"         valid {|| xx:= ValiCuot(COD,CUOT),if(!xx,Error("Cantidad de cuotas no registradas"),nil),xx}
-			@10, 6 Say "MONTO DE CUOTA.:" Color nGetColor(6) Get MCUOT   Picture "9999999.99" when {|| MCUOT:= GetCuota(capi,cod,cuot), xCargo:= GetCargo(cod,capi), GetSellado(@xSellado,cod,capi,mcuot,cuot) ,Say("M.Docum:"+Transform(MCUOT*CUOT,"9999999.99"),10,50),Say("Sellado:"+Str(xSellado,10,2),7,50), Say("  Cargo:"+Str(xCargo,10,2),8,50),Say("Capital:"+Str(Capi,10,2),6,50),Say("  Total:"+Str(Capi-xSellado-xCargo,10,2),9,50),printppc(mcuot,esppcvip),.f.}
+			@10, 6 Say "MONTO DE CUOTA.:" Color nGetColor(6) Get MCUOT   Picture "9999999.99" when {|| MCUOT:= GetCuota(capi,cod,cuot), xCargo:= GetCargo(cod,capi,cuot), GetSellado(@xSellado,cod,capi,mcuot,cuot) ,Say("M.Docum:"+Transform(MCUOT*CUOT,"9999999.99"),10,50),Say("Sellado:"+Str(xSellado,10,2),7,50), Say("  Cargo:"+Str(xCargo,10,2),8,50),Say("Capital:"+Str(Capi,10,2),6,50),Say("  Total:"+Str(Capi-xSellado-xCargo,10,2),9,50),printppc(mcuot,esppcvip),.f.}
 			Read
 			if lastkey()==27
 				exit

@@ -1226,7 +1226,11 @@ else
          enddo
          __run("pcl2pdf "+lnetname()+".prn "+_xpdf)
          __run("chmod 777 "+_xpdf)
-         __run("evince "+_xpdf)
+         if  getmodocasa()
+            __run("cp "+_xpdf+" /srv/spooler/hp-laser/"+right(_xpdf,18))
+         else
+            __run("evince "+_xpdf)
+         endif
       endif
    endif
 endif
@@ -1613,7 +1617,11 @@ else
          enddo
          __run("pcl2pdf "+lnetname()+".prn "+_xpdf)
          __run("chmod 777 "+_xpdf)
-         __run("evince "+_xpdf)
+         if  getmodocasa()
+            __run("cp "+_xpdf+" /srv/spooler/hp-laser/"+right(_xpdf,18))
+         else
+            __run("evince "+_xpdf)
+         endif
       endif
    endif
 endif

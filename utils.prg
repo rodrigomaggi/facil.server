@@ -416,10 +416,10 @@ function email(_m)
 return hb_translate(alltrim(_m),"cp850","UTF8")
 
 procedure str2html(x)
-x:= strtran(x,"¥","&Ntilde;")
-x:= strtran(x,"¤","&Ntilde;")
-x:= strtran(x,"ñ","&Ntilde;")
-x:= strtran(x,"š","&Uuml;")
+   x:= strtran(x,"¥","&Ntilde;")
+   x:= strtran(x,"¤","&Ntilde;")
+   x:= strtran(x,"ñ","&Ntilde;")
+   x:= strtran(x,"š","&Uuml;")
 return x
 
 procedure arrectacte()
@@ -2523,7 +2523,7 @@ for i:= 1 to credpren->plazo
               // ³ ³ ³ ³        ³     ³ ³  ³
               // ³ ³ ³ ³        ³     ³ ³  ³
               // ³ ³ ³ ³        ³     ³ ³  ³
-   aAdd(aCuotas,{i,0,0,0,ctod(''),xpvto,0,"N",{},0})
+              aAdd(aCuotas,{i,0,0,0,ctod(''),xpvto,0,"N",{},0})
 
    auxd:= (xpvto-day(xpvto)+35)     ///con esto sumamos un mes
    xpvto:= auxd-day(auxd)+day(xpvto)
@@ -2715,19 +2715,19 @@ xcred:= credpren->id
 xpvto:= credpren->pvto
 for i:= 1 to credpren->plazo
 
-              // ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 1 cuota
-              // ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 2 saldo intereses
-              // ³ ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 3 saldo gastos
-              // ³ ³ ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 4 saldo punitorios
-              // ³ ³ ³ ³        ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 5 ultimo pago
-              // ³ ³ ³ ³        ³     ÚÄÄÄÄÄÄÄÄÄ 6 vencimiento
-              // ³ ³ ³ ³        ³     ³ ÚÄÄÄÄÄÄÄ 7 punitorios generados
-              // ³ ³ ³ ³        ³     ³ ³  ÚÄÄÄÄ 8 Liquidada
-              // ³ ³ ³ ³        ³     ³ ³  ³     9 Movimientos en la ctacte
-              // ³ ³ ³ ³        ³     ³ ³  ³    10 saldo de capital
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
+              // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1 cuota
+              // ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 2 saldo intereses
+              // ï¿½ ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 3 saldo gastos
+              // ï¿½ ï¿½ ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 4 saldo punitorios
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 5 ultimo pago
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 6 vencimiento
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 7 punitorios generados
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½ï¿½ï¿½ï¿½ï¿½ 8 Liquidada
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½     9 Movimientos en la ctacte
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½    10 saldo de capital
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
    if alltrim(credpren->periodo)=="VARIABLE"	      
       if cpcuotas->(dbseek(str(credpren->id)+str(i,3),.f.))
          mcuota:= cpcuotas->monto
@@ -3345,7 +3345,7 @@ while .t.
    endif
    @ 7,6 Say "Cliente: "+mae_cli->nombre
    if xff<mydate()-365
-      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antiga.",{"Volver","Continuar"})<>2
+      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antigï¿½a.",{"Volver","Continuar"})<>2
          loop
       endif
    endif
@@ -3766,7 +3766,7 @@ while .t.
       ?
       ?
       ? nExpande(empresa)
-      ? nNegrita("Préstamos personales")
+      ? nNegrita("Prï¿½stamos personales")
       ? "---------------------------------------------------------------------------"
       ? nExpande(direcc+" - "+telef)
       ?
@@ -3777,7 +3777,7 @@ while .t.
       ?
       ? nNegrita('                                              Nro de Gestion:'+str(xgestion,8,0))
       ?
-      ? nNegrita('    Se¤or/a: '+mae_Cli->nombre)
+      ? nNegrita('    Seï¿½or/a: '+mae_Cli->nombre)
       ?
       ?   
       if xop==3
@@ -3895,9 +3895,9 @@ while .t.
          ?
          ? nNegrita('    Estimado Cliente de Tarjeta Facil Card.   Nro de Gestion:'+str(xgestion,8,0))
          ?
-         ? nNegrita('    Se¤or/a: '+mae_Cli->nombre)
+         ? nNegrita('    Seï¿½or/a: '+mae_Cli->nombre)
          if tarjetas->(cmpreturn(xxdni,,1,.f.))
-            ? nNegrita('                                              USUARIO N§ '+tarjetas->ntarj)
+            ? nNegrita('                                              USUARIO Nï¿½ '+tarjetas->ntarj)
          else
             ?
          endif     
@@ -3964,13 +3964,13 @@ return xInterno
 **********
 
 * Funcion para actualizar movimentos de caja
-* Codi....: Código de la cuenta
+* Codi....: Cï¿½digo de la cuenta
 * Fechas..: Fecha del movimiento
-* de,ha...: Créditos y/o débitos del movimento
+* de,ha...: Crï¿½ditos y/o dï¿½bitos del movimento
 * mNota...: Nota Explicativa del movimiento
-* mNro_op.: Número de orden de pago involucrada
-* mNro_Rec: Número de recibo involucrado
-* Modif...: Si es una modificación o un Alta de movimiento de caja
+* mNro_op.: Nï¿½mero de orden de pago involucrada
+* mNro_Rec: Nï¿½mero de recibo involucrado
+* Modif...: Si es una modificaciï¿½n o un Alta de movimiento de caja
 
 Function aActuCaja(codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno)
 
@@ -5186,7 +5186,7 @@ if xfoto==-1
     select fotos
     set filter to !empty(detalle)
     dbgotop()
-    if ayuda2("DETALLE      FOTO   FECHA DNI","DETALLE+'³'+substr(fotos->foto,5,4)+'³'+DTOC(FECHA)+'³'+STR(DNI)",,"FOTOS",{{"FOTO:",1}})
+    if ayuda2("DETALLE      FOTO   FECHA DNI","DETALLE+'ï¿½'+substr(fotos->foto,5,4)+'ï¿½'+DTOC(FECHA)+'ï¿½'+STR(DNI)",,"FOTOS",{{"FOTO:",1}})
         xfoto:= val(strtran(substr(fotos->foto,1,8),"_",""))
 	rta:= .t.
     else
@@ -5243,7 +5243,7 @@ while !Eof()
          ? nNegrita(empresa)
          ? "Fecha:",myDate()
          ? "Listado de bajas sin fecha de promesa de pago"
-         ? "                                          Hoja Nº",Str(h++,3)
+         ? "                                          Hoja N§",Str(h++,3)
          ?
       endif
       SetComp(.t.)
@@ -5989,7 +5989,7 @@ local scr:= saveScreen()
    @20, 6 Say "CARGO..:" Color nGetColor(6) Get xCargo   Picture "@!"
    @21, 6 Say "TURNO..:" Color nGetColor(6) Get xTurno   Picture "@!"
    @22, 6 Say "F.INGR.:" Color nGetColor(6) Get xFecIng
-   @23, 6 Say "NºJUB..:" Color nGetColor(6) Get xNJub    Picture "@!"
+   @23, 6 Say "N§JUB..:" Color nGetColor(6) Get xNJub    Picture "@!"
    lwhencuil:= .t.
    @17,35 Say "SEXO:" color nGetColor(6) Get xSexo color nGetColor(11)  Picture "@!" valid {|| xx:= xSexo$"MF",lwhencuil:= if(xx,getcuil2(xdni,xsexo,@xcuil),.t.),xx}
    @18,35 Say "CUIL...:" color nGetColor(6) Get xcuil color nGetColor(11)  Picture "99999999999" valid len(alltrim(str(xcuil,11,0)))==11 .and. val(substr(str(xcuil,11,0),3,8))==xdni when lwhencuil
@@ -7976,7 +7976,7 @@ if ctrlcart->(dbSeek(str(xdni,8),.f.))
    endif
    ? "Listado de cartas enviadas"
    ? "Cliente:",xdni,mae_cli->nombre
-   ? "Fecha Tipo Carta NºCarta"
+   ? "Fecha Tipo Carta N§Carta"
    ? "---------------------------------------------------------------------"
    arec:= {}
    while ctrlcart->(!Eof() .and. dni==xdni)
@@ -8142,12 +8142,12 @@ endif
 While .t.
    SetPos(0,0)
 Text
- ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
- ³CODIGO:    CREDITO:                 DESCRIPCION:                           ³
- ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
- ³SOLICITANTE:                                         TE:                   ³
- ³GARANTE....:                                         TE:                   ³
- ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+³CODIGO:    CREDITO:                 DESCRIPCION:                           ³
+ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+³SOLICITANTE:                                         TE:                   ³
+³GARANTE....:                                         TE:                   ³
+ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
 EndText
    @ 2,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @ 2,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2)
@@ -8449,19 +8449,19 @@ cheq_ter->(dbSeek(str(xdni,8),.f.))
 while cheq_Ter->(!Eof() .and. cliente==xdni)
    if cheq_ter->nrodeop==1
       if cheq_Ter->dev_che
-         aAdd(aRta,"CH.DEV.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario)+"/Obs.: "+alltrim(cheq_Ter->observ))
+         aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario)+"/Obs.: "+alltrim(cheq_Ter->observ))
       else
          if cheq_ter->(empty(egreso_che))
-            aAdd(aRta,"CH.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario))
+            aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario))
          endif
       endif
    else
       if cheq_Ter->dev_che
-         //aAdd(aRta,"CH.DEV.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+         //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
 	 tieneop:= .t.
       else
          if cheq_ter->(empty(egreso_che))
-            //aAdd(aRta,"CH.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+            //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
   	    tieneop:= .t.
          endif
       endif
@@ -8482,11 +8482,11 @@ if found()
    while cheq_Ter->(!Eof() .and. cliente==xcuenta)
       if cheq_ter->nrodeop<>1
          if cheq_Ter->dev_che
-            //aAdd(aRta,"CH.DEV.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
-	    tieneop:= .t.
+            //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+            tieneop:= .t.
          else
             if cheq_ter->(empty(egreso_che))
-               //aAdd(aRta,"CH.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+               //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
  	       tieneop:= .t.
             endif
          endif
@@ -8500,11 +8500,11 @@ if found()
          if cheq_ter->nrodeop<>1
             if cheq_Ter->dev_che
 	       tieneop:= .t.
-               //aAdd(aRta,"CH.DEV.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+               //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
             else
                if cheq_ter->(empty(egreso_che))
  	          tieneop:= .t.
-                  //aAdd(aRta,"CH.Nº"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+                  //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
                endif
             endif
          endif
@@ -8742,12 +8742,25 @@ if limcre->(dbSeek(str(xdni,8),.f.))
 endif
 Return aRta
 
-Function GetSalario(xdni,xfecha)
+Function GetSalario(xdni,xfecha,xtopelimite)
 local aRta:= 0
 xfecha:= ctod("")
-if salario->(dbSeek(str(xdni,8),.f.,.t.))
-   aRta:= salario->sueldo
-   xfecha:= salario->fecha
+if xtopelimite<>nil
+   if salario->(dbSeek(str(xdni,8),.f.,.t.))
+      while salario->(!bof() .and. dni==xdni)
+         if salario->fecha<=xtopelimite
+            aRta:= salario->sueldo
+            xfecha:= salario->fecha
+            exit
+         endif
+         salario->(dbskip(-1))
+      enddo
+   endif
+else
+   if salario->(dbSeek(str(xdni,8),.f.,.t.))
+      aRta:= salario->sueldo
+      xfecha:= salario->fecha
+   endif
 endif
 Return aRta
 

@@ -10224,6 +10224,73 @@ else
 endif
 Return rta
 
+Procedure CargaTransf()
+   local scr:= saveScreen()
+   if !n_Login()
+      Return
+   endif
+   if !Autorizado("EXTRASUP")
+      Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+      Return
+   endif
+   While .t.
+      xcomp:= space(14)
+      xbanco1:= space(10)
+      xbanco2:= space(10)
+      xmonto:= 0
+      nRecu(5,5,20,70,"TRANSFERENCIAS A CUENTAS PROPIAS")
+      @ 8,6 Say "COMPROB..:" get xcomp     Picture "@!" valid !empty(xcomp)
+      @ 9,6 Say "B.Origen.:" get xbanco1   Picture "@!" valid ayuBancos(@xbanco1)
+      @10,6 Say "B.Destino:" get xbanco2   Picture "@!" valid ayuBancos(@xbanco2)
+      @11,6 Say "MONTO....:" get xmonto    Picture "9999999.99" valid xmonto>0
+      read
+      if lastkey()==27
+         exit
+      endif
+
+      xid1:= ActRecurso(43)
+
+      ctaban->(ndbAppend())
+      ctaban->nromov  := xid1
+      ctaban->ctabanc := xbanco1
+      ctaban->fecemis := myDate()
+      ctaban->fecacre := myDate()
+      ctaban->fecconf := myDate()
+      ctaban->compid  := xcomp
+      ctaban->codmov  := "T.O"
+      ctaban->haber    := xmonto
+      ctaban->detalle := "TRANSFERENCIA A "+xbanco2
+      xnota:= "TR.a "+alltrim(xbanco2)+" "+alltrim(xcomp)
+
+      nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
+      CtaBan->NroInt := nInterno
+
+      xid2:= ActRecurso(43)
+
+      ctaban->(ndbAppend())
+      ctaban->nromov  := xid2
+      ctaban->ctabanc := xbanco2
+      ctaban->fecemis := myDate()
+      ctaban->fecacre := myDate()
+      ctaban->fecconf := myDate()
+      ctaban->compid  := xcomp
+      ctaban->codmov  := "T.D"
+      ctaban->debe   := xmonto
+      ctaban->detalle := "TRANSFERENCIA DESDE "+xbanco1
+      xnota:= "TR.desde "+alltrim(xbanco1)+" "+alltrim(xcomp)
+
+      nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
+      CtaBan->NroInt := nInterno
+
+      dbunlockall()
+      dbcommitall()
+
+      Error("MOVIMIENTO REGISTRADO N§ "+Str(xid1,7)+"/"+str(xid2,7))
+   enddo
+   restore Screen From Scr
+   Return
+   
+
 Procedure CargaDepos()
 local scr:= saveScreen()
 if !n_Login()

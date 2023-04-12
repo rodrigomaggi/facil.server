@@ -1084,6 +1084,9 @@ Return
 Function wmo()
 local var:= readvar()
 valant := &var
+if alltrim(var)=="CODOP" .and. !empty(valant)
+   return .f.
+endif
 Return .t.
 
 Function vmo()
@@ -1209,6 +1212,7 @@ Local aDatos:= {}, aIndices:= {}
 xtasaAnt:= 0
 xcomision:= 0
 xCuotas:= 0
+xcargos:= 0
 
 aAdd(aDatos,{"CUOTAS"      ,"V","CUOTAS"     ,"99"       ,".F.      " ,".T.       "  ,Nil   })
 aAdd(aDatos,{"TASA"        ,"M","TASAINT"    ,"99.999999999"  ,"whentasa()","valitasa()"  ,Nil   })
@@ -1221,6 +1225,7 @@ endif
 if mae_oper->comercio
    aAdd(aDatos,{"COMISION"    ,"M","COMISION"   ,"99.999999999"  ,"whencomi()","valicomi()"  ,Nil   })
 endif
+aAdd(aDatos,{"CARGOS"        ,"M","CARGOS"    ,"99.99"  ,"whencargo()","valicargo()"  ,Nil   })
 
 aAdd(aIndices,{"CUOTAS:",mae_tas->(indexcount())+1,'',.t.,.t.})
 
@@ -1232,6 +1237,10 @@ Function WhenTasa()
 xtasaant:= tasaint
 return .t.
 
+Function WhenCargo()
+   xcargos:= cargos
+   return .t.
+   
 Function WhenComi()
 xcomision:= comision
 return .t.
@@ -1251,6 +1260,24 @@ function BajaTasa()
    modi_tas->(dbunLock())
    modi_tas->(dbCommit())
 return .t.
+
+Function ValiCargo()
+   if cargos <> xcargos
+      //cambio de tasa
+      modi_tas->(ndbAppend())
+      modi_tas->tipo   := "M"
+      modi_tas->codop  := mae_tas->codop
+      modi_tas->cuotas := mae_tas->cuotas
+      modi_tas->cargosant:= xcargos
+      modi_tas->cargosnue:= mae_tas->cargos
+      modi_tas->userid := n_UserId()
+      modi_tas->fecha  := myDate()
+      modi_tas->hora   := time()
+      modi_tas->(dbunLock())
+      modi_tas->(dbCommit())
+   endif
+   return .t.
+   
 
 Function ValiTasa()
 if tasaint <> xtasaant

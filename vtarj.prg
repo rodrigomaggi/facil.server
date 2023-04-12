@@ -2298,7 +2298,7 @@ FUNCTION setlimcre(xtitu,xlimcre,xlimcom)
    LOCAL sal
    lc:= getlimcre(xtitu)
    IF lc[1]==0 .AND. lc[2]==0
-      sal:= getsalario(xtitu)
+      sal:= getsalario(xtitu,,ctod("30/03/2023")) //fecha tope para salarios como limite
       IF sal>0
          lc[1]:= round(sal*0.30,2)
          lc[2]:= round(sal*2,2)

@@ -366,6 +366,9 @@ While .T.
   Case op==827
     MenuTit("Depositos en Efectivo.")
     CargaDepos()
+  Case op==8271
+    MenuTit("Transferencias entre cuentas propias")
+    CargaTransf()
   Case op==828
     MenuTit("Diferencia Moneda Ext.")
     DifMoneda()

@@ -144,7 +144,7 @@ if LastKey()!=27 .And. Confirm("CONFIRMA LA AUTORIZACION?",{"SI","NO"})==1
    autoriza->(ndbunlock())
    autoriza->(dbCommit())
    End_TTS()
-   Error("Nº AUTORIZACION:"+AllTrim(Str(numautor)))
+   Error("N§ AUTORIZACION:"+AllTrim(Str(numautor)))
 endif
 Restore Screen From Scr
 Return
@@ -468,7 +468,7 @@ IF xdni!=nil
       t2Compras:= 0
    ENDIF
    fecsal:= ctod("")
-   sal:= getsalario(tarjetas->titular,@fecsal)
+   sal:= getsalario(tarjetas->titular,@fecsal,ctod("30/03/2023")) //fecha top para salarios como limites
    lc:= getlimcre(tarjetas->titular)
    IF lc[1]==0 .AND. lc[2]==0
       IF sal>0
@@ -631,9 +631,9 @@ if LastKey()!=27 .And. Confirm("CONFIRMA LA AUTORIZACION?",{"SI","NO"})==1
    auto_cup->(dbCommit())
    End_TTS()
    If Empty(dplan)
-      Error("Nº AUTORIZACION:"+AllTrim(Str(numautor)),"PLAN:"+alltrim(auxplan)+"-"+str(dcuotas,2))
+      Error("N§ AUTORIZACION:"+AllTrim(Str(numautor)),"PLAN:"+alltrim(auxplan)+"-"+str(dcuotas,2))
    else
-      Error("Importe del cupon:"+str(dImporte,10,2),"Importe de Cuota:"+str(dImporte/dcuotas,10,2),"Nº AUTORIZACION: "+AllTrim(dplan)+AllTrim(Str(dcuotas))+"/"+AllTrim(Str(numautor)))
+      Error("Importe del cupon:"+str(dImporte,10,2),"Importe de Cuota:"+str(dImporte/dcuotas,10,2),"N§ AUTORIZACION: "+AllTrim(dplan)+AllTrim(Str(dcuotas))+"/"+AllTrim(Str(numautor)))
    endif
 else
    xmotivo:= 0
@@ -843,7 +843,7 @@ Function CredDispo(xtitu,show,fpv)
    endif
    lc:= getlimcre(xtitu)
    IF lc[1]==0 .AND. lc[2]==0
-      sal:= getsalario(xtitu)
+      sal:= getsalario(xtitu,,ctod("30/03/2023")) //fecha top para salarios como limites
       IF sal>0
          lc[1]:= round(sal*0.30,2)
          lc[2]:= round(sal*2,2)
@@ -942,7 +942,7 @@ if LastKey()!=27 .And. Confirm("CONFIRMA ANULACION DE LA AUTORIZACION?",{"SI","N
    auto_cup->(ndbunlock())
    auto_cup->(dbCommit())
    End_TTS()
-   Error("Nº AUTORIZACION:"+AllTrim(Str(numautor)))
+   Error("N§ AUTORIZACION:"+AllTrim(Str(numautor)))
 endif
 Restore Screen From Scr
 Return
@@ -1037,11 +1037,11 @@ While .t.
                eject
             endif
             ? nExpande(empresa)
-            ? "Saldos de Cuenta Corriente de Comercios     Fecha:",myDate(),"Hoja Nº",Str(h++,3)
+            ? "Saldos de Cuenta Corriente de Comercios     Fecha:",myDate(),"Hoja N§",Str(h++,3)
             ? "Comercio:",xComercio,COMERCIO->(cmpreturn(xComercio,{|| NOMBRE},1,.f.))
             ?
             SetComp(.t.)
-            ? "  Fecha  Orden Pago Nº Factura NºCupon Descripción                Debe      Haber      Saldo Forma"
+            ? "  Fecha  Orden Pago N§ Factura N§Cupon Descripci¢n                Debe      Haber      Saldo Forma"
             SetComp(.f.)
             // 12345678,1234567890 1234567890 1234567 12345678901234567890 1234567890 1234567890 1234567890 12345
          endif
@@ -1090,7 +1090,7 @@ While .t.
    xCupon:= 0
    nRecu(10,10,14,70)
    @ 11,11 Say "Orden de Pago:" Color nGetColor(6) Get xOrdPago Picture "99999999" Valid xOrdPago==0 .or. (xOrdPago>0 .and. pagos->(cmpreturn(xOrdPago,,1,.f.)) .and. !pagos->anulado)
-   @ 12,11 Say "Nº Cupon.....:" Color nGetColor(6) Get xCupon   Picture "9999999"  When xOrdPago==0 Valid xCupon>0
+   @ 12,11 Say "N§ Cupon.....:" Color nGetColor(6) Get xCupon   Picture "9999999"  When xOrdPago==0 Valid xCupon>0
    Read
    if lastkey()==27
       exit
@@ -1114,23 +1114,23 @@ While .t.
    endif
    StartPrn(,1)
    ? "                                       Fecha:",myDate(),"Hora:",time()
-   ? "Consulta de Orden de Pago a Comercio nº",str(xOrdPago,10)
+   ? "Consulta de Orden de Pago a Comercio n§",str(xOrdPago,10)
    ? "Comercio........:",comercio->(cmpReturn(pagos->Comercio,{|| nombre},1,.f.))
    if !empty(pagos->codop)
       ? "Credito.........:",pagos->codop,pagos->nrocred
    endif
-   ? "Fecha de Emisión:",pagos->fecemision
-   ? "Presentación....:",pagos->fecpres
+   ? "Fecha de Emisi¢n:",pagos->fecemision
+   ? "Presentaci¢n....:",pagos->fecpres
    While Pagos->(!eof() .and. nropago==xordpago)
       ? "A pagar el......:",pagos->fecpago
       ? "Abonado el......:",pagos->FPago
       ? "Importe total...:",pagos->total
       ? "Ret. Ganancias..:",pagos->reten_Gan
-      ? "Retención IVA...:",pagos->reten_Iva
-      ? "Retención IBR...:",pagos->reten_ibr
+      ? "Retenci¢n IVA...:",pagos->reten_Iva
+      ? "Retenci¢n IBR...:",pagos->reten_ibr
       ? "IVA Inscripto...:",pagos->IvaInsc
       ? "IVA No Inscript.:",pagos->IvaNoInsc
-      ? "Comisión........:",pagos->Comision
+      ? "Comisi¢n........:",pagos->Comision
       ? "Neto a Pagar....:",pagos->(total-(reten_Gan+reten_Iva+reten_ibr+IvaInsc+IvaNoInsc+Comision))
       pagos->(dbSkip())
    enddo
@@ -1186,7 +1186,7 @@ While !Eof()
       endif
       lc:= getlimcre(tarjetas->titular)
       IF lc[1]==0 .AND. lc[2]==0
-         sal:= getsalario(tarjetas->titular)
+         sal:= getsalario(tarjetas->titular,,ctod("30/03/2023")) //fecha top para salarios como limites
          IF sal>0
             lc[1]:= round(sal*0.30,2)
             lc[2]:= round(sal*2,2)
@@ -1239,7 +1239,7 @@ if h==1 .or. prow()>40
    if h>1
       eject
    endif
-   ? "LISTADO PARA VERIFICACION DE AUTORIZACIONES        Hoja Nº",Str(h++,3)
+   ? "LISTADO PARA VERIFICACION DE AUTORIZACIONES        Hoja N§",Str(h++,3)
    ? "Fecha de Emision:",myDate(),time()
    SetComp(.t.)
    ? "-------------------------------------------------------------------------------------------------------------------------------------------------------------------"

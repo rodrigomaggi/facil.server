@@ -42,12 +42,18 @@ while .t.
 	pf->(dbgotop())
 	pf->(abmTabla(,,,,aDatos,,,NIL))
 
+	xdias:= 0
+	xint:= 0
+	xret:= 0
 	xtotal:= 0
 	xcant:= 0
 	pf->(dbgotop())
 	while pf->(!eof())
-		if !empty(pf->id) .and. pf->importe>0 .and. pf->intgan>0 .and. !empty(vto)
+		if !empty(pf->id) .and. pf->importe>0 .and. pf->intgan>0 .and. !empty(pf->vto)
 			xtotal+= pf->importe
+			xint+= pf->intgan
+			xret+= pf->retgan
+			xdias+= pf->vto-date()
 			xcant++
 		endif
 		pf->(dbskip())
@@ -55,6 +61,13 @@ while .t.
 	if xtotal==0
 		exit
 	endif
+	nRecu(5,5,12,34)
+	@ 6,6 Say "Cantidad...: "+str(xcant,2)
+	@ 7,6 Say "Capital....: "+str(xtotal,15,2)
+	@ 8,6 Say "Intereses..: "+str(xint,15,2)
+	@ 9,6 Say "Retenciones: "+str(xret,15,2)
+	@10,6 Say "A Cobrar...: "+str(xtotal+xint-xret,15,2)
+	@11,6 Say "Dias.......: "+str(xdias/xcant,4)
 	if confirm("Graba "+str(xcant,2)+" plazos fijos? Capital: $"+alltrim(str(xtotal,14,2)),{"Si","No"})==1
 		pf->(dbgotop())
 		while pf->(!eof())
