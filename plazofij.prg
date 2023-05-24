@@ -423,7 +423,8 @@ local xFC:= ctod("")
 local xFR:= ctod("")
 local xPF:= 0
 local xBCO:= Space(3)
-local int:= {0,0}
+local int:= {0,0,""}
+local xopc
 if !n_Login()
    Return
 endif
@@ -439,51 +440,119 @@ while .t.
     @10,6 Say "Rastrear cada PF hasta:" Get xFR
     Read
     if lastkey()==27
-	exit
+		exit
     endif
+	if empty(xPF)
+		xopc:= Confirm("Filtrar",{"Sin Filtro","Facil","Contador","Online","Contador >>> Facil","Facil >>> Contador"},12,30,"M")
+	else
+		xopc:= 1
+	endif
     aPF:= {}
     if xPF<>0
-	plazofij->(dbsetorder(1))
-	if plazofij->(cmpreturn(xBCO+str(xPF,10),,1,.f.))
-	    while .t.
-		if plazofij->nuevopf==0
-		    aAdd(aPF,plazofij->(bco+str(id)))
-		    exit
-		else
-		    auxpf:= plazofij->(bco+str(id))
-		    if !plazofij->(cmpreturn(xBCO+str(nuevopf,10),,1,.f.))
-			aAdd(aPF,auxpf)
-			exit
-		    endif
+		plazofij->(dbsetorder(1))
+		if plazofij->(cmpreturn(xBCO+str(xPF,10),,1,.f.))
+	    	while .t.
+				if plazofij->nuevopf==0
+		    		aAdd(aPF,plazofij->(bco+str(id)))
+		    		exit
+				else
+		    		auxpf:= plazofij->(bco+str(id))
+		    		if !plazofij->(cmpreturn(xBCO+str(nuevopf,10),,1,.f.))
+						aAdd(aPF,auxpf)
+						exit
+		    		endif
+				endif
+	    	enddo
 		endif
-	    enddo
-	endif
     else
-	plazofij->(dbsetorder(4))
-	plazofij->(dbseek(dtos(xFC+1),.t.))
-	while plazofij->(!eof())
-	    if plazofij->fecha<=xFC
-			aAdd(aPF,plazofij->(bco+str(id)))
-	    endif
-	    plazofij->(dbskip())
-	enddo
+		plazofij->(dbsetorder(4))
+		plazofij->(dbseek(dtos(xFC+1),.t.))
+		while plazofij->(!eof())
+			if plazofij->fecha<=xFC
+				_dequien:= if(plazofij->interno<>0,"O",if(plazofij->retgan==0,"C","F"))
+				do case
+				case xopc==2
+					//Facil
+					xok:= _dequien=="F"
+				case xopc==3
+					//Contador
+					xok:= _dequien=="C"
+				case xopc==4
+					//Online
+					xok:= _dequien=="O"
+				case xopc==5
+					//contador Facil
+					xok:= _dequien=="F"
+				case xopc==6
+					//Facil Contador
+					xok:= _dequien=="C"
+				otherwise
+					xok:= .t.
+				end case
+				if xok
+					aAdd(aPF,plazofij->(bco+str(id)))
+				endif
+			endif
+			plazofij->(dbskip())
+		enddo
     endif
     StartPrn(,1)
     setcomp(.t.)
-    ? "Bco Numero P.F  Emision  Vencim.    Capital    Interes  Retencion      Total Q    Agrego"
+    ? "Bco Numero P.F  Emision  Vencim.        Capital        Interes      Retencion        Total Quien         Agrego"
     setcomp(.f.)
-    // 123 1234567890 12/12/12 12/12/12 1234567890 1234567890 1234567890 1234567890 1 1234567890
+    // 123 1234567890 12/12/12 12/12/12 12345678908.93 12345678908.93 12345678908.93 123456789.93 123456 1234567890
     for p:= 1 to len(aPF)
-	int:= pf_hist(aPF[p],0,"",xFR,xPF)
-	setcomp(.t.)
-	? "               Total de Interes Ganado:",str(int[1],14,2),"Dias:",str(int[2],6)
-        setcomp(.f.)
-	? replicate("-",80)
-    endfor
+		if xopc>4
+			int:= pf_hist_cambios(aPF[p],0,"",xFR,xPF)
+			if xopc==5
+				xok:= left(int[3],1)=="F" .and. "C"$substr(int[3],2)
+			else
+				//xopc==6
+				xok:= left(int[3],1)=="C" .and. "F"$substr(int[3],2)
+			endif
+		else
+			xok:= .t.
+		endif
+		if xok
+			int:= pf_hist(aPF[p],0,"",xFR,xPF)
+			setcomp(.t.)
+			? "               Total de Interes Ganado:",str(int[1],14,2),"Dias:",str(int[2],6)
+			setcomp(.f.)
+			? replicate("-",80)
+		endif
+    end for
     eject
     endprn()
 enddo
 Return
+
+function pf_hist_cambios(_pf,agreg,tab,xFR,xPF)
+	local rta:= {0,0,""}
+	local auxrta:= {0,0,""}
+	plazofij->(dbsetorder(1))
+	if plazofij->(dbseek(_pf,.f.))
+		if tab==""
+			__aux:= .t.
+		else
+			if plazofij->vto>=xFR
+				__aux:= .t.
+			else
+				__aux:= .f.
+			endif
+		endif
+		if __aux
+			_dequien:= if(plazofij->interno<>0,"O",if(plazofij->retgan==0,"C","F"))
+			rta:= {plazofij->intgan,plazofij->(vto-fecha),_dequien}		                                                                      
+			if plazofij->viepf<>0
+				auxrta:= pf_hist_cambios(plazofij->(bco+str(viepf)),plazofij->vieagrego," > ",xFR,xPF)
+				rta[1]+= auxrta[1]
+				rta[2]+= auxrta[2]
+				rta[3]+= auxrta[3]
+			endif
+		endif
+	endif
+	return rta
+	
 
 function pf_hist(_pf,agreg,tab,xFR,xPF)
 local rta:= {0,0}
@@ -491,34 +560,34 @@ local auxrta:= {0,0}
 plazofij->(dbsetorder(1))
 if plazofij->(dbseek(_pf,.f.))
     if tab==""
-	__aux:= .t.
+		__aux:= .t.
     else
-	if plazofij->vto>=xFR
-	    __aux:= .t.
-	else
-	    __aux:= .f.
-	endif
+		if plazofij->vto>=xFR
+	    	__aux:= .t.
+		else
+	    	__aux:= .f.
+		endif
     endif
     if __aux
-	rta:= {plazofij->intgan,plazofij->(vto-fecha)}
-	setcomp(.t.)
-	if xPF==plazofij->id
-	    ? ""
-	endif
-	? tab+if(tab=="",plazofij->bco,""),plazofij->id,plazofij->fecha,plazofij->vto,;
-	    plazofij->importe,plazofij->intgan,plazofij->retgan,str(plazofij->(importe+intgan-retgan),10,2),if(plazofij->interno<>0,"O",if(plazofij->retgan==0,"C","F"))
-	if agreg<>0
-	    ?? "",str(agreg,10,2)
-	endif
-	if xPF==plazofij->id
-	    ? ""
-	endif
-	setcomp(.f.)
-	if plazofij->viepf<>0
-	    auxrta:= pf_hist(plazofij->(bco+str(viepf)),plazofij->vieagrego," > ",xFR,xPF)
-	    rta[1]+= auxrta[1]
-	    rta[2]+= auxrta[2]
-	endif
+		rta:= {plazofij->intgan,plazofij->(vto-fecha)}
+		setcomp(.t.)
+		if xPF==plazofij->id
+	    	? ""
+		endif
+		? tab+if(tab=="",plazofij->bco,""),plazofij->id,plazofij->fecha,plazofij->vto,;                                                                                    
+	    plazofij->importe,plazofij->intgan,plazofij->retgan,str(plazofij->(importe+intgan-retgan),12,2),if(plazofij->interno<>0,"Online",if(plazofij->retgan==0,"Conta.","Facil."))
+		if agreg<>0
+	    	?? "",str(agreg,14,2)
+		endif
+		if xPF==plazofij->id
+	    	? ""
+		endif
+		setcomp(.f.)
+		if plazofij->viepf<>0
+	    	auxrta:= pf_hist(plazofij->(bco+str(viepf)),plazofij->vieagrego," > ",xFR,xPF)
+	    	rta[1]+= auxrta[1]
+	    	rta[2]+= auxrta[2]
+		endif
     endif
 endif
 return rta
