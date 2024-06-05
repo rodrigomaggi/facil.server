@@ -1676,7 +1676,7 @@ while .t.
             nnPagos:= nnGastos:= nnDeudaIni:= 0
             fecupag:= ctod("")
             daup:= 0
-            xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,@fecupag,@daup)
+            xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,@fecupag,@daup)
 	    if xcarta=="N" .and. nnDeudaIni+nnGastos+xPuniJ-nnPagos<=10
                SetComp(.t.)
                ? caj_Cred->(Codop+"-"+Str(nroCred)),mae_cli->(cmpReturn(mae_cred->codsolic,{|| nombre},1,.f.))
@@ -3149,10 +3149,11 @@ xExtra:= " "
 xPg:= " "
 xSaldoaHoy:= "S"
 xFPag := myDate()
+xFPag_desde:= ctod("")
 xNRP := myDate()
 While .t.
    h:=1
-   nRecu(10,10,22,70)
+   nRecu(10,10,23,70)
    @ 11,11 Say "Fecha Desde:" Color nGetColor(6) get xfec1 valid !Empty(xfec1)
    @ 12,11 Say "Fecha Hasta:" Color nGetColor(6) get xfec2 valid xFec2>=xfec1
    @ 13,11 Say "Abogado (999->todos):" Color nGetColor(6) get xAbogado Picture "999" valid {|| xx:= if(xAbogado==999,.t.,AyuAbogado(@xAbogado)),Say(abogado->nombre),xx }
@@ -3161,7 +3162,8 @@ While .t.
    @ 16,11 Say "Judiciales (S/N/T):" Color nGetColor(6) get xJudic Picture "!" valid xJudic$"SNT"
    @ 17,11 Say "ExtraJudic (S/N/T):" Color nGetColor(6) get xExtra Picture "!" valid xExtra$"SNT"
    @ 19,11 Say "Incluye Pagos (S/N/D):" Color nGetColor(6) get xPg Picture "!" valid xPg$"SND"
-   @ 20,11 Say "Fecha Tope Pagos:" Color nGetColor(6) get xFPag when xPg<>"N"
+   @ 20,11 Say "Pagos Desde:" Color nGetColor(6) get xFPag_desde when xPg<>"N"
+   @ 20,33 Say "Hasta:" Color nGetColor(6) get xFPag when xPg<>"N" valid xFPag>=xFPag_desde
    @ 21,11 Say "No registra pagos desde:" Color nGetColor(6) get xNRP when xPg<>"N"
    @ 22,11 Say "Saldo a Hoy:" Color nGetColor(6) get xSaldoaHoy Picture "!" valid xSaldoaHoy$"SN"
    Read
@@ -3253,7 +3255,7 @@ While .t.
          endif
          tarjetas->(cmpreturn(caj_tarj->titular,,1,.f.))
 	      mae_cli->(cmpReturn(caj_Tarj->titular,{|| nombre},1,.f.))
-	      aAdd(aRegistros,{{""},caj_tarj->titular,left(mae_cli->nombre,28),caj_tarj->ntarj})
+	      aAdd(aRegistros,{{""},caj_tarj->titular,left(mae_cli->nombre,28),caj_tarj->ntarj,.f.})
 	      rpos:= len(aRegistros)
 	      aRegistros[rpos,1,1]:= caj_tarj->ntarj+' '+str(tarjetas->nrosol,6)+' '+left(mae_cli->nombre,28)+' ';
            +dtoc(caj_Tarj->fecha)+' ';
@@ -3276,8 +3278,9 @@ While .t.
             cta_tarj->(dbSetOrder(1))
             cta_tarj->(dbSeek(str(caj_tarj->titular),.f.))
             while cta_Tarj->(!Eof() .and. titular==caj_Tarj->titular)
-               if cta_tarj->fecmov<=xFPag
+               if cta_tarj->fecmov>=xFPag_desde .and. cta_tarj->fecmov<=xFPag
                   if (cta_tarj->codint==2 .or. cta_tarj->codint==10) .and. left(cta_tarj->nrorec,2)$"^B3^B5^"
+					aRegistros[rpos,5]:= .t.
                      if xpg=="D"
                			aAdd(aRegistros[rpos,1],"")
 		                  rrpos:= len(aRegistros[rpos,1])
@@ -3292,8 +3295,9 @@ While .t.
             enddo
             aj_tarj->(dbSeek(str(caj_tarj->titular),.f.))
             while aj_Tarj->(!Eof() .and. titular==caj_Tarj->titular)
-               if aj_tarj->fecmov<=xFPag
+               if aj_tarj->fecmov>=xFPag_desde .and. aj_tarj->fecmov<=xFPag
                   if aj_tarj->codint==2
+					aRegistros[rpos,5]:= .t.
       		         if !empty(caj_Tarj->fecabog)
 			               xdesde:= caj_Tarj->fecabog
 		               else
@@ -3403,14 +3407,16 @@ While .t.
    setOrientation(1)
    aRegistros:= asort(aRegistros,,,{|x,y| x[xxord+1]<y[xxord+1]})
 
-   for rpos:= 1 to len(aRegistros)   
-      for rrpos:= 1 to len(aRegistros[rpos,1])
-         tTrasLegTar(@h,op,subtit)
-         SetComp(.t.)
-         ? aRegistros[rpos,1,rrpos]
-         SetComp(.f.)
-      endfor
-   endfor
+	for rpos:= 1 to len(aRegistros)   
+		//if aRegistros[rpos,5]
+			for rrpos:= 1 to len(aRegistros[rpos,1])
+				tTrasLegTar(@h,op,subtit)
+				SetComp(.t.)
+				? aRegistros[rpos,1,rrpos]
+				SetComp(.f.)
+			endfor
+		//endif
+	endfor
    SetComp(.t.)
    ? "Cantidad de Registros:",str(tot1,8)," Judiciales:",str(tot3,8)," Incob.",str(tot4,8)," Tot.Canc.",str(tot5,8)
    SetComp(.f.)
@@ -4839,7 +4845,7 @@ While .t.
          	  xfda:= ctod("")
          	  xuda:= ""
 		  _fup:= ctod("")
-                  xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,@_fup,,@xda,@xfda,@xuda,mydate())
+                  xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,@_fup,,@xda,@xfda,@xuda,mydate())
                   if !empty(xfda) 
          	     if xfda>=mydate()
          	        _mc:= xda
@@ -4886,7 +4892,7 @@ While .t.
          	     xda:= 0
          	     xfda:= ctod("")
          	     xuda:= ""
-                     xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda,_fup)
+                     xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda,_fup)
                      if !empty(xfda) 
          	        if xfda>=mydate()
          	           _mc:= xda
@@ -5385,7 +5391,7 @@ While .t.
                   xgastosant:= 0
                   nnPagos:= nnGastos:= nnDeudaIni:= 0
                   Mae_oper->(cmpReturn(mae_Cred->codop,,1,.f.))
-                  xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni)
+                  xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni)
                   nnGastos:= -nnGastos
                   /*
                   if !empty(caj_cred->fec2)

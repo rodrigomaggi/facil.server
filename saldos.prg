@@ -3,317 +3,316 @@
 
 Procedure SaldoChGJ(auxfec)
 while .t.
-   aFCli:= {}
-   if auxfec==nil
-      if dow(myDate())==2 //esto es para que el lunes aparezca el sabado y no el domingo
-         xfecha:= myDate()-2
-      else
-         xfecha:= myDate()-1
-      endif
-      xdeta:= "N"
-      nrecu(5,5,10,70)
-      @ 6,6 Say "Saldo Al:" get xfecha
-      @ 7,6 Say "Detallado:" get xdeta Picture "!" valid xdeta$"SN"
-      read
-      if lastkey()==27
-         exit
-      endif
-      startprn(,1)
-   else
-      xfecha:= auxfec
-      xDeta:= "N"
-      ?
-   endif
-   aSaldos:= {}
-   ? "Listado de Cheques en Gestion Judicial y Devueltos. Al",xfecha
-   ? "Fecha de Emision:",myDate(),time()
-   ? Replicate("-",80)
-   aAbo:= {}
-   chenabo:= 0
-   chrecabo:= 0
-   chingabo:= 0
-   chendev:= 0
-   chrecdev:= 0
-   chingdev:= 0
-   chpasedev:= 0
+   	aFCli:= {}
+   	if auxfec==nil
+      	if dow(myDate())==2 //esto es para que el lunes aparezca el sabado y no el domingo
+         	xfecha:= myDate()-2
+      	else
+         	xfecha:= myDate()-1
+      	endif
+      	xdeta:= "N"
+      	nrecu(5,5,10,70)
+      	@ 6,6 Say "Saldo Al:" get xfecha
+      	@ 7,6 Say "Detallado:" get xdeta Picture "!" valid xdeta$"SN"
+      	read
+      	if lastkey()==27
+         	exit
+      	endif
+      	startprn(,1)
+   	else
+      	xfecha:= auxfec
+      	xDeta:= "N"
+      	?
+   	endif
+   	aSaldos:= {}
+   	? "Listado de Cheques en Gestion Judicial y Devueltos. Al",xfecha
+   	? "Fecha de Emision:",myDate(),time()
+   	? Replicate("-",80)
+   	aAbo:= {}
+	chenabo:= 0
+	chrecabo:= 0
+	chingabo:= 0
+	chendev:= 0
+	chrecdev:= 0
+	chingdev:= 0
+	chpasedev:= 0
+	
+	aRengCh:= {}
+
+	if select("FCLI")==0
+		FACIL:= "/datos/sistema/facil/"
+		nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+	endif
+		
+	cheq_ter->(dbsetorder(5)) //ordenado por fecha de carga
+	cheq_ter->(dbgotop())
+	while cheq_ter->(!eof())
    
-   aRengCh:= {}
-
-   if select("FCLI")==0
-      FACIL:= "/datos/sistema/facil/"
-      nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
-   endif
+      	rrrrr:= cheq_ter->(recno())
       
-   cheq_ter->(dbsetorder(5)) //ordenado por fecha de carga
-   cheq_ter->(dbgotop())
-   while cheq_ter->(!eof())
-   
-      rrrrr:= cheq_ter->(recno())
+		fe:= ctod("")
+		fia:= ctod("")
+		sabo:= ""
+		chs:= chtStatus(@fe,@sabo,@fia)
+		cheq_ter->(dbsetorder(5)) //ordenado por fecha de carga
+		cheq_ter->(dbgoto(rrrrr))
+
+		if (chs==4 .and. cheq_ter->dev_fecin<mydate()-30) .or. chs==6
+			//devuelto o abogado
+
+			chCli()
+			xdni:= val(substr(fcli->cuit,4,8))
+			scli:= fcli->nombre
+			cc:= fcli->cuit
+			if val(left(cc,2))>=00 .and. val(left(cc,2))<30
+				if empty(fcli->sexo)
+					if ascan(aFcli,fcli->(recno()))==0
+						aAdd(aFCli,fcli->(recno()))
+						? "FALTAN CARGAR LOS DATOS DE ",fcli->nombre
+					endif
+				endif
+			endif
+
+			chLib()
+			xdni:= val(substr(fcli->cuit,4,8))
+			scli:= fcli->nombre
+			cc:= fcli->cuit
+			if val(left(cc,2))>=00 .and. val(left(cc,2))<30
+				if empty(fcli->sexo)
+					if ascan(aFcli,fcli->(recno()))==0
+						aAdd(aFCli,fcli->(recno()))
+						? "FALTAN CARGAR LOS DATOS DE ",fcli->nombre
+					endif
+				endif
+			endif
+      	endif 
       
-      fe:= ctod("")
-      fia:= ctod("")
-      sabo:= ""
-      chs:= chtStatus(@fe,@sabo,@fia)
-      cheq_ter->(dbsetorder(5)) //ordenado por fecha de carga
-      cheq_ter->(dbgoto(rrrrr))
-
-      if (chs==4 .and. cheq_ter->dev_fecin<mydate()-30) .or. chs==6
-         //devuelto o abogado
-
-	 chCli()
-	 xdni:= val(substr(fcli->cuit,4,8))
-	 scli:= fcli->nombre
-	 cc:= fcli->cuit
-	 if val(left(cc,2))>=00 .and. val(left(cc,2))<30
-	    if empty(fcli->sexo)
-	       if ascan(aFcli,fcli->(recno()))==0
-  	          aAdd(aFCli,fcli->(recno()))
-	          ? "FALTAN CARGAR LOS DATOS DE ",fcli->nombre
-	       endif
-	    endif
-	 endif
-
-	 chLib()
-	 xdni:= val(substr(fcli->cuit,4,8))
-	 scli:= fcli->nombre
-	 cc:= fcli->cuit
-	 if val(left(cc,2))>=00 .and. val(left(cc,2))<30
-	    if empty(fcli->sexo)
-	       if ascan(aFcli,fcli->(recno()))==0
-  	          aAdd(aFCli,fcli->(recno()))
-	          ? "FALTAN CARGAR LOS DATOS DE ",fcli->nombre
-	       endif
-	    endif
-	 endif
-      endif 
-      
-      /*
-      el estado de hoy
-      4 -> devuelto
-      5 -> recuperado
-      6 -> en abogado
-      7 -> recuperado en abogado
-      el estado de ayer
-      */
-      if chs==7
-         fra:= fe
-      else
-         fra:= ctod("")
-      endif
-      if chs==5
-         fre:= fe
-      else
-         fre:= ctod("")
-      endif
-      if chs>=6
-         fab:= fia
-      else
-         fab:= ctod("")
-      endif
-      if chs>=4
-         fdev:= cheq_ter->dev_fecin
-      else
-         fdev:= ctod("")
-      endif 
-      if !empty(fab) .and. fab<=xfecha
-         xposabo:= ascan(aAbo,{|x| x[1] == sabo})
-	 if xposabo==0
-	    aAdd(aAbo,{sAbo,0,0,0})
-	    xposabo:= len(aAbo)
-	 endif
-      endif
-      if str(chs,1)$'4567' .and. empty(fe)
-         //error(cheq_ter->nrocheque,dtoc(fdev),dtoc(fe))      
-         //error(str(chs,1),dtoc(fdev)+dtoc(fre),dtoc(fab)+dtoc(fra))      
-      endif
-         //cheque en status actual devuelto a recuperado
-	 //el cheque tiene q estar devuelto antes de hoy u hoy
-	 //el cheque tiene q no estar recuperado o recuperado hoy o despues de hoy
-      if str(chs,1)$'4567' .and. fdev<=xfecha .and. (empty(fe) .or. fe>=xfecha)
-         cNombre:= alltrim(fcli->(cmpreturn(cheq_ter->Cliente,{|| nombre},1,.f.)))
-         cLib:= alltrim(fcli->(cmpreturn(cheq_ter->Cli2,{|| nombre},1,.f.)))
+		/*
+		el estado de hoy
+		4 -> devuelto
+		5 -> recuperado
+		6 -> en abogado
+		7 -> recuperado en abogado
+		el estado de ayer
+		*/
+      	if chs==7
+         	fra:= fe
+      	else
+         	fra:= ctod("")
+      	endif
+      	if chs==5
+         	fre:= fe
+      	else
+         	fre:= ctod("")
+      	endif
+      	if chs>=6
+         	fab:= fia
+      	else
+         	fab:= ctod("")
+      	endif
+      	if chs>=4
+         	fdev:= cheq_ter->dev_fecin
+      	else
+         	fdev:= ctod("")
+      	endif 
+      	if !empty(fab) .and. fab<=xfecha
+         	xposabo:= ascan(aAbo,{|x| x[1] == sabo})
+	 		if xposabo==0
+	    		aAdd(aAbo,{sAbo,0,0,0})
+	    		xposabo:= len(aAbo)
+	 		endif
+    	endif
+      	if str(chs,1)$'4567' .and. empty(fe)
+         	//error(cheq_ter->nrocheque,dtoc(fdev),dtoc(fe))      
+         	//error(str(chs,1),dtoc(fdev)+dtoc(fre),dtoc(fab)+dtoc(fra))      
+      	endif
+        //cheque en status actual devuelto a recuperado
+	 	//el cheque tiene q estar devuelto antes de hoy u hoy
+	 	//el cheque tiene q no estar recuperado o recuperado hoy o despues de hoy
+      	if str(chs,1)$'4567' .and. fdev<=xfecha .and. (empty(fe) .or. fe>=xfecha)
+         	cNombre:= alltrim(fcli->(cmpreturn(cheq_ter->Cliente,{|| nombre},1,.f.)))
+         	cLib:= alltrim(fcli->(cmpreturn(cheq_ter->Cli2,{|| nombre},1,.f.)))
 
       
-         if fra==xfecha
-	    chrecabo+= cheq_ter->importe_ch
-	    aAbo[xposabo,2]+= cheq_ter->importe_ch
-	    aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC ABO"})
-	    xPCH:= len(aRengCH)
-	    aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" REC ABO"
-            //? cheq_ter->nrocheque,str(-cheq_ter->importe_ch,10,2),"REC ABO"
-	    aRengCH[xPCH,3]+= " CL:"+cNombre
-            //setcomp(.t.)
-            //?? " CL:"+cNombre
-            if cLib<>cNombre
-  	       aRengCH[xPCH,3]+= " LIB:"+cLib 
-               //?? " LIB:"+cLib
-            endif
-            //setcomp(.f.)
-	 endif
-	 if !empty(fab) .and. fab<xfecha 
-	    if empty(fra) .or. fra>=xfecha
-   	       chenabo+= cheq_ter->importe_ch
-	       aAbo[xposabo,3]+= cheq_ter->importe_ch
-	       if xdeta=="S"
-	          aAdd(aRengCh,{cheq_ter->nrocheque,"","",sabo})
-	          xPCH:= len(aRengCH)
-	          aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" "+sabo
-        	  aRengCH[xPCH,3]+= " CL:"+cNombre
-	          //? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),sabo
-  	          //setcomp(.t.)
-	          //?? " CL:"+cNombre
-	          if cLib<>cNombre
-     	             aRengCH[xPCH,3]+= " LIB:"+cLib 
-	             //?? " LIB:"+cLib
-	          endif
-	          //setcomp(.f.)
-   	       endif
-	    endif
-	 else
-	    if fab==xfecha
-	       if fdev<xfecha
-	          //pasa de devuelto a abogado
-  	          chpasedev+= cheq_ter->importe_ch
-	       endif
-	       chingabo+= cheq_ter->importe_ch
-	       aAbo[xposabo,4]+= cheq_ter->importe_ch
-	       aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING ABO"})
-	       xPCH:= len(aRengCH)
-	       aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING ABO"
-               aRengCH[xPCH,3]+= " CL:"+cNombre
-               //? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING ABO"
-	       //setcomp(.t.)
-	       //?? " CL:"+cNombre
-	       if cLib<>cNombre
-                  aRengCH[xPCH,3]+= " LIB:"+cLib 
-	          //?? " LIB:"+cLib
-	       endif
-	       //setcomp(.f.)
-	    endif
-	 endif
+         	if fra==xfecha
+	    		chrecabo+= cheq_ter->importe_ch
+				aAbo[xposabo,2]+= cheq_ter->importe_ch
+				aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC ABO"})
+				xPCH:= len(aRengCH)
+				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" REC ABO"
+				aRengCH[xPCH,3]+= " CL:"+cNombre
+				//setcomp(.t.)
+				//?? " CL:"+cNombre
+	            if cLib<>cNombre
+  			    	aRengCH[xPCH,3]+= " LIB:"+cLib 
+               		//?? " LIB:"+cLib
+            	endif
+            	//setcomp(.f.)
+	 		endif
+	 		if !empty(fab) .and. fab<xfecha 
+	    		if empty(fra) .or. fra>=xfecha
+   	       			chenabo+= cheq_ter->importe_ch
+	       			aAbo[xposabo,3]+= cheq_ter->importe_ch
+	       			if xdeta=="S"
+	          			aAdd(aRengCh,{cheq_ter->nrocheque,"","",sabo})
+	          			xPCH:= len(aRengCH)
+	          			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" "+sabo
+        	  			aRengCH[xPCH,3]+= " CL:"+cNombre
+	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),sabo
+  	          			//setcomp(.t.)
+	          			//?? " CL:"+cNombre
+	          			if cLib<>cNombre
+     	             		aRengCH[xPCH,3]+= " LIB:"+cLib 
+	             			//?? " LIB:"+cLib
+	          			endif
+	          			//setcomp(.f.)
+   	       			endif
+	    		endif
+	 		else
+	    		if fab==xfecha
+	       			if fdev<xfecha
+	          			//pasa de devuelto a abogado
+  	          			chpasedev+= cheq_ter->importe_ch
+	       			endif
+	       			chingabo+= cheq_ter->importe_ch
+	       			aAbo[xposabo,4]+= cheq_ter->importe_ch
+	       			aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING ABO"})
+	       			xPCH:= len(aRengCH)
+	       			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING ABO"
+               		aRengCH[xPCH,3]+= " CL:"+cNombre
+               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING ABO"
+	       			//setcomp(.t.)
+	       			//?? " CL:"+cNombre
+	       			if cLib<>cNombre
+                  		aRengCH[xPCH,3]+= " LIB:"+cLib 
+	          			//?? " LIB:"+cLib
+	       			endif
+	       			//setcomp(.f.)
+	    		endif
+	 		endif
 	 
-	 if fre==xfecha
-	    chrecdev+= cheq_ter->importe_ch
-            aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC DEV"})
-            xPCH:= len(aRengCH)
-            aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" ING ABO"
-            aRengCH[xPCH,3]+= " CL:"+cNombre
-            //? cheq_ter->nrocheque,str(-cheq_ter->importe_ch,10,2),"REC DEV"
-	    //setcomp(.t.)
-	    //?? " CL:"+cNombre
-	    if cLib<>cNombre
-               aRengCH[xPCH,3]+= " LIB:"+cLib 
-	       //?? " LIB:"+cLib
-	    endif
-	    //setcomp(.f.)
-	 endif	 
-	 if fdev<xfecha
-	    if empty(fab) .or. fab>=xfecha .or. fre>=xfecha
-  	       chendev+= cheq_ter->importe_ch
-	       if xdeta=="S"
-                  aAdd(aRengCh,{cheq_ter->nrocheque,"","","DEVUELTO"})
-                  xPCH:= len(aRengCH)
-                  aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" DEVUELTO"
-                  aRengCH[xPCH,3]+= " CL:"+cNombre
-	          //? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"DEVUELTO"
-  	          //setcomp(.t.)
-	          //?? " CL:"+cNombre
-	          if cLib<>cNombre
-                     aRengCH[xPCH,3]+= " LIB:"+cLib 
-	             //?? " LIB:"+cLib
-	          endif
-	          //setcomp(.f.)		  
-   	       endif
-	    endif	    
-	 else
-  	    if fdev==xfecha
-	       chingdev+= cheq_ter->importe_ch
-               aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING DEV"})
-               xPCH:= len(aRengCH)
-               aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING DEV"
-               aRengCH[xPCH,3]+= " CL:"+cNombre
-               //? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING DEV"
-	       //setcomp(.t.)
-	       //?? " CL:"+cNombre
-	       if cLib<>cNombre
-                  aRengCH[xPCH,3]+= " LIB:"+cLib 
-	          //?? " LIB:"+cLib
-	       endif
-	       //setcomp(.f.)
-	    endif
-	 endif
-      endif  
+			if fre==xfecha
+				chrecdev+= cheq_ter->importe_ch
+				aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC DEV"})
+				xPCH:= len(aRengCH)
+				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" ING ABO"
+				aRengCH[xPCH,3]+= " CL:"+cNombre
+				//? cheq_ter->nrocheque,str(-cheq_ter->importe_ch,10,2),"REC DEV"
+				//setcomp(.t.)
+				//?? " CL:"+cNombre
+				if cLib<>cNombre
+					aRengCH[xPCH,3]+= " LIB:"+cLib 
+					//?? " LIB:"+cLib
+				endif
+				//setcomp(.f.)
+			endif	 
+	 		if fdev<xfecha
+	    		if empty(fab) .or. fab>=xfecha .or. fre>=xfecha
+  	       			chendev+= cheq_ter->importe_ch
+	       			if xdeta=="S"
+                  		aAdd(aRengCh,{cheq_ter->nrocheque,"","","DEVUELTO"})
+                  		xPCH:= len(aRengCH)
+                  		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" DEVUELTO"
+                  		aRengCH[xPCH,3]+= " CL:"+cNombre
+	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"DEVUELTO"
+  	          			//setcomp(.t.)
+	          			//?? " CL:"+cNombre
+	          			if cLib<>cNombre
+                     		aRengCH[xPCH,3]+= " LIB:"+cLib 
+	             			//?? " LIB:"+cLib
+	          			endif
+	          			//setcomp(.f.)		  
+   	       			endif
+	    		endif	    
+	 		else
+  	    		if fdev==xfecha
+	       			chingdev+= cheq_ter->importe_ch
+               		aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING DEV"})
+               		xPCH:= len(aRengCH)
+               		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING DEV"
+               		aRengCH[xPCH,3]+= " CL:"+cNombre
+               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING DEV"
+	       			//setcomp(.t.)
+	       			//?? " CL:"+cNombre
+	       			if cLib<>cNombre
+                  		aRengCH[xPCH,3]+= " LIB:"+cLib 
+	          			//?? " LIB:"+cLib
+	       			endif
+	       			//setcomp(.f.)
+	    		endif
+	 		endif
+      	endif  
 
-      cheq_ter->(dbskip())
-   enddo
+      	cheq_ter->(dbskip())
+   	enddo
 
-   setcomp(.t.)
-   ? "       ABOGADO:"," DEVUELTOS"
-   for xposabo:= 1 to len(aAbo)
-      if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         ?? "",padl(aAbo[xposabo,1],10)
-      endif
-   endfor   
-   ?? "","     TOTAL"
-   ? "SALDO ANTERIOR:",str(chendev,10,2)
-   for xposabo:= 1 to len(aAbo)
-      if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         ?? "",str(aAbo[xposabo,3],10,2)
-      endif
-   endfor   
-   ?? "",str(chenabo+chendev,10,2)   
-   if chpasedev<>0
-      ? "PASE A ABOGADO:",str(-chpasedev,10,2)
-      for xposabo:= 1 to len(aAbo)
-         if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-            ?? "",str(0,10,2)
-         endif
-      endfor   
-      ?? "",str(-chpasedev,10,2)   
-   endif
+   	setcomp(.t.)
+   	? "       ABOGADO:"," DEVUELTOS"
+   	for xposabo:= 1 to len(aAbo)
+      	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+         	?? "",padl(aAbo[xposabo,1],10)
+      	endif
+   	end for   
+   	?? "","     TOTAL"
+   	? "SALDO ANTERIOR:",str(chendev,10,2)
+   	for xposabo:= 1 to len(aAbo)
+      	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+         	?? "",str(aAbo[xposabo,3],10,2)
+      	endif
+   	end for   
+   	?? "",str(chenabo+chendev,10,2)   
+   	if chpasedev<>0
+      	? "PASE A ABOGADO:",str(-chpasedev,10,2)
+      	for xposabo:= 1 to len(aAbo)
+         	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+            	?? "",str(0,10,2)
+         	endif
+      	end for   
+      	?? "",str(-chpasedev,10,2)   
+   	endif
    
    
-   ? "RECUPERADO HOY:",str(-chrecdev,10,2)
-   for xposabo:= 1 to len(aAbo)
-      if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         ?? "",str(-aAbo[xposabo,2],10,2)
-      endif
-   endfor   
-   ?? "",str(-(chrecabo+chrecdev),10,2)
+   	? "RECUPERADO HOY:",str(-chrecdev,10,2)
+   	for xposabo:= 1 to len(aAbo)
+      	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+         	?? "",str(-aAbo[xposabo,2],10,2)
+      	endif
+   	end for   
+   	?? "",str(-(chrecabo+chrecdev),10,2)
    
-   ? "INGRESADOS HOY:",str(chingdev,10,2)
-   for xposabo:= 1 to len(aAbo)
-      if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         ?? "",str(aAbo[xposabo,4],10,2)
-      endif
-   endfor   
-   ?? "",str(chingabo+chingdev,10,2)
+   	? "INGRESADOS HOY:",str(chingdev,10,2)
+   	for xposabo:= 1 to len(aAbo)
+      	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+         	?? "",str(aAbo[xposabo,4],10,2)
+      	endif
+   	end for   
+   	?? "",str(chingabo+chingdev,10,2)
 
-   ? "SALDO ACTUAL..:",str(chendev+chingdev-chrecdev-chpasedev,10,2)
-   for xposabo:= 1 to len(aAbo)
-      if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         ?? "",str(aAbo[xposabo,3]+aAbo[xposabo,4]-aAbo[xposabo,2],10,2)
-      endif
-   endfor   
-   ?? "",str((chendev+chingdev-chrecdev-chpasedev)+(chenabo+chingabo-chrecabo),10,2)
+   	? "SALDO ACTUAL..:",str(chendev+chingdev-chrecdev-chpasedev,10,2)
+   	for xposabo:= 1 to len(aAbo)
+      	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
+         	?? "",str(aAbo[xposabo,3]+aAbo[xposabo,4]-aAbo[xposabo,2],10,2)
+      	endif
+   	end for   
+   	?? "",str((chendev+chingdev-chrecdev-chpasedev)+(chenabo+chingabo-chrecabo),10,2)
 
-   setcomp(.f.)
-   ?
-   ? "Cheques     Importe Movimiento Detalles"
-   aRengCH:= aSort(aRengCH,,,{|x,y| x[4]+x[1]<y[4]+y[1]})
-   for xPCH:= 1 to len(aRengCH)
-       ? aRengCH[xPCH,2]
-       setcomp(.t.)
-       ?? aRengCH[xPCH,3]
-       setcomp(.f.)
-   endfor
+   	setcomp(.f.)
+   	?
+   	? "Cheques     Importe Movimiento Detalles"
+   	aRengCH:= aSort(aRengCH,,,{|x,y| x[4]+x[1]<y[4]+y[1]})
+   	for xPCH:= 1 to len(aRengCH)
+       	? aRengCH[xPCH,2]
+       	setcomp(.t.)
+       	?? aRengCH[xPCH,3]
+       	setcomp(.f.)
+   	end for
    
-   if auxfec==nil
-      eject
-      endprn(,,,,,pSubdiarios)
-   else
-      exit
-   endif
+   	if auxfec==nil
+      	eject
+      	endprn(,,,,,pSubdiarios)
+   	else
+      	exit
+   	endif
    
    
 enddo
@@ -507,7 +506,8 @@ while .t.
 						xaju:= -(xdeudaini+xdebe-xhaber)
 					endif
 				endif
-			endif	 
+			endif
+	 
 			xajuhoy:= xajuant-xaju
 			if xdeta=="S"
 				?? str(xaju,10,2),str(xdeudaini+xdebe-xhaber+xaju,10,2),caj_tarj->cancela,str(xajuhoy,10,2)

@@ -41,13 +41,13 @@ For i:= 1 to len(aParametros)
     aPar:= aParametros[i]
     xReng:= ""
     For j:= 1 to len(aPar)
-	xReng+= xtos(aPar[j])
-	if j<len(aPar)
-	    xReng+= chr(9)
-	else
-	    xReng+= chr(10)
-	endif
-    EndFor
+        xReng+= xtos(aPar[j])
+        if j<len(aPar)
+            xReng+= chr(9)
+        else
+            xReng+= chr(10)
+        endif
+    End For
     FWrite(nHandle,xReng)
 Endfor
 FWrite(nHandle,"EOF")
@@ -83,27 +83,27 @@ enddo
 while !empty(buff)
     xpos:= at(chr(10),buff)
     if xpos>0
-	xreng:= left(buff,xpos-1)
-	buff:= substr(buff,xpos+1)
+    	xreng:= left(buff,xpos-1)
+	    buff:= substr(buff,xpos+1)
     else
-	xreng:= buff
-	buff:= ""
+	    xreng:= buff
+	    buff:= ""
     endif
 
     if !empty(xreng)
-	aAdd(aPar,{})
-	i:= len(aPar)
+	    aAdd(aPar,{})
+	    i:= len(aPar)
     endif    
     while len(xreng)>0
-	xpos:= at(chr(9),xreng)
-	if xpos>0
-	    xpar:= left(xreng,xpos-1)
-	    xreng:= substr(xreng,xpos+1)
-	else
-	    xpar:= xreng
-	    xreng:= ""
-	endif
-	aAdd(aPar[i],xpar)
+        xpos:= at(chr(9),xreng)
+        if xpos>0
+            xpar:= left(xreng,xpos-1)
+            xreng:= substr(xreng,xpos+1)
+        else
+            xpar:= xreng
+            xreng:= ""
+        endif
+        aAdd(aPar[i],xpar)
     enddo
 enddo
 return aPar

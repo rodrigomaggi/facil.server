@@ -161,7 +161,7 @@ dbseek("PPC",.f.)
 while !eof() .and. codop=="PPC"
   if cuotadeu>0
     //auxidescu:= round((mae_cred->impcuota*(mae_oper->descpunt/100)),2)
-    auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),2)
+    auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),0)
     xSaldo:= mae_cred->impcuota
     xcta:= cuotas-cuotadeu+1
     cta_cte->(dbSeek(mae_cred->(codop+str(nrocred))+str(xcta,2),.f.))
@@ -6068,6 +6068,28 @@ While .t.
          endif
          plazofij->(dbskip())
       enddo
+      //agregar los fondos de inversion... depositos y extraccion
+      fondos->(dbgotop())
+      while fondos->(!eof())
+         //fondos->id
+         //fondos->fondoinv
+         fondomov->(dbsetorder(2)) //str(fondo)+dtos(fecha)+hora+str(id)
+         fondomov->(dbseek(str(fondos->id)+dtos(xfec1),.t.))
+         while fondomov->(!eof() .and. fondomov->fondo_id==fondos->id .and. fecha<=xfec2)
+            if alltrim(fondomov->tipo)=="DEPOSITO" .or. alltrim(fondomov->tipo)=="EXTRACCION"
+               aAdd(aMov,{"F",fondomov->(recno()),fondomov->fecha})
+               xpos:= ascan(aResumen,{|x| x[1]==fondos->abrev})
+               if xpos==0
+                  aAdd(aResumen,{fondos->abrev,0,0})
+                  xpos:= len(aResumen)
+               endif
+               aResumen[xpos,2]+= fondomov->egreso
+               aResumen[xpos,3]+= fondomov->ingreso
+            endif
+            fondomov->(dbskip())
+         enddo
+         fondos->(dbskip())
+      enddo
    endif
    aMov:= aSort(aMov,,,{|x,y| dtos(x[3])+x[1]+str(x[2],7)<dtos(y[3])+y[1]+str(y[2],7)})
    for m:= 1 to len(aMov)
@@ -6075,7 +6097,7 @@ While .t.
       case aMov[m,1]=="P"
          plazofij->(dbgoto(aMov[m,2]))
          ? plazofij->fecha,;
-           "DEP-PFOL",;
+           "DEP-PFOL  ",;
            plazofij->id,;
            plazofij->feccob,;
            str(plazofij->importe,10,2),;
@@ -6084,16 +6106,26 @@ While .t.
       case aMov[m,1]=="C"
          plazofij->(dbgoto(aMov[m,2]))
          ? plazofij->fecha,;
-            "COB-PFOL",;
+            "COB-PFOL  ",;
             plazofij->id,;
             plazofij->feccob,;
             str(0,10,2),;
             str(plazofij->(importe-intgan-retgan),10,2),;
             "Cobranza Plazo Fijo Online"
+      case aMov[m,1]=="F"
+         fondomov->(dbgoto(aMov[m,2]))
+         fondos->(dbseek(fondomov->fondo_id,.f.))
+         ? fondomov->fecha,;
+            fondos->abrev,;
+            fondomov->id,;
+            fondomov->fecha,;
+            str(fondomov->egreso,10,2),;
+            str(fondomov->ingreso,10,2),;
+            fondos->fondoinv
       case aMov[m,1]=="M"
          ctaban->(dbgoto(aMov[m,2]))
          ? ctaban->fecemis,;
-            ctaban->codmov,;
+            ctaban->codmov+"  ",;
             ctaban->compid,;
             ctaban->fecacre,;
             ctaban->debe,;

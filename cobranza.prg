@@ -331,7 +331,7 @@ while .t.
 				auxidescu:= 0
 
 				if mae_cred->descpunt>0 .and. myDate()<=vc .and. round(saldocuot,2)>0 .and. aCred[c,2]=="A"
-					auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),2)
+					auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),0) //cambiado por redondeo el 19/09/2023
 					if saldocuot<auxidescu
 						auxidescu:= saldocuot						
 					endif
@@ -399,7 +399,7 @@ while .t.
 				endif			
 			endif
 		endif
-		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,6,2)+" "+str(saldovenc,8,2)+" "+str(saldomes,8,2)+" "+str(saldoprox,8,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
+		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,6,0)+" "+str(saldovenc,8,2)+" "+str(saldomes,8,2)+" "+str(saldoprox,8,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
 		_col2:= col()+1
 		@ c+2,_col2 get (&campo) Picture "9999999.99" valid (&campo)>=0 .and. round((&campo),2)<=round((&tope),2) .and. vertotal(&campo,ant,&credito,&minimo) when {|| ant:= &campo, soloactivos==&esactivo}
 		if essolic
@@ -418,11 +418,11 @@ while .t.
     endfor
     hayalgo:= .f.
     if tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu>0
-		@ len(aCred)+4,_col+1 say "TOTAL SOLICIT: "+str(tsaldoseguro,6,2)+" "+str(tsaldovenc,8,2)+" "+str(tsaldomes,8,2)+" "+str(tsaldoprox,8,2)+" "+str(tsaldofutu,10,2)+" "+str(tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu-tsaldoseguro,10,2)
+		@ len(aCred)+4,_col+1 say "TOTAL SOLICIT: "+str(tsaldoseguro,6,0)+" "+str(tsaldovenc,8,2)+" "+str(tsaldomes,8,2)+" "+str(tsaldoprox,8,2)+" "+str(tsaldofutu,10,2)+" "+str(tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu-tsaldoseguro,10,2)
 		hayalgo:= .t.
 	endif
     if gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu>0
-		@ len(aCred)+5,_col+1 say "TOTAL GARANTE: "+str(tsaldoseguro,6,2)+" "+str(gsaldovenc,8,2)+" "+str(gsaldomes,8,2)+" "+str(gsaldoprox,8,2)+" "+str(gsaldofutu,10,2)+" "+str(gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu-gsaldoseguro,10,2)
+		@ len(aCred)+5,_col+1 say "TOTAL GARANTE: "+str(tsaldoseguro,6,0)+" "+str(gsaldovenc,8,2)+" "+str(gsaldomes,8,2)+" "+str(gsaldoprox,8,2)+" "+str(gsaldofutu,10,2)+" "+str(gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu-gsaldoseguro,10,2)
 		hayalgo:= .t.
 		rentar:= 7
 	else
@@ -1706,7 +1706,7 @@ pierdepuntualidad:= ""
 			endif
 		endif
 		
-		@ c+2,34 say str(saldoseguro,6,2)+" "+str(saldovenc,8,2)+" "+str(saldomes,8,2)+" "+str(saldoprox,8,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
+		@ c+2,34 say str(saldoseguro,6,0)+" "+str(saldovenc,8,2)+" "+str(saldomes,8,2)+" "+str(saldoprox,8,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
 
     endfor
 

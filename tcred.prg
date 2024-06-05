@@ -22,7 +22,7 @@ while .t.
     @ 6,6 Say "Fecha:" Get fec1 valid !empty(fec1)
     read
     if lastkey()==27
-	exit
+	   exit
     endif
     aParam:= {}
     aAdd(aParam,{"FECHA",fec1})
@@ -31,11 +31,11 @@ while .t.
     dbSetOrder(3)
     dbSeek(dtos(fec1),.f.)
     while !Eof() .and. date<=fec1
-	if compras->interno>0 
-	   XXX++
-	   aAdd(aParam,{"COMPRAS"+STRZERO(XXX,5),compras->(recno()),compras->interno,compras->periodo,compras->date})
-	endif
-	dbskip()
+	   if compras->interno>0 
+	      XXX++
+	      aAdd(aParam,{"COMPRAS"+STRZERO(XXX,5),compras->(recno()),compras->interno,compras->periodo,compras->date})
+	   endif
+	   dbskip()
     enddo
     aAdd(aParam,{"CANTIDADCOMPRAS",XXX})
     xid:= qpr("ANUTRASP",aParam)
@@ -47,16 +47,16 @@ while .t.
     aRta:= leerrta("rta/"+strzero(xid,8)+".txt.rta")
     cantcpas:= val(respuesta(aRta,"CANTIDADCOMPRAS")[2])
     for c:= 1 to cantcpas
-	cpa:= respuesta(aRta,"COMPRAS"+STRZERO(C,5))
-	compras->(dbgoto(val(cpa[2])))
-	compras->(nrlock())
-        compras->interno:= 0		   
+	   cpa:= respuesta(aRta,"COMPRAS"+STRZERO(C,5))
+	   compras->(dbgoto(val(cpa[2])))
+	   compras->(nrlock())
+      compras->interno:= 0		   
     endfor
     arqueos->(dbsetorder(2))
     if arqueos->(dbseek(dtos(fec1),.f.))
        if arqueos->traspaso<>0
-          arqueos->(nrlock())
-	  arqueos->traspaso:= 0
+         arqueos->(nrlock())
+	      arqueos->traspaso:= 0
        endif
     endif    
     dbunlockall()
@@ -1892,7 +1892,8 @@ While !Eof() .and. fecha<=fech
           aAcu[xacupos,4]+= xhaber
        endif
        Skip       
-    Else    
+    Else
+    
        xDebe:= Debe
        xHaber:= Haber
        codAnt:= Codigo

@@ -139,6 +139,12 @@ While .T.
 	//mailscobranzas()
 	//plazofijoonline()
     //ctrldeudas()     
+  Case op==9911
+    MenuTit("Fondos de Inversion")
+    fondoinv()
+  Case op==99112
+    MenuTit("ABM Fondos de Inversion")
+    abm_fondos()
   Case op==998822
     MenuTit("Tiras")
   	lsttiras()
@@ -267,6 +273,9 @@ While .T.
   Case op==50069
     MenuTit("Facturacion de Varios Controlador Fiscal")
     factura_vs()
+  Case op==500691
+    MenuTit("Facturacion Contador Web Service")
+    factura_contador()
   Case op==50070
     MenuTit("Conecta/Desconecta Controlador Fiscal")
     sinfiscal()

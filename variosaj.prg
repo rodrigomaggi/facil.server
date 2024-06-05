@@ -40,7 +40,7 @@ xcyo:= .f.
 _recno_rf:= 0
 
 aAdd(aStru,{"DNI"     ,"N", 8,0})
-aAdd(aStru,{"CREDITOS","C",30,0})
+aAdd(aStru,{"CREDITOS","C",90,0})
 aAdd(aStru,{"CP"      ,"N",10,2})
 aAdd(aStru,{"SEN"     ,"C",1,0})
 
@@ -53,8 +53,8 @@ EndFor
 auxcred->(dbGotop())
 
 aAdd(aDatos,{"DNI"                 ,"M","DNI"                    ,"99999999"  ,".T.","dnibuscacred2(rabo)"           ,Nil   })
-aAdd(aDatos,{"CREDITOS"            ,"V","CREDITOS"               ,"@!"        ,".F.",".T."           ,Nil   })
-aAdd(aDatos,{"CLIENTE"             ,"V","getnomcli(dni)" ,"@!"        ,".F.",".T."          ,Nil   })
+aAdd(aDatos,{"CREDITOS"            ,"V","zipcreditos(CREDITOS)"  ,"@!@S50"    ,".F.",".T."           ,Nil   })
+aAdd(aDatos,{"CLIENTE"             ,"V","getnomcli(dni)"         ,"@!"        ,".F.",".T."          ,Nil   })
 aAdd(aDatos,{"CRE.$"               ,"M","CP"                     ,"9999999.99"   ,".T.","vcp()"           ,Nil   })
 aAdd(aDatos,{"Cancela"             ,"V","if(empty(Sen),'     ','Falta')"     ,"@!"        ,".F.",".T."          ,Nil   })
 
@@ -331,7 +331,7 @@ if xformapago>=2
 						endif
 
 					endif
-				endfor
+				end for
 				//prorrateo el monto a abonar en los distintos creditos
 				//primero todo lo exento... 
 										 //_cc cap int pun gto desc abona cap int pun gto desc deuda ini
@@ -461,7 +461,7 @@ if xformapago>=2
 						
 						ValiCred(xCOD,xCRE,rabo)
 						
-			            if empty(__Recibo)
+			         if empty(__Recibo)
 							if val(__LSUC)==3
 								_numrec:= actRecurso(34)
 								__Recibo:= "B3-"+AllTrim(Str(_numrec))
@@ -469,7 +469,7 @@ if xformapago>=2
 								_numrec:= actRecurso(65)
 								__Recibo:= "B5-"+AllTrim(Str(_numrec))
 							endif
-			            endif
+			         endif
 			
 			            aCuotas:= {}
 			            aAux:= {}
@@ -655,12 +655,12 @@ if xformapago>=2
 						if _recno_rf==0
 							_recno_rf:= rec_fac->(recno())
 						endif
-			            if mae_cred->codop=="RM "
-							mae_cred->(addmoviRM(codop,nrocred,round(rec_fac->total,2),0,"RE:"+alltrim(__recibo)+" CR:"+alltrim(codop)+"/"+alltrim(str(nrocred)),__recibo))
-			            endif	  
+                  if mae_cred->codop=="RM "
+                     mae_cred->(addmoviRM(codop,nrocred,round(rec_fac->total,2),0,"RE:"+alltrim(__recibo)+" CR:"+alltrim(codop)+"/"+alltrim(str(nrocred)),__recibo))
+                  endif	  
 
 					endif
-				endfor
+				end for
 				dbunlockall()
 				dbcommitall()
 
@@ -703,6 +703,9 @@ ferase(auxdbf)
 
 Return
 
+function zipcreditos(x)
+   return padr(alltrim(strtran(strtran(strtran(x,"^CE"," CE",,1),"^CE",""),"^"," ")),len(x))
+
 Function saldo_cr_abog() //ya posicionado en caj_Cred
 local nnpagos:= 0
 local nngastos:= 0
@@ -719,7 +722,7 @@ local _mc:= nil
 			xda:= 0
 			xfda:= ctod("")
 			xuda:= ""
-			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+			xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 			if !empty(xfda) 
 				//if xfda>=mydate() 15/6/22
 					_mc:= xda
@@ -796,7 +799,7 @@ local aTot:= {0,0,0,0,0}
          xda:= 0
          xfda:= ctod("")
          xuda:= ""
-         xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+         xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
          __obs:= ""
          if !empty(xfda) 
             //if xfda>=mydate() 15/6/22
@@ -1539,6 +1542,15 @@ While .t.
       ? mensajes->fecha,rm(mensajes->mensaje,10,1)
       mensajes->(dbSkip())
    enddo
+   //ver wsp
+   wsp_reg->(dbSetOrder(2))
+   if wsp_reg->(dbSeek(Str(xdni,8),.f.))
+      ? rm("Mensajes por Wsp",12,1)
+      while wsp_reg->(!eof() .and. dni==xdni)
+         ? wsp_reg->FECHA,wsp_reg->TELEFONO,wsp_reg->(DETALLEWSP()),rm(wsp_reg->(DETALLEWSP2()),12,1)
+         wsp_reg->(dbskip())
+      EndDo
+   endif
    //ver si tiene tarjeta
    verSolTarj(xdni,.f.)
    lvermoratarj:= .t.
@@ -2774,7 +2786,7 @@ if ValiCred(CODOP,NROCRED,rabo)
       xda:= 0
       xfda:= ctod("")
       xuda:= ""
-      xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+      xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
       __obs:= ""
       if !empty(xfda) 
          //if xfda>=mydate() 15/6/22

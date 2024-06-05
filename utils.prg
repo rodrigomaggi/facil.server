@@ -691,7 +691,7 @@ endif
 
 maximo->(dbsetorder(1))
 if maximo->(dbseek(xdni,.f.,.t.))
-   @10,6 Say "El "+dtoc(maximo->fecha)+" "+n_WhoAmi(maximo->userid)+" Aut.:"+alltrim(str(maximo->maximo,10,2))+" con vto: "+dtoc(maximo->vto)+" Obs: "+alltrim(maximo->obs)
+   @10,6 Say "El "+dtoc(maximo->fecha)+" "+n_WhoAmi(maximo->userid)+" Aut.:"+alltrim(str(maximo->maximo,10,0))+" con vto: "+dtoc(maximo->vto)+" Obs: "+alltrim(maximo->obs)
    if maximo->vto>=mydate()
       xmaximo:= maximo->maximo
       xvto:= maximo->vto
@@ -700,7 +700,7 @@ if maximo->(dbseek(xdni,.f.,.t.))
    endif      
 endif
 xmensmail:= space(80)
-@ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999.99" valid xmaximo>=0
+@ 7,6 Say "Maximo autorizado:" get xmaximo Picture "9999999999" valid xmaximo>=0
 @ 8,6 Say "Detalle:" get xobs Picture "@!"
 @ 9,6 Say "Mens para mail:" get xmensmail Picture "@!@S43"
 @11,6 Say "Mail: "+auxmail
@@ -6638,7 +6638,7 @@ if xdni<>0
                xrecauto:= 0
             endif
 		    if !confdat->tipoconf$"AT"
-    	    	aAdd(aConf,"MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid)))
+    	    	aAdd(aConf,"MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,0))+" "+alltrim(n_whoami(confdat->capuserid)))
 		    endif
             if confsue->(cmpreturn(confdat->id,,1,.f.))
                aAdd(aConf,"RECIBO DE SUELDO $"+alltrim(str(confsue->sueldo,10,2))+" "+alltrim(n_whoami(confsue->saluserid)))
@@ -6915,7 +6915,7 @@ if xdni<>0
 		endif
       if xopc>0 .and. xopc==xMA
          confdat->(dbGoto(xrecauto2))
-         Error("Maximo Autorizado: "+alltrim(Str(confdat->capauto,10,2)))
+         Error("Maximo Autorizado: "+alltrim(Str(confdat->capauto,10,0)))
          userant:= n_userid()
          usernew:= userant
          xcargaauto:= .f.
@@ -6929,7 +6929,7 @@ if xdni<>0
          if xcargaauto
             xcapaux:= confdat->capauto
             nRecu(5,5,10,70)
-            @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999.99" valid xcapaux >= 0 .or. xcapaux==-1
+            @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999999" valid xcapaux >= 0 .or. xcapaux==-1
             Read
             if lastkey()<>27
                if (xcapaux>=0 .or. xcapaux==-1) .and. xcapaux<>confdat->capauto
@@ -6962,7 +6962,7 @@ if xdni<>0
       if xcargaauto
          xcapaux:= -1
          nRecu(5,5,10,70)
-         @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999.99" valid xcapaux >= 0
+         @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999999" valid xcapaux >= 0
          Read
          if lastkey()<>27
             if xcapaux>=0
@@ -7426,16 +7426,16 @@ Function verBcra(xcuit,xdni)
       endif
       if len(alltrim(str(xcuit)))==11 .and. val(left(alltrim(str(xcuit)),2))>=30
 
-	 hfile:= "/datos/iseven/hout/"+str(xcuit,11)+".html"
+	      hfile:= "/datos/iseven/hout/"+str(xcuit,11)+".html"
 
          ferase(hfile)
 
-	 __run("/srv/sistema/sevenjd.sh "+str(xcuit,11))
+	      __run("/srv/sistema/sevenjd.sh "+str(xcuit,11))
 
          __run(browser+" "+hfile)
 	 
          restore screen from scr
-	 return .t.
+	      return .t.
          
       endif
       if len(allTrim(str(xcuit)))<=8
@@ -7443,11 +7443,6 @@ Function verBcra(xcuit,xdni)
          if GetCuil2(xdni,xSexo,@xcuit)
             xcuit:= val(GetCuit(xcuit,xSexo))
             auxCuit:= allTrim(str(xcuit))
-	    /*
-            if !ValiCuit(@auxCuit)
-               xcuit:= val(auxcuit)
-            endif
-	    */
          endif
       endif
       xdni:= val(substr(alltrim(str(xcuit)),3,8))
@@ -7465,16 +7460,12 @@ Function verBcra(xcuit,xdni)
       if GetCuil2(xdni,xSexo,@xcuit)
          xcuit:= val(GetCuit(xcuit,xSexo))
          auxCuit:= allTrim(str(xcuit))
-	 /*
-         if !ValiCuit(@auxCuit)
-            xcuit:= val(auxcuit)
-         endif
-	*/
       endif
    endif
    if len(allTrim(str(xcuit)))<>11
       xcuit:= val(GetCuit(xcuit,xSexo))
    endif
+   /*
    if len(allTrim(str(xcuit)))==11
       //ver si hay informes guardados del seven
       idir:= "/datos/sistema/html/"+lower(XSEXO)+"/"
@@ -7498,7 +7489,7 @@ Function verBcra(xcuit,xdni)
          if xpos>0
             //copy file (auxarch[xpos]) to ("/datos/tmphtml/"+alltrim(str(xdni))+".htm")
             //SwpRunCmd("html "+alltrim(str(xdni)),0,"","")
-	    //svnrta:= svnResu(auxarch[xpos])
+	         //svnrta:= svnResu(auxarch[xpos])
             __run(browser+" "+auxarch[xpos])
             //__run(browser+" "+svnrta)
             //ferase(svnrta)
@@ -7511,16 +7502,16 @@ Function verBcra(xcuit,xdni)
       endif
       if xshow
 
-	 hfile:= "/datos/iseven/hout/"+strzero(xdni,8)+lower(xsexo)+".txt.html"
+	      hfile:= "/datos/iseven/hout/"+strzero(xdni,8)+lower(xsexo)+".txt.html"
 
          ferase(hfile)
 
-	 __run("/srv/sistema/sevenfd.sh "+strzero(xdni,8)+" "+lower(xsexo))
+	      __run("/srv/sistema/sevenfd.sh "+strzero(xdni,8)+" "+lower(xsexo))
 
          __run(browser+" "+hfile)
 
-	 ///obtener el cuit
-	 xcuil:= ""
+	      ///obtener el cuit
+	      xcuil:= ""
          h:= fopen(hfile,0)
          if h>0
             xl:= fseek(h,0,2)
@@ -7549,7 +7540,7 @@ Function verBcra(xcuit,xdni)
             endif
          endif
 	
-	 ///copiar a un historico
+	      ///copiar a un historico
          xdia:= mydate()-ctod("01/01/"+str(year(mydate()),4))
          copy file (hfile) to ("/datos/sistema/html/"+lower(xsexo)+"/"+str(year(mydate()),4)+"/"+strzero(xdni,8)+"."+strzero(xdia,3))
          if !empty(xcuil)
@@ -7570,9 +7561,9 @@ Function verBcra(xcuit,xdni)
             cuil->(dbunlock())
             cuil->(dbcommit())
          endif
-	
       endif
    endif
+   */
    restore screen from scr
 Return .t.
 
@@ -8383,11 +8374,7 @@ While .t.
          confdat->(dbSkip())
       enddo
    endif
-   if moroso->(cmpReturn(rdni(xcodigo),,1,.f.))
-      xseven:= "M"
-   else
-      xseven:= "B"
-   endif
+   xseven:= "B"
    ///fin verificacion automatica
    @ 9,6 Say "NOMBRE:" Get xnombre Picture "@!" valid !Empty(xnombre)
    @10,6 Say "OBSERVACIONES"
@@ -8398,7 +8385,7 @@ While .t.
    @15,6 Get xobs5 Picture "@!"
    @16,6 SAY "                (B->Bien M->Mal Enter->No verificado)"
    @16,6 Say "x INFOCOME:" Get xinfocome  Picture "!" valid xinfocome$"BM "
-   @17,6 Say "x SEVEN...:" Get xseven     Picture "!" valid xseven$"BM "
+   //@17,6 Say "x SEVEN...:" Get xseven     Picture "!" valid xseven$"BM "
    @18,6 Say "x DOMICIL.:" Get xdomicilio Picture "!" valid xdomicilio$"BM "
    @19,6 Say "x TRABAJO.:" Get xtrabajo   Picture "!" valid xtrabajo$"BM "
    @20,6 Say "x AFIP....:" Get xafip      Picture "!" valid xafip$"BM "

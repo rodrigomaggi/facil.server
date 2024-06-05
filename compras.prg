@@ -224,7 +224,7 @@ if !Autorizado("EXTRASUP")
    Return
 endif
 aStru:= {}
-aAdd(aStru,{"COMP" ,"C",15,0})
+aAdd(aStru,{"COMP" ,"C",16,0})
 aAdd(aStru,{"VTO"  ,"D", 8,0})
 aAdd(aStru,{"FEC"  ,"D", 8,0})
 aAdd(aStru,{"TOTAL","N",10,2})
@@ -279,19 +279,19 @@ While .t.
    dbSetOrder(1)
    if dbSeek(str(xprov,10),.f.)
       while !Eof() .and. prov_id==xprov
-		 _xiva:= 0 
-		 _xpagoini:= 0
+		   _xiva:= 0 
+		   _xpagoini:= 0
          xcomp:= nrocomp
          xsaldo:= 0
          xvto:= ctod('')
          xfec:= ctod('')
          xtotal:= 0
-		 xservpers:= ""
+		   xservpers:= ""
          xCta:= 0
          xCta2:= 0
          xletra:= left(xcomp,1)
-         xsuc:= val(substr(xcomp,3,4))
-         xnro:= val(substr(xcomp,8,8))
+         xsuc:= val(substr(xcomp,3,5)) //3,4
+         xnro:= val(substr(xcomp,9,8)) //8,8
          if codint==4
             xok:= .f.
             dbSkip()
@@ -326,9 +326,9 @@ While .t.
             tempo->DCTA := tipogas->(cmpreturn(xCta,{|| descrip},1,.f.))
             tempo->TPROV:= xcta2
             tempo->DTP  := tipogas->(cmpreturn(xCta2,{|| descrip},1,.f.))
-		    tempo->SERVPERS:= xServPers
-		    tempo->IVA:= _xiva
-		    tempo->PAGOINI:= _xpagoini
+		      tempo->SERVPERS:= xServPers
+		      tempo->IVA:= _xiva
+		      tempo->PAGOINI:= _xpagoini
          endif
       EndDo
    endif
@@ -365,10 +365,10 @@ While .t.
    go top
    while !Eof()
       if abona<>0
-	 if tempo->PAGOINI<=0
-	    //quiere decir que tengo que restar el iva
-	    _auxiva+= tempo->IVA
-	 endif
+	      if tempo->PAGOINI<=0
+	         //quiere decir que tengo que restar el iva
+	         _auxiva+= tempo->IVA
+	      endif
          xsen:= .t.
          xtotal+= abona
       endif
@@ -397,14 +397,14 @@ While .t.
       tipoRete:= " "
       nRetIIBB:= 0
 
-	  _alic:= 0
-	  iibbexento(@_alic,proveed->cuit)
-	  @12,30 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= round(max(xtotal-_auxiva-3000,0)*_alic,2),.t.}
+	   _alic:= 0
+	   iibbexento(@_alic,proveed->cuit)
+	   @12,30 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= round(max(xtotal-_auxiva-3000,0)*_alic,2),.t.}
       //@12,30 Say "Ret.IIBB:" get nRetIIBB  Picture "9999999.99" when {|| nRetIIBB:= round(max(xtotal-_auxiva-1000,0)*0.035,2),.t.}
       @13,30 Say "Tipo Ret: ([B]ienes/[S]ervicios)" get tipoRete Picture "!" valid tiporete$"BS"
       @14,30 Say "Retenc..:" get nRete   Picture "9999999.99" when {|| nRete:= (max(if(tiporete=="B",xPagos+xtotal-_auxiva-paramret->basrg_comp,sPagos+xtotal-_auxiva-paramret->basrg_serv),0)*paramret->porrg_comp)-if(tiporete=="B",_xrete,_srete),nRete:= if(tiporete=="B",if(nRete<paramret->minrg_comp,0,nRete),if(nRete<paramret->minrg_serv,0,nRete)),nRete:= round(nRete,2),.t.} //19/02/2019 redonear a 2 digitos //antes 12000 y 5000 ahora 100000 y 30000 0.02 y sin minimo ahora minimo 90
       @15,30 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= xTotal-(nEfec+nChTerc+nAnti+nDesc+nRete+nRetIIBB),.t.} valid nChProp>=0
-      @15,55 Say "Nº Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+      @15,55 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
       @16,55 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
       @16,30 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,xTotal-(nEfec+nChProp+nAnti+nDesc+nRete+nRetIIBB),@aChTerc) when {|| nChTerc:= xTotal-(nEfec+nChProp+nAnti+nDesc+nRete+nRetIIBB),.t.}
       @17,30 Say "Anticipo:" get nAnti   Picture "9999999.99" when {|| nAnti:= xTotal-(nChTerc+nChProp+nEfec+nDesc+nRete),.t.} valid TomaAnti(xProv,@nAnti,xTotal-(nChTerc+nChProp+nEfec+nDesc+nRete+nRetIIBB),@aResult)
@@ -586,7 +586,7 @@ While .t.
       endif
       StartPrn(.f.,1)
       ? nExpande(empresa)
-      ? nNegrita("                                  O.Pago Nº "+alltrim(str(xid,10)))
+      ? nNegrita("                                  O.Pago N§ "+alltrim(str(xid,10)))
       ? nNegrita("                                      Fecha "+dtoc(myDate()))
       ?
       ? "Paguese a:",xfirma
@@ -670,7 +670,7 @@ While .t.
          endfor
       endif
       ?
-      ? "     Tira Nº",Str(opago->numtira,10)
+      ? "     Tira N§",Str(opago->numtira,10)
       ?
       ?
       ?
@@ -712,8 +712,8 @@ While .t.
    //@ 6,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),say(proveed->nombre,7,15),x} when xprov==0
    //@ 7,6 Say "Nombre:" color "W+/B"
    @ 6,6 Say "Compr.Letra:" color "W+/B" Get xLetra Picture "!" 
-   @ 6,21 Get xPref Picture "9999" 
-   @ 6,26 Get xNro Picture "99999999" valid xnro>0 
+   @ 6,21 Get xPref Picture "99999" 
+   @ 6,27 Get xNro Picture "99999999" valid xnro>0 
    Read
    if lastkey()==27
       exit
@@ -722,7 +722,7 @@ While .t.
    h:= 1
 
    startprn(,1)
-   xcomp:= xletra+"-"+strzero(xPref,4)+"-"+strzero(xNro,8)
+   xcomp:= xletra+"-"+strzero(xPref,5)+"-"+strzero(xNro,8)
    ? "---------------------------------------------------------------------------------------"
    ? "CUIT          RAZON SOCIAL                        FECHA  PERIODO      TOTAL COMPROBANTE"
    ? "         >>> IMPUESTOS"
@@ -812,10 +812,10 @@ While .t.
          tsaldprov+= debe-haber
          if codint==1
             xletra:= left(nrocomp,1)
-            xpref:= val(substr(nrocomp,3,4))
-            xnro:= val(substr(nrocomp,8,8))
+            xpref:= val(substr(nrocomp,3,5)) //3,5
+            xnro:= val(substr(nrocomp,9,8)) //8,8
             xfec:= fecha
-            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8)+DTOS(xFEC),.f.))
+            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,5)+STR(xNRO,8)+DTOS(xFEC),.f.))
                if compras->saldo > compras->total
                   aAdd(aCompras,{fecha,nrocomp,vto,compras->total,compras->opago,compras->(total-saldo),compras->saldo,recno(),compras->servpers})
                else
@@ -928,10 +928,10 @@ While .t.
          tsaldprov+= debe-haber
          if codint==1
             xletra:= left(nrocomp,1)
-            xpref:= val(substr(nrocomp,3,4))
-            xnro:= val(substr(nrocomp,8,8))
+            xpref:= val(substr(nrocomp,3,5)) //3,4
+            xnro:= val(substr(nrocomp,9,8)) //8,8
             xfec:= fecha
-            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,4)+STR(xNRO,8)+DTOS(xFEC),.f.))
+            if compras->(dbSeek(STR(xprov,10)+xLETRA+STR(xPREF,5)+STR(xNRO,8)+DTOS(xFEC),.f.))
                xfeccomp:= compras->fecha
 	       ximporte:= compras->total
 	       xvto    := compras->vto
@@ -1082,7 +1082,7 @@ if ProvAnti->(dbSeek(str(xProv,10),.f.))
    Enddo
    aDatos:= {}
 
-   aAdd(aDatos,{"NºANT."   ,"M","NROANTI","9999999999",".F.",".T.",Nil   })
+   aAdd(aDatos,{"N§ANT."   ,"M","NROANTI","9999999999",".F.",".T.",Nil   })
    aAdd(aDatos,{"FECHA"    ,"M","FECHA"  ,""          ,".F.",".T.",Nil   })
    aAdd(aDatos,{"MONTO"    ,"M","IMPORTE","9999999.99",".F.",".T.",Nil   })
    aAdd(aDatos,{"O.PAGO"   ,"M","OPAGO"  ,"9999999999",".F.",".T.",Nil   })
@@ -1186,7 +1186,7 @@ Return
 
 Function salCompra(xprov,xletra,xsuc,xnro)
 local rta:= 0
-local cFact:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+local cFact:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
 ctaprov->(dbSetOrder(1))
 ctaprov->(dbSeek(str(xprov,10)+cfact,.f.))
 while ctaprov->(!Eof() .and. prov_id==xprov .and. nrocomp==cfact)
@@ -2085,7 +2085,7 @@ While .t.
          compras->(dbsetorder(1)) //str(prov_id)
          if compras->(dbseek(str(xprov,10),.f.))
             _fechault:= compras->fecha
-            _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
+            _compult:= compras->(letra+strzero(prefijo,5)+"-"+strzero(nrocomp,8))
             _montoult:= compras->total
             _recno:= compras->(recno())
             xcta:= compras->tipogas
@@ -2098,7 +2098,7 @@ While .t.
             while compras->(!eof() .and. prov_id==xprov)
                if _fechault<=compras->fecha
                   _fechault:= compras->fecha
-                  _compult:= compras->(letra+strzero(prefijo,4)+"-"+strzero(nrocomp,8))
+                  _compult:= compras->(letra+strzero(prefijo,5)+"-"+strzero(nrocomp,8))
                   _montoult:= compras->total
                endif
                if compras->(recno())>_recno
@@ -2133,12 +2133,13 @@ While .t.
       if servpers->(dbseek(str(xprov,10),.f.))
          @10,30 Say "ID:" color "W+/B" get xServPers valid ayuSubCuentas(@xServPers,xprov)
       endif	 
+      xdif:= 0
       xtot:= 0
       @10, 6 Say "Fecha:" color "W+/B" get xfecha valid !empty(xfecha) .and. xFecha<=myDate()
       @11, 6 Say "Tipo Comp.:" color "W+/B" get xtc Picture "99" valid {||x:= ayutc(@xtc),say(vertc(xtc),11,21),x}
       @12, 6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCML" when xprov>0
-      @12,21 Get xsuc Picture "9999" valid xsuc>=0 when xprov>0 
-      @12,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xletra,xsuc,xnro,xcuit)) when xprov>0 
+      @12,21 Get xsuc Picture "99999" valid xsuc>=0 when xprov>0 
+      @12,27 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xletra,xsuc,xnro,xcuit)) when xprov>0 
       @12,40 Say "Total Comp.:" color "W+/B" get xtot Picture "9999999.99" valid valitotalcomp(xtot)
       @13, 6 Say "Neto 21%:" color "W+/B" get xneto   Picture "9999999.99" valid xneto>=0 when xtotalb==0
       @14, 6 Say "IVA  21%:" color "W+/B" get xiva    Picture "9999999.99" valid valiIva(@xneto,xiva,21,13,16) when wiva(21)
@@ -2146,11 +2147,11 @@ While .t.
       @14,28 Say "27%:" color "W+/B" get xiva27    Picture "9999999.99" valid valiIva(@xneto27,xiva27,27,13,33) when wiva(27)
       @13,44 Say "10,5%:" color "W+/B" get xneto105   Picture "9999999.99" valid xneto105>=0 when xtotalb==0
       @14,44 Say "10,5%:" color "W+/B" get xiva105    Picture "9999999.99" valid valiIva(@xneto105,xiva105,10.5,13,51) when wiva(10.5)
-      @16, 6 Say "Ret./Perc.:" color "W+/B" get xperc   Picture "9999999.99" valid xperc>=0   when wiva(0)
-      @17, 6 Say "Per.In.Br.:" color "W+/B" get xpib    Picture "9999999.99" valid xpib>=0    when wiva(0)
-      @18, 6 Say "Imp.Int...:" color "W+/B" get ximpint Picture "9999999.99" valid ximpint>=0 when wiva(0)
-      @19, 6 Say "IngBr.Muni:" color "W+/B" get xibmuni Picture "9999999.99" valid xibmuni>=0 when wiva(0)
-      @20, 6 Say "Exento....:" color "W+/B" get xexento Picture "9999999.99" valid .t. when {|| wiva(0),.f.}
+      @16, 6 Say "Ret./Perc.:" color "W+/B" get xperc   Picture "9999999.99" valid (xperc>=0 .and. calcdif()>=0) .or. lastkey()==K_UP   when wiva(0)
+      @17, 6 Say "Per.In.Br.:" color "W+/B" get xpib    Picture "9999999.99" valid (xpib>=0 .and. calcdif()>=0) .or. lastkey()==K_UP    when wiva(0)
+      @18, 6 Say "Imp.Int...:" color "W+/B" get ximpint Picture "9999999.99" valid (ximpint>=0 .and. calcdif()>=0) .or. lastkey()==K_UP when wiva(0)
+      @19, 6 Say "IngBr.Muni:" color "W+/B" get xibmuni Picture "9999999.99" valid (xibmuni>=0 .and. calcdif()>=0) .or. lastkey()==K_UP when wiva(0)
+      @20, 6 Say "Exento....:" color "W+/B" get xexento Picture "9999999.99" valid (xexento>=0 .and. calcdif()==0) .or. lastkey()==K_UP when {|| wiva(0),.f.}
 
       @21, 6 Say "Total.....:" color "W+/B"
       @22, 6 Say "Cuenta:" color "W+/B" get xCta Picture "99999" valid {|| xx:= ayugastos(xCta,"E",aTipoGto,sTipoGto), xconc:= padr(tipogas->descrip,25),xx}
@@ -2324,7 +2325,7 @@ While .t.
          else
             xid:= 0
          endif
-         cFact:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+         cFact:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
          xsigno:= aTComp[xtc,2]
          compras->(ndbAppend())
          compras->prov_id:=xprov
@@ -2391,7 +2392,7 @@ While .t.
             opago->codint:= 7 //orden de pago por gastos varios con factura
             opago->tipogas:= xcta
             opago->id:= xid
-            opago->compr:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+            opago->compr:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
             opago->fecha:= myDate()
             opago->firma:= xfirma
             opago->detalle:= xconc
@@ -2510,16 +2511,16 @@ While .t.
                ?
                ? "Forma de Pago:   Efectivo:",str(nEfec*xsigno,12,2)
                if !empty(opago->pesos)
-                  ? "                         -> En Pesos:",str(opago->pesos,10,2)
+                  ? "                         -> En Pesos:",str(opago->pesos,14,2)
                endif
                if !empty(opago->dolar)
-                  ? "                         -> En Dolar:",str(opago->dolar,10,2)
+                  ? "                         -> En Dolar:",str(opago->dolar,14,2)
                endif
                if !empty(opago->bonos)
-                  ? "                         -> En LECOR:",str(opago->bonos,10,2)
+                  ? "                         -> En LECOR:",str(opago->bonos,14,2)
                endif
                if !empty(opago->lecop)
-                  ? "                         -> En LECOP:",str(opago->lecop,10,2)
+                  ? "                         -> En LECOP:",str(opago->lecop,14,2)
                endif
                ? "          Cheques Propios:",str(nchprop,12,2)
                ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -2560,10 +2561,10 @@ While .t.
                      endif
                      if xPAC<>0
                         ? "                     Pago a cuenta"
-                        ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-                        ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-                        ? "     Pago a Cuenta:",Str(xPAC,10,2)
-                        ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+                        ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,14,2)
+                        ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,14,2)
+                        ? "     Pago a Cuenta:",Str(xPAC,14,2)
+                        ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),14,2)
                      endif
                   end for
                endif
@@ -2779,27 +2780,27 @@ while .t.
    xsuc:= 0
    xnro:= 0
    @ 6,6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCM"
-   @ 6,21 Get xsuc Picture "9999" valid xsuc>=0
-   @ 6,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.)))
+   @ 6,21 Get xsuc Picture "99999" valid xsuc>=0
+   @ 6,27 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.)))
    xnletra:= "A"
    xnsuc:= 0
    xnnro:= 0
    @ 7,6 Say "Nuevo Comp.:" color "W+/B" get xnletra Picture "!" valid xnletra$"ABCM "
-   @ 7,21 Get xnsuc Picture "9999" valid xnsuc>=0 when !empty(xnletra)
-   @ 7,26 Get xnnro Picture "99999999" valid lastkey()==K_UP .or. (xnnro>0 .and. !compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,4)+str(xnnro,8),,1,.f.))) when !empty(xnletra)
+   @ 7,21 Get xnsuc Picture "99999" valid xnsuc>=0 when !empty(xnletra)
+   @ 7,27 Get xnnro Picture "99999999" valid lastkey()==K_UP .or. (xnnro>0 .and. !compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))) when !empty(xnletra)
    read
    if lastkey()==27
       Loop
    endif
 
    if xnletra<>" "
-      if compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,4)+str(xnnro,8),,1,.f.))
+      if compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))
          Error("comprobante nuevo ya registrado")
          Loop
       endif
    endif      
 
-   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.))
       Error("comprobante no existe")
       Loop
    endif
@@ -2873,7 +2874,7 @@ while .t.
    endif
 
    xcm:= 0
-   cFact:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+   cFact:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
    if empty(xnletra)
       ModiNro:= .f.
       cNFact:= cFact
@@ -2882,7 +2883,7 @@ while .t.
       xnnro:= xnro
    else
       ModiNro:= .t.
-      cNFact:= xnletra+'-'+strzero(xnsuc,4)+'-'+strzero(xnnro,8)
+      cNFact:= xnletra+'-'+strzero(xnsuc,5)+'-'+strzero(xnnro,8)
    endif
    arec:= {}
    arecOp:= {}
@@ -3014,25 +3015,21 @@ while .t.
    xsuc:= 0
    xnro:= 0
    @ 6,6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCM"
-   @ 6,21 Get xsuc Picture "9999" valid xsuc>=0
-   @ 6,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.)))
+   @ 6,21 Get xsuc Picture "99999" valid xsuc>=0
+   @ 6,27 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.)))
    read
    if lastkey()==27
       Loop
    endif
-   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+   if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.))
       Loop
    endif
    if compras->OPAGO>0
-      error("para anular este comprobante","debe anular la orden","de pago Nº"+str(compras->OPAGO))
-      Loop
-   endif
-   if compras->interno<>0
-      Error("compra ya traspasada a la tesoreria")
+      error("para anular este comprobante","debe anular la orden","de pago N§"+str(compras->OPAGO))
       Loop
    endif
    xcm:= 0
-   cFact:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+   cFact:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
    ctaprov->(dbSetOrder(1))
    ctaprov->(dbSeek(str(xprov,10)+cfact,.f.))
    while ctaprov->(!Eof() .and. prov_id==xprov .and. nrocomp==cfact)
@@ -3042,6 +3039,12 @@ while .t.
    if xcm>1
       Error("Comprobante registra movimientos en cuenta corriente")
       Loop
+   endif
+   if compras->interno<>0
+      //deberia reprocesar este dia completo... en arqueo de ese dia y en tesoreria tambien
+      while compras->interno<>0
+         Error("compra ya traspasada a la tesoreria","Anular Traspaso dia: "+dtoc(compras->date),"y luego continuar")
+      enddo
    endif
    if confirm("Confirma Anulacion de Comprobante",{"Si","No"})==1
       compras->(nrlock())
@@ -3111,8 +3114,8 @@ While .t.
       @10,6 Say "Fecha:" color "W+/B" get xfecha valid !empty(xfecha) .and. xFecha<=myDate()
       @11,6 Say "Tipo Comp.:" color "W+/B" get xtc Picture "99" valid {||x:= ayutc(@xtc),say(vertc(xtc),11,21),x}
       @12,6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABCM"
-      @12,21 Get xsuc Picture "9999" valid xsuc>=0
-      @12,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xletra,xsuc,xnro,xcuit))
+      @12,21 Get xsuc Picture "99999" valid xsuc>=0
+      @12,27 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xletra,xsuc,xnro,xcuit))
       @13,6 Say "Total Comp:" color "W+/B" get xtotalb Picture "9999999.99" valid xtotalb>0
       @20,6 Say "Cuenta:" color "W+/B" get xCta Picture "99999" valid {|| xx:= ayugastos(xCta,"E"), xconc:= padr(tipogas->descrip,25),xx}
       @21,6 Say "Concepto:" color "W+/B" get xconc Picture "@!" valid !empty(xconc)
@@ -3131,7 +3134,7 @@ While .t.
       endif
       if confirm("Confirma datos",{"Si","No"})==1
          xid:= 0
-         cFact:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+         cFact:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
          xsigno:= aTComp[xtc,2]
          compras->(ndbAppend())
          compras->prov_id:=xprov
@@ -3205,6 +3208,15 @@ Function valiIva(_neto,_iva,xalic,xrow,xcol)
    endif
 return rta
 
+function calcdif()
+   xdif:= round(xtot-(xneto+xiva+xneto27+xiva27+xneto105+xiva105+xivaadi+xperc+xpib+ximpint+xibmuni),2)
+   if xdif<>0
+      say("Dif: "+str(xdif,10,2),12,65)
+   else
+      say(space(15),12,65)
+   endif
+return round(xdif,2)
+
 Function wiva(xalic)
 //xalic 21 10.5 27
 if xtotalb==0
@@ -3218,8 +3230,18 @@ if xtotalb==0
 	end case
 	xtotal:= xtot
 	xexento:= xtot-(xneto+xiva+xneto27+xiva27+xneto105+xiva105+xivaadi+xperc+xpib+ximpint+xibmuni)
+   xdif:= 0
+   if xexento<0
+      xdif:= round(xexento,2)
+      xexento:= 0
+   endif
 	say(str(xexento,10,2),20,18)
 	say(str(xtotal,10,2),21,18)
+   if xdif<>0
+      say("Dif: "+str(xdif,10,2),12,65)
+   else
+      say(space(15),12,65)
+   endif
 endif
 return xtotalb==0
 
@@ -3244,7 +3266,7 @@ return rta
 
 Function existefac(xprov,xletra,xsuc,xnro)
 local rta:= .t.
-if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.))
    rta:= .t.
 else
    rta:= .f.
@@ -3257,7 +3279,7 @@ local rta:= .t.
 local xcomp:= ""
 local xsaldo:= 0
 local xop:= ""
-if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
+if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.))
    if xprov==-1
       While compras->(!Eof() .and. prov_id==xprov .and. letra==xletra .and. prefijo==xsuc .and. nrocomp==xnro)
          if compras->cuit==xcuit
@@ -3268,7 +3290,7 @@ if compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,4)+str(xnro,8),,1,.f.))
          compras->(dbSkip())
       enddo
    else
-      xcomp:= xletra+"-"+strzero(xsuc,4)+"-"+strzero(xnro,8)
+      xcomp:= xletra+"-"+strzero(xsuc,5)+"-"+strzero(xnro,8)
       if compras->opago<>0
          xop:= alltrim(str(compras->opago))+", "
       else
@@ -3630,7 +3652,7 @@ while .t.
 				aAdd(aAL,{"   0%",str(0,11,2),str(0,10,2)})
 			endif
 
-			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,7,2),str(compras->perc_ib,7,2),str(compras->imp_int,7,2),str(compras->ibmuni,7,2),str(compras->exento,9,2),compras->total,_aux2
+			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,8,2),str(compras->perc_ib,8,2),str(compras->imp_int,8,2),str(compras->ibmuni,8,2),str(compras->exento,9,2),compras->total,_aux2
 			for a:= 2 to len(aAl)
 				? space(xxcol)+aAl[a,1],aAl[a,2],aAl[a,3]
 			endfor
@@ -3648,9 +3670,9 @@ while .t.
 		compras->(dbSkip())
 	enddo
 	setcomp(.t.)
-	? "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,7,2),str(xpib,7,2),str(ximp_int,7,2),str(xibmuni,7,2),str(xexento,9,2),str(xtotal,10,2)
-	? "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,8,2),str(xpib,8,2),str(ximp_int,8,2),str(xibmuni,8,2),str(xexento,9,2),str(xtotal,14,2)
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
 	? "        NETO ALIC.         IVA"
 	? str(_netos0,12,2)," 0.00%",str(0,10,2)
 	? str(_netos105,12,2),"10.50%",str(_iva105,10,2)
@@ -3679,14 +3701,14 @@ if h==1 .or. prow()>38
       eject
    endif
    h++
-   ? "LISTADO DE I.V.A. COMPRAS                                  HOJA Nº",str(h2++,6)
+   ? "LISTADO DE I.V.A. COMPRAS                                  HOJA N§",str(h2++,6)
    ? "EMPRESA:",empresa
    ? "PERIODO:",nNegrita(xp)
    SetComp(.t.)
-   ? "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-   ? "NOMBRE                                  CUIT        ING.BRUTOS  CONT. FECHA   COMPROBANTE           %ALIC       NETO        IVA IVA ADI PER/RET PER.I.B IMP.IN. I.B.MU.  EXENTO      TOTAL"
-   // 12345678901234567890123456789012345 1234567890123 1234567890123 1234 12345678 12345 1-1234 12345678 12345 1234567890 1234567890 1234567 1234567 1234567 1234567 1234567 1234567 1234567890
-   ? "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "NOMBRE                                  CUIT        ING.BRUTOS  CONT. FECHA   COMPROBANTE           %ALIC       NETO        IVA IVA ADI  PER/RET  PER.I.B  IMP.IN.  I.B.MU.    EXENTO          TOTAL"
+   // 12345678901234567890123456789012345 1234567890123 1234567890123 1234 12345678 12345 1-1234 12345678 12345 1234567890 1234567890 1234567 12345678 12345678 12345678 12345678 123456789 12345678901234
+   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
    SetComp(.f.)
 endif
 return

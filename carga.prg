@@ -150,8 +150,9 @@ comerc:= 0
 codcom:= "^00 ^01 ^02 ^"
 datosaux:= {}
 xSV:= " "
+xTransf:= " "
 xccs:= 0
-nRecu(3,5,24,100)
+nRecu(3,5,27,100)
 Say(n_WhoAmi(),3,7)
 if !esadelanto
     @ 4, 6 Say "AUTORIZACION...:" Color nGetColor(6) Get DNAUTOR Picture "9999999999" valid valiAutor(DNAUTOR,@COD,@SDNI,@GDNI,@CAPI,@CUOT,@MCUOT)
@@ -244,11 +245,12 @@ else
     @21,52 Say "N§CUIL.:" Color nGetColor(6) Get xNJub    Picture "@!" when .t. valid valicuil(sdni,xnjub)
 endif
 if !esadelanto
-    @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,2),Space(18)),.f.}
+    @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,0),Space(18)),.f.} //cambiado por redondeo 19/09/2023
     xSV:= "N"
     @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),mae_oper->tasasegj,mae_oper->tasaseg))/(cuot-1),0),.f.}
     @24,40 Say "SEGURO DE VIDA:" Color nGetColor(6) Get xSV Picture "!" valid xSV$"SN" when {|| xSV:= if(mae_oper->jubilado .or. esjubilado(sdni),"S"," "),!(mae_oper->jubilado .or. esjubilado(sdni))}
 endif
+@25,6 Say "TRANSF: (R)oela (M)acro)" Color nGetColor(6) Get xTransf Picture "!" valid xTransf$" RM" when !(COD=="CEI" .and. xRetEfe==0) //los creditos de impuestos no llevan transf
 Read
 if lastkey()!=27
    if _empre2>0
@@ -425,7 +427,7 @@ if Lastkey()==13 .and. salok
                totpesos:= capi-xsellado-xcargos-ptotadesc
                totbonos:= -btotadesc
                totdolar:= -dtotadesc
-  	           if xSV=="S"
+  	            if xSV=="S"
   	              totpesos-= xccs 
                endif
             case mae_oper->moneda==2
@@ -479,19 +481,39 @@ if Lastkey()==13 .and. salok
    //endif
    //fin de control
 
-    Mae_Oper->(cmpReturn(cod,,1,.f.))
-    if mae_oper->descpuntvp<>0
-		esppcvip:= VerSiEsPPCVip(sdni)
-    else
-		esppcvip:= .f.
-    endif
-    if esppcvip
-		Error("Premio Puntualidad Tasa Mejorada",;
-    	      "Cuota Puntual: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpunt/100)),10,2)),;
-    	      "Cuota Puntual VIP: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),10,2)))
-    endif
+   Mae_Oper->(cmpReturn(cod,,1,.f.))
+   if mae_oper->descpuntvp<>0
+   esppcvip:= VerSiEsPPCVip(sdni)
+   else
+   esppcvip:= .f.
+   endif
+   if esppcvip
+      Error("Premio Puntualidad Tasa Mejorada",;
+            "Cuota Puntual: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpunt/100)),10,0)),;  //cambio por redondeo 19/09/2023
+            "Cuota Puntual VIP: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),10,0))) //cambio por redondeo 19/09/2023
+   endif
 
-   if Confirm("CONFIRMA EL ALTA?",{"SI","NO"})==1
+   xCBU:= space(22)
+   xCtaBanc:= space(20)
+   xAlias:= space(50)                                                            
+   if xtransf<>" "
+      if cod=="CEI"
+         xMontoTransf:= xRetEfe
+      else
+         xMontoTransf:= round(totPesos,2)
+      endif
+      xTope:= xMontoTransf
+      @ 25,31 Say "CTA.BANC:" Color nGetColor(6) Get xCtaBanc valid !empty(xCtaBanc)
+      @ 25,62 Say "ALIAS:" Color nGetColor(6) Get xAlias valid !empty(xAlias) Picture "@S20"
+      @ 26,06 Say "CBU:" Color nGetColor(6) Get xCBU Picture "9999999999999999999999" valid len(alltrim(xCBU))==22
+      @ 26,40 Say "Monto Transf:" Color nGetColor(6) Get xMontoTransf Picture "999999999.99" valid xMontoTransf>0 .and. xMontoTransf<=round(xtope,2)
+      Read
+      _ok:= lastkey()==13
+   else
+      _ok:= .t.
+   endif
+
+   if _ok .and. Confirm("CONFIRMA EL ALTA?",{"SI","NO"})==1
       n_relogin(userant)
       usernew:= userant
       usernewmut:= usernew
@@ -500,7 +522,7 @@ if Lastkey()==13 .and. salok
       usernewsalg:= usernew
       xcomision:= val(Mae_Tas->(cmpReturn(cod+Str(cuot,2),{|| comision},1,.f.)))
       if !esadelanto .and. (!sconf .or. !gconf)
-		 if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
+		   if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
             Error("cliente y/o garante sin confirmar datos","llame a un supervisor")
             if !n_Login()
                Restore Screen From Scr
@@ -513,548 +535,609 @@ if Lastkey()==13 .and. salok
                Return
             endif
             If !sconf
-			   __autoriza:= stuff(__autoriza,1,1,"X")
+			      __autoriza:= stuff(__autoriza,1,1,"X")
                versiconfirma(sdni)
             endif
             If !gconf
-				__autoriza:= stuff(__autoriza,2,1,"X")
-				versiconfirma(gdni)
+				   __autoriza:= stuff(__autoriza,2,1,"X")
+				   versiconfirma(gdni)
             endif
-			n_relogin(userant)
-			if Confirm("Autoriza?",{"No","Si"})<>2
-				Restore Screen From Scr
+			   n_relogin(userant)
+			   if Confirm("Autoriza?",{"No","Si"})<>2
+				   Restore Screen From Scr
 				Return
 			endif
-		 endif
+		endif
+   endif
+   errorseven:= .f.
+   xsexo:= ""
+   sevdni:= val(rdni(sdni,@xsexo))
+   for vueltas:= 1 to 5
+      scantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
+      if scantseven[1]>=0
+         exit
       endif
-      errorseven:= .f.
+   end for
+   if scantseven[1]<0
+      Error("Seven sin controlar",str(sdni))
+      errorseven:= .t.
+   endif
+   if gdni>0
       xsexo:= ""
-      sevdni:= val(rdni(sdni,@xsexo))
+      sevdni:= val(rdni(gdni,@xsexo))
       for vueltas:= 1 to 5
-         scantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
-         if scantseven[1]>=0
+         gcantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
+         if gcantseven[1]>=0
             exit
          endif
       endfor
-      if scantseven[1]<0
-         Error("Seven sin controlar",str(sdni))
+      if gcantseven[1]<0
+         Error("Seven sin controlar",str(gdni))
          errorseven:= .t.
       endif
-      if gdni>0
-         xsexo:= ""
-         sevdni:= val(rdni(gdni,@xsexo))
-         for vueltas:= 1 to 5
-            gcantseven:= iSeven(sevdni,xsexo,myDate(),.t.,20,,,,.t.)
-            if gcantseven[1]>=0
-               exit
-            endif
-         endfor
-         if gcantseven[1]<0
-            Error("Seven sin controlar",str(gdni))
-            errorseven:= .t.
+   endif
+   if (scantseven[1]+scantseven[2]>0 .or. (gdni > 0 .and. gcantseven[1]+scantseven[2]>0))
+      if !mae_oper->mutual
+         mError:= ""
+         if scantseven[1]+scantseven[2]>0
+            mError:= "Cliente"
+            __autoriza:= stuff(__autoriza,3,1,"X")
          endif
-      endif
-      if (scantseven[1]+scantseven[2]>0 .or. (gdni > 0 .and. gcantseven[1]+scantseven[2]>0))
-         if !mae_oper->mutual
-			mError:= ""
+         if gdni > 0 .and. gcantseven[1]+scantseven[2]>0
+            __autoriza:= stuff(__autoriza,4,1,"X")
             if scantseven[1]+scantseven[2]>0
-				mError:= "Cliente"
-				__autoriza:= stuff(__autoriza,3,1,"X")
-			endif
-			if gdni > 0 .and. gcantseven[1]+scantseven[2]>0
-				__autoriza:= stuff(__autoriza,4,1,"X")
-				if scantseven[1]+scantseven[2]>0
-					mError+= " y Garante"
-				else	
-					mError+= "Garante"
-				endif	
-			endif
-            Error(mError+" en seven","Verifique!")
+               mError+= " y Garante"
+            else	
+               mError+= "Garante"
+            endif	
+         endif
+         Error(mError+" en seven","Verifique!")
+         if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
+            if !n_Login(5,5,mError+" en seven")
+               Restore Screen From Scr
+               Return
+            endif
+            usernewsev:= n_userid()
             if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
-               if !n_Login(5,5,mError+" en seven")
-                  Restore Screen From Scr
-                  Return
-               endif
-               usernewsev:= n_userid()
-               if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
-                  Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-                  Restore Screen From Scr
-                  Return
-               endif
-               n_ReLogin(userant)
-	       if Confirm("Autoriza?",{"No","Si"})<>2
-                  Restore Screen From Scr
-                  Return
-               endif
+               Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+               Restore Screen From Scr
+               Return
+            endif
+            n_ReLogin(userant)
+	         if Confirm("Autoriza?",{"No","Si"})<>2
+               Restore Screen From Scr
+               Return
+            endif
+         endif
+      else
+         //es de mutual, control seven por la empresa
+         if left(mae_oper->codop,2)=="MT"
+            xgar:= "N"
+            //mutual 3 edad
+            if scantseven[1]+scantseven[2]>0 .or. xjub$"JP"
+               //esta en el seven o es jubilado o pensionado
+               xgar:= "S"
             endif
          else
-            //es de mutual, control seven por la empresa
-            if left(mae_oper->codop,2)=="MT"
-               xgar:= "N"
-               //mutual 3 edad
-               if scantseven[1]+scantseven[2]>0 .or. xjub$"JP"
-                  //esta en el seven o es jubilado o pensionado
-                  xgar:= "S"
-               endif
-            else
-               if estaenseven(sdni) .or. (gdni>0 .and. estaenseven(gdni))
-                  Error("cliente y/o garante en seven por "+empresa,"Verifique!")
+            if estaenseven(sdni) .or. (gdni>0 .and. estaenseven(gdni))
+               Error("cliente y/o garante en seven por "+empresa,"Verifique!")
+               if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
+                  if !n_Login()
+                     Restore Screen From Scr
+                     Return
+                  endif
+                  usernewmut:= n_userid()
                   if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
-                     if !n_Login()
-                        Restore Screen From Scr
-                        Return
-                     endif
-                     usernewmut:= n_userid()
-                     if !(Autorizado("SUPER") .or. Autorizado("SUPLENTE"))
-                        Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-                        Restore Screen From Scr
-                        Return
-                     endif
-                     n_ReLogin(userant)
+                     Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+                     Restore Screen From Scr
+                     Return
                   endif
+                  n_ReLogin(userant)
                endif
             endif
          endif
       endif
-      Start_TTS()
-      if esadelanto
-	 numfac:= ActRecurso(81)  //numerador de creditos express
+   endif
+   Start_TTS()
+   if esadelanto
+	   numfac:= ActRecurso(81)  //numerador de creditos express
+   else
+      if val(getenv("SUC"))==1
+         numfac:= ActRecurso(1)      // tomo numerador factura y puerto de impresion  SUC 1
       else
-        if val(getenv("SUC"))==1
-            numfac:= ActRecurso(1)      // tomo numerador factura y puerto de impresion  SUC 1
-        else
-    	    numfac:= ActRecurso(26)      // tomo numerador factura y puerto de impresion SUC 2
-        endif
+    	   numfac:= ActRecurso(26)      // tomo numerador factura y puerto de impresion SUC 2
       endif
-      dnropago:= 0
-      // tomo el numerador de creditos
-      Mae_Oper->(cmpReturn(cod,,1,.f.))
-      Mae_Oper->(nRLock())
-      numcre:= Mae_Oper->Numero+1
-      Replace Mae_Oper->Numero With Mae_Oper->Numero+1
-      Mae_Oper->(ndbunlock())
-      Mae_Oper->(dbCommit())
-      dComercio:= 0
-      if comerc<>0
-         dComercio:= comerc
-      else
-         if !empty(dNAutor)
-            if autoriza->(cmpreturn(dNAutor,,1,.f.))
-               autoriza->(nRLock())
-               Replace autoriza->nrocred  with numcre
-               Replace autoriza->codopcre with cod
-               Replace autoriza->reserva  with BRESER
-               dComercio:= autoriza->COMERCIO
-               autoriza->(ndbunlock())
-               autoriza->(dbCommit())
-            endif
+   endif
+   dnropago:= 0
+   // tomo el numerador de creditos
+   Mae_Oper->(cmpReturn(cod,,1,.f.))
+   Mae_Oper->(nRLock())
+   numcre:= Mae_Oper->Numero+1
+   Replace Mae_Oper->Numero With Mae_Oper->Numero+1
+   Mae_Oper->(ndbunlock())
+   Mae_Oper->(dbCommit())
+   dComercio:= 0
+   if comerc<>0
+      dComercio:= comerc
+   else
+      if !empty(dNAutor)
+         if autoriza->(cmpreturn(dNAutor,,1,.f.))
+            autoriza->(nRLock())
+            Replace autoriza->nrocred  with numcre
+            Replace autoriza->codopcre with cod
+            Replace autoriza->reserva  with BRESER
+            dComercio:= autoriza->COMERCIO
+            autoriza->(ndbunlock())
+            autoriza->(dbCommit())
          endif
       endif
-      if gdni>0
-         mae_cli->(cmpReturn(gdni,,1,.f.))
-         empresas->(cmpReturn(empreg,,1,.f.))
-         mae_Cli->(nRLock())
-         replace mae_cli->TRAB with empresas->nombre
-         replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
-         replace mae_cli->CODT with empresas->CodPost
-         replace mae_cli->TELT with empresas->telefono
-         replace mae_cli->EMPRECOD With Empreg
-         replace mae_cli->cuit with xgnjub
-         mae_Cli->(ndbunlock())
-         mae_Cli->(dbCommit())
-      endif
-      mae_cli->(cmpReturn(sdni,,1,.f.))
-      if mae_cli->amigo<>0
-         //controlar que el solicitante no tenga ni creditos ni tarjeta
-         //ni como solicitante ni garante ni blue card
-         //verificar si es un premio amigo o si es un emp. pub.
-         xpep:= sobres->(dbSeek(STR(mae_cli->amigo)+STR(50,3),.f.))
-         damigo:= 0
-         while .t.
-            if tarjetas->(cmpreturn(sdni,,1,.f.))
-               exit
-            endif
-            if tarjetas->(cmpreturn(sdni,,4,.f.))
-               exit
-            endif
-            if !xpep
-               if btarjeta->(cmpreturn(sdni,,1,.f.))
-                  exit
-               endif
-               if btarjeta->(cmpreturn(sdni,,4,.f.))
-                  exit
-               endif
-            endif
-            if mae_Cred->(cmpreturn(sdni,,1,.f.))
-               if xpep
-                  //verificar que no sea cliente de facil card directo
-                  xcredfac:= .f.
-                  mae_cred->(dbSetOrder(1))
-                  while mae_cred->(!Eof() .and. codsolic==sdni)
-                     if mae_cred->propio==" "
-                        xcredfac:= .t.
-                        exit
-                     endif
-                     mae_cred->(dbSkip())
-                  enddo
-                  if xcredfac
-                     exit
-                  endif
-               else
-                  exit
-               endif
-            endif
-            if mae_Cred->(cmpreturn(sdni,,2,.f.))
-               if xpep
-                  //verificar que no sea cliente de facil card directo
-                  xcredfac:= .f.
-                  mae_cred->(dbSetOrder(2))
-                  while mae_cred->(!Eof() .and. codgara==sdni)
-                     if mae_cred->propio==" "
-                        xcredfac:= .t.
-                        exit
-                     endif
-                     mae_cred->(dbSkip())
-                  enddo
-                  mae_cred->(dbSetOrder(1))
-                  if xcredfac
-                     exit
-                  endif
-               else
-                  exit
-               endif
-            endif
-            damigo:= mae_cli->amigo
-            exit
-         enddo
-      endif
-      //controlar
-      empresas->(cmpReturn(empre,,1,.f.))
+   endif
+   if gdni>0
+      mae_cli->(cmpReturn(gdni,,1,.f.))
+      empresas->(cmpReturn(empreg,,1,.f.))
       mae_Cli->(nRLock())
       replace mae_cli->TRAB with empresas->nombre
       replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
       replace mae_cli->CODT with empresas->CodPost
       replace mae_cli->TELT with empresas->telefono
-      replace mae_cli->EMPRECOD With Empre
-      replace mae_cli->cuit with xnjub
+      replace mae_cli->EMPRECOD With Empreg
+      replace mae_cli->cuit with xgnjub
       mae_Cli->(ndbunlock())
       mae_Cli->(dbCommit())
-      cta_Cte->(ndbAppend())
-      replace cta_cte->USERID    with userant
-      replace cta_cte->CODIGO  with SDNI
-      replace cta_cte->DEBE    with mcuot*cuot
-      replace cta_cte->HABER   with 0
-      replace cta_cte->CODOP   with cod
-      replace cta_cte->NROCRED with numcre
-      replace cta_cte->CUOTA   with 0
-      replace cta_cte->FECALT  with myDate()
-      replace cta_cte->FECMOV  with myDate()
-      replace cta_cte->CODINT  with 1
-      if esadelanto
-        replace cta_cte->FACTURA with "B9-"+AllTrim(Str(numfac))
-      else
-        replace cta_cte->FACTURA with "B"+AllTrim(GetEnv("SUC"))+"-"+AllTrim(Str(numfac))
-      endif
-      cta_Cte->(ndbunlock())
-      cta_Cte->(dbCommit())
-      mae_cred->(ndbAppend())
-      replace mae_cred->USERID    with userant
-      replace mae_cred->CODSOLIC  with SDNI
-      replace mae_cred->CODGARA   with GDNI
-      replace mae_cred->FECALTA   with myDate()
-      replace mae_cred->HORAALTA  with TToN(Time())
-      replace mae_cred->NROCRED   with numcre
-      replace mae_cred->CODOP     with COD
-      replace mae_cred->TIPOEMP   with IF(MAE_OPER->JUBILADO,"J","E")
-      replace mae_cred->CAJAJUB   with cajaJ
-      replace mae_cred->CAJACOD   with caja
-      replace mae_cred->EMPRECOD  with empre
-      replace mae_cred->TP        with mae_oper->tasaint*100
-      if _empre2>0
-         replace mae_cred->EMPRE2 with _empre2
-      endif
-      replace mae_cred->EMPREGAR  with empreg
-      if empreg2>0
-         replace mae_cred->EMPREGAR2 with empreg2
-      endif
-      if esadelanto
-        replace mae_cred->FACTURA   with "B9-"+AllTrim(Str(numfac))
-      else
-        replace mae_cred->FACTURA   with "B"+AllTrim(GetEnv("SUC"))+"-"+AllTrim(Str(numfac))
-      endif
-      replace mae_cred->CUOTAS    with cuot
-      replace mae_cred->vendedor  with xvend
-      do case
-      case cuot>=3 .and. cuot<6
-         replace mae_cred->coddev with 1
-      case cuot>=6 .and. cuot<10
-         replace mae_cred->coddev with 2
-      case cuot>=10 .and. cuot<20
-         replace mae_cred->coddev with 3
-      case cuot>=20
-         replace mae_cred->coddev with 4
-      endcase
-      replace mae_cred->IMPCUOTA  with mcuot
-      replace mae_cred->CUOTADEU  with cuot
-      replace mae_cred->FECVTO    with fpv
-      replace mae_cred->diavenc2  with mae_oper->diavenc2
-      replace mae_cred->CAPITAL   with capi
-      replace mae_cred->NAUTOR    with dNAutor
-      replace mae_cred->SUELDO    with salario
-      replace mae_cred->RESERVA   with BRESER
-      replace mae_cred->COMERCIO  with dComercio
-      replace mae_Cred->nropago   with dnropago
-      replace mae_cred->sellado   with xSellado
-      replace mae_cred->cargos     with xCargos
-      if xSV=="S"
-         replace mae_cred->pagado    with capi-xsellado-xcargos-ptotadesc-xccs
-      else
-         replace mae_cred->pagado    with capi-xsellado-xcargos-ptotadesc
-      endif
-      replace mae_cred->ppagado    with totpesos
-      replace mae_cred->dpagado    with totdolar
-      replace mae_cred->bpagado    with totbonos
-      replace mae_cred->cheque    with numcheq
-      replace mae_cred->bco       with xbanco
-      replace mae_cred->descontar with totadesc
-      replace mae_cred->pdescontar with ptotadesc
-      replace mae_cred->ddescontar with dtotadesc
-      replace mae_cred->bdescontar with btotadesc
-      replace mae_cred->recibos   with reccob
-      replace mae_cred->comision  with xcomision
-      if mae_oper->puntual
-         descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.))
-         replace mae_cred->porcpunt  with descpunt->porcent
-         replace mae_cred->montopunt  with int(((mcuot*cuot)-capi)*(descpunt->porcent/100))
-      endif
-      if left(cod,2)=="MT"
-         replace mae_cred->JUBILADO  with xjub
-         replace mae_cred->MUTUGARAN with xgar
-      endif
-      replace mae_cred->Legajo  with xLegajo
-      replace mae_cred->Seccion with xSeccion
-      replace mae_cred->Cargo   with xCargo
-      replace mae_cred->Turno   with xTurno
-      replace mae_cred->FecIng  with xFecIng
-      replace mae_cred->NJub    with xNJub
-      if _empre2>0
-         replace mae_cred->sSUELDO    with ssalario
-         replace mae_cred->sLegajo  with x2Legajo
-         replace mae_cred->sSeccion with x2Seccion
-         replace mae_cred->sCargo   with x2Cargo
-         replace mae_cred->sTurno   with x2Turno
-         replace mae_cred->sFecIng  with x2FecIng
-         //replace mae_cred->sNJub    with x2NJub
-      endif
-      if gdni<>0 .and. gdni<>sdni
-         replace mae_cred->gSUELDO    with gsalario
-         replace mae_cred->gLegajo  with xgLegajo
-         replace mae_cred->gSeccion with xgSeccion
-         replace mae_cred->gCargo   with xgCargo
-         replace mae_cred->gTurno   with xgTurno
-         replace mae_cred->gFecIng  with xgFecIng
-         replace mae_cred->gNJub    with xgNJub
-      endif
-      if gdni<>0 .and. gdni<>sdni .and. empreg2>0
-         replace mae_cred->g2SUELDO    with g2salario
-         replace mae_cred->g2Legajo  with xg2Legajo
-         replace mae_cred->g2Seccion with xg2Seccion
-         replace mae_cred->g2Cargo   with xg2Cargo
-         replace mae_cred->g2Turno   with xg2Turno
-         replace mae_cred->g2FecIng  with xg2FecIng
-      endif
-      replace mae_cred->superid1 with usernew
-      replace mae_cred->superid2 with usernewsev
-      replace mae_cred->superid3 with usernewsals
-      replace mae_cred->superid4 with usernewsalg
-      replace mae_cred->queautor with __autoriza
-      if cod=="AC "
-         replace mae_cred->tasabcra with xtbcra
-         replace mae_cred->tasaanual with xtanual
-      endif
-      if "^"+cod+"^"$"^NM ^LP ^LR ^RP ^RO ^"
-         mae_cred->exento:= "S"
-      endif
-      if cod=="HD "
-         replace mae_cred->cotiza with coti->cd
-      endif
-      if xSV=="S"
-         replace mae_cred->seguro with xccs 
-      endif
-	   mae_cred->descpunt:= mae_oper->descpunt
-	   if esppcvip
-	      mae_cred->descpunt:= mae_oper->descpuntvp
-	   endif
-      if cod=="RM "
-         addmoviRM(cod,numcre,0,capi,"CR:"+alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
-      endif
-
-      if aDetaDeb<>nil
-    	   mae_cred->retefe:= xretefe
-	      mae_cred->debitos:= montodeb
-	      //al monto que retira en efectivo le sumo el sellado
-	      //que luego va a ser retenido
-	      xRetEfe+= mae_cred->sellado
-         For i:= 1 to len(aDetaDeb)
-            DetaDeb->(ndbAppend())
-            DetaDeb->codop := cod
-	         DetaDeb->nrocred:= numcre
-            DetaDeb->Detalle  := aDetaDeb[i,1]
-            DetaDeb->Importe  := aDetaDeb[i,2]
-            DetaDeb->(ndbunlock())
-            DetaDeb->(dbCommit())
-         EndFor
-      endif
-
-      if cod$codcom
-         dnroPago:= ActRecurso(9) // tomo numerador pagos provisorios
-         xcp:= 1
-         do case
-         case mae_cred->codop=="00 "
-            fpago:= myDate()+2
-         case mae_cred->codop=="01 "
-            if dcomercio==110 //ama
-               fpago:= myDate()+15
+   endif
+   mae_cli->(cmpReturn(sdni,,1,.f.))
+   if mae_cli->amigo<>0
+      //controlar que el solicitante no tenga ni creditos ni tarjeta
+      //ni como solicitante ni garante ni blue card
+      //verificar si es un premio amigo o si es un emp. pub.
+      xpep:= sobres->(dbSeek(STR(mae_cli->amigo)+STR(50,3),.f.))
+      damigo:= 0
+      while .t.
+         if tarjetas->(cmpreturn(sdni,,1,.f.))
+            exit
+         endif
+         if tarjetas->(cmpreturn(sdni,,4,.f.))
+            exit
+         endif
+         if !xpep
+            if btarjeta->(cmpreturn(sdni,,1,.f.))
+               exit
+            endif
+            if btarjeta->(cmpreturn(sdni,,4,.f.))
+               exit
+            endif
+         endif
+         if mae_Cred->(cmpreturn(sdni,,1,.f.))
+            if xpep
+               //verificar que no sea cliente de facil card directo
+               xcredfac:= .f.
+               mae_cred->(dbSetOrder(1))
+               while mae_cred->(!Eof() .and. codsolic==sdni)
+                  if mae_cred->propio==" "
+                     xcredfac:= .t.
+                     exit
+                  endif
+                  mae_cred->(dbSkip())
+               enddo
+               if xcredfac
+                  exit
+               endif
             else
-               fpago:= myDate()+30
+               exit
             endif
-         case mae_cred->codop=="02 "
+         endif
+         if mae_Cred->(cmpreturn(sdni,,2,.f.))
+            if xpep
+               //verificar que no sea cliente de facil card directo
+               xcredfac:= .f.
+               mae_cred->(dbSetOrder(2))
+               while mae_cred->(!Eof() .and. codgara==sdni)
+                  if mae_cred->propio==" "
+                     xcredfac:= .t.
+                     exit
+                  endif
+                  mae_cred->(dbSkip())
+               enddo
+               mae_cred->(dbSetOrder(1))
+               if xcredfac
+                  exit
+               endif
+            else
+               exit
+            endif
+         endif
+         damigo:= mae_cli->amigo
+         exit
+      enddo
+   endif
+   //controlar
+   empresas->(cmpReturn(empre,,1,.f.))
+   mae_Cli->(nRLock())
+   replace mae_cli->TRAB with empresas->nombre
+   replace mae_cli->DIRT with alltrim(empresas->domicilio)+" "+BARRIOS(Empresas->Barrio)
+   replace mae_cli->CODT with empresas->CodPost
+   replace mae_cli->TELT with empresas->telefono
+   replace mae_cli->EMPRECOD With Empre
+   replace mae_cli->cuit with xnjub
+   mae_Cli->(ndbunlock())
+   mae_Cli->(dbCommit())
+   cta_Cte->(ndbAppend())
+   replace cta_cte->USERID    with userant
+   replace cta_cte->CODIGO  with SDNI
+   replace cta_cte->DEBE    with mcuot*cuot
+   replace cta_cte->HABER   with 0
+   replace cta_cte->CODOP   with cod
+   replace cta_cte->NROCRED with numcre
+   replace cta_cte->CUOTA   with 0
+   replace cta_cte->FECALT  with myDate()
+   replace cta_cte->FECMOV  with myDate()
+   replace cta_cte->CODINT  with 1
+   if esadelanto
+      replace cta_cte->FACTURA with "B9-"+AllTrim(Str(numfac))
+   else
+      replace cta_cte->FACTURA with "B"+AllTrim(GetEnv("SUC"))+"-"+AllTrim(Str(numfac))
+   endif
+   cta_Cte->(ndbunlock())
+   cta_Cte->(dbCommit())
+   mae_cred->(ndbAppend())
+   replace mae_cred->USERID    with userant
+   replace mae_cred->CODSOLIC  with SDNI
+   replace mae_cred->CODGARA   with GDNI
+   replace mae_cred->FECALTA   with myDate()
+   replace mae_cred->HORAALTA  with TToN(Time())
+   replace mae_cred->NROCRED   with numcre
+   replace mae_cred->CODOP     with COD
+   replace mae_cred->TIPOEMP   with IF(MAE_OPER->JUBILADO,"J","E")
+   replace mae_cred->CAJAJUB   with cajaJ
+   replace mae_cred->CAJACOD   with caja
+   replace mae_cred->EMPRECOD  with empre
+   replace mae_cred->TP        with mae_oper->tasaint*100
+   if _empre2>0
+      replace mae_cred->EMPRE2 with _empre2
+   endif
+   replace mae_cred->EMPREGAR  with empreg
+   if empreg2>0
+      replace mae_cred->EMPREGAR2 with empreg2
+   endif
+   if esadelanto
+      replace mae_cred->FACTURA   with "B9-"+AllTrim(Str(numfac))
+   else
+      replace mae_cred->FACTURA   with "B"+AllTrim(GetEnv("SUC"))+"-"+AllTrim(Str(numfac))
+   endif
+   replace mae_cred->CUOTAS    with cuot
+   replace mae_cred->vendedor  with xvend
+   do case
+   case cuot>=3 .and. cuot<6
+      replace mae_cred->coddev with 1
+   case cuot>=6 .and. cuot<10
+      replace mae_cred->coddev with 2
+   case cuot>=10 .and. cuot<20
+      replace mae_cred->coddev with 3
+   case cuot>=20
+      replace mae_cred->coddev with 4
+   endcase
+   replace mae_cred->IMPCUOTA  with mcuot
+   replace mae_cred->CUOTADEU  with cuot
+   replace mae_cred->FECVTO    with fpv
+   replace mae_cred->diavenc2  with mae_oper->diavenc2
+   replace mae_cred->CAPITAL   with capi
+   replace mae_cred->NAUTOR    with dNAutor
+   replace mae_cred->SUELDO    with salario
+   replace mae_cred->RESERVA   with BRESER
+   replace mae_cred->COMERCIO  with dComercio
+   replace mae_Cred->nropago   with dnropago
+   replace mae_cred->sellado   with xSellado
+   replace mae_cred->cargos     with xCargos
+   if xSV=="S"
+      replace mae_cred->pagado    with capi-xsellado-xcargos-ptotadesc-xccs
+   else
+      replace mae_cred->pagado    with capi-xsellado-xcargos-ptotadesc
+   endif
+   replace mae_cred->ppagado    with totpesos
+   replace mae_cred->dpagado    with totdolar
+   replace mae_cred->bpagado    with totbonos
+   replace mae_cred->cheque    with numcheq
+   replace mae_cred->bco       with xbanco
+   replace mae_cred->descontar with totadesc
+   replace mae_cred->pdescontar with ptotadesc
+   replace mae_cred->ddescontar with dtotadesc
+   replace mae_cred->bdescontar with btotadesc
+   replace mae_cred->recibos   with reccob
+   replace mae_cred->comision  with xcomision
+   if mae_oper->puntual
+      descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.))
+      replace mae_cred->porcpunt  with descpunt->porcent
+      replace mae_cred->montopunt  with int(((mcuot*cuot)-capi)*(descpunt->porcent/100))
+   endif
+   if left(cod,2)=="MT"
+      replace mae_cred->JUBILADO  with xjub
+      replace mae_cred->MUTUGARAN with xgar
+   endif
+   replace mae_cred->Legajo  with xLegajo
+   replace mae_cred->Seccion with xSeccion
+   replace mae_cred->Cargo   with xCargo
+   replace mae_cred->Turno   with xTurno
+   replace mae_cred->FecIng  with xFecIng
+   replace mae_cred->NJub    with xNJub
+   if _empre2>0
+      replace mae_cred->sSUELDO    with ssalario
+      replace mae_cred->sLegajo  with x2Legajo
+      replace mae_cred->sSeccion with x2Seccion
+      replace mae_cred->sCargo   with x2Cargo
+      replace mae_cred->sTurno   with x2Turno
+      replace mae_cred->sFecIng  with x2FecIng
+      //replace mae_cred->sNJub    with x2NJub
+   endif
+   if gdni<>0 .and. gdni<>sdni
+      replace mae_cred->gSUELDO    with gsalario
+      replace mae_cred->gLegajo  with xgLegajo
+      replace mae_cred->gSeccion with xgSeccion
+      replace mae_cred->gCargo   with xgCargo
+      replace mae_cred->gTurno   with xgTurno
+      replace mae_cred->gFecIng  with xgFecIng
+      replace mae_cred->gNJub    with xgNJub
+   endif
+   if gdni<>0 .and. gdni<>sdni .and. empreg2>0
+      replace mae_cred->g2SUELDO    with g2salario
+      replace mae_cred->g2Legajo  with xg2Legajo
+      replace mae_cred->g2Seccion with xg2Seccion
+      replace mae_cred->g2Cargo   with xg2Cargo
+      replace mae_cred->g2Turno   with xg2Turno
+      replace mae_cred->g2FecIng  with xg2FecIng
+   endif
+   replace mae_cred->superid1 with usernew
+   replace mae_cred->superid2 with usernewsev
+   replace mae_cred->superid3 with usernewsals
+   replace mae_cred->superid4 with usernewsalg
+   replace mae_cred->queautor with __autoriza
+   if xTransf<>" " .and. xMontoTransf>0
+      replace mae_cred->transf with xtransf
+      replace mae_cred->montotr with xMontoTransf
+      replace mae_cred->cbu with xCBU
+      replace mae_cred->cta_banc With xCtaBanc
+      replace mae_cred->alias With xAlias
+   endif
+   if cod=="AC "
+      replace mae_cred->tasabcra with xtbcra
+      replace mae_cred->tasaanual with xtanual
+   endif
+   if "^"+cod+"^"$"^NM ^LP ^LR ^RP ^RO ^"
+      mae_cred->exento:= "S"
+   endif
+   if cod=="HD "
+      replace mae_cred->cotiza with coti->cd
+   endif
+   if xSV=="S"
+      replace mae_cred->seguro with xccs 
+   endif
+   mae_cred->descpunt:= mae_oper->descpunt
+   if esppcvip
+      mae_cred->descpunt:= mae_oper->descpuntvp
+   endif
+   if cod=="RM "
+      addmoviRM(cod,numcre,0,capi,"CR:"+alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
+   endif
+   if aDetaDeb<>nil
+      mae_cred->retefe:= xretefe
+      mae_cred->debitos:= montodeb
+      //al monto que retira en efectivo le sumo el sellado
+      //que luego va a ser retenido
+      xRetEfe+= mae_cred->sellado
+      For i:= 1 to len(aDetaDeb)
+         DetaDeb->(ndbAppend())
+         DetaDeb->codop := cod
+         DetaDeb->nrocred:= numcre
+         DetaDeb->Detalle  := aDetaDeb[i,1]
+         DetaDeb->Importe  := aDetaDeb[i,2]
+         DetaDeb->(ndbunlock())
+         DetaDeb->(dbCommit())
+      End For
+   endif
+
+   if xTransf<>" " .and. xMontoTransf>0
+      atr:= cargarTransf(xTransf,xMontoTransf,alltrim(cod)+"/"+alltrim(str(numcre,10,0))+" Transf")
+      mae_cred->pase_id := aTr[1]
+      mae_cred->extr_id := aTr[2]
+      mae_cred->interno := aTr[3]
+   endif
+
+   if cod$codcom
+      dnroPago:= ActRecurso(9) // tomo numerador pagos provisorios
+      xcp:= 1
+      do case
+      case mae_cred->codop=="00 "
+         fpago:= myDate()+2
+      case mae_cred->codop=="01 "
+         if dcomercio==110 //ama
+            fpago:= myDate()+15
+         else
             fpago:= myDate()+30
-         endcase
-         if mae_cred->codop=="02 "
-            xcp:= 2
          endif
-         for cp:= 1 to xcp
-            //Graba pago provisorio al proveedor
-            Pagos->(ndbAppend())
-            replace Pagos->UserID     with userant
-            replace Pagos->codop      with cod
-            replace Pagos->nrocred    with numcre
-            replace Pagos->TipoOp     with "C"
-            Replace Pagos->Comercio   with dComercio
-            Replace Pagos->NroPago    with dnroPago
-            Replace Pagos->FecPres    with myDate()
-            Replace Pagos->FecPago    with fpago
-            Replace Pagos->Total      with mae_cred->capital/xcp
-            Replace Pagos->CantCup    with 1
-            Replace Pagos->CondIva    with Comercio->CondIva
-            Replace Pagos->formapago  with "EF"
-            Replace Pagos->FecEmision with myDate()
-            Pagos->(ndbunlock())
-            Pagos->(dbCommit())
-            Replace mae_Cred->NroPago with dnroPago
-            fpago+= 30
-         endfor
+      case mae_cred->codop=="02 "
+         fpago:= myDate()+30
+      endcase
+      if mae_cred->codop=="02 "
+         xcp:= 2
       endif
-      if !empty(numcheq)
-         if !("^"+alltrim(numcheq)+"^"$"^BONOS^EFE^")
-            mae_bank->(ndbAppend())
-            mae_bank->NROCTABAN       := xbanco
-            mae_bank->NROCHEQUE       := numcheq
-            mae_bank->VTOCHEQUE       := myDate()
-            mae_bank->FECEMISION      := myDate()
-            mae_bank->IMPORTECHE      := mae_cred->pagado
-            mae_bank->FIRMA           := "CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
-            ctaban->(ndbAppend())
-            ctaban->detalle := "CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
-            ctaban->ctabanc := xbanco
-            ctaban->fecemis := myDate()
-            ctaban->fecacre := myDate()
-            ctaban->codmov  := "CHQ"
-            ctaban->compid  := numcheq
-            ctaban->haber   := mae_cred->pagado
-            xnota:= "CH:"+mae_bank->nrocheque+" CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
-            nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.)
-            CtaBan->NroInt := nInterno
-         else
-            mae_cred->bonos:= totbonos
-         endif
-      endif
-      xmes:= month(fpv)
-      xano:= year(fpv)
-      cNota:= "CR:"+AllTrim(Cod)+'-'+AllTrim(Str(numcre))+"-"+mae_cli->nombre
-      nInt:= round((round(mcuot*cuot,2)-capi)/(1+nII()),2)
-      nIvaInt:= round((round(mcuot*cuot,2)-capi),2)-nInt
-      nEfec:= capi
-      if damigo<>0
-         //grabo amigo
-         recamigo:= ActRecurso(39)
-         amigo->(ndbAppend())
-         amigo->amigo:= damigo
-         amigo->solic:= sdni
-         amigo->codop:= cod
-         amigo->nrocred:= numcre
-         amigo->fecha:= myDate()
-         amigo->recibo:= recamigo
-         if xpep
-            amigo->importe:= 0
-            amigo->codint:= 2
-         else
-            amigo->importe:= 5
-            amigo->codint:= 1
-         endif
-         amigo->(ndbunlock())
-         amigo->(dbCommit())
-      endif
-      addSalario(sdni,salario+ssalario)
-      addSalario(gdni,gsalario+g2Salario)
-      xvco:= getVencCont(sdni,empre)
-      if !empty(xVenContr)
-         GrabaVtoCont(sdni,empre,xvenContr)
+      for cp:= 1 to xcp
+         //Graba pago provisorio al proveedor
+         Pagos->(ndbAppend())
+         replace Pagos->UserID     with userant
+         replace Pagos->codop      with cod
+         replace Pagos->nrocred    with numcre
+         replace Pagos->TipoOp     with "C"
+         Replace Pagos->Comercio   with dComercio
+         Replace Pagos->NroPago    with dnroPago
+         Replace Pagos->FecPres    with myDate()
+         Replace Pagos->FecPago    with fpago
+         Replace Pagos->Total      with mae_cred->capital/xcp
+         Replace Pagos->CantCup    with 1
+         Replace Pagos->CondIva    with Comercio->CondIva
+         Replace Pagos->formapago  with "EF"
+         Replace Pagos->FecEmision with myDate()
+         Pagos->(ndbunlock())
+         Pagos->(dbCommit())
+         Replace mae_Cred->NroPago with dnroPago
+         fpago+= 30
+      endfor
+   endif
+   if !empty(numcheq)
+      if !("^"+alltrim(numcheq)+"^"$"^BONOS^EFE^")
+         mae_bank->(ndbAppend())
+         mae_bank->NROCTABAN       := xbanco
+         mae_bank->NROCHEQUE       := numcheq
+         mae_bank->VTOCHEQUE       := myDate()
+         mae_bank->FECEMISION      := myDate()
+         mae_bank->IMPORTECHE      := mae_cred->pagado
+         mae_bank->FIRMA           := "CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
+         ctaban->(ndbAppend())
+         ctaban->detalle := "CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
+         ctaban->ctabanc := xbanco
+         ctaban->fecemis := myDate()
+         ctaban->fecacre := myDate()
+         ctaban->codmov  := "CHQ"
+         ctaban->compid  := numcheq
+         ctaban->haber   := mae_cred->pagado
+         xnota:= "CH:"+mae_bank->nrocheque+" CRED."+alltrim(mae_cred->codop)+"/"+alltrim(str(mae_Cred->nrocred))
+         nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.)
+         CtaBan->NroInt := nInterno
       else
-         if !empty(xvco)
-            BorraVtoCont(sdni,empre)
+         mae_cred->bonos:= totbonos
+      endif
+   endif
+   xmes:= month(fpv)
+   xano:= year(fpv)
+   cNota:= "CR:"+AllTrim(Cod)+'-'+AllTrim(Str(numcre))+"-"+mae_cli->nombre
+   nInt:= round((round(mcuot*cuot,2)-capi)/(1+nII()),2)
+   nIvaInt:= round((round(mcuot*cuot,2)-capi),2)-nInt
+   nEfec:= capi
+   if damigo<>0
+      //grabo amigo
+      recamigo:= ActRecurso(39)
+      amigo->(ndbAppend())
+      amigo->amigo:= damigo
+      amigo->solic:= sdni
+      amigo->codop:= cod
+      amigo->nrocred:= numcre
+      amigo->fecha:= myDate()
+      amigo->recibo:= recamigo
+      if xpep
+         amigo->importe:= 0
+         amigo->codint:= 2
+      else
+         amigo->importe:= 5
+         amigo->codint:= 1
+      endif
+      amigo->(ndbunlock())
+      amigo->(dbCommit())
+   endif
+   addSalario(sdni,salario+ssalario)
+   addSalario(gdni,gsalario+g2Salario)
+   xvco:= getVencCont(sdni,empre)
+   if !empty(xVenContr)
+      GrabaVtoCont(sdni,empre,xvenContr)
+   else
+      if !empty(xvco)
+         BorraVtoCont(sdni,empre)
+      endif
+   endif
+   if _empre2>0
+      x2vco:= getVencCont(sdni,_empre2)
+      if !empty(x2VenContr)
+         GrabaVtoCont(sdni,_empre2,x2venContr)
+      else
+         if !empty(x2vco)
+            BorraVtoCont(sdni,_empre2)
          endif
       endif
-      if _empre2>0
-         x2vco:= getVencCont(sdni,_empre2)
-         if !empty(x2VenContr)
-            GrabaVtoCont(sdni,_empre2,x2venContr)
+   endif
+   relacred(SDNI,COD,NUMCRE)
+   relacred(GDNI,COD,NUMCRE)
+
+   mae_cred->(ndbunlock())
+   mae_cred->(dbCommit())
+
+   End_TTS()
+   if esadelanto
+      printmutuo(cod,numcre,aDetaDeb,xRetEfe,.f.)
+      print_liqce(cod,numcre,aDetaDeb,xRetEfe)
+      AnexoDatosPers(cod,numcre,.t.) //agregado el 14 de mayo 11:55
+      if mae_cred->codgara > 0
+         AnexoDatosPers(cod,numcre,.f.)
+      endif
+   else
+      Print_Fact(cod,numcre,xuserauto)
+      Print_Sol(cod,numcre)
+      AnexoDatosPers(cod,numcre,.t.)
+      if mae_cred->codgara > 0
+         AnexoDatosPers(cod,numcre,.f.)
+      endif
+      printmutuo(cod,numcre,nil,nil,.t.)
+      if mae_oper->comercio
+         if cod$codcom
+            //imprimo orden de compra y pago
+            ordCompra()
          else
-            if !empty(x2vco)
-               BorraVtoCont(sdni,_empre2)
-            endif
+            CartaCreCom()
          endif
       endif
-      relacred(SDNI,COD,NUMCRE)
-      relacred(GDNI,COD,NUMCRE)
-
-
-      mae_cred->(ndbunlock())
-      mae_cred->(dbCommit())
-
-      End_TTS()
-		if esadelanto
-			printmutuo(cod,numcre,aDetaDeb,xRetEfe,.f.)
-			print_liqce(cod,numcre,aDetaDeb,xRetEfe)
-			AnexoDatosPers(cod,numcre,.t.) //agregado el 14 de mayo 11:55
-			if mae_cred->codgara > 0
-				AnexoDatosPers(cod,numcre,.f.)
-			endif
-		else
-			Print_Fact(cod,numcre,xuserauto)
-			Print_Sol(cod,numcre)
-			AnexoDatosPers(cod,numcre,.t.)
-			if mae_cred->codgara > 0
-				AnexoDatosPers(cod,numcre,.f.)
-			endif
-			printmutuo(cod,numcre,nil,nil,.t.)
-			if mae_oper->comercio
-				if cod$codcom
-					//imprimo orden de compra y pago
-					ordCompra()
-				else
-					CartaCreCom()
-				endif
-			endif
-		endif
-		Error("FACTURA:"+AllTrim(Str(numfac)),;
-				"CREDITO:"+AllTrim(Cod)+'-'+AllTrim(Str(numcre)))
+   endif
+   Error("FACTURA:"+AllTrim(Str(numfac)),;
+         "CREDITO:"+AllTrim(Cod)+'-'+AllTrim(Str(numcre)))
 	
    endif
 endif
 Restore Screen From Scr
 Return
+
+procedure cargarTransf(xTransf,xMontoTransf,xObs)
+   //pase de caja matilde a sucursal para compensar el monto transferido
+   local xid
+   local xbanco
+   if xTransf=="M"
+      xbanco:= "810"
+   else 
+      if xTransf=="R"
+         xbanco:= "840"
+      endif
+   endif
+   xid:= ActRecurso(56)
+   transval->(ndbAppend())
+   transval->ID         := xid
+   transval->FECHA      := myDate()
+   transval->HORA       := time()
+   transval->INGEGR     := "I"
+   transval->PESOS      := xMontoTransf
+   transval->OBS        := xObs
+   transval->USERID     := n_userid()
+   transval->SUCURSAL   := 2
+   transval->DESTINO    := 0
+   prnTransVal(xid,transval->FECHA,"I",xMontoTransf,0,0,0,0,0,0,0,0,xObs,transval->USERID,2,0)
+
+   xid_d:= ActRecurso(43)
+   depobco->(ndbAppend())
+   depobco->ID         := xid_d
+   depobco->FECHA      := transfval->fecha
+   depobco->HORA       := transfval->hora
+   depobco->NROCOMP    := xobs
+   depobco->MONTO      := xmontoTransf
+   depobco->BCO        := xbanco
+   depobco->DEPEXT     := "E"
+   depobco->MONEDA     := "P"
+   ctaban->(ndbAppend())
+   ctaban->nromov  := xid_d
+   ctaban->ctabanc := xbanco
+   ctaban->fecemis := transfval->fecha
+   ctaban->fecacre := transfval->fecha
+   ctaban->fecconf := transfval->fecha
+   ctaban->compid  := xobs
+   ctaban->codmov  := "EXT"
+   ctaban->haber   := xMontoTransf
+   ctaban->detalle := "TRANSF X CREDITO"
+   nInterno:= asiMovBco(xobs,ctaban->ctabanc,transfval->fecha,ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
+   CtaBan->NroInt := nInterno
+return { xid, xid_d, nInterno }
+
 
 Procedure ReimprimeCredito(cod,numcre,xuserauto)
 local esadelanto
@@ -1545,7 +1628,7 @@ if gasotor->(!eof() .and. codop==x .and. caphasta>=cap)
 endif
 if Mae_Tas->(cmpReturn(x+Str(cuot,2),,1,.f.))
    if mae_tas->cargos>0
-      rta+= cap*mae_tas->cargos/100
+      rta+= round(cap*mae_tas->cargos/100,0) //8/8/23 redondeo
    endif
 endif
 return rta
@@ -2015,9 +2098,9 @@ xacr:= nNegrita("ACREEDOR")
 ? nNegrita("   FORMA DE PAGO:"),"el",xdeu,"declara bajo juramento que:"
 ? "   El "+xdeu+" se obliga a devolver la suma recibida como capital e intereses"
 ? "   financieros detallados al pie del presente; en "+nNegrita(str(mae_cred->cuotas,2))+" cuotas mensuales, con-"
-? '   secutivas de $'+nNegrita(alltrim(str(mae_cred->impcuota,8,2)))+' venciendo la primera el dia '+nNegrita(alltrim(str(mae_cred->diavenc2))+' de '+tmes(Mae_Cred->FecVto)+' de '+str(year(Mae_Cred->FecVto),4))
-? '   y las siguientes cada 30 dias, venciendo la ultima el '+nNegrita(alltrim(str(mae_cred->diavenc2))+' de '+tmes(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)))
-? nNegrita('   de '+str(year(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)),4))+'. Los pagos deber n ser realizados en el domicilio del  '+xacr+','
+? '   secutivas de $'+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+' venciendo la primera el  '+nNegrita('1 de '+tmes(Mae_Cred->FecVto)+' de '+str(year(Mae_Cred->FecVto),4))
+? '   y las siguientes cada 30 dias, venciendo la ultima el '+nNegrita('1 de '+tmes(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1))+' de')
+? nNegrita('   '+str(year(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)),4))+'. Los pagos deber n ser realizados en  el  domicilio  del  '+xacr+','
 ? nNegrita("   Av. Olmos 20 SS Local A y B de la ciudad de C¢rdoba")+", o en el  lugar  que"
 ? "   este designe en comunicaci¢n fehaciente. La falta de pago de una  o  mas"
 ? "   cuotas dar  lugar a FACIL S.A. a considerar todos los plazos como venci-"
@@ -2043,6 +2126,12 @@ Eject
 ? "   inter‚s por pr‚stamos personales, sin garant¡a real, de moneda  nacional"
 ? "   publicada por el BCRA entre la fecha de otorgamiento de cr‚dito y la fe-"
 ? "   cha de efectivo pago."
+//agregado el 28 de nov 2023
+? "   El acreedor en cumplimiento del deber de informaci¢n manifiesta que,  en"
+? "   caso de mora por parte del deudor, los intereses compensatorios, morato-"
+? "   rios, punitorios tanto de capital como de  gastos  ser n  capitalizables"
+? "   conforme al art.770 del c¢digo civil y comercial de la  naci¢n;  por  lo"
+? "   que el deudor entiende y presta conformidad."
 ? "   Asi mismo declaro bajo juramento que autorizo a  FACIL S.A.  a  informar"
 ? "   ante los organismos de riesgo de solvencia p£blicos o privados mis datos"
 ? "   personales en relaci¢n al cr‚dito solicitado para efectuar la  califica-"
@@ -2059,8 +2148,8 @@ Eject
 ? "   que goza conforme con el Art. 36 de la Ley 24240 (Ley de Defensa al Con-"
 ? "   sumidor) y subsiguiente, prestando entera conformidad a todos los t‚rmi-"
 ? "   nos subscriptos en el presente contrato."
-? "   La forma de amortizaci¢n se detalla al pie de este anexo, la tasa  nomi-"
-? "   nal anual T.N.A. es de "+str(_tna,6,2)+"% siendo el C.F.T.A. equivalente a "+str(_cft,6,2)+"%."
+? "   La tasa nominal anual T.N.A. es de "+str(_tna,6,2)+"% siendo el C.F.T.A. equivalente"
+? "   a "+str(_cft,6,2)+"%."
 ? "   El "+xdeu+" y/o sus CODEUDORES suscriben por este  cr‚dito  un "+nNegrita("PAGARE  SIN")
 ? "   "+nNegrita("PROTESTO")+" por la suma de pesos "+nNegrita(alltrim(str(mae_cred->(cuotas*impcuota),11,2)))+".- que se conforma por el capital"
 ? "   recibido m s sus intereses financieros; lo cual se constituye en princi-"
@@ -2071,6 +2160,7 @@ Eject
 ? "   dar  por notifacadas todas las actuaciones relacionadas a este cr‚dito."
 ? "   Asi mismo autorizo a FACIL S.A. a descontar mis saldos deudores  de  mis"
 ? "   haberes."
+/* anulado el 28 de noviembre 2023 por Matilde e Isaac en conversacion con Adrian
 do case
 case mae_cred->coddev==1
    ? "   Sistema de Amortizaci¢n:"
@@ -2093,6 +2183,7 @@ case mae_cred->coddev==4
    ? "   Se imputa a Capital 1, 2, 3, 4, 5, 6 y 7§ Cuota."
    ? "   Se imputa Saldo Capital e Interes Cuota 8 a "+alltrim(str(mae_cred->cuotas,2))+" en forma proporcional.-"
 endcase
+*/
 ? '   Manifiesta que el mismo sera destinado a:'
 ? '                                             ______________________________'
 ?
@@ -3726,7 +3817,7 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
     esautonomo1:= empresas->rubro==5
 
     if esautonomo1 .or. esautonomo2
-	if autonomos->(dbseek(mae_cred->codsolic,.f.,.t.))
+	if autonomo->(dbseek(mae_cred->codsolic,.f.,.t.))
 	    _a1 := PadR("Categoria Autonomo: "+nNegrita(autonomo->categoria),37)
 	    _a2 := nNegrita("P1:"+autonomo->(substr(dtoc(fecha1),4)+" "+str(monto1,12,2)+" "+lugar1))
 	    _a3 := nNegrita("P2:"+autonomo->(substr(dtoc(fecha2),4)+" "+str(monto2,12,2)+" "+lugar2))
@@ -5603,11 +5694,11 @@ Return
 Procedure PrintPPC(mcuot,esppcvip)
 if mae_oper->descpunt>0
     //cuota ppc
-    @ 09,34 Say "   BP:"+str(mcuot-(mcuot*(mae_oper->descpunt/100)),9,2) Color nGetColor(6)
+    @ 09,34 Say "   BP:"+str(mcuot-(mcuot*(mae_oper->descpunt/100)),9,0) Color nGetColor(6)
 endif
 if esppcvip .and. mae_oper->descpuntvp>0
     //cuota ppc vip
-    @ 10,34 Say "BPVIP:"+str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),9,2) Color nGetColor(6)
+    @ 10,34 Say "BPVIP:"+str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),9,0) Color nGetColor(6)
 endif
 return
 
@@ -5680,7 +5771,7 @@ local agrilla:= {}
             if mae_oper->descpunt<>0
                xmcuo:= xmcuo-(xmcuo*(mae_oper->descpunt/100))
             endif
-            strlin+= str(xcta,2)+" x $"+str(xmcuo,7,2)+"|"
+            strlin+= str(xcta,2)+" x $"+str(xmcuo,7,0)+"|"
          endif
       endfor
       for c:= len(aGrilla[x,2])+1 to 3
@@ -5961,7 +6052,7 @@ For III:= 1 to topeform
 	? "Datos de Liquidaci¢n:"
 	?
 	? "Capital:",nNegrita(xmoneda+Str(Mae_Cred->Capital,10,2)),"Intereses Devengados:",nNegrita(AllTrim(Str(Mae_Cred->((ImpCuota*Cuotas)-Capital),10,2)))
-	? "Monto Cuota:",nNegrita(AllTrim(Str(Mae_Cred->ImpCuota,8,2))),"Can.Cuotas:",nNegrita(Str(Mae_Cred->Cuotas,2)),"Monto Doc.:",nNegrita(AllTrim(Str(Mae_Cred->(ImpCuota*Cuotas),10,2))),"1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))
+	? "Monto Cta:",nNegrita(AllTrim(Str(Mae_Cred->ImpCuota,10,2))),"Can.Cuotas:",nNegrita(Str(Mae_Cred->Cuotas,2)),"Monto Doc.:",nNegrita(AllTrim(Str(Mae_Cred->(ImpCuota*Cuotas),10,2))),"1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))
 	? "                                                    Ultimo Vto:",nNegrita(dtoc(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)+mae_cred->diavenc2-1))
 	/*
    ? "Cargos por otorgamiento:",nNegrita(alltrim(str(mae_cred->Cargos,10,2)))
@@ -5982,22 +6073,6 @@ For III:= 1 to topeform
 		? nNegrita("Los pagos realizados en Bonos LECOR Cba, ser n realizados en PESOS en")
 		? nNegrita("caso que los mismos no circulen como moneda transable.-")
 		?
-	endif
-	if mae_oper->moneda==1
-		if empty(mae_cred->cheque)
-			/*
-			? nNegrita("Los montos de las cuotas deber n ser abonados hasta un 50% en BONOS y  el")
-			? nNegrita("resto en efectivo (PESOS).")
-			? nNegrita("En caso de abonar en BONOS se aplicara la cotizacion vigente.")
-			*/
-		else
-			IF AllTrim(mae_cred->cheque)<>"BONOS"
-				/*
-				? nNegrita("Los montos de las cuotas deber n ser abonados el 100% en efectivo (PESOS)")
-				? nNegrita("En caso de abonar en BONOS se aplicara la cotizacion vigente.")
-				*/
-			EndIf
-		endif
 	endif
 	if mae_oper->puntual .and. mae_cred->porcpunt<>0
 		if mae_cred->montopunt==0
@@ -6020,21 +6095,11 @@ For III:= 1 to topeform
 		endif
 		if mae_cred->descpunt>0
 			//aca ver el texto
-			? "   ",nComprime('SU CREDITO GOZA DE BENEFICIO DE "CUOTA PUNTUAL": El importe de su cuota se reducir  a $'+alltrim(str(mae_cred->(impcuota-(impcuota*(mae_cred->descpunt/100))),10,2))+' si es pagado antes')
+			? "   ",nComprime('SU CREDITO GOZA DE BENEFICIO DE "CUOTA PUNTUAL": El importe de su cuota se reducir  a $'+alltrim(str(mae_cred->(impcuota-(impcuota*(mae_cred->descpunt/100))),10,0))+' si es pagado antes')
 			? "   ",nComprime("del dia de vencimiento de la misma. Si usted posee otros creditos, deb‚n estar abonados todos los vencimientos")
 			? "   ",nComprime('del mes en curso.')
 			?
 		endif
-		/*
-		if mae_cred->codop$"PPC*PPR*PP1*PP2*PP3*PP4"
-			//aca ver el texto
-			? "   ",nComprime('SU CREDITO GOZA DE BENEFICIO DE "CUOTA PUNTUAL": El importe de su cuota se reducir  a $'+alltrim(str(mae_cred->(impcuota-(impcuota*(mae_oper->descpunt/100))),10,2))+' si es pagado antes')
-			? "   ",nComprime('del dia de vencimiento de la misma. Y si ud posee tarjeta FACIL CARD, el saldo debera estar abonado para acce-')
-			? "   ",nComprime("der al beneficio.")
-			?
-			?
-		endif
-		*/
 	endif
 	if mae_cred->seguro>0
 		? "   ",nComprime('Este credito cuenta con un Seguro de Cobertura de Vida por el saldo deudor.')
@@ -6087,7 +6152,7 @@ For III:= 1 to topeform
 		confdat->(dbSeek(mae_Cred->codsolic,.f.))
 		while confdat->(!Eof() .and. dni==mae_Cred->codsolic)
 			if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
-				? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid))
+				? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,0))+" "+alltrim(n_whoami(confdat->capuserid))
 				if confsue->(cmpreturn(confdat->id,,1,.f.))
 					//if confdat->sueldo<>0
 					? "RECIBO DE SUELDO $"+alltrim(str(confsue->sueldo,10,2))+" "+alltrim(n_whoami(confsue->saluserid))
@@ -6109,7 +6174,7 @@ For III:= 1 to topeform
 			confdat->(dbSeek(mae_Cred->codgara,.f.))
 			while confdat->(!Eof() .and. dni==mae_Cred->codgara)
 				if confdat->codop==mae_cred->codop .and. confdat->nrocred==mae_Cred->nrocred
-					? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,2))+" "+alltrim(n_whoami(confdat->capuserid))
+					? "MAXIMO AUTORIZADO $"+alltrim(str(confdat->capauto,10,0))+" "+alltrim(n_whoami(confdat->capuserid))
 					if confsue->(cmpreturn(confdat->id,,1,.f.))
 						? "RECIBO DE SUELDO $"+alltrim(str(confsue->sueldo,10,2))+" "+alltrim(n_whoami(confsue->saluserid))
 						? "LEGAJO: "+alltrim(str(confsue->legajo)),"SECCION: "+alltrim(confsue->seccion),"CARGO: "+alltrim(confsue->cargo),"TURNO: "+alltrim(confsue->turno),"FEC.ING: "+dtoc(confsue->FecIng)
@@ -6165,7 +6230,8 @@ For III:= 1 to topeform
 		? "   Estimado cliente: usted puede abonar este credito en efectivo o tarjeta de"
 		? "   debito en nuestras oficinas Av Olmos 20 2do SubSuelo o San Martin 180 L.60"
 		? "   O bien puede efectuar transferencia bancaria en las siguientes cuentas:"
-		? "   Banco Macro: CBU: 2850754730000070083344 - CC$ 375400007008334"
+		? "   Banco Macro: ALIAS: FACIL.PLATA.DINERO - CC$ 375400007008334"
+		? "   Banco Roela: ALIAS: FACIL.PRESTAMOS"
 		? "   Si efectua una transferencia bancaria, debe informar por mail a:"
 		? "   facilcardsa@gmail.com adjuntando el comprobante y colocando su  numero  de"
 		? "   DNI, nombre completo y hacer referencia al numero de credito "+mae_Cred->(AllTrim(codop)+"-"+AllTrim(Str(nrocred)))
@@ -6197,9 +6263,9 @@ For III:= 1 to topeform
             endif
             if Mae_Cred->PPagado<>0
                if Mae_Cred->PPagado>0
-                  ? nNegrita("     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->ppagado,10,2))+".-")
+                  ? nNegrita("     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->(ppagado-montotr),12,2))+".-")
                else
-                  ? nNegrita("     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,10,2))+".-")
+                  ? nNegrita("     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,12,2))+".-")
                endif
             endif
             if Mae_Cred->DPagado<>0
@@ -6258,9 +6324,9 @@ For III:= 1 to topeform
          if !lgca
             if Mae_Cred->PPagado<>0
                if Mae_Cred->PPagado>0
-                  ? nNegrita("     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->ppagado,10,2))+".-")
+                  ? nNegrita("     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->(ppagado-montotr),12,2))+".-")
                else
-                  ? nNegrita("     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,10,2))+".-")
+                  ? nNegrita("     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,12,2))+".-")
                endif
             endif
             if Mae_Cred->DPagado<>0
@@ -6278,6 +6344,9 @@ For III:= 1 to topeform
                endif
             endif
          endif
+      endif
+      if mae_cred->montotr>0
+         ? nNegrita("     Pagado con Transferencia Banciaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".-")                      
       endif
       if Mae_Cred->Descontar>0.001
          ? nNegrita("     Importes descontados en recibo(s) n§"+mae_cred->recibos)
@@ -6421,7 +6490,7 @@ if xcapauto<>nil
    if xuserauto!="NA"
       if xcapauto<>-1
          if capi>xcapauto
-            if Confirm("El capital maximo autorizado es de $"+str(xcapauto,10,2),{"Continuar","Modificar"})==2
+            if Confirm("El capital maximo autorizado es de $"+str(xcapauto,10,0),{"Continuar","Modificar"})==2
                userant:= n_userid()
                usernew:= userant
                xcargaauto:= .f.
@@ -6434,8 +6503,8 @@ if xcapauto<>nil
                n_ReLogin(userant)
                if xcargaauto
                   xcapaux:= xcapauto
-                  nRecu(5,5,10,70)
-                  @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999.99" valid xcapaux >= capi
+                  nRecu(5,5,10,70)                                          
+                  @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999999" valid xcapaux >= capi
                   Read
                   restore screen From scr
                   if lastkey()<>27
@@ -9578,7 +9647,7 @@ While .t.
          if ctaban->(dbSeek(mae_cred->bco+"CHQ"+padr(mae_cred->cheque,15),.f.))
             ctaban->(nrlock())
             if !empty(ctaban->nroint)
-	       //exe_proc_remoto("anulacred",str(ctaban->nroint,8))	       
+	            //exe_proc_remoto("anulacred",str(ctaban->nroint,8))	       
                car_caja->(dbSetOrder("CAJA_RC")) // NRO_REC
                car_caja->(dbSeek(str(ctaban->nroint,8),.f.))
                While car_Caja->(!Eof() .and. nro_rec==str(ctaban->nroint,8))
@@ -9665,7 +9734,52 @@ While .t.
          infocome->(dbSkip())
       enddo
    endif
-
+   //anular transferencia
+   if mae_cred->montotr>0
+      //anular pase de caja
+      if mae_cred->pase_id>0
+         transval->(dbSetOrder(1))
+         if !transval->(dbSeek(DTOS(mae_cred->fecalta)+STR(mae_cred->pase_id,10),.f.))
+            error("Pase de Caja no encontrado",str(mae_cred->pase_id))
+         else
+            transval->(nrlock())
+            transval->(dbDelete())
+         endif
+      else
+         error("No existe pase")
+      endif
+      //anular egreso del banco
+      if mae_cred->exrt_id>0
+         depobco->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
+         if !depobco->(dbSeek(DTOS(mae_cred->fecalta)+str(mae_cred->exrt_id,7),.f.))
+            Error("Extraccion no encontrada",str(mae_cred->extr_id))
+         else
+            depobco->(nrlock())
+            //borrar movimientos en banco
+            ctaban->(dbSetOrder(4)) //CTABANC+CODMOV+COMPID
+            xbuscar:= depobco->(BCO+if(DEPEXT=="D","DEP","EXT")+NROCOMP+" ")
+            if ctaban->(dbSeek(xbuscar,.f.))
+               While ctaban->(!Eof() .and. CTABANC+CODMOV+COMPID==xbuscar)
+                  if ctaban->nromov==depobco->id
+                     ctaban->(nrlock())
+                     //aca listo
+                     if !empty(ctaban->nroint)
+			               aParam:= {}
+  		                  aAdd(aParam,{"PARAMETROS",ctaban->nroint})
+		                  qpr("ANUASIXNROREC",aParam)
+                     endif
+                     ctaban->(dbDelete())
+                  endif
+                  ctaban->(dbSkip())
+                  work()
+               EndDo
+            endif
+            depobco->(dbDelete())
+         endif
+      else
+         Error("No existe Extraccion")
+      endif
+   endif
    //fin de anular confirmaciones
    mae_cred->(dbDelete())
    dbunlockall()

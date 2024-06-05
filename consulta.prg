@@ -46,7 +46,7 @@ function ctrldeudas()
 			xda:= 0
 			xfda:= ctod("")
 			xuda:= ""
-			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+			xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 			if empty(xfda)
 				xfda:= aCred[x,4]
 				xda:= aCred[x,3]
@@ -1379,7 +1379,7 @@ Text
  ³Capital..........:             ³  ³        ³        ³      ³        ³          ³                 
  ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´  ³        ³        ³      ³        ³          ³                 
  ³ ³ IMPORTE ABONADO:            ³  ³        ³        ³      ³        ³          ³                 
- ³ ³ GASTOS ..:        SEG:      ³  ³        ³        ³      ³        ³          ³                 
+ ³ ³ GASTOS:          SEG:       ³  ³        ³        ³      ³        ³          ³                 
  ³ ³ DESCUENTO......:            ³  ³        ³        ³      ³        ³          ³                 
  ³ ³ TARJ.: $         USD        ³  ³        ³        ³      ³        ³          ³                 
  ³ ³         CARTAS.:            ³  ³        ³        ³      ³        ³          ³                 
@@ -1698,11 +1698,13 @@ EndText
 			descauto->(dbskip())
 		enddo
 		//cargar intereses mensuales //agrego matilde el 30/10/14
-		//mae_oper->tasajint
 		__cancelacon:= __cc
 		if mydate()>__ccft
+			__ccint:= CalcPuniJud(__cc,mydate(),ultfecha)
+			/*
 			__ccdias:= mydate()-ultfecha
 			__ccint:= round(__cc*(mae_oper->tasajint/30*__ccdias),2)
+			*/
 			@ auxren,82 Say "Int: "+alltrim(str(__ccint,10,2))
 			auxren++
 			@ auxren,82 Say "Tot: "+alltrim(str(__cc+__ccint,10,2))
@@ -1757,7 +1759,7 @@ EndText
 			xda:= 0
 			xfda:= ctod("")
 			xuda:= ""
-			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+			xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 			if __cancelacon<>nil
 				_mc:= __cancelacon 
 			else
@@ -2044,7 +2046,7 @@ EndText
 			aDatos[i,9]:= Round(AuxSaldo+Round(aDatos[i,8],2),2)
 			aDatos[i,6]:= Round(SaldoCuot+Round(aDatos[i,5],2),2)
 			aDatos[i,7]:= auxpunit
-			aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(saldoseguro(i),6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6],10,2))
+			aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(saldoseguro(i),6,0)+'³'+Str(aDatos[i,5],8,0)+'³'+Str(aDatos[i,6],10,2))
 		else
 			xvar:= 0
 			if xtasavar
@@ -2068,14 +2070,14 @@ EndText
 			//if mae_cred->codop$"PPC*PPR*PP1*PP2*PP3*PP4" .and. myDate()<=aDatos[i,2] .and. round(aDatos[i,6],2)>0 .and. !en_AJC(cod,cre) 
 			if mae_cred->descpunt>0 .and. myDate()<=aDatos[i,2] .and. round(aDatos[i,6],2)>0 .and. !en_AJC(cod,cre) 
 				//auxidescu:= round((mae_cred->impcuota*(mae_oper->descpunt/100)),2)
-				auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),2)
+				auxidescu:= round((mae_cred->impcuota*(mae_cred->descpunt/100)),0) //cambiado por redondeo el 19/09/2023
 				if aDatos[i,6]<auxidescu
 					auxidescu:= aDatos[i,6]
 				endif
-				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6]-auxidescu,10,2))
+				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,0)+'³'+Str(aDatos[i,5],8,0)+'³'+Str(aDatos[i,6]-auxidescu,10,2))
 				tSaldoPPC+= aDatos[i,6]-auxidescu
 			else
-				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,2)+'³'+Str(aDatos[i,5],8,2)+'³'+Str(aDatos[i,6],10,2))
+				aAdd(aStr,Str(aDatos[i,1],2)+'³'+DtoC(aDatos[i,2])+'³'+DtoC(aDatos[i,3])+'³'+Str(xseg,6,0)+'³'+Str(aDatos[i,5],8,0)+'³'+Str(aDatos[i,6],10,2))
 				tSaldoPPC+= aDatos[i,6]
 			endif
 		endif
@@ -2521,7 +2523,7 @@ EndText
 				xda:= 0
 				xfda:= ctod("")
 				xuda:= ""
-				xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+				xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 				aah:= gethono(cod,cre) //caj_cred->hono
 				auxihono:= 0
 				for ah:= 1 to len(aah)
@@ -2589,7 +2591,7 @@ EndText
 				//de tarjeta de credito la tarjeta tiene que tener el ultimo resumen pago 
 				//el 100%
 				//benppc:= round(mae_cred->impcuota*(mae_oper->descpunt/100),2)
-				benppc:= round(mae_cred->impcuota*(mae_cred->descpunt/100),2)
+				benppc:= round(mae_cred->impcuota*(mae_cred->descpunt/100),0) //cambiado por redondeo el 9/09/2023
 				for i:= 1 to len(aDatos)
 					if aDatos[I,6]>0 .and. myDate()>aDatos[I,2] //esta vencida
 						benppc:= 0
@@ -2890,7 +2892,7 @@ EndText
 				abonaseg:= 0
 				descu:= tsaldo+gasto
 				@ 16,22 Get abona Picture "9999999.99" when .f.
-				@ 17,15 Get gasto Picture "9999.99" when .f.
+				@ 17,12 Get gasto Picture "999999.99" when .f.
 				@ 18,22 Get descu Picture "9999999.99" when .f.
 			else
 				if sinseguro
@@ -2906,8 +2908,8 @@ EndText
 				aBenefxCuota:= {}
 				altd()
 				@ 16,22 Get abona Picture "9999999.99" valid valiAbo(abona,gasto,smora,stmora)
-				@ 17,15 Get gasto Picture "9999.99" when {|| gasto:= if(smora,if(abona==auxabona,gasto,0),gasto),.f.}
-				@ 17,27 Get abonaseg Picture "999.99" when saldoseg>0 valid abonaseg>=0 .and. round(abonaseg,2)<=round(saldoseg,2)
+				@ 17,12 Get gasto Picture "999999.99" when {|| gasto:= if(smora,if(abona==auxabona,gasto,0),gasto),.f.}
+				@ 17,26 Get abonaseg Picture "9999.99" when saldoseg>0 valid abonaseg>=0 .and. round(abonaseg,2)<=round(saldoseg,2)
 				@ 18,22 Get descu Picture "9999999.99" when {|| beneficio:= benefaux,;
 																descu:=if(smora,;
 																if(abona==stmora,descu,0),; //else
@@ -3287,7 +3289,7 @@ EndText
 					xda:= 0
 					xfda:= ctod("")
 					xuda:= ""
-					xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+					xPuniJ:= JPunitorios(,@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
 					if __cancelacon<>nil
 						_mc:= __cancelacon
 					else
@@ -6976,7 +6978,7 @@ else
 				if aDatos[I,6]>0 //cuota con saldo
 					if auxpago>=0.01 //antes > 0.01 6/10/2020
 						if myDate()<=aDatos[I,2]
-							ben:= round(mae_cred->impcuota*(mae_cred->descpunt/100),2)
+							ben:= round(mae_cred->impcuota*(mae_cred->descpunt/100),0) //cambiado por redondeo 19/09/2023
 							if aDatos[i,6]<ben
 								ben:= aDatos[i,6]
 							endif
@@ -7231,7 +7233,8 @@ local ultb2:= 0
 local ultb3:= 0
 local ultb4:= 0
 local ultb5:= 0
-t:= mae_oper->tasajint //22-12-2021 antes entraba con 0.01 y ahora es 0.025
+//mae_oper->tasajint // esto ya no se usa mas 8/6/23 ...22-12-2021 antes entraba con 0.01 y ahora es 0.025
+t:= 0.035 //esta es la nueva tasa.. igual no se usa... se utiliza la funcion calcpunijud
 ifnil(@xfectope,mydate())
 xuda:= ""
 if descauto->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
@@ -7250,9 +7253,12 @@ if descauto->(dbseek(mae_cred->(codop+str(nrocred)),.f.))
        //mae_oper->tasajint
        __ccft:= descauto->fecha+10
        if mydate()>__ccft
-    	 __ccdias:= mydate()-xdescfa
-		 __ccint:= round(xdescauto*(mae_oper->tasajint/30*__ccdias),2)
-		 xdescauto+= __ccint
+			/* sacado el 8/6/23
+    	 	__ccdias:= mydate()-xdescfa
+		 	__ccint:= round(xdescauto*(mae_oper->tasajint/30*__ccdias),2)
+		 	*/
+			__ccint:= CalcPuniJud(xdescauto,mydate(),xdescfa)
+		 	xdescauto+= __ccint
       endif
      endif   
     endif
@@ -7361,12 +7367,10 @@ if xdeudaini==0
       sGas:= auxigto
       rta:= 0
       sInt:= 0
-      xDias:= (caj_cred->fec2+90)-xFecIni
-	  if xdias>0
-      	auxpuni:= (sCap)*(t/30)*xDias
-      	sInt+= auxpuni
-      	rta+= auxpuni
-	  endif
+	  auxpuni:= CalcPuniJud(sCap,caj_cred->fec2+90,xFecIni)
+	  sInt+= auxpuni
+	  rta+= auxpuni
+	  //fin bloque nuevo
       xFecIni:= (caj_cred->fec2+90)
       xdias:= 0
       for p:= 1 to len(aPagos)
@@ -7383,16 +7387,14 @@ if xdeudaini==0
 	
 		 auxpuni:= 0
 		 if auxipago > 0
-            xdias:= aPagos[p,1]-xfecini
-		    if xdias>0
-               xFecini:= aPagos[p,1]
-		    endif
-            if sCap>0 .and. xDias>0
-		       auxpuni:= (sCap)*(t/30)*xDias
-               sInt+= auxpuni
-               rta+= auxpuni
-            endif
-	
+
+			auxpuni:= CalcPuniJud(sCap,aPagos[p,1],xFecIni)
+			sInt+= auxpuni
+			rta+= auxpuni
+			if auxpuni>0
+				xFecini:= aPagos[p,1]
+			endif
+			//fin bloque nuevo	
       	    if auxipago>0 .and. sInt>0
 		       if sInt<auxipago
 		          auxipago-= sInt
@@ -7402,7 +7404,6 @@ if xdeudaini==0
 		          auxipago:= 0
 	    	   endif
 		    endif
-
 	    	if auxipago>0 .and. sCap>0
 		       if sCap<auxipago
 		          auxipago-= sCap
@@ -7413,19 +7414,23 @@ if xdeudaini==0
 		       endif
 		    endif
 		 endif
-	
       endfor
       //sumar deuda hasta hoy
       if !empty(fecupag)
          daup:= round(rta,2)
       endif	
 
-      xdias:= xfectope-xfecini
+	  /*
+	  xdias:= xfectope-xfecini
       if sCap>0 .and. xDias>0
          auxipuni:= (sCap)*(t/30)*xDias
          sInt+= auxipuni
          rta+= auxipuni
 	  endif
+	  */
+	  auxpuni:= CalcPuniJud(sCap,xfectope,xFecIni)
+	  sInt+= auxpuni
+	  rta+= auxpuni
 
       rta:= round(rta,2)
 
@@ -7439,6 +7444,45 @@ else
    xda:= 0
 endif
 Return round(rta,0)
+
+Function CalcPuniJud(sCap,xhasta,xdesde)
+    local t:= 0
+    local p:= 0
+    local xd
+    local xh
+    local xdias:= 0
+    local rta:= 0
+    local pdesde:= 0
+    local phasta:= 0
+    local aTasas:= {{ctod("01/06/2023"),0.035},;
+            		{ctod(""),0.025}} //01/12/2021
+            		//{ctod(""),0.01}}
+  
+    pdesde:= aScan(aTasas, {|x| xDesde>=x[1] })
+    phasta:= aScan(aTasas, {|x| xHasta>=x[1] })
+  
+    if pdesde==phasta
+      t:= aTasas[pdesde,2]
+      xdias:= xHasta-xDesde
+	  if xDias>0 //agregado el 19/03/2024 para arreglar el fec2+90 y si paga antes... le restaba
+      	rta:= (sCap)*(t/30)*xDias
+	  endif
+    else
+      for p:= pdesde to phasta step -1
+        if p==pdesde
+          xd:= xdesde
+        else
+          xd:= aTasas[p,1]
+        endif
+        if p==phasta
+          xh:= xhasta
+        else
+          xh:= aTasas[p-1,1]-1
+        endif
+        rta+= CalcPuniJud(sCap,xh,xd)
+      end for
+    endif
+  return rta
 
 Function ReciboFiscalAbog(num_rec,xabog,escancelacion) //abogado
 local cmd:= ""

@@ -846,64 +846,76 @@ else
    if if(fr=="F",xletra$"ABC",xletra$"X")
       for i:= 2 to len(x)
          if substr(x,i,1)$"-0123456789"
-	    if substr(x,i,1)$"-"
-	       xguion++
-	    else
-	       do case
-	       case xguion==0
-	          xparte0+= substr(x,i,1)
-	       case xguion==1
-	          xparte1+= substr(x,i,1)
-	       case xguion==2
-	          xparte2+= substr(x,i,1)
-	       otherwise
-		  exit
-	       endcase
-	    endif
-	 else
-	    exit
-	 endif
+	         if substr(x,i,1)$"-"
+	            xguion++
+	         else
+	            do case
+	            case xguion==0
+	               xparte0+= substr(x,i,1)
+	            case xguion==1
+	               xparte1+= substr(x,i,1)
+	            case xguion==2
+	               xparte2+= substr(x,i,1)
+	            otherwise
+		            exit
+	            endcase
+	         endif
+	      else
+	         exit
+	      endif
       endfor
       if !empty(xparte0) .and. !empty(xparte1) .and. !empty(xparte2)
          rta:= .f.
       else
          if xguion>2
-	    rta:= .f.
+	         rta:= .f.
          else
-	    do case
-	    case empty(xparte2) .and. empty(xparte1) .and. empty(xparte0)
-	        rta:= .f.
-	    case empty(xparte2) .and. empty(xparte1) .and. !empty(xparte0)
-	        //A123 --- A-0000-00000123
-		if len(xparte0)<=8 .and. val(xparte0)>0
-  	           xsuc:= "0000"
-		   xnumero:= strzero(val(xparte0),8)
-	           rta:= .t.
-		else
-		   rta:= .f.
-		endif
-	    case empty(xparte2) .and. !empty(xparte1) .and. !empty(xparte0)
-	        //A123-3333 A-0123-00003333
-		if (len(xparte1)<=8 .and. val(xparte1)>0) .and. (len(xparte0)<=4 .and. val(xparte0)>=0)
-  	           xsuc:= strzero(val(xparte0),4)
- 		   xnumero:= strzero(val(xparte1),8)
-	           rta:= .t.
-		else
-		   rta:= .f.
-		endif
-	    case !empty(xparte2) .and. !empty(xparte1) .and. empty(xparte0)
-	        //A-123-3333 A-0123-00003333
-		if (len(xparte2)<=8 .and. val(xparte2)>0) .and. (len(xparte1)<=4 .and. val(xparte1)>=0)
-  	           xsuc:= strzero(val(xparte1),4)
- 		   xnumero:= strzero(val(xparte2),8)
-	           rta:= .t.
-		else
-		   rta:= .f.
-		endif
+	         do case
+	         case empty(xparte2) .and. empty(xparte1) .and. empty(xparte0)
+	            rta:= .f.
+	         case empty(xparte2) .and. empty(xparte1) .and. !empty(xparte0)
+	            //A123 --- A-0000-00000123
+		         if len(xparte0)<=8 .and. val(xparte0)>0
+                  if fr=="F"
+                     xsuc:= "00000"
+                  else
+                     xsuc:= "0000"
+                  endif
+		            xnumero:= strzero(val(xparte0),8)
+	               rta:= .t.
+		         else
+		            rta:= .f.
+		         endif
+	         case empty(xparte2) .and. !empty(xparte1) .and. !empty(xparte0)
+	            //A123-3333 A-0123-00003333
+		         if (len(xparte1)<=8 .and. val(xparte1)>0) .and. (len(xparte0)<=4 .and. val(xparte0)>=0)
+                  if fr=="F"
+                     xsuc:= strzero(val(xparte0),5)
+                  else
+                     xsuc:= strzero(val(xparte0),4)
+                  endif
+ 		            xnumero:= strzero(val(xparte1),8)
+	               rta:= .t.
+		         else
+		            rta:= .f.
+		         endif
+	         case !empty(xparte2) .and. !empty(xparte1) .and. empty(xparte0)
+	            //A-123-3333 A-0123-00003333
+		         if (len(xparte2)<=8 .and. val(xparte2)>0) .and. (len(xparte1)<=4 .and. val(xparte1)>=0)
+                  if fr=="F"
+                     xsuc:= strzero(val(xparte1),5)
+                  else
+                     xsuc:= strzero(val(xparte1),4)
+                  endif
+ 		            xnumero:= strzero(val(xparte2),8)
+	               rta:= .t.
+		         else
+		            rta:= .f.
+		         endif
             otherwise
-	        rta:= .f.
-	    endcase
-	 endif
+	            rta:= .f.
+	         endcase
+	      endif
       endif
    endif
    if rta
@@ -971,9 +983,9 @@ nrecu(1,1,5,80)
 @ 3,2 Say "Factura: "+compmat->factura
 if !empty(compmat->factura)
    xletra:= left(compmat->factura,1)
-   xsuc:= val(substr(compmat->factura,3,4))
-   xnro:= val(substr(compmat->factura,8,8))
-   if compras->(dbseek(compmat->(str(proveedor))+xletra+str(xsuc,4)+str(xnro,8),.f.))
+   xsuc:= val(substr(compmat->factura,3,5)) //3,4
+   xnro:= val(substr(compmat->factura,9,8)) //8,8
+   if compras->(dbseek(compmat->(str(proveedor))+xletra+str(xsuc,5)+str(xnro,8),.f.))
       @ 4,2 Say "Total: $"+str(compras->total)
       
       if compras->saldo<>0
@@ -1301,7 +1313,7 @@ while .t.
    @ 8,6 Say "Precio Unitario:" Get xprecio Picture "9999999.99"
    @ 9,6 Say "Cantidad:" Get xcant Picture "9999999.99" valid xcant>0
    @10,6 Say "Factura:" Get xLetra Picture "!" valid xLetra$" ABC"
-   @10,17 Say "-" Get xSuc Picture "9999" valid xsuc>=0 when xletra<>" "
+   @10,17 Say "-" Get xSuc Picture "99999" valid xsuc>=0 when xletra<>" "
    @10,24 Say "-" Get xNro Picture "99999999" valid xnro>0 when xletra<>" "
    @11,6 Say "Remito: X" 
    @11,17 Say "-" Get xRSuc Picture "9999" valid xRsuc>=0 
@@ -1326,7 +1338,7 @@ while .t.
          compmat->remito:= "X-"+strzero(xrsuc,4)+"-"+strzero(xrnro,8)
       endif
       if xletra<>" "
-         compmat->factura:= xletra+"-"+strzero(xsuc,4)+"-"+strzero(xnro,8)
+         compmat->factura:= xletra+"-"+strzero(xsuc,5)+"-"+strzero(xnro,8)
       endif
       compmat->codigo:= xcodigo
       compmat->deposito:= xdeposito

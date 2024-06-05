@@ -12,7 +12,7 @@ local xcant:= 0
 if !n_Login()
    Return
 endif
-if !Autorizado("EXTRASUP")
+if !(Autorizado("EXTRASUP") .or. alltrim(n_WhoAmi())=="CESAR")
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif

@@ -1,0 +1,514 @@
+abm.ayer.prg:   @ 14,11 Say "CODIGO..:" Color nGetColor(6) Get COD  Picture "@!" valid {|| xx:= ayuCodOper(COD) .and. !com_oper->(cmpreturn(str(comercio->comercio)+cod,,1,.f.)), Say(MAE_OPER->DESCRIP,14,27) ,xx }
+abm.ayer.prg:mae_oper->(abmTabla(,,,,aDatos,2,,aIndices))
+abm.ayer.prg:   modi_ope->codop := mae_oper->codop
+abm.ayer.prg:_mc_pun:= _mc_imp*(1-mae_oper->descpunt/100)
+abm.ayer.prg:    _mc_imp:= _mc_pun/(1-mae_oper->descpunt/100)
+abm.ayer.prg:_mc_pun:= _mc_imp*(1-mae_oper->descpuntvp/100)
+abm.ayer.prg:    _mc_imp:= _mc_pun/(1-mae_oper->descpuntvp/100)
+abm.ayer.prg:if mae_oper->descpunt<>0
+abm.ayer.prg:if mae_oper->descpuntvp<>0
+abm.ayer.prg:if mae_oper->comercio
+abm.ayer.prg:   @ 12,11 Say "CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.ayer.prg:   @ 14,11 Say "CUOTAS:" Color nGetColor(6) Get CTAS Picture "99" valid !mae_tas->(dbseek(mae_oper->codop+str(cuotas,2),.f.))
+abm.ayer.prg:   if mae_oper->comercio
+abm.ayer.prg:      replace mae_tas->CodOp    with mae_oper->codop
+abm.ayer.prg:   @ 12,11 Say " CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.ayer.prg:   @ 14,11 Say "CAPITAL:" Color nGetColor(6) Get Cap Picture "9999999.99" valid !gasotor->(dbseek(mae_oper->codop+str(cap,10,2),.f.))
+abm.ayer.prg:      replace gasotor->CodOp with mae_oper->codop
+abm.ayer.prg:   @ 12,11 Say "CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.ayer.prg:   @ 14,11 Say "CUOTA:" Color nGetColor(6) Get CTAS Picture "99" valid !descpunt->(dbseek(mae_oper->codop+str(ctas,2),.f.))
+abm.ayer.prg:      replace descpunt->CodOper with mae_oper->codop
+abm.prg:   @ 14,11 Say "CODIGO..:" Color nGetColor(6) Get COD  Picture "@!" valid {|| xx:= ayuCodOper(COD) .and. !com_oper->(cmpreturn(str(comercio->comercio)+cod,,1,.f.)), Say(MAE_OPER->DESCRIP,14,27) ,xx }
+abm.prg:mae_oper->(abmTabla(,,,,aDatos,2,,aIndices))
+abm.prg:   modi_ope->codop := mae_oper->codop
+abm.prg:_mc_pun:= _mc_imp*(1-mae_oper->descpunt/100)
+abm.prg:    _mc_imp:= _mc_pun/(1-mae_oper->descpunt/100)
+abm.prg:_mc_pun:= _mc_imp*(1-mae_oper->descpuntvp/100)
+abm.prg:    _mc_imp:= _mc_pun/(1-mae_oper->descpuntvp/100)
+abm.prg:if mae_oper->descpunt<>0
+abm.prg:if mae_oper->descpuntvp<>0
+abm.prg:if mae_oper->comercio
+abm.prg:   @ 12,11 Say "CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.prg:   @ 14,11 Say "CUOTAS:" Color nGetColor(6) Get CTAS Picture "99" valid !mae_tas->(dbseek(mae_oper->codop+str(cuotas,2),.f.))
+abm.prg:   if mae_oper->comercio
+abm.prg:      replace mae_tas->CodOp    with mae_oper->codop
+abm.prg:   @ 12,11 Say " CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.prg:   @ 14,11 Say "CAPITAL:" Color nGetColor(6) Get Cap Picture "9999999.99" valid !gasotor->(dbseek(mae_oper->codop+str(cap,10,2),.f.))
+abm.prg:      replace gasotor->CodOp with mae_oper->codop
+abm.prg:   @ 12,11 Say "CODIGO: "+mae_oper->(codop+'-'+descrip) Color nGetColor(6)
+abm.prg:   @ 14,11 Say "CUOTA:" Color nGetColor(6) Get CTAS Picture "99" valid !descpunt->(dbseek(mae_oper->codop+str(ctas,2),.f.))
+abm.prg:      replace descpunt->CodOper with mae_oper->codop
+ac_jud.prg:        Mae_oper->(cmpReturn(Cod,,1,.f.))
+ac_jud.prg:            punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+ac_jud.prg:         mae_oper->(cmpreturn(cod,,1,.f.))
+ac_jud.prg:         if mae_oper->moneda==2
+ac_jud.prg:   mae_oper->(cmpreturn(caj_cred->codop,,1,.f.))
+ac_jud.prg:   if mae_oper->moneda==2
+ac_jud.prg:   xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni)
+ac_jud.prg:         Mae_oper->(cmpReturn(mae_cred->CodOp,,1,.f.))
+ac_jud.prg:      mae_oper->(cmpreturn(cod,,1,.f.))
+ac_jud.prg:      if mae_oper->moneda==2
+ac_jud.prg:      if mae_oper->moneda==3
+ac_jud.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+ac_jud.prg:if mae_oper->moneda==2
+ac_jud.prg:   mae_oper->(cmpreturn(cod,,1,.f.))
+ac_jud.prg:   if mae_oper->moneda==2
+arqaux.prg:   mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+arqaux.prg:   if auxsuc==suc //mae_oper->sucursal==suc
+arqaux.prg:         if mae_oper->moneda==1
+arqaux.prg:         if mae_oper->moneda==2
+arqaux.prg:         if mae_oper->moneda==3
+arqueo2.prg:   mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+arqueo2.prg:   if mae_oper->sucursal==suc
+arqueo2.prg:      case alltrim(mae_oper->LINEA)=="HIPO"
+arqueo2.prg:      case alltrim(mae_oper->LINEA)=="PREN"
+arqueo.prg:   mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+arqueo.prg:   if val(substr(mae_cred->factura,2,1))==suc //mae_oper->sucursal==suc
+arqueo.prg:      case alltrim(mae_oper->LINEA)=="HIPO"
+arqueo.prg:      case alltrim(mae_oper->LINEA)=="PREN"
+arreglos.prg:         Mae_Oper->(cmpReturn(cod,,1,.f.))
+arreglos.prg:                   xtasa:= mae_oper->TasaInt/30*dp
+arreglos.prg:   Mae_Oper->(cmpReturn(cod,,1,.f.))
+arreglos.prg:                      xtasa:= mae_oper->TasaInt/30*dp
+arreglos.prg:if mae_oper->moneda==2
+arreglos.prg:   ? Mae_Cred->Capital,Str(Mae_Cred->((ImpCuota*Cuotas)-Capital),10,2),"  ",Mae_Cred->Cuotas,"    ",Mae_Cred->ImpCuota,"    ",FstDay(Mae_Cred->FecVto)+mae_oper->diavenc2-1,"    ",Str(Mae_Cred->(ImpCuota*Cuotas),10,2)
+arreglos.prg:   if mae_oper->puntual .and. mae_cred->porcpunt<>0
+arreglos.prg:mae_oper->(dbGotop())
+arreglos.prg:while mae_oper->(!eof())
+arreglos.prg:   if mae_oper->moneda==2
+arreglos.prg:      mae_cred->(dbSeek(mae_oper->codop,.f.))
+arreglos.prg:      while mae_cred->(!eof() .and. codop==mae_oper->codop)
+arreglos.prg:   mae_oper->(dbSkip())
+arreglos.prg:         Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+arreglos.prg:         if xm=="E" .or. (xm=="A" .and. mae_cred->Gastos>=(mae_oper->impCarta*xxcant))
+arreglos.prg:               Replace mae_cred->Gastos with mae_cred->Gastos-(mae_oper->impCarta*xxcant)
+autocons.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+autocons.prg:   punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+autocons.prg:_codop:= mae_oper->CODOP
+autocons.prg:      if fecult==fstDay(date()) .or. alltrim(_codop)$'^J^K^' .or. mae_oper->diavenc2==17
+autocons.prg:         fecult:= fecult+mae_oper->diavenc2 // el dia 7 del mes en curso
+boletin.prg:	    mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+boletin.prg:	    if day(mydate())>mae_oper->diacorte
+boletin.prg:		xvto:= incmonth(fstday(mydate()),1+mae_oper->periodo)
+boletin.prg:		xvto:= incmonth(fstday(mydate()),mae_oper->periodo)
+boletin.prg:mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+carga.prg:    mae_oper->(cmpreturn(cod,,1,.f.))
+carga.prg:    @ 8, 6 Say "DNI GARANTE....:" Color nGetColor(6) Get GDNI    Picture "99999999"   when Empty(dNAutor) .and. (mae_oper->Firmas>1 .or. mae_oper->Firmas==0) valid {|| xx:= ayuCliCarga(@GDNI,"GARANTE",8,32,.t.), empreg2:= if(mae_cli->emprecod2==0,-1,mae_cli->emprecod2), EMPREG:= if(empty(gdni),0,mae_cli->EmpreCod),gconf:= VERSICONFIRMA(gDNI), (xx .or. (empty(GDNI) .and. mae_oper->Firmas==0)) .and. verfirma(gdni)}
+carga.prg:    @22, 6 Say "PREMIO PUNTUAL.:" Color nGetColor(6) Get xPremio Picture "@!" When {|| descpunt->(cmpreturn(cod+str(cuot,2),,1,.f.)),xPremio:=if(mae_oper->puntual .and. descpunt->porcent<>0,"%"+Str(descpunt->porcent,5,2)+" $"+Str(capi*descpunt->porcent/100,10,2),Space(18)),.f.}
+carga.prg:    @23, 6 Say "CUOTA CON SEGURO:" Color nGetColor(6) Get xccs Picture "9999999" when {|| xccs:= round(((mcuot*cuot)*if(mae_oper->jubilado .or. esjubilado(sdni),mae_oper->tasasegj,mae_oper->tasaseg))/(cuot-1),0),.f.}
+carga.prg:    @24,40 Say "SEGURO DE VIDA:" Color nGetColor(6) Get xSV Picture "!" valid xSV$"SN" when {|| xSV:= if(mae_oper->jubilado .or. esjubilado(sdni),"S"," "),!(mae_oper->jubilado .or. esjubilado(sdni))}
+carga.prg:            case mae_oper->moneda==1
+carga.prg:            case mae_oper->moneda==2
+carga.prg:            case mae_oper->moneda==3
+carga.prg:    Mae_Oper->(cmpReturn(cod,,1,.f.))
+carga.prg:    if mae_oper->descpuntvp<>0
+carga.prg:    	      "Cuota Puntual: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpunt/100)),10,2)),;
+carga.prg:    	      "Cuota Puntual VIP: "+alltrim(str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),10,2)))
+carga.prg:         if !mae_oper->mutual
+carga.prg:            if left(mae_oper->codop,2)=="MT"
+carga.prg:      Mae_Oper->(cmpReturn(cod,,1,.f.))
+carga.prg:      Mae_Oper->(nRLock())
+carga.prg:      numcre:= Mae_Oper->Numero+1
+carga.prg:      Replace Mae_Oper->Numero With Mae_Oper->Numero+1
+carga.prg:      Mae_Oper->(ndbunlock())
+carga.prg:      Mae_Oper->(dbCommit())
+carga.prg:      replace mae_cred->TIPOEMP   with IF(MAE_OPER->JUBILADO,"J","E")
+carga.prg:      replace mae_cred->TP        with mae_oper->tasaint*100
+carga.prg:      replace mae_cred->diavenc2  with mae_oper->diavenc2
+carga.prg:      if mae_oper->puntual
+carga.prg:	   mae_cred->descpunt:= mae_oper->descpunt
+carga.prg:	      mae_cred->descpunt:= mae_oper->descpuntvp
+carga.prg:			if mae_oper->comercio
+carga.prg:    if mae_oper->comercio
+carga.prg:xx:= ayuCodOper(COD) .and. mae_oper->activo .and. mae_oper->sucursal==val(__GESUC) .and. if(clubpref,.t.,!cod$"^VP ^VD ^PP3^PP4^E1 ^") .and. if(mercsud,.t.,cod!="MS ")
+carga.prg:   xx:= if(empty(dnautor),!mae_oper->comercio .or. cod$codcom,mae_oper->comercio .or. autoriza->comercio==213)
+carga.prg:Say(MAE_OPER->DESCRIP,5,27)
+carga.prg:   mae_oper->(cmpreturn(xcod,,1,.f.))
+carga.prg:   Say(MAE_OPER->DESCRIP,5,27)
+carga.prg:if Mae_oper->sella .and. capi>Mae_Oper->sellaini
+carga.prg:if Mae_oper->moneda==3 .and. capi>Mae_Oper->sellaini
+carga.prg:   xtp:= mae_oper->tasaint*100
+carga.prg:if mae_oper->mutual
+carga.prg:? "   En caso que "+padr(alltrim(mae_oper->descrip),25,"_")+" no abone en tiempo y forma, me res-"
+carga.prg:   case mae_oper->moneda==1
+carga.prg:   case mae_oper->moneda==2
+carga.prg:      case mae_oper->moneda==1
+carga.prg:      case mae_oper->moneda==2
+carga.prg:         mae_oper->(cmpreturn("VP ",,1,.f.))
+carga.prg:         IF MAE_OPER->ACTIVO
+carga.prg:            Say(MAE_OPER->(CODOP+" "+DESCRIP),5,23)
+carga.prg:            cod:= mae_oper->codop
+carga.prg:            mae_oper->(cmpreturn(cod,,1,.f.))
+carga.prg:      mae_oper->(cmpreturn("MS ",,1,.f.))
+carga.prg:      IF MAE_OPER->ACTIVO
+carga.prg:         Say(MAE_OPER->DESCRIP,5,27)
+carga.prg:         mae_oper->(cmpreturn(cod,,1,.f.))
+carga.prg:if mae_oper->comercio
+carga.prg:if mae_oper->comercio
+carga.prg:	mae_oper->(dbSetFilter({|| activo}))
+carga.prg:	mae_oper->(dbGotop())
+carga.prg:		cod:= mae_oper->codop
+carga.prg:		Say(MAE_OPER->DESCRIP,5,27)
+carga.prg:		mae_oper->(dbClearFil())
+carga.prg:		mae_oper->(dbClearFil())
+carga.prg:	@ 6, 6 Say "CODIGO.........:" Color nGetColor(6) Get COD     Picture "@!"         when .f. //valid {|| xx:= ayuCodOper(COD,"A") .and. mae_oper->activo,Say(MAE_OPER->DESCRIP,5,27),xx}
+carga.prg:		for xCta:= 1 to mae_oper->maxcuotas
+carga.prg:				if mae_oper->descpunt<>0
+carga.prg:					@ xrow,xcol Say Str(xcta,2)+" x "+Str(xmcuo,7,0)+" "+"BP:"+Str(xmcuo-(xmcuo*(mae_oper->descpunt/100)),7,0)+" "+xQuien color nGetColor(6)
+carga.prg:if mae_oper->descpunt>0
+carga.prg:    @ 09,34 Say "   BP:"+str(mcuot-(mcuot*(mae_oper->descpunt/100)),9,2) Color nGetColor(6)
+carga.prg:if esppcvip .and. mae_oper->descpuntvp>0
+carga.prg:    @ 10,34 Say "BPVIP:"+str(mcuot-(mcuot*(mae_oper->descpuntvp/100)),9,2) Color nGetColor(6)
+carga.prg:   if mae_oper->comercio
+carga.prg:            if mae_oper->descpunt<>0
+carga.prg:               xmcuo:= xmcuo-(xmcuo*(mae_oper->descpunt/100))
+carga.prg:          if mae_oper->descpunt<>0
+carga.prg:             fWrite(fh,"   en "+Str(xcta,2)+" cuotas de $"+alltrim(Str(xmcuo-(xmcuo*(mae_oper->descpunt/100)),7,2))+""+chr(13)+chr(10))
+carga.prg:if mae_oper->moneda==2
+carga.prg:	? nNegrita("la fecha de efectivo pago. Tasa de Interes: "+str((mae_oper->TasaInt*100)/30,6,4)+"% diaria (CFT).")
+carga.prg:	if mae_oper->moneda==3
+carga.prg:	if mae_oper->moneda==1
+carga.prg:	if mae_oper->puntual .and. mae_cred->porcpunt<>0
+carga.prg:	if mae_oper->mutual .and. III==2
+carga.prg:		? "AUTORIZACION A",alltrim(mae_oper->Descrip),"PARA DESCUENTO DE HABERES DE CUOTAS"
+carga.prg:		? alltrim(mae_oper->Descrip)
+carga.prg:if Day(myDate())>Mae_oper->DiaCorte
+carga.prg:	dd:= mae_oper->DiaVenc
+carga.prg:	mm:= Month(myDate())+Mae_oper->Periodo+1
+carga.prg:	dd:= mae_oper->DiaVenc
+carga.prg:	mm:= Month(myDate())+Mae_oper->Periodo
+carga.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+carga.prg:rta := Mae_Tas->(cmpReturn(cod+Str(cuot,2),,1,.f.)) .and. Cuot<=Mae_Oper->maxcuotas
+carga.prg:    mae_oper->(cmpreturn(cod,,1,.f.)) //para volver a posicionar a mae_oper
+carga.prg:	if _capi<mae_oper->capmin
+carga.prg:		_error+= "Retiros minimo ("+alltrim(str(mae_oper->capmin,15,2))+")"
+carga.prg:			if (round(mae_oper->capmax-aDispo[3],2))<_capi
+carga.prg:				_error+= "Retiros en Efectivo Exedidos Disp: "+alltrim(str(mae_oper->capmax-aDispo[3],15,2))
+carga.prg:mae_oper->(cmpReturn(cod,,1,.f.))
+carga.prg:if rangos(capi,mae_oper->capmin,mae_oper->capmax)
+carga.prg:   if mae_oper->rango>0
+carga.prg:      if round(capi/mae_oper->rango,2)==round(int(capi/mae_oper->rango),2)
+carga.prg:   @ 11,30 Say Mae_oper->(cmpReturn(Cod,{|| descrip },1,.f.)) Picture "@!"
+carga.prg:	@ 2,51 Say Mae_oper->(cmpReturn(Cod,{|| descrip },1,.f.)) Picture "@!"
+carga.prg:		@ 5,15 Get xCodGara Picture "99999999" when (mae_oper->Firmas>1 .or. mae_oper->Firmas==0) valid {|| xx:= ayuCliCarga(@xCodGara,"GARANTE",5,24),mae_cred->(dbgoto(rrr)), xx .or. (empty(xCodGara) .and. mae_oper->Firmas==0)}
+Coincidencia en el archivo binario carga.prg
+cartas.prg:mae_oper->(dbGotop())
+cartas.prg:while mae_oper->(!eof())
+cartas.prg:   if mae_oper->moneda==2
+cartas.prg:      mae_cred->(dbSeek(mae_oper->codop,.f.))
+cartas.prg:      while mae_cred->(!eof() .and. codop==mae_oper->codop)
+cartas.prg:   mae_oper->(dbSkip())
+cartas.prg:         //auxpuni:= Round(SaldoCuota(I)*(Punitorios(I,mae_oper->TasaInt/30))*(xcot-1),2)
+cartas.prg:                  auxpuni:= Round(mcta*(Punitorios(I,mae_oper->TasaInt/30)),2)
+cartas.prg:mae_oper->(dbGotop())
+cartas.prg:while mae_oper->(!eof())
+cartas.prg:   if mae_oper->moneda==2 .and. alltrim(mae_oper->linea)=="HIPO"
+cartas.prg:      mae_cred->(dbSeek(mae_oper->codop,.f.))
+cartas.prg:      while mae_cred->(!eof() .and. codop==mae_oper->codop)
+cartas.prg:   mae_oper->(dbSkip())
+cartas.prg:   xmc:= mae_oper->impCarta
+cartas.prg:   xmc:= mae_oper->impCarta2
+cartas.prg:   xmc:= mae_oper->impCarta3
+cartas.prg:Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartas.prg:            Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartas.prg:               ok:= mae_oper->jubilado //mae_cred->codop=="V  "
+cartas.prg:               ok:= !mae_oper->jubilado //mae_cred->codop<>"V  "
+cartas.prg:      Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartas.prg:         ok:= !(mae_oper->mutual .and. mae_cred->mutual!="N")
+cartas.prg:    	    xmc:= mae_oper->impCarta
+cartas.prg:    	    xmc:= mae_oper->impCarta2
+cartas.prg:    	    xmc:= mae_oper->impCarta3
+cartas.prg:      punitAux:= saldocuot*Punitorios(cta,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cartas.prg:      punitAux:= saldocuot*Punitorios(cta,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cartas.prg:      punitAux:= saldocuot*Punitorios(cta,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cartas.prg:            Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartas.prg:         Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartas.prg:         if mae_cred->Gastos>=cartas->montocarta //xm=="E" .or. (xm=="A" .and. mae_cred->Gastos>=mae_oper->impCarta) //cambiado el 12/03/2014
+cartas.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+cartas.prg:if mae_oper->moneda==2
+cartas.prg:if mae_oper->moneda==3
+cartas.prg:      mae_oper->(cmpreturn(caj_cred->codop,,1,.f.))
+cartas.prg:      if mae_oper->moneda<>2
+cartas.prg:            mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+cartas.prg:            //punitAux:= Punitorios(mae_cred->cuotas-xcuo+1,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cartsev.prg:      Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartsev.prg:      Replace mae_cred->Gastos with mae_cred->Gastos+(mae_oper->impCarta)
+cartsev.prg:      Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartsev.prg:      Replace mae_cred->Gastos with mae_cred->Gastos+(mae_oper->impCarta)
+cartsev.prg:      Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cartsev.prg:      Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+cgraf.prg:            mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+cgraf.prg:            mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+cgraf.prg:            mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+cgraf.prg:            mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+cgraf.prg:         mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+cgraf.prg:         xMaeLin:= mae_oper->(dbSeek(xcod,.f.))
+cgraf.prg:         xLin:= mae_oper->linea
+cgraf.prg:      xMaeLin:= mae_oper->(dbSeek(xcod,.f.))
+cgraf.prg:      xLin:= mae_oper->linea
+cgraf.prg:      xMaeLin:= mae_oper->(dbSeek(xcod,.f.))
+cgraf.prg:         if mae_oper->sucursal<>xsuc
+cgraf.prg:            mae_oper->(dbskip())
+cgraf.prg:            if mae_oper->(eof())
+cgraf.prg:               mae_cred->(dbSeek(mae_oper->codop,.t.))
+cgraf.prg:      xLin:= mae_oper->linea
+cgraf.prg:         mae_oper->(dbSeek(mae_cred->codop,.f.))
+cgraf.prg:         xLin:= mae_oper->linea
+cgraf.prg:      mae_oper->(dbSeek(xcod,.f.))
+cgraf.prg:      xLin:= mae_oper->linea
+cobrador.prg:      mae_oper->(dbseek(cod,.f.))
+cobrador.prg:                  punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cobrador.prg:                     punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+cobranza.prg:		mae_oper->(cmpreturn(cod,,1,.f.))
+cobranza.prg:					xtasa:= mae_oper->TasaInt/30*(dp-rd)
+cobranza.prg:				mae_oper->(cmpreturn(cod,,1,.f.))
+cobranza.prg:		mae_oper->(cmpreturn(cod,,1,.f.))
+comercio.prg:@ 9, 6 Say "CODIGO.........:" Color nGetColor(6) Get COD     Picture "@!"         when  {|| xx:= whenOperComercio(COMERC,@COD), Say(MAE_OPER->DESCRIP,9,27) ,xx } ;
+comercio.prg:                                                                                  valid {|| xx:= ayuOperComercio(COMERC,COD), Say(MAE_OPER->DESCRIP,9,27) ,xx }
+comercio.prg:   replace autoriza->TASAINT   with MAE_OPER->TASAINT
+comercio.prg:mae_oper->(cmpReturn(cod,,1,.f.))
+comercio.prg:   mae_oper->(cmpReturn(cod,,1,.f.))
+comercio.prg:   if !MAE_OPER->(cmpReturn(COD,,1,.F.))
+comercio.prg:      SAY(MAE_OPER->DESCRIP,8,35)
+consulta.prg:		Mae_Oper->(cmpReturn(cod,,1,.f.))
+consulta.prg:			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+consulta.prg:   Mae_Oper->(cmpReturn(cod,,1,.f.))
+consulta.prg:                      xtasa:= mae_oper->TasaInt/30*dp
+consulta.prg:	@ 2,51 Say Mae_oper->(cmpReturn(Cod,{|| descrip },1,.f.)) Picture "@!"
+consulta.prg:		//mae_oper->tasajint
+consulta.prg:			__ccint:= round(__cc*(mae_oper->tasajint/30*__ccdias),2)
+consulta.prg:		Mae_oper->(cmpReturn(Cod,,1,.f.))
+consulta.prg:			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+consulta.prg:	Mae_oper->(cmpReturn(Cod,,1,.f.))
+consulta.prg:	case mae_oper->moneda==1
+consulta.prg:	case mae_oper->moneda==2
+consulta.prg:	case mae_oper->moneda==3
+consulta.prg:		if mae_oper->moneda==2
+consulta.prg:							xtasa:= mae_oper->TasaInt/30*dp
+consulta.prg:				punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:					punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:					xtasa:= mae_oper->TasaInt/30*dp
+consulta.prg:				//auxidescu:= round((mae_cred->impcuota*(mae_oper->descpunt/100)),2)
+consulta.prg:				xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+consulta.prg:		if mae_oper->mutual .and. mae_cred->mutual!="N"
+consulta.prg:			descu:= mae_cred->(impcuota*(mae_oper->descmut/100))
+consulta.prg:				//benppc:= round(mae_cred->impcuota*(mae_oper->descpunt/100),2)
+consulta.prg:			if mae_oper->mutual .and. mae_cred->mutual!="N"
+consulta.prg:		if !sMora .and. !(mae_oper->mutual .and. mae_cred->mutual!="N")
+consulta.prg:			if mae_oper->mutual .and. mae_cred->mutual!="N"
+consulta.prg:			if !(mae_oper->mutual .and. mae_cred->mutual!="N")
+consulta.prg:					xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+consulta.prg:			mae_oper->(cmpReturn(cod,,1,.f.))
+consulta.prg:			case mae_oper->moneda==1
+consulta.prg:			case mae_oper->moneda==2
+consulta.prg:			case mae_oper->moneda==3
+consulta.prg:			mae_oper->(cmpReturn(cod,,1,.f.))
+consulta.prg:			case mae_oper->moneda==1
+consulta.prg:			case mae_oper->moneda==2
+consulta.prg:			case mae_oper->moneda==3
+consulta.prg:					saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
+consulta.prg:			if mae_oper->mutual .and. mae_cred->mutual!="N"
+consulta.prg:   xtp:= mae_oper->tasaint*100
+consulta.prg:      Mae_Oper->(cmpReturn(rec_fac->codop,,1,.f.))
+consulta.prg:         case mae_oper->moneda==1
+consulta.prg:         case mae_oper->moneda==2
+consulta.prg:         case mae_oper->moneda==3
+consulta.prg:                  Mae_Oper->(cmpReturn(xcodaux,,1,.f.))
+consulta.prg:                      saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
+consulta.prg:	if mae_oper->descpunt>0
+consulta.prg:t:= mae_oper->tasajint //22-12-2021 antes entraba con 0.01 y ahora es 0.025
+consulta.prg:       //mae_oper->tasajint
+consulta.prg:		 __ccint:= round(xdescauto*(mae_oper->tasajint/30*__ccdias),2)
+consulta.prg:		xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'Dolares ',if(moneda==3,'Bonos ','Pesos '))},1,.f.))
+consulta.prg:		xMon   := mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'USD ',if(moneda==3,'BON ',' $  '))},1,.f.))
+consulta.prg:    xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'Dolares ',if(moneda==3,'Bonos ','Pesos '))},1,.f.))
+consulta.prg:    xMon   := mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'USD ',if(moneda==3,'BON ',' $  '))},1,.f.))
+consulta.prg:   xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'Dolares ',if(moneda==3,'Bonos ','Pesos '))},1,.f.))
+consulta.prg:   xMon   := mae_oper->(cmpReturn(xcod,{|| if(moneda==2,'USD ',if(moneda==3,'BON ',' $  '))},1,.f.))
+consulta.prg:   xMoneda:= mae_oper->(cmpReturn(xcod,{|| if(moneda!=2,'Pesos ','Dolares ')},1,.f.))
+consulta.prg:   ? Space(12),mae_oper->descrip
+consulta.prg:         xMoneda:= mae_oper->(cmpReturn(aDatos2[1,1],{|| if(moneda!=2,'Pesos ','Dolares ')},1,.f.))
+consulta.prg:         xMon:= mae_oper->(cmpReturn(aDatos2[1,1],{|| if(moneda!=2,' $ ','USD')},1,.f.))
+consulta.prg:         case mae_oper->moneda==1
+consulta.prg:         case mae_oper->moneda==2
+consulta.prg:         case mae_oper->moneda==3
+consulta.prg:      if xAbo==0 .and. mae_oper->moneda==2 .and. concer .and. !(aMon[5]>0 .and. abs(aMon[3]-aMon[5])<=0.01)
+consulta.prg:      if xAbo==0 .and. mae_oper->moneda==2 .and. concer .and. !(aMon[5]>0 .and. abs(aMon[3]-aMon[5])<=0.01)
+consulta.prg:      rta:= mae_oper->(cmpreturn(cod,,1,.f.))
+consulta.prg:   _codop:= mae_oper->CODOP
+consulta.prg:      mae_oper->(cmpreturn(_codop,,1,.f.))
+consulta.prg:         mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+consulta.prg:                  punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:               mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+consulta.prg:                     punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:         mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+consulta.prg:                  punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:               mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+consulta.prg:                     punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:   mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+consulta.prg:             punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:             punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+consulta.prg:						Mae_Oper->(cmpReturn(xcodaux,,1,.f.))
+consulta.prg:							saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
+consulta.prg:           Mae_Oper->(cmpReturn(xcodaux,,1,.f.))
+consulta.prg:               saldcuot:= Round(SaldoCuota(I)*(1+Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))),2)
+impre.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+impre.prg:if mae_oper->moneda==2
+impre.prg:if mae_oper->moneda==3
+informe2.prg:mae_oper->(dbseek("PPC",.f.))
+informe2.prg:    //auxidescu:= round((mae_cred->impcuota*(mae_oper->descpunt/100)),2)
+informe2.prg:   @ 11,11 Say "Codigo:" Color nGetColor(6) Get COD  Picture "@!" valid {|| xx:= ayuCodOper(COD), Say(MAE_OPER->DESCRIP,11,27) ,xx }
+informe2.prg:   ? nNegrita(mae_oper->(cmpReturn(cod,{|| descrip},1,.f.))+"          Hoja:"+Str(h,3))
+informe2.prg:   @ 11,11 Say "Codigo:" Color nGetColor(6) Get COD  Picture "@!" valid {|| xx:= ayuCodOper(COD), Say(MAE_OPER->DESCRIP,11,27) ,xx }
+informe2.prg:   @ 14,11 Say "Comision:" Get xComi Picture "99.99" valid xComi>=0 when {|| xComi:= mae_oper->descmut, .f.}
+informe2.prg:   ? nNegrita(mae_oper->(cmpReturn(cod,{|| descrip},1,.f.))+"          Hoja:"+Str(h,3))
+informes.prg:         mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+informes.prg:                  mae_oper->(cmpreturn(aCred[iii,1],,1,.f.))
+informes.prg:      mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+informes.prg:               case mae_oper->moneda==1
+informes.prg:               case mae_oper->moneda==2
+informes.prg:               case mae_oper->moneda==3
+informes.prg:    	    mae_oper->(dbSetOrder(1))
+informes.prg:            mae_oper->(dbGoTop())
+informes.prg:            while mae_oper->(!eof())
+informes.prg:				if mae_oper->moneda==xxop-1
+informes.prg:            	    aAdd(aCod,mae_oper->codop)
+informes.prg:				mae_oper->(dbskip())
+informes.prg:      mae_oper->(cmpreturn(cta_cte->codop,,1,.f.))
+informes.prg:               mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+informes.prg:                  if mae_oper->moneda==2
+informes.prg:                  if mae_oper->moneda==2
+informes.prg:               mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+informes.prg:                  if mae_oper->moneda==2
+informes.prg:                  if mae_oper->moneda==2
+informes.prg:      mae_oper->(cmpreturn(caj_cred->codop,,1,.f.))
+informes.prg:            mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+informes.prg:               if mae_oper->moneda==2
+informes.prg:               if mae_oper->moneda==2
+Coincidencia en el archivo binario informes.prg
+inventar.prg:         mae_oper->(dbSeek(mae_cred->codop,.f.))
+inventar.prg:         if mae_oper->moneda==2
+inventar.prg:         mae_oper->(dbSeek(mae_cred->codop,.f.))
+inventar.prg:         if mae_oper->moneda==2
+listajud.prg:				mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:							mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:						mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:				mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:                     mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:               mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+listajud.prg:            Mae_oper->(cmpReturn(caj_cred->codop,,1,.f.))
+listajud.prg:            xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,@fecupag,@daup)
+listajud.prg:               Mae_oper->(cmpReturn(caj_Cred->codop,,1,.f.))
+listajud.prg:                  xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,@_fup,,@xda,@xfda,@xuda,mydate())
+listajud.prg:                     xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda,_fup)
+listajud.prg:                  Mae_oper->(cmpReturn(mae_Cred->codop,,1,.f.))
+listajud.prg:                  xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni)
+lista.prg:mae_oper->(ordSetFocus(1))
+lista.prg:mae_oper->(dbgotop())
+lista.prg:do while mae_oper->(!eof())
+lista.prg:  if mae_oper->(!deleted())
+lista.prg:      mae_oper->(aadd(m_cod,codop))
+lista.prg:      mae_oper->(aadd(m_desc,descrip))
+lista.prg:  mae_oper->(dbskip())
+lista.prg:            ? "TIPO DE OPERACION:",nNegrita(mae_oper->Descrip)
+lst.prg:      mae_oper->(cmpreturn(caj_cred->codop,,1,.f.))
+lvarios.prg:                             Say(MAE_OPER->DESCRIP,ry+2,rx+25),xx}
+lvarios.prg:                       Say(MAE_OPER->DESCRIP,ry+3,rx+25),xx.and.(cop2>=cop1);
+lvarios.prg:               +mae_oper->(cmpreturn(copact,{||descrip},1,,.t.)))
+lvarios.prg:  Mae_oper->(cmpReturn(nCodop,,1,.f.))
+lvarios.prg:     ?mae_oper->(cmpreturn(codact,{|| Descrip},1,.f.)) ':'
+lvarios.prg:if mae_Oper->(!eof())
+lvarios.prg:   Say(MAE_OPER->DESCRIP,ry,rx+26)
+lvarios.prg:m_startcap=mae_oper->capmin
+lvarios.prg:m_endcap=mae_oper->capmax
+lvarios.prg:   ??mae_oper->("     "+if(jubilado," SI "," NO ")+"    "+if(mutual," SI "," NO ")+"    ")
+lvarios.prg:   ??mae_oper->(if(comercio," SI "," NO ")+str(diacorte,6))
+lvarios.prg:   ??mae_oper->("     "+if(jubilado," SI "," NO ")+"    "+if(mutual," SI "," NO ")+"    ")
+lvarios.prg:   ??mae_oper->(if(comercio," SI "," NO ")+str(diacorte,6))
+lvarios.prg:return val(mae_Oper->(Cmpreturn(coper,{||rango},1,.f.)))
+Coincidencia en el archivo binario lvarios.prg
+muni.prg:                  mae_oper->(cmpreturn(aCred[iii,1],,1,.f.))
+muni.prg:   if fecult==fstDay(date()) .or. mae_oper->diavenc2==17
+muni.prg:      fecult:= fecult+mae_oper->diavenc2 // el dia 7 del mes en curso
+ntp.prg:         mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+ntp.prg:                  punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+ntp.prg:               mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+ntp.prg:                     punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+ntp.prg:   _codop:= mae_oper->CODOP
+ntp.prg:      mae_oper->(cmpreturn(_codop,,1,.f.))
+pac.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+pac.prg:   punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,round(0.09/30,10)))
+pac.prg:_codop:= mae_oper->CODOP
+prinliq.310714.prg:                  mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.310714.prg:               mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.310714.prg:                  mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.310714.prg:               mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.prg:                	mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.prg:            	    mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.prg:                	mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.prg:            	    mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+prinliq.prg:                	mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+seven.prg:Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.))
+seven.prg:if empty(xcod) .and. (mae_oper->mutual .and. mae_cred->mutual!="N")
+seven.prg:Mae_Oper->(cmpReturn(mae_cred->codop,,1,.f.)) //aca para creditos en dolares
+seven.prg:if mae_oper->moneda==2
+teleprom.prg:mae_oper->(cmpreturn(cod,,1,.f.))
+teleprom.prg:   punitAux:= Punitorios(I,mae_oper->TasaInt/30)
+teleprom.prg:     // saldocuot-= round((mae_cred->impcuota*(mae_oper->descpunt/100)),2)
+teleprom.prg:         mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+teleprom.prg:                  punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+teleprom.prg:               mae_oper->(cmpReturn(mae_cred->codop,,1,.f.))
+teleprom.prg:                     punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+teleprom.prg:   _codop:= mae_oper->CODOP
+teleprom.prg:      mae_oper->(cmpreturn(_codop,,1,.f.))
+traspcre.prg:      mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+traspcre.prg:      replace cuentas->MONEDA with mae_oper->moneda<>2
+traspcre.prg:      replace credito->MONEDA    with mae_oper->moneda<>2
+traspcre.prg:      mae_oper->(cmpReturn(xCod,,1,.f.))
+traspcre.prg:      mae_oper->(cmpReturn(Caj_cred->Codop,,1,.f.))
+traspcre.prg:      if mae_oper->moneda<>2
+tvarios.prg:      mae_oper->(dbSetFilter({|| activo}))
+tvarios.prg:      mae_oper->(dbClearFil())
+tvarios.prg:   return mae_oper->(cmpReturn(x,,1,.f.))
+tvarios.prg:return mae_oper->(cmpReturn(x,{|| DESCRIP},1,.f.))
+utils.copia.prg:         @ 4,6 Say "CODIGO..:" Color nGetColor(6) Get COD     Picture "@!"         when  {|| xx:= comerc>0 .and. whenOperComercio(COMERC,@COD), Say(if(comerc>0,MAE_OPER->DESCRIP,space(30)),4,30) ,xx } ;
+utils.copia.prg:                                                                                  valid {|| xx:= ayuOperComercio(COMERC,COD), Say(MAE_OPER->DESCRIP,4,30) ,xx }
+utils.copia.prg:               @ 4,6 Say "CODIGO..:" Color nGetColor(6) Get xCOD     Picture "@!"         when  {|| xx:= xcom>0 .and. whenOperComercio(xCOM,@xCOD), Say(MAE_OPER->DESCRIP,4,30) ,xx } ;
+utils.copia.prg:                                                                                  valid {|| xx:= ayuOperComercio(xCOM,xCOD), Say(MAE_OPER->DESCRIP,4,30) ,xx }
+utils.copia.prg:   @ 2,51 Say Mae_oper->(cmpReturn(Cod,{|| descrip },1,.f.)) Picture "@!"
+utils.prg:         @ 4,6 Say "CODIGO..:" Color nGetColor(6) Get COD     Picture "@!"         when  {|| xx:= comerc>0 .and. whenOperComercio(COMERC,@COD), Say(if(comerc>0,MAE_OPER->DESCRIP,space(30)),4,30) ,xx } ;
+utils.prg:                                                                                  valid {|| xx:= ayuOperComercio(COMERC,COD), Say(MAE_OPER->DESCRIP,4,30) ,xx }
+utils.prg:               @ 4,6 Say "CODIGO..:" Color nGetColor(6) Get xCOD     Picture "@!"         when  {|| xx:= xcom>0 .and. whenOperComercio(xCOM,@xCOD), Say(MAE_OPER->DESCRIP,4,30) ,xx } ;
+utils.prg:                                                                                  valid {|| xx:= ayuOperComercio(xCOM,xCOD), Say(MAE_OPER->DESCRIP,4,30) ,xx }
+utils.prg:   @ 2,51 Say Mae_oper->(cmpReturn(Cod,{|| descrip },1,.f.)) Picture "@!"
+variosaj.prg:		Mae_oper->(cmpReturn(caj_cred->codop,,1,.f.))
+variosaj.prg:			xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+variosaj.prg:         Mae_oper->(cmpReturn(Cod,,1,.f.))
+variosaj.prg:         xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+variosaj.prg:            Mae_oper->(cmpReturn(Cod,,1,.f.))
+variosaj.prg:               if mae_oper->moneda==2
+variosaj.prg:            //if mae_oper->moneda==2
+variosaj.prg:                               xtasa:= mae_oper->TasaInt/30*dp
+variosaj.prg:                      punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+variosaj.prg:                         punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+variosaj.prg:                   //if mae_oper->moneda==2 .and. SaldoCuot>0
+variosaj.prg:                         xtasa:= mae_oper->TasaInt/30*dp
+variosaj.prg:                      punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+variosaj.prg:                         punitAux:= Punitorios(I,if((mae_oper->mutual .and. mae_cred->mutual!="N"),mae_oper->TasaInt/30,mae_oper->TasaInt/30))
+variosaj.prg:      Mae_oper->(cmpReturn(auxcred->Codop,,1,.f.))
+variosaj.prg:      xPuniJ:= JPunitorios(if(caj_cred->fec2>ctod('22/10/2008'),0.01,mae_oper->TasaJInt),@nnPagos,@nnGastos,@nnDeudaIni,,,@xda,@xfda,@xuda)
+varios.prg:		mae_oper->(cmpreturn(cta_cte->codop,,1,.f.))
+varios.prg:            	   mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+varios.prg:                  if mae_oper->moneda==2
+varios.prg:                  if mae_oper->moneda==2
+varios.prg:               mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+varios.prg:                  if mae_oper->moneda==2
+varios.prg:                  if mae_oper->moneda==2
+varios.prg:      mae_oper->(cmpreturn(caj_cred->codop,,1,.f.))
+varios.prg:            mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
+varios.prg:               if mae_oper->moneda==2
+varios.prg:               if mae_oper->moneda==2
+varios.prg:			mae_oper->(cmpreturn(cod,,1,.f.))
+varios.prg:			if mae_oper->moneda==2
+y2k.prg:                  mae_oper->(cmpreturn(aCred[iii,1],,1,.f.))
+y2k.prg:                     ?? "Cta.Punt.:",str(mae_cred->impcuota-round(mae_cred->impcuota*(mae_oper->descpunt/100),2),7,2)

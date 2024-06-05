@@ -2681,7 +2681,7 @@ SetOpenIndex(.t.)
 select n_user
 set filter to !(password="FALSE")
 if empty(xid)
-   if ayuda2("CODIGO DESCRIPCION","usuario+'³'+login",,"n_user",{{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","usuario+'³'+login",,"n_user",{{"Codigo:",1}})
       xid:= n_user->usuario
       rta:= .t.
    else
@@ -3555,8 +3555,8 @@ while .t.
    @11,6 Say "          Vale Pesos:" Get xVP Picture "9999999.99" valid xVP>=0
    @12,6 Say "          Vale Dolar:" Get xVD Picture "9999999.99" valid xVD>=0
    if "^"+upper(alltrim(lnetname()))+"^"$"^:1.0^:2.0^:10.0^"
-   @13,6 Say "                     " Get xsuc Picture "99" valid xsuc==2 .or. xsuc==4 
-   @14,6 Say "                     " Get xdes Picture "99" valid (xdes==0 .or. xdes==2 .or. xdes==4) .and. xsuc<>xdes 
+      @13,6 Say "                     " Get xsuc Picture "99" valid xsuc==2 .or. xsuc==4 
+      @14,6 Say "                     " Get xdes Picture "99" valid (xdes==0 .or. xdes==2 .or. xdes==4) .and. xsuc<>xdes 
    else
       xsuc:= val(__GESUC)
       if xsuc==2
@@ -3784,147 +3784,129 @@ While .t.
    if lastkey()==27
       exit
    endif
-      do case
-      case tmov==1
-         //ingreso/egreso
-         movcaja->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
-         if !movcaja->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
-            error("Movimiento no encontrado","o movimiento no es del dia")
-         else
-	    //si el movimiento es de la cuenta 835 borrar el movimiento RM
-	    @ 10,6 Say "Fecha: "+dtoc(movcaja->fecha)+" "+movcaja->hora
-	    @ 11,6 Say movcaja->ingegr+" "+movcaja->nrocomp
-	    @ 12,6 Say movcaja->descrip
-	    @ 13,6 Say "$"+str(movcaja->monto,10,2)
-	    if movcaja->numtira>0
-	       @ 14,6 Say "Tira:"+str(movcaja->numtira)
-	    endif
-	    @ 15,6 Say "Codigo Gasto: "+str(movcaja->tipogas)
-            if confirm("confirma anulacion",{"No","Si"})==2
-	       if movcaja->tipogas==835
-	          if movcaja->INGEGR=="I"
-                     addmoviRM("",0,0,movcaja->monto,"ANULA DEPOSITO NRO:"+alltrim(str(nmov,10)))
-                  else	
-                     addmoviRM("",0,movcaja->monto,0,"ANULA RETIRO NRO:"+alltrim(str(nmov,10)))
-                  endif	
-	       endif	
-               movcaja->(nrlock())
-               movcaja->(dbDelete())
-               movcaja->(dbunlock())
-               movcaja->(dbcommit())
-               error("movimiento borrado")
-	    endif
+   do case
+   case tmov==1
+      //ingreso/egreso
+      movcaja->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
+      if !movcaja->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
+         error("Movimiento no encontrado","o movimiento no es del dia")
+      else
+         //si el movimiento es de la cuenta 835 borrar el movimiento RM
+         @ 10,6 Say "Fecha: "+dtoc(movcaja->fecha)+" "+movcaja->hora
+         @ 11,6 Say movcaja->ingegr+" "+movcaja->nrocomp
+         @ 12,6 Say movcaja->descrip
+         @ 13,6 Say "$"+str(movcaja->monto,10,2)
+         if movcaja->numtira>0
+            @ 14,6 Say "Tira:"+str(movcaja->numtira)
          endif
-      case tmov==2
-         //dif.moneda ex.
-         difmon->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
-         if !difmon->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
-            error("Movimiento no encontrado","o movimiento no es del dia")
-         else
-	    @ 10,6 Say "Fecha: "+dtoc(difmon->fecha)+" "+difmon->hora
-	    @ 11,6 Say difmon->nrocomp
-	    @ 12,6 Say "$"+str(difmon->monto,10,2)
-            if confirm("confirma anulacion",{"No","Si"})==2
-               difmon->(nrlock())
-               difmon->(dbDelete())
-               difmon->(dbunlock())
-               difmon->(dbcommit())
-               error("movimiento borrado")
-	    endif
-         endif
-      case tmov==3
-         //dif.moneda ex.
-         depobco->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
-         if !depobco->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
-            error("Movimiento no encontrado","o movimiento no es del dia")
-         else
-	    @ 10,6 Say "Fecha: "+dtoc(depobco->fecha)+" "+depobco->hora
-	    @ 11,6 Say depobco->depext+" "+depobco->nrocomp
-	    @ 12,6 Say depobco->bco
-	    @ 13,6 Say "$"+str(depobco->monto,10,2)
-            if confirm("confirma anulacion",{"No","Si"})==2
-               depobco->(nrlock())
-               //borrar movimientos en banco
-               ctaban->(dbSetOrder(4)) //CTABANC+CODMOV+COMPID
-               xbuscar:= depobco->(BCO+if(DEPEXT=="D","DEP","EXT")+NROCOMP+" ")
-               if ctaban->(dbSeek(xbuscar,.f.))
-                  While ctaban->(!Eof() .and. CTABANC+CODMOV+COMPID==xbuscar)
-                     if ctaban->nromov==depobco->id
-                        ctaban->(nrlock())
-                        //aca listo
-                        if !empty(ctaban->nroint)
-	   	           /* 176290
-                           car_caja->(dbSetOrder("CAJA_RC")) // NRO_REC
-                           car_caja->(dbSeek(str(ctaban->nroint,8),.f.))
-                           While car_Caja->(!Eof() .and. nro_rec==str(ctaban->nroint,8))
-                              codi:=car_caja->codigo
-                              fechas:=car_caja->Fecha
-                              Notas:="Anu.>"+car_caja->Nota
-                              mNro_op:=car_caja->Nro_Op
-                              mNro_Rec:=val(car_caja->Nro_Rec)
-                              xxrn:= car_Caja->(recno())
-                              ActuCaja(codi,fechas,0,0,Notas,mNro_op,mNro_Rec,.T.,.F.)
-                              car_caja->(dbSetOrder("CAJA_RC")) // NRO_REC
-                              car_Caja->(dbGoto(xxrn))
-                              car_Caja->(dbSkip())
-                              work()
-                           Enddo
-                           car_caja->(dbSetOrder(1))
-			   */
-			   aParam:= {}
-  		           aAdd(aParam,{"PARAMETROS",ctaban->nroint})
-		           qpr("ANUASIXNROREC",aParam)
-                        endif
-                        ctaban->(dbDelete())
+         @ 15,6 Say "Codigo Gasto: "+str(movcaja->tipogas)
+         if confirm("confirma anulacion",{"No","Si"})==2
+	         if movcaja->tipogas==835
+	            if movcaja->INGEGR=="I"
+                  addmoviRM("",0,0,movcaja->monto,"ANULA DEPOSITO NRO:"+alltrim(str(nmov,10)))
+               else	
+                  addmoviRM("",0,movcaja->monto,0,"ANULA RETIRO NRO:"+alltrim(str(nmov,10)))
+               endif	
+	         endif	
+            movcaja->(nrlock())
+            movcaja->(dbDelete())
+            movcaja->(dbunlock())
+            movcaja->(dbcommit())
+            error("movimiento borrado")
+	      endif
+      endif
+   case tmov==2
+      //dif.moneda ex.
+      difmon->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
+      if !difmon->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
+         error("Movimiento no encontrado","o movimiento no es del dia")
+      else
+         @ 10,6 Say "Fecha: "+dtoc(difmon->fecha)+" "+difmon->hora
+         @ 11,6 Say difmon->nrocomp
+         @ 12,6 Say "$"+str(difmon->monto,10,2)
+         if confirm("confirma anulacion",{"No","Si"})==2
+            difmon->(nrlock())
+            difmon->(dbDelete())
+            difmon->(dbunlock())
+            difmon->(dbcommit())
+            error("movimiento borrado")
+	      endif
+      endif
+   case tmov==3
+      //deposito / extraccion efectivo banco
+      depobco->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
+      if !depobco->(dbSeek(DTOS(myDate())+str(nmov,7),.f.))
+         error("Movimiento no encontrado","o movimiento no es del dia")
+      else
+         @ 10,6 Say "Fecha: "+dtoc(depobco->fecha)+" "+depobco->hora
+	      @ 11,6 Say depobco->depext+" "+depobco->nrocomp
+	      @ 12,6 Say depobco->bco
+	      @ 13,6 Say "$"+str(depobco->monto,10,2)
+         if confirm("confirma anulacion",{"No","Si"})==2
+            depobco->(nrlock())
+            //borrar movimientos en banco
+            ctaban->(dbSetOrder(4)) //CTABANC+CODMOV+COMPID
+            xbuscar:= depobco->(BCO+if(DEPEXT=="D","DEP","EXT")+NROCOMP+" ")
+            if ctaban->(dbSeek(xbuscar,.f.))
+               While ctaban->(!Eof() .and. CTABANC+CODMOV+COMPID==xbuscar)
+                  if ctaban->nromov==depobco->id
+                     ctaban->(nrlock())
+                     //aca listo
+                     if !empty(ctaban->nroint)
+			               aParam:= {}
+  		                  aAdd(aParam,{"PARAMETROS",ctaban->nroint})
+		                  qpr("ANUASIXNROREC",aParam)
                      endif
-                     ctaban->(dbSkip())
-                     work()
-                  EndDo
-               endif
-               depobco->(dbDelete())
-               depobco->(dbunlock())
-               depobco->(dbcommit())
-               error("movimiento borrado")
-	    endif
-         endif
-      case tmov==4
-         cam_mon->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
-         if !cam_mon->(dbSeek(DTOS(myDate())+str(nmov,10),.f.))
-            error("Movimiento no encontrado","o movimiento no es del dia")
-         else
-	    @ 10,6 Say "Fecha: "+dtoc(cam_mon->fecha)+" "+cam_mon->hora
-	    @ 11,6 Say cam_mon->cliente
-	    @ 12,6 Say str(cam_mon->impor1,10,2)
-	    @ 13,6 Say str(cam_mon->impor2,10,2)
-            if confirm("confirma anulacion",{"No","Si"})==2
-               cam_mon->(nrlock())
-               cam_mon->(dbDelete())
-               cam_mon->(dbunlock())
-               cam_mon->(dbcommit())
-               error("movimiento borrado")
-	    endif
-         endif
-      case tmov==5
-         transval->(dbSetOrder(1))
-         if !transval->(dbSeek(DTOS(myDate())+STR(nmov,10),.f.))
-            error("Movimiento no encontrado","o movimiento no es del dia")
-         else
-	    @ 10,6 Say "Fecha: "+dtoc(transval->fecha)+" "+transval->hora
-	    @ 11,6 Say transval->ingegr
-	    @ 12,6 Say "  $"+str(transval->pesos,10,2)
-	    @ 13,6 Say "u$s"+str(transval->dolar,10,2)
-	    @ 14,6 Say "EUR"+str(transval->euros,10,2)
-	    @ 15,6 Say "OTR"+str(transval->(bonos+lecop+cheques+valep+valed+valeb),10,2)
-	    @ 16,6 Say transval->obs
-            if confirm("confirma anulacion",{"No","Si"})==2
-               transval->(nrlock())
-               transval->(dbDelete())
-               transval->(dbunlock())
-               transval->(dbcommit())
-               error("movimiento borrado")
-	    endif
-         endif
-      endcase
+                     ctaban->(dbDelete())
+                  endif
+                  ctaban->(dbSkip())
+                  work()
+               EndDo
+            endif
+            depobco->(dbDelete())
+            depobco->(dbunlock())
+            depobco->(dbcommit())
+            error("movimiento borrado")
+	      endif
+      endif
+   case tmov==4
+      cam_mon->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
+      if !cam_mon->(dbSeek(DTOS(myDate())+str(nmov,10),.f.))
+         error("Movimiento no encontrado","o movimiento no es del dia")
+      else
+         @ 10,6 Say "Fecha: "+dtoc(cam_mon->fecha)+" "+cam_mon->hora
+         @ 11,6 Say cam_mon->cliente
+         @ 12,6 Say str(cam_mon->impor1,10,2)
+         @ 13,6 Say str(cam_mon->impor2,10,2)
+         if confirm("confirma anulacion",{"No","Si"})==2
+            cam_mon->(nrlock())
+            cam_mon->(dbDelete())
+            cam_mon->(dbunlock())
+            cam_mon->(dbcommit())
+            error("movimiento borrado")
+	      endif
+      endif
+   case tmov==5
+      transval->(dbSetOrder(1))
+      if !transval->(dbSeek(DTOS(myDate())+STR(nmov,10),.f.))
+         error("Movimiento no encontrado","o movimiento no es del dia")
+      else
+         @ 10,6 Say "Fecha: "+dtoc(transval->fecha)+" "+transval->hora
+         @ 11,6 Say transval->ingegr
+         @ 12,6 Say "  $"+str(transval->pesos,10,2)
+         @ 13,6 Say "u$s"+str(transval->dolar,10,2)
+         @ 14,6 Say "EUR"+str(transval->euros,10,2)
+         @ 15,6 Say "OTR"+str(transval->(bonos+lecop+cheques+valep+valed+valeb),10,2)
+         @ 16,6 Say transval->obs
+         if confirm("confirma anulacion",{"No","Si"})==2
+            transval->(nrlock())
+            transval->(dbDelete())
+            transval->(dbunlock())
+            transval->(dbcommit())
+            error("movimiento borrado")
+	      endif
+      endif
+   endcase
 enddo
 restore Screen From Scr
 Return
@@ -4477,7 +4459,7 @@ while .t.
 	 compras->(dbseek(str(opago->id),.f.))
 	 while compras->(!eof() .and. opago==opago->id)
 	    if compras->prov_id==opago->prov_id .and. ;
-	       alltrim(compras->(letra+"-"+strzero(prefijo,4)+"-"+strzero(nrocomp,8)))==alltrim(opago->compr) .and. ;
+	       alltrim(compras->(letra+"-"+strzero(prefijo,5)+"-"+strzero(nrocomp,8)))==alltrim(opago->compr) .and. ;
                compras->tipogas==xoptgant .and. ;
 	       compras->total==opago->efectivo
                compras->(nrlock())
@@ -4630,7 +4612,7 @@ while .t.
       xxok:= .f.
       compras->(dbsetorder(4))
       while compras->(!eof() .and. opago==xid)
-         xxFact:= compras->(str(prov_id)+letra+'-'+strzero(prefijo,4)+'-'+strzero(nrocomp,8))
+         xxFact:= compras->(str(prov_id)+letra+'-'+strzero(prefijo,5)+'-'+strzero(nrocomp,8))
          if xxfact==opago->(str(prov_id)+compr) .and. if(opago->codint==7,abs(compras->total-opago->(chprop+chterc+efectivo+anticipo+reten+retiibb))<=0.01,.t.)
 	    xxok:= .t.
 	    exit	    
@@ -4837,7 +4819,7 @@ while .t.
          xxok:= .f.
          compras->(dbsetorder(4))
          while compras->(!eof() .and. opago==xid)
-            xxFact:= compras->(str(prov_id)+letra+'-'+strzero(prefijo,4)+'-'+strzero(nrocomp,8))        
+            xxFact:= compras->(str(prov_id)+letra+'-'+strzero(prefijo,5)+'-'+strzero(nrocomp,8))        
             if xxfact==opago->(str(prov_id)+compr) .and. if(opago->codint==7,abs(compras->total-opago->(chprop+chterc+efectivo+anticipo+reten+retiibb))<=0.01,.t.)
    	       xxok:= .t.
 	       exit	    
@@ -4894,7 +4876,7 @@ Return rta
 Function ayuBancos(x)
 local rta:= .f.
 if empty(x)
-   if ayuda2("CODIGO DESCRIPCION","TB_CODIGO+'³'+TB_DENOM",,"TAB_BANC",{{"Nombre:",2},{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","TB_CODIGO+'³'+TB_DENOM",,"TAB_BANC",{{"Nombre:",2},{"Codigo:",1}})
       x:= tab_banc->tb_Codigo
       rta:= .t.
    else
@@ -4911,7 +4893,7 @@ Return rta
 Function ayuMotRech(x)
 local rta:= .f.
 if empty(x)
-   if ayuda2("CODIGO DESCRIPCION","str(id)+'³'+descrip",,"MOTRECH",{{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","str(id)+'³'+descrip",,"MOTRECH",{{"Codigo:",1}})
       x:= MOTRECH->ID
       rta:= .t.
    else
@@ -4928,7 +4910,7 @@ Return rta
 Function ayuBco2(x)
 local rta:= .f.
 if empty(x)
-   if ayuda2("CODIGO DESCRIPCION","CODBANCO+'³'+DENOMBANCO",,"BANCOS",{{"Nombre:",2},{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","CODBANCO+'³'+DENOMBANCO",,"BANCOS",{{"Nombre:",2},{"Codigo:",1}})
       x:= BANCOS->CODBANCO
       rta:= .t.
    else
@@ -4945,7 +4927,7 @@ Return rta
 Function ayuBancos2(x)
 local rta:= .f.
 if empty(x)
-   ayuda2("CODIGO DESCRIPCION","TB_CODIGO+'³'+TB_DENOM","TB_CODIGO","TAB_BANC",{{"Nombre:",2},{"Código:",1}})
+   ayuda2("CODIGO DESCRIPCION","TB_CODIGO+'³'+TB_DENOM","TB_CODIGO","TAB_BANC",{{"Nombre:",2},{"Codigo:",1}})
 else
    rta:= tab_Banc->(cmpreturn(x,,1,.f.))
 endif
@@ -6940,7 +6922,7 @@ if xtpo<>nil
    dbgotop()
 endif
 if empty(x)
-   ayuda2("Codigo³Descripcion","STR(CODINT)+'³'+DESCRIP","STR(CODINT)","TIPOGAS",{{"Nombre:",2},{"Código:",1}})
+   ayuda2("Codigo³Descripcion","STR(CODINT)+'³'+DESCRIP","STR(CODINT)","TIPOGAS",{{"Nombre:",2},{"Codigo:",1}})
    rta:= .f.
 else
    rta:= tipogas->(cmpreturn(x,,1,.f.))
@@ -7993,7 +7975,7 @@ else
    if xcount == 1
       rta:= .t.
    else
-      if ayuda2("EMPRESA OBS","NOMBRE+'³'+OBS",,"EMPRESAS",{{"Nombre:",2},{"Código:",1}})
+      if ayuda2("EMPRESA OBS","NOMBRE+'³'+OBS",,"EMPRESAS",{{"Nombre:",2},{"Codigo:",1}})
          rta:= .t.
       else
          rta:= .f.
@@ -10649,13 +10631,15 @@ While .t.
 	proveed->(cmpreturn(tab_banc->tb_proveed,,1,.f.))
 	//armar el comprobante
 	xcomp:= 0
-	xpref:= month(xfecha)
-	xnum:= day(xfecha)
+	xpref:= val(right(str(year(xfecha)),2))
+	//xnum:= day(xfecha)
+   xnum:= val(strzero(month(xfecha),2)+strzero(day(xfecha),2))
+   auxnum:= xnum
 	_rep:= 0
 	while .t.
-		xnum:= val(strzero(_rep,4)+strzero(day(xfecha),2))
-		xcomp:= val(strzero(xpref,2)+strzero(xnum,6))
-		if !compras->(cmpreturn(str(proveed->id)+"A"+str(xpref,4)+str(xnum,8),,1,.f.))
+		xnum:= val(strzero(_rep,2)+strzero(month(xfecha),2)+strzero(day(xfecha),2))
+		xcomp:= val(strzero(_rep,2)+strzero(xpref,2)+strzero(auxnum,4))
+		if !compras->(cmpreturn(str(proveed->id)+"A"+str(xpref,5)+str(xnum,8),,1,.f.))
 			exit
 		endif
 		_rep++
@@ -10833,6 +10817,7 @@ While .t.
          //hay que asentar la compra con fecha del periodo del libro iva compras
          xfecha:= lstday(compras->periodo)
       endif
+      aAdd(amsg,"IVA COMPRAS A-"+strzero(xpref,5)+"-"+strzero(xnum,8))
    endif
    nInterno:= asiMovBco(xnota,ctaban->ctabanc,xFecha,ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,xcta,xiva,xretgan,xivaadi,ctaban->nromov,xibmuni,xperc_ret)
    if xiva+xivaadi+xretgan+xibmuni+xperc_ret<>0
@@ -11903,7 +11888,7 @@ While .t.
    xCod:= 0
    tMonto:= 0
    nRecu(9,01,14,70)
-   @10,02 Say "Codigo:      Crédito: "
+   @10,02 Say "Codigo:      Cr‚dito: "
    @10,10 Get Cod Picture "@!" Valid ayudaCred(@Cre,@Cod,1)
    @10,22 Get Cre Picture "9999999999" Valid ayudaCred(@Cre,@Cod,2) .and. if(en_ajc(cod,cre),str(caj_cred->abogado,1)$"045",.t.)
    @12,02 Say "Monto:" Get tMonto Picture "999999.99" Valid tMonto>=-mae_cred->Gastos
@@ -12711,19 +12696,6 @@ Return rta
 ***************
 Function estaenseven(xDni,credi)
 return .f.
-/* desactivado por matilde 8/6/22
-local mDni:= rdni(xDni),rta:= .f.
-if moroso->(cmpReturn(mDni))
-   while moroso->(!eof() .and. doc==mdni)
-      if moroso->adh=="1813" .and. (credi==nil .or. (alltrim(moroso->cred)==alltrim(credi) .or. alltrim(moroso->cred)==alltrim(credi)+"." .or. alltrim(moroso->cred)==alltrim(credi)+"A" .or. alltrim(moroso->cred)==alltrim(credi)+"B" .or. alltrim(moroso->cred)==alltrim(credi)+"C" .or. alltrim(moroso->cred)==alltrim(credi)+"D"))
-         rta:= .t.
-         exit
-      endif
-      moroso->(dbSkip())
-   enddo
-endif
-Return rta
-*/
 
 Function TransfoCred(x)
 local rta:= ''
@@ -12914,7 +12886,7 @@ Return
 
 function ayulista(x)
 if empty(x)
-   ayuda2("CODIGO DESCRIPCION","STR(LISTA)+'³'+DESCRIP","STR(LISTA)","LISTAS",{{"Nombre:",2},{"Código:",1}})
+   ayuda2("CODIGO DESCRIPCION","STR(LISTA)+'³'+DESCRIP","STR(LISTA)","LISTAS",{{"Nombre:",2},{"Codigo:",1}})
    return .f.
 else
    return LISTAS->(cmpReturn(x,,1,.f.))
@@ -14030,8 +14002,8 @@ while .t.
          xprov:= ctaprov->prov_id
          xcomp:= ctaprov->nrocomp
          xletra:= left(xcomp,1)
-         xsuc:= val(substr(xcomp,3,4))
-         xnro:= val(substr(xcomp,8,8))
+         xsuc:= val(substr(xcomp,3,5)) //3,4
+         xnro:= val(substr(xcomp,9,8)) //8,8
          if existefac(xprov,xletra,xsuc,xnro)
             xCta:= compras->tipogas
          else

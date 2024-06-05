@@ -1464,7 +1464,16 @@ oPopUp:AddItem( oItem)
       oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Modificacion Dep y Extr",{|| menu1pr(849101) },,"Modificacion de Depositos y Extraxiones. Modif. Cuenta Bancaria")
       oPopUp1:AddItem( oItem)
-//endif      
+
+   oPopUp1:= popup()
+   oPopUp1 :ColorSpec:= "b/w,gr+/rb,r/w,g/rb,n+/w,w+/b"
+   oItem :=_MenuItem( "&Fondos Inv",oPopUp1,,"Fondos de Inversion.")
+   oPopUp:AddItem( oItem)
+      oItem :=_MenuItem( "&Fondos Inv",{|| menu1pr(9911) },,"Carga de Fondos de Inversion")
+      oPopUp1:AddItem( oItem)
+      oItem :=_MenuItem( "&ABM Fondos Inv",{|| menu1pr(99112) },,"ABM Fondos de Inversion")
+      oPopUp1:AddItem( oItem)
+
 oItem :=_MenuItem( "&Ver Firma             ",{|| menu1pr(804) },,"Ver firmas.")
 oPopUp:AddItem( oItem)
 oItem :=_MenuItem( "&Ver Fotos             ",{|| menu1pr(8049) },,"Ver fotos.")
@@ -1671,6 +1680,8 @@ oTopBar:AddItem( _MenuItem ( "&CF",oPopUp) )
     oItem :=_MenuItem( "&Reimprime Fact.Electronica",{|| menu1pr(50071) },,"Reimprime Factura Electronica")
     oPopUp:AddItem( oItem)
     oItem :=_MenuItem( "&Control Servidor AFIP",{|| menu1pr(500712) },,"Control Servidor AFIP")
+    oPopUp:AddItem( oItem)
+    oItem :=_MenuItem( "&Factura Contador FE",{|| menu1pr(500691) },,"Factura de Contador FE")
     oPopUp:AddItem( oItem)
 
    return ( oTopBar)

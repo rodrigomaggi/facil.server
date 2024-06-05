@@ -1250,8 +1250,8 @@ if prow()>56
 endif
 ? 
 ? '7) EL DEUDOR recibe en este acto el importe en efectivo o valores propios de FACIL  SA,  netos  de  comision,  impuestos  y'
-? '   retenciones por la suma de $'+str(cambioch->(capital-total),12,2)+' con la comision, impuestos y retenciones detallada  en  factura  '+_fac
-? '   siendo la presente el  mas eficaz recibo de pago.'
+? '   retenciones por la suma de $'+str(cambioch->(capital-total),12,2)+' con la comision, impuestos y retenciones,siendo la presente el mas eficaz recibo'
+? '   de pago.'
 if prow()>56
     eject
 endif

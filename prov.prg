@@ -62,7 +62,7 @@ While .t.
       @10,6 Say "Fecha:" color "W+/B" get xfecha valid !empty(xfecha)
       @11,6 Say "Tipo Comp.:" color "W+/B" get xtc Picture "99" valid {||x:= ayutc(@xtc),say(vertc(xtc),13,21),x}
       @12,6 Say "Comprobante:" color "W+/B" get xletra Picture "!" valid xletra$"ABC"
-      @12,21 Get xsuc Picture "9999" valid xsuc>=0
+      @12,21 Get xsuc Picture "99999" valid xsuc>=0
       @12,26 Get xnro Picture "99999999" valid lastkey()==K_UP .or. (xnro>0 .and. valifac(xprov,xfecha,xtc,xletra,xsuc,xnro))
       @13,40 Say "Total Comp. B:" color "W+/B" get xtotalb Picture "9999999.99" valid {||xneto:= round(xtotalb/(1+(_ivains/100)),2),xiva:= xtotalb-xneto, xtotal:= xneto+xiva+xivaadi+xperc+xreten+ximpint+xexento,say(str(xtotal,10,2),21,18), xtotalb>=0} when xletra$"BC"
       @13,6 Say "Neto......:" color "W+/B" get xneto   Picture "9999999.99" valid {|| xtotal:= xneto+xiva+xivaadi+xperc+xreten+ximpint+xexento,say(str(xtotal,10,2),21,18), xneto>=0} when xtotalb==0
@@ -98,7 +98,7 @@ While .t.
             compras->FECHA:= date()
             compras->FECCOMP:= xfecha
             compras->TIPOCOMP:= xtc
-            compras->NROCOMP:= xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8)
+            compras->NROCOMP:= xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8)
             compras->NETO:= xneto*xsigno
             compras->IVA:= xiva*xsigno
             compras->IVADIF:= xivaadi*xsigno
@@ -146,8 +146,8 @@ return rta
 Function valifac(xprov,xfecha,xtc,xletra,xsuc,xnro)
 local rta:= .t.
 local rn:= compras->(recno())
-if compras->(cmpreturn(str(xprov,5)+xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8),,1,.f.))
-   While compras->(!Eof() .and. provid==xprov .and. nrocomp==xletra+'-'+strzero(xsuc,4)+'-'+strzero(xnro,8))
+if compras->(cmpreturn(str(xprov,5)+xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8),,1,.f.))
+   While compras->(!Eof() .and. provid==xprov .and. nrocomp==xletra+'-'+strzero(xsuc,5)+'-'+strzero(xnro,8))
       if compras->(recno())<>xrecord
          error("Comprobante ya registrado","con fecha "+dtoc(compras->feccomp))
          if compras->feccomp==xfecha
@@ -187,8 +187,8 @@ if ayuda2("  COMPROBANTE    FECHA   PROVEEDOR                  TOTAL","NROCOMP+'
    xtc   :=  compras->TIPOCOMP
    xsigno:= aTComp[xtc,2]
    xletra:= left(compras->NROCOMP,1)
-   xsuc:=   val(substr(compras->NROCOMP,3,4))
-   xnro:= val(substr(compras->NROCOMP,8,8))
+   xsuc:=   val(substr(compras->NROCOMP,3,5)) //3,4
+   xnro:= val(substr(compras->NROCOMP,9,8)) //8,8
    xneto:= compras->NETO*xsigno
    xiva:= compras->IVA*xsigno
    xivaadi:= compras->IVADIF*xsigno

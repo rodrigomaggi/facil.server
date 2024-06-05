@@ -1,17 +1,5 @@
 #include "print.ch"
 #include "inkey.ch"
-/*
-procedure main(arch)
-if arch==nil
-    ? 'if <archivo>'
-    return
-endif
-use /srv/sistema/impfis shared new
-use /srv/sistema/librovta shared new
-use /srv/sistema/cierre shared new
-leer_if(memoread('/srv/if/spooler/'+arch))
-return
-*/
 
 static _ip_hasar:= "192.168.100.80" //245
 
@@ -1583,6 +1571,353 @@ enddo
 restore screen from scr
 return rta
 
+function factura_contador()
+	local cmd 
+	local rta
+	local scr:= saveScreen()
+	local xcomp:= space(14)
+	local xnota1:= space(50)
+	local xnota2:= space(50)
+	local xnota3:= space(50)
+	local xneto:= 0
+	local xexento:= 0
+	LOCAL xtotal:= 0
+	local xdni:= 0
+	local xcuit:= space(13)
+	local imputadoa:= space(14)
+	local xnombre:= space(30)
+	local xdomicilio:= space(30)
+	local rc:= chr(10)
+	local buff:= "<?php"+rc
+
+	local auxiva:= 0
+	
+	if !n_Login()
+	   return
+	endif
+	if !(Autorizado({"SUPER","SUPLENTE"}) .or. alltrim(n_whoami())=="CRISTIAN")
+		Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+		return
+	endif
+	
+	xpvta:= 3
+	
+	while .t.
+	
+		nRecu(4,5,20,80)
+		@ 5,6 Say "Si es NC: Imputado a:" Get xComp Picture "!9999-99999999" valid empty(xComp) .or. (librocta->(cmpreturn(xcomp,,1,.f.)) .and. val(substr(xcomp,2,4))==xpvta)
+		read
+		if lastkey()==27
+			exit
+		endif
+
+		_rec:= ""
+
+		buff:= "<?php"+rc
+		
+		if !empty(xcomp)
+			xtc:= librovta->tc
+			xnombre:= librocta->nombre
+			xdomicilio:= librocta->domicilio
+			if librocta->td=="2"
+				xPE:= 1
+				xdni:= val(librocta->cuit)
+				//mae_cli->(cmpreturn(xdni,,1,.f.))
+				@ 6,6 Say "Cliente:" Get xdni Picture "99999999" valid !empty(xdni) when .f. //{|| r:= mae_cli->(cmpreturn(xdni,,1,.f.)),xdomicilio:= mae_cli->domicilio,xnombre:= mae_cli->nombre, say(mae_cli->domicilio,8,30), say(mae_cli->nombre,6,30) ,r} when .f.
+			else
+				xPE:= 2
+				xcuit:= left(librocta->cuit,2)+"-"+substr(librocta->cuit,3,8)+"-"+substr(librocta->cuit,11,1)
+				@ 6,6 Say "CUIT:" get xcuit Picture "99-99999999-9" valid !empty(xcuit) when .f.
+			endif
+			@ 6,30 Get xnombre Picture "@!" valid !empty(xnombre) when .f.
+			@ 7,6 Say "Tipo Contrib: (I/E/M)" Get xtc Picture "!" valid xtc$"CIEM" when .f.
+			@ 8,6 Say "Domicilio:" Get xdomicilio Picture "@!" valid !empty(xdomicilio) when .f.
+		else
+			xPE:= confirm("Seleccione:",{"DNI","CUIT"})
+			if xPE==0
+				exit
+			endif
+			if xPE==1
+				@ 6,6 Say "Cliente:" Get xdni Picture "99999999" valid !empty(xdni) //{|| r:= mae_cli->(cmpreturn(xdni,,1,.f.)),xdomicilio:= mae_cli->domicilio,xnombre:= mae_cli->nombre, say(mae_cli->domicilio,8,30), say(mae_cli->nombre,6,30) ,r}
+				@ 6,30 Get xnombre Picture "@!" valid !empty(xnombre)
+				@ 7,6 Say "Tipo Contrib: Cons Final"
+				@ 8,6 Say "Domicilio:" Get xdomicilio Picture "@!" valid !empty(xdomicilio)
+				xtc:= "C"
+			else
+				xtc:= "I"
+				@ 6,6 Say "CUIT:" get xcuit Picture "99-99999999-9" valid !empty(xcuit)
+				@ 6,30 Get xnombre Picture "@!" valid !empty(xnombre)
+				@ 7,6 Say "Tipo Contrib: (I/E/M)" Get xtc Picture "!" valid xtc$"IEM"
+				@ 8,6 Say "Domicilio:" Get xdomicilio Picture "@!" valid !empty(xdomicilio)
+			endif
+		endif
+		@10,6 Say "Neto Gravado (sin iva):" Get xNeto Picture "9999999.99" valid xneto>=0 when {|| xneto:= if(!empty(xcomp),round(librocta->neto21,2),xneto) ,.t.}
+		@10,45 Say "Iva" Get auxiva Picture "9999999.99" when {|| auxiva:= round(xNeto*.21,2), .f.}
+		@11,6 Say "Neto Exento:" Get xExento Picture "9999999.99" valid xexento>=0 when {|| xexento:= if(!empty(xcomp),round(librocta->neto0,2),xexento) ,.t.}
+		@12,6 Say "Total:" Get xTotal Picture "9999999.99" when {|| xtotal:= (xneto*1.21)+xexento,.f.}
+		@13,6 Say "Nota Explicativa:" Get xNota1 Picture "@!" valid !empty(xNota1)
+		@14,6 Say "                 " Get xNota2 Picture "@!" 
+		@15,6 Say "Punto de Venta:" Get xPvta Picture "9999" when .f.
+		read
+		if lastkey()==27
+			exit
+		endif
+		if xtotal>0 
+			if !empty(xcomp)
+				xopc:= confirm("Confirma Nota de Credito",{"No","Fact.Electronica"})
+			else
+				xopc:= confirm("Confirma Factura",{"No","Fact.Electronica"})
+			endif
+			__ok:= xopc>1
+		else
+			__ok:= .f.
+		endif
+		if __ok
+			//va por webservice factura electronica
+	
+			if xPE==1
+				xletra:= "B"
+			else
+				if xtc=="I" .or. xtc=="M"
+					xletra:= "A"
+				else
+					xletra:= "B"
+				endif
+			endif
+
+			do case
+				case xtc=="C"
+					xtipocont:= "Consumidor Final"
+				case xtc=="I"
+					xtipocont:= "Responsable Inscripto"
+				case xtc=="E"
+					xtipocont:= "Exento"
+				case xtc=="M"
+					xtipocont:= "Monotributo"
+			endcase
+	
+			buff += "$tipocont = '"+xtipocont+"';"+rc
+			buff += "$fecha = '"+dtoc(date())+"';"+rc
+			buff += '$nota1 = "'+alltrim(xnota1)+'";'+rc
+			buff += '$nota2 = "'+alltrim(xnota2)+'";'+rc
+			buff += "$total = '$"+alltrim(str(xtotal,15,2))+"';"+rc
+	
+			r1:= r2:= r3:= ""
+			GetNumLet(xtotal,2,75,75,75,'*',@r1,@r2,@r3,'')
+			buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
+			buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
+			buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
+	
+			_tneto:= round(xneto,2)
+	
+			_tiva:= round(_tneto*.21,2)
+	
+			_texento:= xtotal-(_tneto+_tiva)
+	
+			buff += "$neto = '"+str(_tneto,15,2)+"';"+rc
+			buff += "$iva = '"+str(_tiva,15,2)+"';"+rc
+			buff += "$exento = '"+str(_texento,15,2)+"';"+rc
+	
+			if !empty(xcomp)
+				buff += "$dni = '"+alltrim(librocta->cuit)+"';"+rc
+	
+				buff += '$nombre = "'+alltrim(librocta->nombre)+'";'+rc
+	
+				buff += '$domicilio = "'+alltrim(librocta->domicilio)+'";'+rc
+	
+				buff += "$tipo = 'NOTA CREDITO';"+rc
+	
+				buff += "$recibo2 = '"+xcomp+"';"+rc
+	
+				buff += "$esnc = 'SI';"+rc
+	
+				_letra:= xletra
+				_cuit:= '23187676509'
+				_pvta:= strzero(xpvta,4)
+				
+				_nroorig:= substr(xcomp,7,8) 
+				if xletra=="A"
+					_tipocomp:= '03'
+					_tipocomp_orig:= '01'
+				else
+					_tipocomp:= '08'
+					_tipocomp_orig:= '06'
+				endif
+			
+				_dni:= alltrim(librocta->cuit)
+				if librocta->td=="C"
+					_tipodoc:= '80' //cuit
+				else
+					_tipodoc:= '96' //dni
+				endif
+				_interno:= alltrim(xcomp)+"NC"
+			else
+				buff += "$dni = '"+alltrim(str(xdni))+"';"+rc
+	
+				buff += "$nombre = '"+alltrim(xnombre)+"';"+rc
+	
+				buff += "$domicilio = '"+alltrim(xdomicilio)+"';"+rc
+	
+				buff += "$tipo = 'FACTURA';"+rc
+	
+				_letra:= xletra
+				_cuit:= '23187676509'
+				_pvta:= strzero(xpvta,4)
+
+				if xletra=="A"
+					_tipocomp:= '01'
+				else
+					_tipocomp:= '06'
+				endif
+				if xPE==2
+					_tipodoc:= '80' //cuit
+					_dni:= alltrim(strtran(xcuit,"-",""))
+				else
+					_tipodoc:= '96' //dni
+					_dni:= alltrim(str(xdni))
+				endif
+				_interno:= _dni+dtos(date())+strtran(time(),":","")
+			endif
+	
+			bloqueafe()
+			if empty(xcomp)
+				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
+			else
+				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+' '+_pvta+' '+_tipocomp_orig+' '+_nroorig)
+			endif
+			desbloqueafe()
+	
+			xfactura:= ""
+	
+			//esperar respuesta
+			_arch:= "/srv/sistema/mawas_fe/"+_interno+".fe"
+			while !file(_arch)
+			enddo
+			inkey(1)
+			//leer respuesta
+	
+			_ferta:= memoread(_arch)
+			_resultado:= leerfe(_ferta,"Resultado")
+			_code:= leerfe(_ferta,"Code")
+			_msg:= leerfe(_ferta,"Msg")
+	
+			rta:= .f.
+	
+			if _resultado<>nil
+				if _resultado=="A"
+					_Cuit:= leerfe(_ferta,"Cuit")
+					_CAE:= leerfe(_ferta,"CAE")
+					_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
+					_FchProceso:= leerfe(_ferta,"FchProceso")
+					_Fch:= substr(_FchProceso,1,4)+"-"+substr(_FchProceso,5,2)+"-"+substr(_FchProceso,7,2)
+					_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
+		
+					_CbteDesde:= leerfe(_ferta,"CbteDesde")
+					_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
+				
+					if !empty(xcomp)
+						_rec:= lower(_letra+_pvta+"-"+strzero(val(_CbteDesde),8))
+					else
+						_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
+					endif
+	
+					buff += "$qfecha = '"+_Fch+"';"+rc //aaaa-mm-dd
+					buff += "$qpv = "+alltrim(str(val(_pvta)))+";"+rc  //numero
+					buff += "$qtc = "+alltrim(str(val(_tipocomp)))+";"+rc //numero
+					buff += "$qnro = "+alltrim(str(val(_cbtedesde)))+";"+rc //numero
+					buff += "$qtotal = "+alltrim(str(_tneto+_tiva+_texento,15,2))+";"+rc
+					buff += "$qcont = "+_tipodoc+";"+rc
+
+	
+					buff += "$recibo = '"+_rec+"';"+rc
+					buff += "$codbar = '"+_codbar+"';"+rc
+					buff += "$cae = '"+_cae+"';"+rc
+					buff += "$vtocae = '"+_caefchvto+"';"+rc
+	
+					if !empty(xcomp)
+						_ref:= librocta->ref
+						_nomb:= librocta->nombre
+						xdomicilio:= librocta->domicilio
+						xtd:= librocta->td
+						_tc:= librocta->tc
+					else
+						_ref:= "FACVS"
+						_nomb:= xnombre
+						if xPE==1
+							xtd:= "2"
+						else
+							xtd:= "C"
+						endif
+						_tc:= xtc
+					endif
+	
+					librocta->(ndbappend())
+					librocta->REF:= _ref
+					librocta->COMPROB:= xcomp
+					librocta->id:= 0
+					librocta->fecha:= ctod(left(_FchProceso,10))
+					librocta->hora:= substr(_FchPRoceso,12)
+					if !empty(xcomp)
+						librocta->tipo:= "C"
+					else
+						librocta->tipo:= "F"
+					endif
+					librocta->factura:= _rec
+					librocta->imputadoa:= xcomp
+					librocta->letra:= _letra
+					librocta->nombre:= _nomb
+					librocta->cuit:= _dni
+					librocta->tc:= _tc //I insc M monto C cf E exento
+					librocta->td:= xtd //C cuit 2 dni
+					librocta->domicilio:= xDomicilio
+					if !empty(xcomp)
+						librocta->neto0:= _texento*-1
+						librocta->neto21:= _tneto*-1
+						librocta->iva21:= _tiva*-1
+					else
+						librocta->neto0:= _texento
+						librocta->neto21:= _tneto
+						librocta->iva21:= _tiva
+					endif
+					librocta->cae:= _cae
+					librocta->caevto:= _caefchvto
+					librocta->fechaproc:= _FchProceso
+					librocta->codbar:= _codbar
+					librocta->(dbunlock())
+					librocta->(dbcommit())
+					rta:= .t.
+				else
+					Error(_resultado,_code,_msg)
+				endif
+			else
+				Error("No se pudo facturar")
+			endif
+	
+			buff += "?>"
+	
+			if empty(_rec)
+				fh:= fcreate('/srv/sistema/mawas_fe/'+dtos(date())+strtran(time(),":","")+'.php')
+			else
+				ferase('/srv/sistema/mawas_fe/'+alltrim(_rec)+'.php')
+				fh:= fcreate('/srv/sistema/mawas_fe/'+alltrim(_rec)+'.php')
+			endif
+			fwrite(fh,buff)
+			fclose(fh)
+	
+			if rta
+				__run('php -f /srv/sistema/mawas_fe/recibo.php '+alltrim(_rec)+'.php')
+				__run('lp -d '+pFactE+' -n 1 -t '+alltrim(_rec)+' /srv/sistema/mawas_fe/'+alltrim(_rec)+'.pdf')
+				Error("Buscar "+_rec+" en...",pFactE)
+			endif
+	
+			//fin webservice
+		else
+			exit
+		endif
+	enddo
+	restore screen from scr
+	return rta
+	
 
 function nota_credito_if(__fiscal,__nota,__nc)
 local cmd 

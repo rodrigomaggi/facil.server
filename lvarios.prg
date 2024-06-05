@@ -1360,7 +1360,7 @@ do case
            Return
         endif
         lauttarcre()
-   case co=="CC" // cuenta corriente de un crédito
+   case co=="CC" // cuenta corriente de un credito
         lcuecorr()
    case co=="SC" // resumen de las c. corrientes
         if !n_Login()
@@ -1514,77 +1514,106 @@ aCSV+= "NOMBRE"+tab+mae_cli->nombre+cr
 aCSV+= "DNI"+tab+str(mae_cli->codigo)+cr
 aCSV+= "CREDITO"+tab+alltrim(cod)+" "+alltrim(str(cred))+cr
 aCSV+= "FECHA"+tab+"DETALLE"+tab+"DEBE"+tab+"HABER"+tab+"SALDO"+cr
-
+/* capital + interes por sistema frances
+aCSV+= dtoc(mae_cred->fecalta)+tab+"CAPITAL"+tab+strtran(Transform(mae_cred->capital,"9999999.99"),".",",")+tab+tab+strtran(Transform(mae_cred->capital,"9999999.99"),".",",")+cr
+auxSaldo:= mae_cred->capital
+int_cuota:= round(mae_cred->(impcuota-(capital/cuotas)),2)
+redondeo:= round((mae_cred->(impcuota*cuotas))-((int_cuota*9)+mae_cred->capital),2)
+dCorte:= nil
+if en_ajc(cod,cred)
+   if !empty(caj_cred->fec2)
+      dCorte:= fstday(caj_cred->fec2)
+   endif
+endif
+for cc:= 1 to mae_cred->cuotas
+   dVto:= fstday(VencimCuot(cc))
+   if dcorte==nil .or. dVto<=dcorte
+      auxSaldo+= int_cuota+redondeo
+      aCSV+= dtoc(dVto)+tab+"INTERES COMPENSATORIO"+tab+strtran(Transform(int_cuota+redondeo,"9999999.99"),".",",")+tab+tab+strtran(Transform(auxSaldo,"9999999.99"),".",",")+cr
+      redondeo:= 0
+   endif
+end for
+*/
 mSald=0
 mDebe= 0
 mHaber=0
 abimpr=.f.
 aResumen:={}
 for jj:= 1 to len(aRecCta)
-    cta_cte->(dbgoto(aRecCta[jj,1]))
-    xpos:= aScan(aResumen,{|x| x[1]==cta_cte->codint})
-    if xpos==0
-       aAdd(aResumen,{cta_cte->codint,0,0})
-       xpos:= len(aResumen)
-    endif
-    aResumen[xpos,2]+= cta_cte->debe
-    aResumen[xpos,3]+= cta_cte->haber
-    xcyo:= .f.
-	aCSV+= dtoc(fecmov)+tab
-    ? dtoc(fecmov)+" "
-    if USERID="SEG"
-       if codint==2
-          des:= "PAGO SEG... "
-       else
-          des:= "SEG. VIDA.. "
-       endif
-    else
-       if USERID="CER"
-          des="ACT. X CER. "
-       else
-          des=con_res->(cmpreturn(cta_cte->codint,{||alltrim(descrip)},1,.f.))
-       endif
-    endif
-    do case
-        case codint=1
-             des+=" (F. "+alltrim(mae_cred->(cmpreturn(barg,{||factura},3,,.f.)))+")"
-        case codint>=2
-            if USERID="SEG" .and. mae_cred->fecalta>=ctod("13/03/2013")
-                     des+=" "+alltrim(str(cuota+1))+" "+alltrim(recibo)
-            else
-                     des+=" "+alltrim(str(cuota))+" "+alltrim(recibo)
+   cta_cte->(dbgoto(aRecCta[jj,1]))
+   xpos:= aScan(aResumen,{|x| x[1]==cta_cte->codint})
+   if xpos==0
+      aAdd(aResumen,{cta_cte->codint,0,0})
+      xpos:= len(aResumen)
+   endif
+   aResumen[xpos,2]+= cta_cte->debe
+   aResumen[xpos,3]+= cta_cte->haber
+   xcyo:= .f.
+   //if codint<>1 //sf
+	   aCSV+= dtoc(fecmov)+tab
+   //endif
+   ? dtoc(fecmov)+" "
+   if USERID="SEG"
+      if codint==2
+         des:= "PAGO SEG... "
+      else
+         des:= "SEG. VIDA.. "
+      endif
+   else
+      if USERID="CER"
+         des="ACT. X CER. "
+      else
+         des=con_res->(cmpreturn(cta_cte->codint,{||alltrim(descrip)},1,.f.))
+      endif
+   endif
+   do case
+      case codint=1
+         des+=" (F. "+alltrim(mae_cred->(cmpreturn(barg,{||factura},3,,.f.)))+")"
+      case codint>=2
+         if USERID="SEG" .and. mae_cred->fecalta>=ctod("13/03/2013")
+            des+=" "+alltrim(str(cuota+1))+" "+alltrim(recibo)
+         else
+            des+=" "+alltrim(str(cuota))+" "+alltrim(recibo)
+         endif
+         if !empty(recibo2) .and. recibo<>recibo2
+            des+="/"+alltrim(recibo2)
+         endif
+         if rec_fac->(dbseek(cta_cte->(dtos(fecmov)+recibo),.f.))
+            if rec_fac->aboco==-1
+               xcyo:= .t.		   
             endif
-            if !empty(recibo2) .and. recibo<>recibo2
-               des+="/"+alltrim(recibo2)
-            endif
-            if rec_fac->(dbseek(cta_cte->(dtos(fecmov)+recibo),.f.))
-               if rec_fac->aboco==-1
-                  xcyo:= .t.		   
-               endif
-            endif
-    endcase
-	aCSV+= AllTrim(des)+tab
-    ?? PadR(AllTrim(des),36)
-    if round(debe,3)<>0.000
-	  aCSV+= strtran(Transform(debe,"9999999.99"),".",",")+tab+tab
+         endif
+   endcase
+   //if codint<>1 //SF
+	   aCSV+= AllTrim(des)+tab
+   //endif
+   ?? PadR(AllTrim(des),36)
+   if round(debe,3)<>0.000
+      //if codint<>1 //SF
+	      aCSV+= strtran(Transform(debe,"9999999.99"),".",",")+tab+tab
+      //endif
       ??Transform(debe,"9999999.99")+space(11)
       msald=msald+debe
       t[codint]+=debe
-    else
-	  aCSV+= tab+strtran(Transform(haber,"9999999.99"),".",",")+tab
+   else
+      //if codint<>1 //SF
+	      aCSV+= tab+strtran(Transform(haber,"9999999.99"),".",",")+tab
+      //endif
       ??space(11)+Transform(haber,"9999999.99")
       msald=msald-haber
       t[codint]-=haber
-    endif
-    mDebe+=debe
-    mhaber+=haber
-    aCSV+= strtran(Transform(msald,"9999999.99"),".",",")+cr
-    ??Transform(msald,"9999999.99")
-    if xcyo
-       ?? " ADRIANA BLANCO"
-    endif
-    imtitanic(@H,ObtUltLin()-2,cod,cred)
-endfor
+   endif
+   mDebe+=debe
+   mhaber+=haber
+   //if codint<>1 //SF
+      aCSV+= strtran(Transform(msald,"9999999.99"),".",",")+cr
+   //endif
+   ??Transform(msald,"9999999.99")
+   if xcyo
+      ?? " ADRIANA BLANCO"
+   endif
+   imtitanic(@H,ObtUltLin()-2,cod,cred)
+end for
 If abimpr
    ClosePrn()
    op:=0
@@ -1637,7 +1666,7 @@ local s
       eject
    endif
    ? nExpande("CUENTA CORRIENTE DE UN CREDITO")
-   s="Crédito: "+cod+" - "+alltrim(str(cred,10))
+   s="Credito: "+cod+" - "+alltrim(str(cred,10))
    subtit="Credito: "+cod+" - "+alltrim(str(cred,10))
    s+=" Solicitante:"
    nn=mae_cred->(cmpreturn(cod+str(cred,10),{||codsolic},3,,.f.))
@@ -2474,7 +2503,7 @@ do while .t.
   ncodop="   "
   nrocrr=0
   cajas(ry-1,rx-2,ry+2,rx+34)
-  @ry,rx say "Ingrese Crédito:" color ngetcolor(6) Get ncodop Picture "@!" Valid {|| xx:= ayuCodOper(nCodop),Say(MAE_OPER->DESCRIP,ry+1,rx),xx}
+  @ry,rx say "Ingrese Credito:" color ngetcolor(6) Get ncodop Picture "@!" Valid {|| xx:= ayuCodOper(nCodop),Say(MAE_OPER->DESCRIP,ry+1,rx),xx}
   @ry,rx+21 say "-" color ngetcolor(6) Get nrocrr Picture "9999999999" Valid mae_cred->(cmpreturn(nCodOp+Str(nroCrr,10),,3,.f.))
   Read
   if (lastkey()=27)
@@ -2550,7 +2579,7 @@ cred=0
 barg=ncod1
 dfound=cmpreturn(barg,,1,.f.)
 if EOF().or.(codop>ncod2)
-    error("No hay créditos que listar")
+    error("No hay creditos que listar")
     rest scree from pa
     select cta_cte
     set order to iord
@@ -3926,7 +3955,7 @@ While .t.
 					endif
 	    		endif
 				// listo
-            	? PadR(CodOp+' '+Str(NroCred),19),__recibo,Str(Capital,8,2),Str(Interes,9,2),Str(Gastos,8,2),Str(Punit,8,2),Str(Descuen,8,2),Str(tActa,7,2),Str(Total+tACta,10,2)
+            	? PadR(CodOp+' '+Str(NroCred),19),__recibo,Str(Capital,8,0),Str(Interes,9,0),Str(Gastos,8,0),Str(Punit,8,0),Str(Descuen,8,0),Str(tActa,7,2),Str(Total+tACta,10,2)
 				_bco:= " "
 				if banco=="810"
 					_bco:= "M"
@@ -4019,7 +4048,7 @@ While .t.
 		    	__recibo:= left(__recibo,1)+substr(__recibo,3)+" "
 			endif
 	    endif
-        ? tarjetas->ntarj,__Recibo,Str(tTotal-(tInteres+tGastos+tPunit-tDescuen),8,2),Str(tInteres,9,2),Str(tGastos,8,2),str(tPunit,8,2),str(tDescuen,8,2),Str(tAntic,7,2),Str(tTotal+tAntic,10,2)
+        ? tarjetas->ntarj,__Recibo,Str(tTotal-(tInteres+tGastos+tPunit-tDescuen),8,0),Str(tInteres,9,0),Str(tGastos,8,0),str(tPunit,8,0),str(tDescuen,8,0),Str(tAntic,7,0),Str(tTotal+tAntic,10,2)
 		_bco:= " "
 		if banco=="810"
 			_bco:= "M"
@@ -4156,16 +4185,24 @@ While .t.
       EndDo
       ? Replicate('-',80)
       SetComp(.t.)
-      ? "Subtotal Cr‚ditos ->  "+Space(6),Str(cSTot5,10,1),Str(cSTot6,9,1),Str(cSTot1,8,1),Str(cSTot2,8,1),Str(cSTot3,8,1),Str(0,7,1),Str(cSTot4,10,1)
-      ? "Subtotal Tarjetas ->  "+Space(6),Str(tSTot4-(tStotI+tStot1+tStot2-tStot3),10,1),Str(tStotI,9,1),Str(tSTot1,8,1),Str(tSTot2,8,1),Str(tSTot3,8,1),Str(0,7,1),Str(tSTot4,10,1)
-      ? "Subtotal Imp y Ser->  "+Space(6),Str(0,10,2),Str(0,9,2),Str(0,8,2),Str(0,8,2),Str(0,8,2),Str(stotAnti,7,2),Str(stotAnti,10,2)
-      ? "Subtotal a Cuenta ->  "+Space(6),Str(0,10,2),Str(0,9,2),Str(0,8,2),Str(0,8,2),Str(0,8,2),Str(stotACta,7,2),Str(stotACta,10,2)
-      ? "Subtotal Sucursal ->  "+Space(6),Str(cSTot5+(tSTot4-(tStot1+tStot2-tStot3)),10,2),Str(cSTot6,9,1),Str(cSTot1+tSTot1,8,1),Str(cSTot2+tSTot2,8,1),Str(cSTot3+tSTot3,8,2),Str(stotACta+stotAnti,7,2),Str(stotACta+stotAnti+cSTot4+tSTot4,10,2)
-      ? "Subtotal Pesos ->",str(tspesos,10,2)
-      ? "Subtotal Dolar ->",str(tsdolar,10,2)
-      ? "Subtotal Cambio->",str(tsdifcot,10,2)
-      ? "ST. Cambio a Ct->",str(dtsdifcot,10,2)
-      ? "Subtotal Bolsos->",str(tsbolso ,10,2)
+      ? "Subtotal Cr‚ditos ->  "+Space(6),Str(cSTot5,10,1),Str(cSTot6,9,1),Str(cSTot1,8,1),Str(cSTot2,8,1),Str(cSTot3,8,1),Str(0,7,1),Str(cSTot4,12,2)
+      ? "Subtotal Tarjetas ->  "+Space(6),Str(tSTot4-(tStotI+tStot1+tStot2-tStot3),10,1),Str(tStotI,9,1),Str(tSTot1,8,1),Str(tSTot2,8,1),Str(tSTot3,8,1),Str(0,7,1),Str(tSTot4,12,2)
+      ? "Subtotal Imp y Ser->  "+Space(6),Str(0,10,1),Str(0,9,1),Str(0,8,1),Str(0,8,1),Str(0,8,1),Str(stotAnti,7,1),Str(stotAnti,12,2)
+      ? "Subtotal a Cuenta ->  "+Space(6),Str(0,10,1),Str(0,9,1),Str(0,8,1),Str(0,8,1),Str(0,8,1),Str(stotACta,7,1),Str(stotACta,12,2)
+      ? "Subtotal Sucursal ->  "+Space(6),Str(cSTot5+(tSTot4-(tStot1+tStot2-tStot3)),10,2),Str(cSTot6,9,1),Str(cSTot1+tSTot1,8,1),Str(cSTot2+tSTot2,8,1),Str(cSTot3+tSTot3,8,1),Str(stotACta+stotAnti,7,1),Str(stotACta+stotAnti+cSTot4+tSTot4,12,2)
+      ? "Subtotal Pesos ->",str(tspesos,12,2)
+      if tsdolar<>0
+         ? "Subtotal Dolar ->",str(tsdolar,12,2)
+      endif
+      if tsdifcot<>0
+         ? "Subtotal Cambio->",str(tsdifcot,12,2)
+      endif
+      if dtsdifcot<>0
+         ? "ST. Cambio a Ct->",str(dtsdifcot,12,2)
+      endif
+      if tsbolso<>0
+         ? "Subtotal Bolsos->",str(tsbolso ,12,2)
+      endif
       SetComp(.f.)
       tTot1+= tSTot1
       tTot2+= tSTot2
@@ -4185,42 +4222,42 @@ While .t.
    if xiva<>"M"
       ? Replicate('-',80)
       SetComp(.t.)
-      ? "Total Cr‚ditos ---->  "+Space(6),Str(cTot5,10,2),Str(cTot6,9,2),Str(cTot1,8,2),Str(cTot2,8,2),Str(cTot3,8,2),Str(0,7,2),Str(cTot4,10,2)
-      ? "Total Tarjetas ---->  "+Space(6),Str(tTot4-(tTot1+tTot2-tTot3),10,2),Str(0,9,2),Str(tTot1,8,2),Str(tTot2,8,2),Str(tTot3,8,2),Str(0,7,2),Str(tTot4,10,2)
-      ? "Total Imp y Ser---->  "+Space(6),Str(0,10,2),Str(0,9,2),Str(0,8,2),Str(0,8,2),Str(0,8,2),Str(totAnti,7,2),Str(totAnti,10,2)
-      ? "Total a Cuenta ---->  "+Space(6),Str(0,10,2),Str(0,9,2),Str(0,8,2),Str(0,8,2),Str(0,8,2),Str(totACta,7,2),Str(totACta,10,2)
-      ? "Total General  ---->  "+Space(6),Str(cTot5+(tTot4-(tTot1+tTot2-tTot3)),10,2),Str(cTot6,9,2),Str(cTot1+tTot1,8,2),Str(cTot2+tTot2,8,2),Str(cTot3+tTot3,8,2),Str(totACta+totAnti,7,2),Str(totACta+totanti+cTot4+tTot4,10,2)
-      ? "Total Pesos ->",str(tpesos,10,2)
-      ? "Total Dolar ->",str(tdolar,10,2)
-      ? "Total Cambio->",str(tdifcot,10,2)
-      ? "T.Camb.A Cta->",str(dtdifcot,10,2)
-      ? "Total Bolsos->",str(tbolso ,10,2)
+      ? "Total Cr‚ditos ---->  "+Space(6),Str(cTot5,11,2),Str(cTot6,9,2),Str(cTot1,9,2),Str(cTot2,9,2),Str(cTot3,9,2),Str(0,7,2),Str(cTot4,11,2)
+      ? "Total Tarjetas ---->  "+Space(6),Str(tTot4-(tTot1+tTot2-tTot3),11,2),Str(0,9,2),Str(tTot1,9,2),Str(tTot2,9,2),Str(tTot3,9,2),Str(0,7,2),Str(tTot4,11,2)
+      ? "Total Imp y Ser---->  "+Space(6),Str(0,11,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(totAnti,7,2),Str(totAnti,11,2)
+      ? "Total a Cuenta ---->  "+Space(6),Str(0,11,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(totACta,7,2),Str(totACta,11,2)
+      ? "Total General  ---->  "+Space(6),Str(cTot5+(tTot4-(tTot1+tTot2-tTot3)),11,2),Str(cTot6,9,2),Str(cTot1+tTot1,9,2),Str(cTot2+tTot2,9,2),Str(cTot3+tTot3,9,2),Str(totACta+totAnti,7,2),Str(totACta+totanti+cTot4+tTot4,11,2)
+      ? "Total Pesos ->",str(tpesos,11,2)
+      ? "Total Dolar ->",str(tdolar,11,2)
+      ? "Total Cambio->",str(tdifcot,11,2)
+      ? "T.Camb.A Cta->",str(dtdifcot,11,2)
+      ? "Total Bolsos->",str(tbolso ,11,2)
       SetComp(.f.)
       ?
       ? Replicate('=',80)
       SetComp(.t.)
-      ? "Total Cr‚ditos ACT->  "+Space(6),Str(cASTot5,10,2),Str(cASTot6,9,2),Str(cASTot1,8,2),Str(cASTot2,8,2),Str(cASTot3,8,2),Str(0,7,2),Str(cASTot4,10,2)
-      ? "Total Tarjetas ACT->  "+Space(6),Str(tASTot4-(tASTot1+tASTot2-tASTot3),10,2),Str(0,9,2),Str(tASTot1,8,2),Str(tASTot2,8,2),Str(tASTot3,8,2),Str(0,7,2),Str(tASTot4,10,2)
-      ? "Total Cr‚ditos EXJ->  "+Space(6),Str(cESTot5,10,2),Str(cESTot6,9,2),Str(cESTot1,8,2),Str(cESTot2,8,2),Str(cESTot3,8,2),Str(0,7,2),Str(cESTot4,10,2)
-      ? "Total Tarjetas EXJ->  "+Space(6),Str(tESTot4-(tESTot1+tESTot2-tESTot3),10,2),Str(0,9,2),Str(tESTot1,8,2),Str(tESTot2,8,2),Str(tESTot3,8,2),Str(0,7,2),Str(tESTot4,10,2)
-      ? "Total Cr‚ditos JUD->  "+Space(6),Str(cLSTot5,10,2),Str(cLSTot6,9,2),Str(cLSTot1,8,2),Str(cLSTot2,8,2),Str(cLSTot3,8,2),Str(0,7,2),Str(cLSTot4,10,2)
-      ? "Total Tarjetas JUD->  "+Space(6),Str(tLSTot4-(tLSTot1+tLSTot2-tLSTot3),10,2),Str(0,9,2),Str(tLSTot1,8,2),Str(tLSTot2,8,2),Str(tLSTot3,8,2),Str(0,7,2),Str(tLSTot4,10,2)
+      ? "Total Cr‚ditos ACT->  "+Space(6),Str(cASTot5,11,2),Str(cASTot6,9,2),Str(cASTot1,9,2),Str(cASTot2,9,2),Str(cASTot3,9,2),Str(0,7,2),Str(cASTot4,11,2)
+      ? "Total Tarjetas ACT->  "+Space(6),Str(tASTot4-(tASTot1+tASTot2-tASTot3),11,2),Str(0,9,2),Str(tASTot1,9,2),Str(tASTot2,9,2),Str(tASTot3,9,2),Str(0,7,2),Str(tASTot4,11,2)
+      ? "Total Cr‚ditos EXJ->  "+Space(6),Str(cESTot5,11,2),Str(cESTot6,9,2),Str(cESTot1,9,2),Str(cESTot2,9,2),Str(cESTot3,9,2),Str(0,7,2),Str(cESTot4,11,2)
+      ? "Total Tarjetas EXJ->  "+Space(6),Str(tESTot4-(tESTot1+tESTot2-tESTot3),11,2),Str(0,9,2),Str(tESTot1,9,2),Str(tESTot2,9,2),Str(tESTot3,9,2),Str(0,7,2),Str(tESTot4,11,2)
+      ? "Total Cr‚ditos JUD->  "+Space(6),Str(cLSTot5,11,2),Str(cLSTot6,9,2),Str(cLSTot1,9,2),Str(cLSTot2,9,2),Str(cLSTot3,9,2),Str(0,7,2),Str(cLSTot4,11,2)
+      ? "Total Tarjetas JUD->  "+Space(6),Str(tLSTot4-(tLSTot1+tLSTot2-tLSTot3),11,2),Str(0,9,2),Str(tLSTot1,9,2),Str(tLSTot2,9,2),Str(tLSTot3,9,2),Str(0,7,2),Str(tLSTot4,11,2)
 
-      ? "Creditos Cart.Act ",Str(cASTot4-totseguro,10,2)
-      ? "Creditos Legales  ",Str(cESTot4+cLSTot4,10,2)
+      ? "Creditos Cart.Act ",Str(cASTot4-totseguro,11,2)
+      ? "Creditos Legales  ",Str(cESTot4+cLSTot4,11,2)
       for auxabo:= 1 to len(totabog)
          if totabog[auxabo,3]<>0
             abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
-            ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,3],10,2))
+            ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,3],11,2))
          endif
       endfor
-      ? "Tarjetas Cart.Act ",Str(tASTot4,10,2)
-      ? "Tarjetas ExtraJud ",Str(tESTot4,10,2)
-      ? "Tarjetas Abogado  ",Str(tLSTot4,10,2)
+      ? "Tarjetas Cart.Act ",Str(tASTot4,11,2)
+      ? "Tarjetas ExtraJud ",Str(tESTot4,11,2)
+      ? "Tarjetas Abogado  ",Str(tLSTot4,11,2)
       for auxabo:= 1 to len(totabog)
          if totabog[auxabo,4]<>0 .and. !str(totabog[auxabo,1],1)$"045"
             abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
-            ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,4],10,2))
+            ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,4],11,2))
          endif
       endfor
    /// aÃ±adir cobranza por primer cuota del credito
@@ -4233,7 +4270,7 @@ While .t.
    enddo
    ///
    SetComp(.t.)
-   ? "Total Cobranza de Seguros:",Str(totseguro,10,2),"Anticipo Seguro:",str(segcred,10,2),"Total:",str(totseguro+segcred,10,2)
+   ? "Total Cobranza de Seguros:",Str(totseguro,11,2),"Anticipo Seguro:",str(segcred,11,2),"Total:",str(totseguro+segcred,11,2)
    SetComp(.f.)
    ?
    ? "ABOGADO                             TOTAL    CREDITO    TARJETA  ACU.MENS."
@@ -4241,20 +4278,20 @@ While .t.
    for auxabo:= 1 to len(totabog)
       abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
       ? abogado->nombre,;
-        str(totabog[auxabo,2],10,2),;
-        str(totabog[auxabo,3],10,2),;
-        str(totabog[auxabo,4],10,2),;
-        str(totabog[auxabo,5],10,2)
+        str(totabog[auxabo,2],11,2),;
+        str(totabog[auxabo,3],11,2),;
+        str(totabog[auxabo,4],11,2),;
+        str(totabog[auxabo,5],11,2)
         xtot1+= totabog[auxabo,2]
         xtot2+= totabog[auxabo,3]
         xtot3+= totabog[auxabo,4]
         xtot4+= totabog[auxabo,5]
    endfor
    ? padr("Total:",30),;
-     str(xtot1,10,2),;
-     str(xtot2,10,2),;
-     str(xtot3,10,2),;
-     str(xtot4,10,2)
+     str(xtot1,11,2),;
+     str(xtot2,11,2),;
+     str(xtot3,11,2),;
+     str(xtot4,11,2)
      
    totb2:= totb3:= totb4:= totb5:= 0     
    acub2:= acub3:= acub4:= acub5:= 0     
@@ -4317,11 +4354,11 @@ While .t.
          ximptotbn+= honocred->lecop
          honocred->(dbSkip())
       enddo
-      ? "Total de Honorarios a Pagar:",Str(ximptot,10,2)
-      ? "                      Pesos:",Str(ximptotp,10,2)
-      ? "                      Dolar:",Str(ximptotd,10,2)
-      //? "                      Bonos:",Str(ximptotb,10,2)
-      //? "                      Lecop:",Str(ximptotbn,10,2)
+      ? "Total de Honorarios a Pagar:",Str(ximptot,11,2)
+      ? "                      Pesos:",Str(ximptotp,11,2)
+      ? "                      Dolar:",Str(ximptotd,11,2)
+      //? "                      Bonos:",Str(ximptotb,11,2)
+      //? "                      Lecop:",Str(ximptotbn,11,2)
    endif
    //ACTAS
    ximptot:= 0
@@ -4347,11 +4384,11 @@ While .t.
          xd+= cobdolar->dolar
          cobdolar->(dbSkip())
       enddo
-      ? "Total de Cobranzas de Actas:",Str(ximptot,10,2)
-      ? "                      Pesos:",Str(xp,10,2)
-      //? "                      Bonos:",Str(xb,10,2)
-      //? "                      Lecop:",Str(xl,10,2)
-      ? "                      Dolar:",Str(xd,10,2)
+      ? "Total de Cobranzas de Actas:",Str(ximptot,11,2)
+      ? "                      Pesos:",Str(xp,11,2)
+      //? "                      Bonos:",Str(xb,11,2)
+      //? "                      Lecop:",Str(xl,11,2)
+      ? "                      Dolar:",Str(xd,11,2)
    endif
     endif
    Eject
@@ -4792,7 +4829,7 @@ While .t.
       salario->(dbgoto(aCambios[i,2]))
       limcre->(dbseek(str(salario->dni,8),.f.,.t.))
       titPF(@h,"CAMBIOS DE SALARIOS QUE AFECTAN LOS LIMITES")
-      ? salario->dni,salario->fecha,salario->sueldo,str(aCambios[i,3],10,2),limcre->limcre,limcre->limcom
+      ? salario->dni,salario->fecha,salario->sueldo,str(aCambios[i,3],11,2),limcre->limcre,limcre->limcom
    endfor
     titPF(@h,"LIMITES CARGADOS POR SUPERVISOR")
     ?
@@ -4863,10 +4900,10 @@ While .t.
       ? "---------------------------------------------------------------------------------------------------------------------------------"
       // 12/12/12 11234-12345678 1234567890 1234567890 12/12/12 12345678 1234567 1234567 1234567 1234567 1234567 1234567 12345678 12345678
    else
-      ? "--------------------------------------------------------------------------------------------------"
-      ? "FECHA    RECIBO         PROPIEDAD    DEPTO    PERIODO    ALQUILER   A CUENTA  DESCUENTO      TOTAL"
-      ? "--------------------------------------------------------------------------------------------------"
-      // 12/12/12 11234-12345678 1234567890 1234567890 12/12/12 1234567890 1234567890 1234567890 1234567890
+      ? "----------------------------------------------------------------------------------------------------------"
+      ? "FECHA    RECIBO         PROPIEDAD    DEPTO    PERIODO      ALQUILER     A CUENTA    DESCUENTO        TOTAL"
+      ? "----------------------------------------------------------------------------------------------------------"
+      // 12/12/12 11234-12345678 1234567890 1234567890 12/12/12 123456789012 123456789012 123456789012 123456789012
    endif
    setcomp(.f.)
    ?
@@ -4888,61 +4925,61 @@ While .t.
 	
       if xok
 
-      titPF(@h,"ALQUILERES")
-      contrato->(dbSeek(recibos->contrato,.F.))
-      setcomp(.t.)
-	    
+         titPF(@h,"ALQUILERES")
+         contrato->(dbSeek(recibos->contrato,.F.))
+         setcomp(.t.)
+         
 
-      if recibos->anulado
-         ? recibos->fecha,;
-           xrecibo,;
-           contrato->prop_id,;
-           contrato->depto_id,;
-           recibos->periodo,;
-	   " **** ANULADO **** "
-      else
-         ?  recibos->fecha,;
-            xrecibo,;
-            contrato->prop_id,;
-            contrato->depto_id,;
-            recibos->periodo,;
-	    str(recibos->alquiler,8,2)
-	    if recibos->fecha>=ctod("29/04/2015")
-        	?? "",;
-    	        str(recibos->acuentaalq,10,2),;
-	        str(recibos->desc_alq,10,2),;
-                str(recibos->(alquiler+acuentaalq-desc_alq),10,2)
-	    else
-		?? "",;
-        	str(recibos->expensas,7,2),;
-    	        str(recibos->agua,7,2),;
-	        str(recibos->luz,7,2),;
-                str(recibos->punitorios,7,2),;
-    		str(recibos->gastos,7,2),;
-    	        str(-recibos->descuento,7,2),;
-	        str(recibos->acuenta,8,2),;
-                str(recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento),8,2)
-        	xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
-	    endif
-	    if recibos->fecha>=ctod("29/04/2015")
-        	xalq+= recibos->(alquiler+acuentaalq-desc_alq)
-	    else
-        	xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
-	    endif
-      endif
-      setcomp(.f.)
+         if recibos->anulado
+            ?  recibos->fecha,;
+               xrecibo,;
+               contrato->prop_id,;
+               contrato->depto_id,;
+               recibos->periodo,;
+               " **** ANULADO **** "
+         else
+            ?  recibos->fecha,;
+               xrecibo,;
+               contrato->prop_id,;
+               contrato->depto_id,;
+               recibos->periodo,;
+               str(recibos->alquiler,12,2)
+            if recibos->fecha>=ctod("29/04/2015")
+               ?? "",;
+                  str(recibos->acuentaalq,12,2),;
+                  str(recibos->desc_alq,12,2),;
+                  str(recibos->(alquiler+acuentaalq-desc_alq),12,2)
+            else
+               ?? "",;
+                  str(recibos->expensas,7,2),;
+                  str(recibos->agua,7,2),;
+                  str(recibos->luz,7,2),;
+                  str(recibos->punitorios,7,2),;
+                  str(recibos->gastos,7,2),;
+                  str(-recibos->descuento,7,2),;
+                  str(recibos->acuenta,8,2),;
+                  str(recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento),8,2)
+                  xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
+            endif
+            if recibos->fecha>=ctod("29/04/2015")
+               xalq+= recibos->(alquiler+acuentaalq-desc_alq)
+            else
+               xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
+            endif
+         endif
+         setcomp(.f.)
       endif
       recibos->(dbSkip())
    enddo
    setComp(.t.)
    if xfec1<ctod("29/04/2015")
       ? "---------------------------------------------------------------------------------------------------------------------------------"
-      ? "                                                                                                     Total de Cobrado:",str(xalq,10,2)
+      ? "                                                                                                 Total de Cobrado:",str(xalq,14,2)
       ? "---------------------------------------------------------------------------------------------------------------------------------"
    else
-      ? "--------------------------------------------------------------------------------------------------"
-      ? "                                                                      Total de Cobrado:",str(xalq,10,2)
-      ? "--------------------------------------------------------------------------------------------------"
+      ? "----------------------------------------------------------------------------------------------------------"
+      ? "                                                                          Total de Cobrado:",str(xalq,14,2)
+      ? "----------------------------------------------------------------------------------------------------------"
    endif
    setComp(.f.)
    recibos->(ndbclosearea())
@@ -4976,7 +5013,7 @@ while rec_dol->(!Eof())
    if tanticipo>0
       mae_cred->(cmpreturn(cod+str(cre,10),,3,.f.))
       mae_cli->(cmpreturn(mae_cred->codsolic,,1,.f.))
-      ? cod,cre,mae_cred->codsolic,mae_cli->nombre,str(tanticipo,10,2)
+      ? cod,cre,mae_cred->codsolic,mae_cli->nombre,str(tanticipo,11,2)
    endif
 EndDo
 Eject

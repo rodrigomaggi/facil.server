@@ -186,6 +186,7 @@ error("fin")
 Return
 
 
+
 Procedure BorrarViejos()
 Error("borrar")
 xtope:= ctod("20/07/2011")
@@ -4990,6 +4991,7 @@ Procedure lstpf(Fec1,Fec2)
   titPF(@h,fec1,fec2)
   ctot1:= ctot2:= ctot3:= 0
   xtot1:= xtot2:= xtot3:= 0
+  aTotBco:= {}
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
   while plazofij->(!eof() .and. vto<=fec2)
@@ -4998,30 +5000,39 @@ Procedure lstpf(Fec1,Fec2)
         setcomp(.t.)
         ? plazofij->fecha,;
           BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-	  	  if(esconta(),"C","F"),;
+	  	    if(esconta(),"C","F"),;
           plazofij->bco,;
           plazofij->id,;
           plazofij->vto,;
-          str(plazofij->importe,12,2),;
-          str(plazofij->intgan,10,2),;
+          str(plazofij->importe,13,2),;
+          str(plazofij->intgan,11,2),;
           str(plazofij->retgan,8,2),;
-          str(plazofij->(importe+intgan-retgan),12,2)
+          str(plazofij->(importe+intgan-retgan),13,2)
         setcomp(.f.)
-		if esconta()
-	        ctot1+= plazofij->importe
-    	    ctot2+= plazofij->intgan
-			ctot3+= plazofij->retgan
-		else
-	        xtot1+= plazofij->importe
-    	    xtot2+= plazofij->intgan
-			xtot3+= plazofij->retgan
-		endif
+		   if esconta()
+	         ctot1+= plazofij->importe
+    	      ctot2+= plazofij->intgan
+			   ctot3+= plazofij->retgan
+		   else
+	         xtot1+= plazofij->importe
+    	      xtot2+= plazofij->intgan
+			   xtot3+= plazofij->retgan
+		   endif
+         xclave:= "P-"+if(esconta(),"C-","F-")+alltrim(plazofij->bco)
+         xpos:= ascan(aTotBco,{|x| x[1]==xclave })
+         if xpos==0
+            aAdd(aTotBco,{xclave,plazofij->importe,plazofij->intgan,plazofij->retgan,bancos->denombanco})
+         else
+            aTotBco[xpos,2]+= plazofij->importe
+            aTotBco[xpos,3]+= plazofij->intgan
+            aTotBco[xpos,4]+= plazofij->retgan
+         endif
      endif
      plazofij->(dbSkip())
   enddo
   setComp(.t.)
-  ? "                  Total de Vencimientos en Pesos F",str(xtot1,12,2),str(xtot2,10,2),str(xtot3,8,2),str(xtot1+xtot2-xtot3,12,2)
-  ? "                  Total de Vencimientos en Pesos C",str(ctot1,12,2),str(ctot2,10,2),str(ctot3,8,2),str(ctot1+ctot2-ctot3,12,2)
+  ? "                  Total de Vencimientos en Pesos F",str(xtot1,13,2),str(xtot2,11,2),str(xtot3,8,2),str(xtot1+xtot2-xtot3,13,2)
+  ? "                  Total de Vencimientos en Pesos C",str(ctot1,13,2),str(ctot2,11,2),str(ctot3,8,2),str(ctot1+ctot2-ctot3,13,2)
   ? 
   setComp(.f.)
   ctot1:= ctot2:= ctot3:= 0
@@ -5029,38 +5040,126 @@ Procedure lstpf(Fec1,Fec2)
   plazofij->(dbSetOrder(4))
   plazofij->(dbSeek(dtos(Fec1),.t.))
   while plazofij->(!eof() .and. vto<=fec2)
-     if plazofij->moneda=="D" .and. if(empty(plazofij->interno),empty(plazofij->feccob),plazofij->feccob>=date())
-        titPF(@h,fec1,fec2)
-        setcomp(.t.)
-        ? plazofij->fecha,;
+      if plazofij->moneda=="D" .and. if(empty(plazofij->interno),empty(plazofij->feccob),plazofij->feccob>=date())
+         titPF(@h,fec1,fec2)
+         setcomp(.t.)
+         ? plazofij->fecha,;
           BANCOS->(cmpreturn(plazofij->bco,{|| DENOMBANCO},1,.f.)),;
-	  	  if(esconta(),"C","F"),;
+	  	   if(esconta(),"C","F"),;
           plazofij->bco,;
           plazofij->id,;
           plazofij->vto,;
-          str(plazofij->importe,12,2),;
-          str(plazofij->intgan,9,2),;
-          str(plazofij->retgan,9,2),;
-          str(plazofij->(importe+intgan-retgan),12,2)
-        setcomp(.f.)
-		if esconta()
-	        ctot1+= plazofij->importe
-    	    ctot2+= plazofij->intgan
-			ctot3+= plazofij->retgan
-		else
-	        xtot1+= plazofij->importe
-    	    xtot2+= plazofij->intgan
-			xtot3+= plazofij->retgan
-		endif
+          str(plazofij->importe,13,2),;
+          str(plazofij->intgan,11,2),;
+          str(plazofij->retgan,8,2),;
+          str(plazofij->(importe+intgan-retgan),13,2)
+         setcomp(.f.)
+		   if esconta()
+	         ctot1+= plazofij->importe
+    	      ctot2+= plazofij->intgan
+			   ctot3+= plazofij->retgan
+		   else
+	         xtot1+= plazofij->importe
+    	      xtot2+= plazofij->intgan
+			   xtot3+= plazofij->retgan
+		   endif
+         xclave:= "D-"+if(esconta(),"C-","F-")+alltrim(plazofij->bco)
+         xpos:= ascan(aTotBco,{|x| x[1]==xclave })
+         if xpos==0
+            aAdd(aTotBco,{xclave,plazofij->importe,plazofij->intgan,plazofij->retgan,bancos->denombanco})
+         else
+            aTotBco[xpos,2]+= plazofij->importe
+            aTotBco[xpos,3]+= plazofij->intgan
+            aTotBco[xpos,4]+= plazofij->retgan
+         endif
      endif
      plazofij->(dbSkip())
   enddo
   setComp(.t.)
-  ? "                Total de Vencimientos en Dolares F",str(xtot1,12,2),str(xtot2,9,2),str(xtot3,9,2),str(xtot1+xtot2-xtot3,12,2)
-  ? "                Total de Vencimientos en Dolares C",str(ctot1,12,2),str(ctot2,9,2),str(ctot3,9,2),str(ctot1+ctot2-ctot3,12,2)
+  ? "                Total de Vencimientos en Dolares F",str(xtot1,13,2),str(xtot2,11,2),str(xtot3,8,2),str(xtot1+xtot2-xtot3,13,2)
+  ? "                Total de Vencimientos en Dolares C",str(ctot1,13,2),str(ctot2,11,2),str(ctot3,8,2),str(ctot1+ctot2-ctot3,13,2)
   setComp(.f.)
   eject
+  ? "Resumen por tipo de Plazo Fijo"
+  ? "Detalle                         Capital         Interes       Retencion           Total"
+  aTotBco:= aSort(aTotBco,,,{|x,y| x[1]<y[1]})
+   for x:= 1 to len(aTotBco)
+      ? aTotBco[x,1],aTotBco[x,5],str(aTotBco[x,2],15,2),str(aTotBco[x,3],15,2),str(aTotBco[x,4],15,2),str(aTotBco[x,2]+aTotBco[x,3]-aTotBco[x,4],15,2)
+   end for
+   ?
+   ? 'Fondos de Inversion     Fecha        Deposito      Extraccion     Rendimiento           Saldo'
+   ? '---------------------------------------------------------------------------------------------'
+   // 12345678901234567890 12/12/12 123456789012345 123456789012345 123456789012345 123456789012345
+	for m:= 1 to 2
+		xsaldo:= 0
+		if m==1
+			xcta:= "810"
+			xmoneda:= "pesos"
+		else
+			xcta:= "310"
+			xmoneda:= "dolar"
+		endif
+		? nExpande("FONDOS DE INVERSION EN "+upper(xmoneda))
+   		fondos->(dbgotop())
+   		while fondos->(!eof())
+			if fondos->bco==xcta
+      			xsaldo+= vermov_fi(fondos->id,fec1,fec2) 
+      			? '---------------------------------------------------------------------------------------------'
+      		endif
+      		fondos->(dbskip())
+   		enddo
+   		? "Saldo Fondos de Inversion",xmoneda,"al",fec2,xsaldo
+	end for
+   	eject
 return
+
+function vermov_fi(xfondo,fec1,fec2)
+   local rta:= 0
+   local rn:= fondomov->(recno())
+   local or:= fondomov->(indexord())
+   local pv:= .t.
+   local totdep:= 0
+   local totext:= 0
+   local totren:= 0
+   local haymov:= .f.
+   local saldoant:= 0
+   lastmov:= ctod("")
+   fondomov->(dbsetorder(2))
+   fondomov->(dbseek(str(xfondo,10),.f.))
+   while fondomov->(!eof() .and. fondo_id==xfondo)
+         if fondomov->fecha<=fec2
+            haymov:= .t.
+            if fondomov->fecha>=Fec1
+               if pv
+                  ? fondos->fondoinv,space(8),space(15),space(15),space(15),str(rta,15,2),fondos->bco
+                  saldoant:= rta
+               endif
+               pv:= .f.
+               rta+= fondomov->(ingreso-egreso+rendi)
+               ? space(20),fondomov->fecha,fondomov->ingreso,fondomov->egreso,fondomov->rendi,str(rta,15,2)
+				if (!empty(fondomov->vto))
+					?? fondomov->vto
+				endif
+               totdep+= fondomov->ingreso
+               totext+= fondomov->egreso
+               totren+= fondomov->rendi
+            else
+               rta+= fondomov->(ingreso-egreso+rendi)
+            endif
+         endif
+         fondomov->(dbskip())
+   enddo
+   if haymov
+      if pv
+         ? fondos->fondoinv,space(8),space(15),space(15),space(15),str(rta,15,2),fondos->bco
+         saldoant:= rta
+      endif
+      ? "    Subtotal:",str(saldoant,15,2),str(totdep,15,2),str(totext,15,2),str(totren,15,2),str(saldoant+totdep-totext+totren,15,2)
+   endif
+   fondomov->(dbsetorder(or))
+   fondomov->(dbgoto(rn))
+return round(rta,2)
+      
 
 function esconta()
 if plazofij->interno>0

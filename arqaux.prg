@@ -146,18 +146,18 @@ SetOrientation(1)
 ?
 if conacum
    setcomp(.t.)
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
-   ? "MOVIMIENTOS                                        ACUM.TOTAL ACUM.PESOS ACUM.DOLAR ACUM.EUROS"
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
+   ? "MOVIMIENTOS                                    ACUM.TOTAL   ACUM.PESOS ACUM.DOLAR ACUM.EUROS"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    setcomp(.f.)
 else
    setcomp(.t.)
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴TOTAL컴컴컴컴컴컴컴컴횾ESOS컴컴컴컴컴컴컴컴횯OLARES컴컴컴컴컴컴컴EUROS컴컴컴컴"
-   ? "MOVIMIENTOS                                           INGRESO     EGRESO    INGRESO     EGRESO    INGRESO     EGRESO    INGRESO     EGRESO"
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴TOTAL컴컴컴컴컴컴컴컴횾ESOS컴컴컴컴컴컴컴컴횯OLARES컴컴컴컴컴컴컴EUROS컴컴컴컴컴"
+   ? "MOVIMIENTOS                                       INGRESO       EGRESO      INGRESO       EGRESO    INGRESO     EGRESO    INGRESO     EGRESO"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    setcomp(.f.)
 endif
-    //12345678901234567890123456789012345678901234567890 1234567890 1234567890 1234567890
+    //12345678901234567890123456789012345678901234 123456789012 123456789012 123456789012 123456789012 1234567890 1234567890 1234567890 1234567890
 
 if fec1>=ctod("28/01/2002")
    select salAdm
@@ -1839,7 +1839,7 @@ if conacum
          __ESaldoAcum+= xsaldo[6]
          if xsaldo[2]<>0 .or. xsaldo[3]<>0 .or. xsaldo[4]<>0 .or. xsaldo[5]<>0 .or. xsaldo[6]<>0
             setcomp(.t.)
-            ? padr(alltrim(aNotas[i]),50,'.'),space(10),space(10),sstr(xsaldo[2],10,2),space(10),space(10),sstr(xsaldo[3],10,2),space(10),space(10),sstr(xsaldo[4],10,2),space(10),space(10),sstr(xsaldo[5],10,2),space(10),space(10),sstr(xsaldo[6],10,2)
+            ? padr(alltrim(aNotas[i]),44,'.'),space(12),space(12),sstr(xsaldo[2],12,2),space(12),space(12),sstr(xsaldo[3],12,2),space(10),space(10),sstr(xsaldo[4],10,2),space(10),space(10),sstr(xsaldo[5],10,2),space(10),space(10),sstr(xsaldo[6],10,2)
             setcomp(.f.)
          endif
       endif
@@ -1847,14 +1847,14 @@ if conacum
 endif
 if conacum
    setComp(.t.)
-   ? padr("TOT.GRAL.    " ,50),str(__Ingr,10,2)    ,str(__Egre,10,2)
-   ? padr("TOT.GRAL. $  " ,50),str(__PIngr,10,2)   ,str(__PEgre,10,2)
-   ? padr("TOT.GRAL U$D " ,50),str(__DIngr,10,2)   ,str(__DEgre,10,2)
-   ? padr("TOT.GRAL EUR " ,50),str(__EIngr,10,2)   ,str(__EEgre,10,2)
+   ? padr("TOT.GRAL.    " ,44),str(__Ingr,12,2)    ,str(__Egre,12,2)
+   ? padr("TOT.GRAL. $  " ,44),str(__PIngr,12,2)   ,str(__PEgre,12,2)
+   ? padr("TOT.GRAL U$D " ,44),str(__DIngr,12,2)   ,str(__DEgre,12,2)
+   ? padr("TOT.GRAL EUR " ,44),str(__EIngr,12,2)   ,str(__EEgre,12,2)
    setComp(.f.)
 else
    setComp(.t.)
-   ? padr("TOT.GRAL.    " ,50),str(__Ingr,10,2)    ,str(__Egre,10,2),str(__PIngr,10,2)    ,str(__PEgre,10,2),str(__DIngr,10,2)    ,str(__DEgre,10,2),str(__EIngr,10,2)    ,str(__EEgre,10,2)
+   ? padr("TOT.GRAL.    " ,44),str(__Ingr,12,2)    ,str(__Egre,12,2),str(__PIngr,12,2)    ,str(__PEgre,12,2),str(__DIngr,10,2)    ,str(__DEgre,10,2),str(__EIngr,10,2)    ,str(__EEgre,10,2)
    setComp(.f.)
 endif
 ?
@@ -2163,11 +2163,11 @@ while mcdeta->(!Eof() .and. id==xarq)
       __NSaldoAcum+= xsaldo[5]
       __ESaldoAcum+= xsaldo[6]
       setComp(.t.)
-      ? padr(alltrim(mcdeta->Nota),50,"."),sstr(xsaldo[1],12,2),sstr(xsaldo[2],12,2),sstr(xsaldo[3],10,2),sstr(xsaldo[6],10,2)
+      ? padr(alltrim(mcdeta->Nota),44,"."),sstr(xsaldo[1],12,2),sstr(xsaldo[2],12,2),sstr(xsaldo[3],10,2),sstr(xsaldo[6],10,2)
       setComp(.f.)
    else
       setComp(.t.)
-      ? padr(alltrim(mcdeta->nota),50,"."),sstr(mcdeta->debe,10,2),sstr(mcdeta->haber,10,2),sstr(mcdeta->(debe-(Ddebe+Bdebe+BNdebe+Edebe)),10,2),sstr(mcdeta->(haber-(Dhaber+Bhaber+BNhaber+Ehaber)),10,2),sstr(mcdeta->Ddebe,10,2),sstr(mcdeta->Dhaber,10,2),sstr(mcdeta->Edebe,10,2),sstr(mcdeta->Ehaber,10,2)
+      ? padr(alltrim(mcdeta->nota),44,"."),sstr(mcdeta->debe,12,2),sstr(mcdeta->haber,12,2),sstr(mcdeta->(debe-(Ddebe+Bdebe+BNdebe+Edebe)),12,2),sstr(mcdeta->(haber-(Dhaber+Bhaber+BNhaber+Ehaber)),12,2),sstr(mcdeta->Ddebe,10,2),sstr(mcdeta->Dhaber,10,2),sstr(mcdeta->Edebe,10,2),sstr(mcdeta->Ehaber,10,2)
       setComp(.f.)
    endif
    aAdd(aCodInt,mcdeta->nota)
@@ -2266,14 +2266,14 @@ if conacum
 endif
 if conacum
    setComp(.t.)
-   ? padr("TOT.GRAL.    " ,50),str(__Ingr,12,2)    ,str(__Egre,12,2)
-   ? padr("TOT.GRAL. $  " ,50),str(__PIngr,12,2)    ,str(__PEgre,12,2)
-   ? padr("TOT.GRAL U$D " ,50),str(__DIngr,12,2)    ,str(__DEgre,12,2)
-   ? padr("TOT.GRAL EURO" ,50),str(__EIngr,12,2)    ,str(__EEgre,12,2)
+   ? padr("TOT.GRAL.    " ,44),str(__Ingr,12,2)    ,str(__Egre,12,2)
+   ? padr("TOT.GRAL. $  " ,44),str(__PIngr,12,2)    ,str(__PEgre,12,2)
+   ? padr("TOT.GRAL U$D " ,44),str(__DIngr,12,2)    ,str(__DEgre,12,2)
+   ? padr("TOT.GRAL EURO" ,44),str(__EIngr,12,2)    ,str(__EEgre,12,2)
    setComp(.f.)
 else
    setComp(.t.)
-   ? padr("TOT.GRAL.    " ,50),str(__Ingr,10,2)    ,str(__Egre,10,2),str(__PIngr,10,2)    ,str(__PEgre,10,2),str(__DIngr,10,2)    ,str(__DEgre,10,2),str(__EIngr,10,2)    ,str(__EEgre,10,2)
+   ? padr("TOT.GRAL.    " ,44),str(__Ingr,12,2)    ,str(__Egre,12,2),str(__PIngr,12,2)    ,str(__PEgre,12,2),str(__DIngr,10,2)    ,str(__DEgre,10,2),str(__EIngr,10,2)    ,str(__EEgre,10,2)
    setComp(.f.)
 endif
 ?
@@ -2380,11 +2380,11 @@ if (de+ha<>0) .or. (dde+dha<>0) .or. (bde+bha<>0) .or. (bnde+bnha<>0) .or. (ede+
       __NSaldoAcum+= xsaldo[5]
       __ESaldoAcum+= xsaldo[6]
       setComp(.t.)
-      ? padr(alltrim(mNota),50,"."),sstr(xsaldo[1],10,2),sstr(xsaldo[2],10,2),sstr(xsaldo[3],10,2),sstr(xsaldo[6],10,2)
+      ? padr(alltrim(mNota),42,"."),sstr(xsaldo[1],12,2),sstr(xsaldo[2],12,2),sstr(xsaldo[3],12,2),sstr(xsaldo[6],12,2)
       setComp(.f.)
    else
       setComp(.t.)
-      ? padr(alltrim(mNota),50,"."),sstr(de,10,2),sstr(ha,10,2),sstr(de-(Dde+Bde+BNde+Ede),10,2),sstr(ha-(Dha+Bha+BNha+Eha),10,2),sstr(Dde,10,2),sstr(Dha,10,2),sstr(Ede,10,2),sstr(Eha,10,2)
+      ? padr(alltrim(mNota),44,"."),sstr(de,12,2),sstr(ha,12,2),sstr(de-(Dde+Bde+BNde+Ede),12,2),sstr(ha-(Dha+Bha+BNha+Eha),10,2),sstr(Dde,10,2),sstr(Dha,10,2),sstr(Ede,10,2),sstr(Eha,10,2)
       setComp(.f.)
    endif
    aAdd(aCodInt,mnota)

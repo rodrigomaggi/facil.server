@@ -197,7 +197,7 @@ valtmp->(dbgotop())
 
 aStru:= {}
 aAdd(aStru,{"MONEDA","C",10,0})
-aAdd(aStru,{"UNIDAD","N", 7,2})
+aAdd(aStru,{"UNIDAD","N", 8,2})
 aAdd(aStru,{"CANTI" ,"N",10,0})
 dbfaux:= getnomdbfaux("ARQ",".DBF")
 dbCreate(dbfaux,aStru)
@@ -213,7 +213,7 @@ while !Eof()
 enddo
 
 aAdd(aDatos,{"MONEDA"              ,"V","MONEDA"         ,"@!"        ,".T.",".T."               ,Nil   })
-aAdd(aDatos,{"UNIDAD"              ,"V","UNIDAD"         ,"9999.99"   ,".T.",".T."               ,Nil   })
+aAdd(aDatos,{"UNIDAD"              ,"V","UNIDAD"         ,"99999.99"   ,".T.",".T."               ,Nil   })
 aAdd(aDatos,{"CANTIDAD"            ,"M","CANTI"          ,"9999999999",".T.","canti>=0"          ,Nil   })
 aAdd(aDatos,{"TOTAL"               ,"V","UNIDAD*CANTI"   ,"9999999.99",".T.",".T."               ,Nil   })
 
@@ -323,6 +323,11 @@ if arqueos->cajero==supid
    return
 endif
 
+if suc==2 .and. pfecha>=ctod("27/03/2024")
+	aFac:= {2,9} //para que tome los CE
+else
+	aFac:= {suc}
+endif
 totcred:= 0
 tothipo:= 0
 totpren:= 0
@@ -332,7 +337,8 @@ dbSetOrder(4)
 dbSeek(dtos(pfecha),.f.)
 while !Eof() .and. fecalta==pfecha
    mae_oper->(cmpreturn(mae_cred->codop,,1,.f.))
-   if val(substr(mae_cred->factura,2,1))==suc //mae_oper->sucursal==suc
+   if aScan(aFac,val(substr(mae_cred->factura,2,1)))>0
+   //if val(substr(mae_cred->factura,2,1))==suc //mae_oper->sucursal==suc
       do case
       case alltrim(mae_oper->LINEA)=="HIPO"
          tothipo++
@@ -390,7 +396,7 @@ valtmp->(dbgotop())
 
 aStru:= {}
 aAdd(aStru,{"MONEDA","C",10,0})
-aAdd(aStru,{"UNIDAD","N", 7,2})
+aAdd(aStru,{"UNIDAD","N", 8,2})
 aAdd(aStru,{"CANTI" ,"N",10,0})
 dbfaux:= getnomdbfaux("ARQ",".DBF")
 dbCreate(dbfaux,aStru)
@@ -407,7 +413,7 @@ while !Eof()
 enddo
 
 aAdd(aDatos,{"MONEDA"              ,"V","MONEDA"         ,"@!"        ,".T.",".T."               ,Nil   })
-aAdd(aDatos,{"UNIDAD"              ,"V","UNIDAD"         ,"9999.99"   ,".T.",".T."               ,Nil   })
+aAdd(aDatos,{"UNIDAD"              ,"V","UNIDAD"         ,"99999.99"   ,".T.",".T."               ,Nil   })
 aAdd(aDatos,{"CANTIDAD"            ,"M","CANTI"          ,"9999999999",".T.","canti>=0"          ,Nil   })
 aAdd(aDatos,{"TOTAL"               ,"V","UNIDAD*CANTI"   ,"9999999.99",".T.",".T."               ,Nil   })
 
@@ -547,7 +553,7 @@ While .t.
          ? "Error en conteo de billetes"
          ? "MONEDA UNIDAD   P/CAJERO P/SUPERVIS."
          for i:= 1 to len(aError)
-             ? gmoneda(aError[i,1]),Str(aError[i,2],6,2),Str(aError[i,3],10),str(aError[i,4],10)
+             ? gmoneda(aError[i,1]),Str(aError[i,2],8,2),Str(aError[i,3],10),str(aError[i,4],10)
          endfor
          for i:= 1 to len(verror)
             valtmp->(dbgoto(verror[i]))
@@ -689,10 +695,10 @@ xtotb+= totvales[3]
 xtotbn+= totvales[4]
 xtote+= totvales[5]
 //Say("C.EXP:"+Str(totcobexp,10,2),20,50)
-Say("PESOS:"+Str(xtotp,10,2),21,50)
-Say("DOLAR:"+Str(xtotd,10,2),22,50)
-Say("EUROS:"+Str(xtote,10,2),23,50)
-Say("TOTAL:"+Str(xtotb+xtotd+xtotp+xtotbn+xtote,10,2),24,50)
+Say("PESOS:"+Str(xtotp,12,2),21,48)
+Say("DOLAR:"+Str(xtotd,12,2),22,48)
+Say("EUROS:"+Str(xtote,12,2),23,48)
+Say("TOTAL:"+Str(xtotb+xtotd+xtotp+xtotbn+xtote,12,2),24,48)
 Say("F5 Vales",24,10)
 return
 
@@ -715,10 +721,10 @@ while valtmp->(!eof())
    valtmp->(dbSkip())
 enddo
 valtmp->(dbgoto(rn))
-Say("PESOS:"+Str(stp,10,2),21,50)
-Say("DOLAR:"+Str(std,10,2),22,50)
-Say("EUROS:"+Str(ste,10,2),23,50)
-Say("TOTAL:"+Str(stb+std+stp+stbn+ste,10,2),24,50)
+Say("PESOS:"+Str(stp,12,2),21,48)
+Say("DOLAR:"+Str(std,12,2),22,48)
+Say("EUROS:"+Str(ste,12,2),23,48)
+Say("TOTAL:"+Str(stb+std+stp+stbn+ste,12,2),24,48)
 return
 
 /*
@@ -814,7 +820,7 @@ if arqueos->(dbSeek(xid,.f.))
          dbskip()
       enddo
       if xtot>0
-         ? "TOTAL "+padR(gmoneda(xmoneda),10)+"            ",str(xtot,10,2)
+         ? "TOTAL "+padR(gmoneda(xmoneda),10)+"            ",str(xtot,12,2)
          ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
       endif
    enddo
@@ -863,17 +869,17 @@ if arqueos->(dbSeek(xid,.f.))
       ? "TOTAL VALES EUROS           ",str(totvales[5],10,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
-   ? "TOTAL GENERAL $             ",str(xtotp,10,2)
-   ? "TOTAL GENERAL U$S           ",str(xtotd,10,2)
-   ? "TOTAL GENERAL EUROS         ",str(xtote,10,2)
-   ? "TOTAL GENERAL               ",str(xtotg,10,2)
+   ? "TOTAL GENERAL $             ",str(xtotp,12,2)
+   ? "TOTAL GENERAL U$S           ",str(xtotd,12,2)
+   ? "TOTAL GENERAL EUROS         ",str(xtote,12,2)
+   ? "TOTAL GENERAL               ",str(xtotg,12,2)
    ?
    ? "CANTIDAD DE PAGARES..:",arqueos->pagares
    ? "CANTIDAD DE PRENDAS..:",arqueos->pren
    ? "CANTIDAD DE HIPOTECAS:",arqueos->hipo
    ?
    //? "TOTAL DE COBRO EXPRESS      ",str(arqueos->cobexp,10,2)
-   ? "TOTAL DE FACIL S.A.         ",str(xtotp-arqueos->cobexp,10,2)
+   ? "TOTAL DE FACIL S.A.         ",str(xtotp-arqueos->cobexp,12,2)
    ?
    ?
    ?
