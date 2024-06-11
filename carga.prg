@@ -935,9 +935,9 @@ if Lastkey()==13 .and. salok
    endif
 
    if xTransf<>" " .and. xMontoTransf>0
-      atr:= cargarTransf(xTransf,xMontoTransf,alltrim(cod)+"/"+alltrim(str(numcre,10,0))+" Transf")
+      atr:= cargarTransf(xTransf,xMontoTransf,alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
       mae_cred->pase_id := aTr[1]
-      mae_cred->extr_id := aTr[2]
+      mae_cred->exrt_id := aTr[2]
       mae_cred->interno := aTr[3]
    endif
 
@@ -1093,7 +1093,7 @@ Return
 procedure cargarTransf(xTransf,xMontoTransf,xObs)
    //pase de caja matilde a sucursal para compensar el monto transferido
    local xid
-   local xbanco
+   local xbanco := ""
    if xTransf=="M"
       xbanco:= "810"
    else 
@@ -1101,42 +1101,46 @@ procedure cargarTransf(xTransf,xMontoTransf,xObs)
          xbanco:= "840"
       endif
    endif
-   xid:= ActRecurso(56)
-   transval->(ndbAppend())
-   transval->ID         := xid
-   transval->FECHA      := myDate()
-   transval->HORA       := time()
-   transval->INGEGR     := "I"
-   transval->PESOS      := xMontoTransf
-   transval->OBS        := xObs
-   transval->USERID     := n_userid()
-   transval->SUCURSAL   := 2
-   transval->DESTINO    := 0
-   prnTransVal(xid,transval->FECHA,"I",xMontoTransf,0,0,0,0,0,0,0,0,xObs,transval->USERID,2,0)
+   if xbanco<>""
+      xid:= ActRecurso(56)
+      transval->(ndbAppend())
+      transval->ID         := xid
+      transval->FECHA      := myDate()
+      transval->HORA       := time()
+      transval->INGEGR     := "I"
+      transval->PESOS      := xMontoTransf
+      transval->OBS        := xObs+" Transf"
+      transval->USERID     := n_userid()
+      transval->SUCURSAL   := 2
+      transval->DESTINO    := 0
+      prnTransVal(xid,transval->FECHA,"I",xMontoTransf,0,0,0,0,0,0,0,0,xObs+" Transf",transval->USERID,2,0)
 
-   xid_d:= ActRecurso(43)
-   depobco->(ndbAppend())
-   depobco->ID         := xid_d
-   depobco->FECHA      := transfval->fecha
-   depobco->HORA       := transfval->hora
-   depobco->NROCOMP    := xobs
-   depobco->MONTO      := xmontoTransf
-   depobco->BCO        := xbanco
-   depobco->DEPEXT     := "E"
-   depobco->MONEDA     := "P"
-   ctaban->(ndbAppend())
-   ctaban->nromov  := xid_d
-   ctaban->ctabanc := xbanco
-   ctaban->fecemis := transfval->fecha
-   ctaban->fecacre := transfval->fecha
-   ctaban->fecconf := transfval->fecha
-   ctaban->compid  := xobs
-   ctaban->codmov  := "EXT"
-   ctaban->haber   := xMontoTransf
-   ctaban->detalle := "TRANSF X CREDITO"
-   nInterno:= asiMovBco(xobs,ctaban->ctabanc,transfval->fecha,ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
-   CtaBan->NroInt := nInterno
-return { xid, xid_d, nInterno }
+      xid_d:= ActRecurso(43)
+      depobco->(ndbAppend())
+      depobco->ID         := xid_d
+      depobco->FECHA      := transval->fecha
+      depobco->HORA       := transval->hora
+      depobco->NROCOMP    := "EXTR.EF. "+xobs+" TRAN"
+      depobco->MONTO      := xmontoTransf
+      depobco->BCO        := xbanco
+      depobco->DEPEXT     := "E"
+      depobco->MONEDA     := "P"
+      ctaban->(ndbAppend())
+      ctaban->nromov  := xid_d
+      ctaban->ctabanc := xbanco
+      ctaban->fecemis := transval->fecha
+      ctaban->fecacre := transval->fecha
+      ctaban->fecconf := transval->fecha
+      ctaban->compid  := "EXTR.EF. "+xobs+" TRAN"
+      ctaban->codmov  := "EXT"
+      ctaban->haber   := xMontoTransf
+      ctaban->detalle := "TRANSF X CREDITO"
+      nInterno:= asiMovBco("EXTR.EF. "+xobs+" TRAN",ctaban->ctabanc,transval->fecha,ctaban->debe,ctaban->haber,0,ctaban->fecacre,.f.,,,,,ctaban->nromov)
+      CtaBan->NroInt := nInterno
+      return { xid, xid_d, nInterno }
+   else
+      return { 0, 0, 0}
+   endif
 
 
 Procedure ReimprimeCredito(cod,numcre,xuserauto)
@@ -6346,7 +6350,9 @@ For III:= 1 to topeform
          endif
       endif
       if mae_cred->montotr>0
-         ? nNegrita("     Pagado con Transferencia Banciaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".-")                      
+         ? nNegrita("     Pagado con Transferencia Banciaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".-")
+         ? nNegrita("     Cuenta Bancaria: "+mae_cred->cta_banc+" CBU: "+mae_cred->cbu)
+         ? nNegrita("     Alias: "+mae_cred->alias)
       endif
       if Mae_Cred->Descontar>0.001
          ? nNegrita("     Importes descontados en recibo(s) n§"+mae_cred->recibos)
@@ -9752,7 +9758,7 @@ While .t.
       if mae_cred->exrt_id>0
          depobco->(dbSetOrder(1)) //DTOS(Fecha)+str(id)
          if !depobco->(dbSeek(DTOS(mae_cred->fecalta)+str(mae_cred->exrt_id,7),.f.))
-            Error("Extraccion no encontrada",str(mae_cred->extr_id))
+            Error("Extraccion no encontrada",str(mae_cred->exrt_id))
          else
             depobco->(nrlock())
             //borrar movimientos en banco
