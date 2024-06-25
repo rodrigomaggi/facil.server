@@ -135,7 +135,7 @@ Setfec()
 Setcal()
 SetBlankScr()
 Set Confirm ON
-@ 0,0,maxrow(),maxcol() Box Replicate('²',9) Color nGetColor(8)
+@ 0,0,maxrow(),maxcol() Box Replicate('-',9) Color nGetColor(8)
 if empty(val(getEnv("SUC")))
    Error("Estaci¢n no valida para operar","verifique!!!")
    Cls
@@ -144,25 +144,26 @@ endif
 Close Data
 if ft<>nil
     if ctrlproc->(dbseek("TRASPASO       ",.f.))
-	ctrlproc->(nrlock())
-	ctrlproc->fecha:= date()
-	ctrlproc->hora:= time()
-	ctrlproc->iniciado:= "S"
-	ctrlproc->terminado:= " "
-	ctrlproc->(dbunlock())
-	ctrlproc->(dbcommit())
+      ctrlproc->(nrlock())
+      ctrlproc->fecha:= date()
+      ctrlproc->hora:= time()
+      ctrlproc->iniciado:= "S"
+      ctrlproc->terminado:= " "
+      ctrlproc->(dbunlock())
+      ctrlproc->(dbcommit())
     endif
-
+    arreglo_saldo(ft)
+    Close Data
     trcred(ft)
     cls
     Close Data
     Lstcaja2(ft)
     cls
     if ctrlproc->(dbseek("TRASPASO       ",.f.))
-	ctrlproc->(nrlock())
-	ctrlproc->terminado:= "S"
-	ctrlproc->(dbunlock())
-	ctrlproc->(dbcommit())
+	    ctrlproc->(nrlock())
+	    ctrlproc->terminado:= "S"
+	    ctrlproc->(dbunlock())
+	    ctrlproc->(dbcommit())
     endif
     
     return
@@ -170,7 +171,7 @@ endif
 
 
 addmenubar("Traspasos a Caja")
-addmenuitem(">/Traspaso de Cr‚ditos          ",101,"Traspaso de Cr‚ditos.")
+addmenuitem(">/Traspaso de Creditos          ",101,"Traspaso de Creditos.")
 addmenuitem(">/Anulacion de Traspaso         ",102,"Anulacion de Traspaso.")
 addmenuitem(">/reimprime planilla            ",103,"Reimpresion de planilla.")
 addmenuitem(">/Salida del Sistema (F10)      ",999,"Salida del Sistema.",K_F10)
@@ -199,9 +200,9 @@ While .T.
   EndIf
   Do Case
 
-  // Archivos       ÛÛÛ
+  // Archivos       
   Case op==101
-    MenuTit("Traspaso de Cr‚ditos")
+    MenuTit("Traspaso de Creditos")
     trcred()
   Case op==102
     MenuTit("Anulacion de Traspasos")
@@ -231,7 +232,7 @@ Return
 
 FUNCTION menuTit(Str)
 nRecu(00,00,3,maxCol())
-Say(PadC("´"+Str+"Ã",maxCol()-2,"Ä"),00,01,nGetColor(1))
+Say(PadC(Str,maxCol()-2,"-"),00,01,nGetColor(1))
 @ 01,01 Say empresa                    color nGetColor(6)
 @ 01,65 Say 'SUCURSAL:'                color nGetColor(6)
 @ 01,75 Say ' '+GetEnv('Suc')+' '      color nGetColor(12)

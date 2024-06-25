@@ -3454,67 +3454,67 @@ While .t.
       if confirm("Cierra el libro de "+xperi+"?",{"No","Si"})==2
          xcambia:= .f.
          if day(mydate())<15
-	    if confirm("Seguro de cerrar el iva de "+xperi+" antes del dia 15",{"No","SI"})==2
-	       xcambia:= .t.
-	    endif
-	 else
-	    xcambia:= .t.
-	 endif
-	 if xcambia
+	         if confirm("Seguro de cerrar el iva de "+xperi+" antes del dia 15",{"No","SI"})==2
+	            xcambia:= .t.
+	         endif
+	      else
+	         xcambia:= .t.
+	      endif
+	      if xcambia
             param->(nrlock())
             param->cierrecomp:= ctod("01/"+xperi)
             param->(dbcommit())
             param->(dbunlock())
-	 endif
+	      endif
       endif
    endif
    h:= 1
-      startprn(,1)
-            titivacomp(@h,@h2,xperi,marg)
+   startprn(,1)
+   titivacomp(@h,@h2,xperi,marg)
    fec1:= ctod("01/"+xperi)
    fec2:= ctod("01/"+xperi2)
    while fec1<=fec2
-   xneto:= 0
-   xiva:= 0
-   xiva_adi:= 0
-   xperc_ret:= 0
-   xpib:= 0
-   ximp_int:= 0
-   xexento:= 0
-   xtotal:= 0
-   h:= 1
-   xxcol:= 0
-   xxop:= 1 //Confirm("Formato ASCII Resol.3419?",{"No","Si"})
-   if xxop==0
-      Loop
-   endif
-   dano:= year(fec1)
-   dmes:= month(fec1)
-   proveed->(dbSetOrder(1))
-   compras->(dbSetOrder(2))
-   compras->(dbSeek(dtos(fec1),.f.))
-   while compras->(!Eof() .and. periodo==fec1)
-      if compras->prov_id > 0 .and. compras->letra<>"L"
-         proveed->(dbSeek(compras->prov_id,.f.))
-            ? marg,strzero(dmes,2)+"/"+strzero(dano,4),proveed->nombre,proveed->cuit,proveed->ingbru,VerTr(proveed->tiporesp),;
-              compras->fecha,vertc(compras->tipocom_id),compras->letra+"-"+strtran(str(compras->prefijo,4)," ","0")+"-"+strtran(str(compras->nrocomp,8)," ","0")
+      xneto:= 0
+      xiva:= 0
+      xiva_adi:= 0
+      xperc_ret:= 0
+      xpib:= 0
+      ximp_int:= 0
+      xexento:= 0
+      xtotal:= 0
+      h:= 1
+      xxcol:= 0
+      xxop:= 1 //Confirm("Formato ASCII Resol.3419?",{"No","Si"})
+      if xxop==0
+         Loop
+      endif
+      dano:= year(fec1)
+      dmes:= month(fec1)
+      proveed->(dbSetOrder(1))
+      compras->(dbSetOrder(2))
+      compras->(dbSeek(dtos(fec1),.f.))
+      while compras->(!Eof() .and. periodo==fec1)
+         if compras->prov_id > 0 .and. compras->letra<>"L"
+            proveed->(dbSeek(compras->prov_id,.f.))
+            ? marg,strzero(dmes,2)+"/"+strzero(dano,4),proveed->nombre,proveed->cuit,VerTr(proveed->tiporesp),;
+               compras->fecha,vertc(compras->tipocom_id),compras->letra+"-"+strtran(str(compras->prefijo,5)," ","0")+"-"+strtran(str(compras->nrocomp,8)," ","0")
             xxcol:= pcol()
             ?? "",compras->neto,compras->iva,compras->iva_adi,compras->perc_ret,compras->perc_ib,compras->imp_int,compras->exento,compras->total
-         xneto += compras->neto
-         xiva += compras->iva
-         xiva_adi += compras->iva_adi
-         xperc_ret += compras->perc_ret
-         xpib += compras->perc_ib
-         ximp_int += compras->imp_int
-         xexento += compras->exento
-         xtotal += compras->total
-      endif
-      compras->(dbSkip())
-   enddo
+            xneto += compras->neto
+            xiva += compras->iva
+            xiva_adi += compras->iva_adi
+            xperc_ret += compras->perc_ret
+            xpib += compras->perc_ib
+            ximp_int += compras->imp_int
+            xexento += compras->exento
+            xtotal += compras->total
+         endif
+         compras->(dbSkip())
+      enddo
       ? marg,"        TOTAL GRL.",space(xxcol-12-len(marg)),str(xneto,10,2),str(xiva,10,2),str(xiva_adi,10,2),str(xperc_ret,10,2),str(xpib,10,2),str(ximp_int,10,2),str(xexento,10,2),str(xtotal,10,2)
       fec1:= lstday(fec1)+1
    enddo
-         EndPrn(,,,,,'./ivacompras.txt') //"LPT2")
+   EndPrn(,,,,,'./ivacompras.txt') //"LPT2")
 enddo
 restore Screen From Scr
 return
@@ -3577,60 +3577,60 @@ while .t.
 			titivacomp(@h,@h2,xperi,marg)
 			proveed->(dbSeek(compras->prov_id,.f.))
 			setcomp(.t.)
-			? proveed->nombre,proveed->cuit,proveed->ingbru,VerTr(proveed->tiporesp),;
-				compras->fecha,vertc(compras->tipocom_id),compras->letra+"-"+strtran(str(compras->prefijo,4)," ","0")+"-"+strtran(str(compras->nrocomp,8)," ","0")
+			? proveed->nombre,proveed->cuit,VerTr(proveed->tiporesp),;
+				compras->fecha,vertc(compras->tipocom_id),compras->letra+"-"+strtran(str(compras->prefijo,5)," ","0")+"-"+strtran(str(compras->nrocomp,8)," ","0")
 			xxcol:= pcol()
-		    if compras->iva<>0
+		   if compras->iva<>0
 				_aux:= round(compras->iva/compras->neto*100,1)
-		    else
+		   else
 				_aux:= 0
-		    endif
-		    _aux2:= ""
-		    _aux3:= " "
-		    cneto0:= 0
-		    cneto21:= 0
-		    civa21:= 0
-		    cneto105:= 0
-		    civa105:= 0
-		    cneto27:= 0
-		    civa27:= 0
-		    cnetoe:= 0
-		    civae:= 0		    
-		    do case
-		    case _aux==0
-				_Netos0+= compras->neto
-				cneto0:= compras->neto
-		    case _aux==21
-				_Netos21+= compras->neto
-				_iva21+= compras->iva
-				cneto21:= compras->neto
-				civa21:= compras->iva
-		    case _aux==10.5
-				_Netos105+= compras->neto
-				_iva105+= compras->iva
-				cneto105:= compras->neto
-				civa105:= compras->iva
-		    case _aux==27
-				_Netos27+= compras->neto
-				_iva27+= compras->iva
-				cneto27:= compras->neto
-				civa27:= compras->iva
-		    otherwise
-				_aux2:= alltrim(str(_aux,10,2))
-				_aux3:= "*"
-				_Netose+= compras->neto
-				_ivae+= compras->iva
-				cnetoe:= compras->neto
-				civae:= compras->iva
-	    	endcase
-	    	cneto27+= compras->neto27
-	    	civa27+= compras->iva27
-	    	cneto105+= compras->neto105
-	    	civa105+= compras->iva105
-			_netos27+= compras->neto27
-			_iva27+= compras->iva27
-			_netos105+= compras->neto105
-			_iva105+= compras->iva105
+		   endif
+         _aux2:= ""
+         _aux3:= " "
+         cneto0:= 0
+         cneto21:= 0
+         civa21:= 0
+         cneto105:= 0
+         civa105:= 0
+         cneto27:= 0
+         civa27:= 0
+         cnetoe:= 0
+         civae:= 0		    
+         do case
+         case _aux==0
+            _Netos0+= compras->neto
+            cneto0:= compras->neto
+         case _aux==21
+            _Netos21+= compras->neto
+            _iva21+= compras->iva
+            cneto21:= compras->neto
+            civa21:= compras->iva
+         case _aux==10.5
+            _Netos105+= compras->neto
+            _iva105+= compras->iva
+            cneto105:= compras->neto
+            civa105:= compras->iva
+         case _aux==27
+            _Netos27+= compras->neto
+            _iva27+= compras->iva
+            cneto27:= compras->neto
+            civa27:= compras->iva
+         otherwise
+            _aux2:= alltrim(str(_aux,10,2))
+            _aux3:= "*"
+            _Netose+= compras->neto
+            _ivae+= compras->iva
+            cnetoe:= compras->neto
+            civae:= compras->iva
+         endcase
+         cneto27+= compras->neto27
+         civa27+= compras->iva27
+         cneto105+= compras->neto105
+         civa105+= compras->iva105
+         _netos27+= compras->neto27
+         _iva27+= compras->iva27
+         _netos105+= compras->neto105
+         _iva105+= compras->iva105
 
 			aAl:= {}
 			if cneto21<>0
@@ -3652,11 +3652,11 @@ while .t.
 				aAdd(aAL,{"   0%",str(0,11,2),str(0,10,2)})
 			endif
 
-			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,8,2),str(compras->perc_ib,8,2),str(compras->imp_int,8,2),str(compras->ibmuni,8,2),str(compras->exento,9,2),compras->total,_aux2
+			?? aAl[1,1],aAl[1,2],aAl[1,3],str(compras->iva_adi,7,2),str(compras->perc_ret,9,2),str(compras->perc_ib,9,2),str(compras->imp_int,8,2),str(compras->ibmuni,9,2),str(compras->exento,10,2),compras->total,_aux2
 			for a:= 2 to len(aAl)
 				? space(xxcol)+aAl[a,1],aAl[a,2],aAl[a,3]
-			endfor
-            setcomp(.f.)
+			end for
+         setcomp(.f.)
 			xneto += compras->(neto+neto27+neto105)
 			xiva += compras->(iva+iva27+iva105)
 			xiva_adi += compras->iva_adi
@@ -3671,7 +3671,7 @@ while .t.
 	enddo
 	setcomp(.t.)
    ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,8,2),str(xpib,8,2),str(ximp_int,8,2),str(xibmuni,8,2),str(xexento,9,2),str(xtotal,14,2)
+	? "TOTAL GRL.",space(xxcol-len(marg)-4),str(xneto,12,2),str(xiva,10,2),str(xiva_adi,7,2),str(xperc_ret,9,2),str(xpib,9,2),str(ximp_int,8,2),str(xibmuni,9,2),str(xexento,10,2),str(xtotal,14,2)
    ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
 	? "        NETO ALIC.         IVA"
 	? str(_netos0,12,2)," 0.00%",str(0,10,2)
@@ -3705,10 +3705,10 @@ if h==1 .or. prow()>38
    ? "EMPRESA:",empresa
    ? "PERIODO:",nNegrita(xp)
    SetComp(.t.)
-   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-   ? "NOMBRE                                  CUIT        ING.BRUTOS  CONT. FECHA   COMPROBANTE           %ALIC       NETO        IVA IVA ADI  PER/RET  PER.I.B  IMP.IN.  I.B.MU.    EXENTO          TOTAL"
-   // 12345678901234567890123456789012345 1234567890123 1234567890123 1234 12345678 12345 1-1234 12345678 12345 1234567890 1234567890 1234567 12345678 12345678 12345678 12345678 123456789 12345678901234
-   ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   ? "NOMBRE                                  CUIT      CONT. FECHA   COMPROBANTE            %ALIC       NETO        IVA IVA ADI   PER/RET  PER.I.B.  IMP.IN.   I.B.MU.     EXENTO          TOTAL"
+   // 12345678901234567890123456789012345 1234567890123 1234 12345678 12345 1-12345 12345678 12345 1234567890 1234567890 1234567 123456789 123456789 12345678 123456789 1234567890 12345678901234
+   ? "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
    SetComp(.f.)
 endif
 return

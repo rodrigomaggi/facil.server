@@ -7,11 +7,18 @@ while .t.
     @ 6,6 Say "Fecha:" Get fec1 valid !empty(fec1)
     read
     if lastkey()==27
-	exit
+	   exit
     endif
     lstcaja2(fec1)
 enddo
 return
+
+function arreglo_saldo(fec1)
+   local xid
+   local aParam:= {}
+   aAdd(aParam,{"FECHA",fec1})
+   xid:= qpr("ARREGLO_SALDO",aParam)
+return xid
 
 function anulatrasp()
 local aparam:= {}
@@ -62,6 +69,8 @@ while .t.
     dbunlockall()
     dbcommitall()
     Error("Anulacion Remota realizada")
+    close data
+    arreglo_saldo(fec1)
     close data
     trcred(fec1)
     Error("Nuevo traspaso realizado")
@@ -134,12 +143,12 @@ while !EOF() .and. fecalta==fec1               //comercio al que no se paga con 
          xcapicc += capital
          xsellacc += sellado
          xcargocc += cargos
-	 xsegurocc += seguro
+	      xsegurocc += seguro
       else
          xcapisuc+= capital
          xsellasuc += sellado
          xcargosuc += cargos
-	 xsegurosuc += seguro
+	      xsegurosuc += seguro
       endif
       xint+= (impcuota*cuotas)-capital
    skip
@@ -1864,11 +1873,11 @@ While !Eof() .and. fecha<=fech
        endif
        TitGen(,"PLANILLA DE TESORERIA ")
        ? "Fecha de Caja :"+DTOC(fech)+SPACE(23)+" Hoja:"+STR(hoja++,2)
-       ? Replicate("Ä",80)
+       ? Replicate("ï¿½",80)
        SetComp(.t.)
        ? "Cod.  D e s c r i p c i o n               INGRESOS       EGRESOS       NOTA EXPLICATIVA   "
        SetComp(.f.)
-       ? REplicate("Ä",80)
+       ? REplicate("ï¿½",80)
     endif
     Select tab_caja
     Set Order To 1
@@ -1929,10 +1938,10 @@ salant=ROUND((saldoaldia),2)
 saldia=ROUND((salant+tdebe-thaber),2)
 suming=ROUND((salant+tdebe),2)
 sumegr=ROUND((saldia+thaber),2)
-? REplicate("Ä",80)
-? "Total ingresos del Dia :"+Str_(tdebe,12,2)+"³ Total Egresos del Dia :"+Str_(tHaber,12,2)
-? "Saldo Anterior ........:"+Str_(salant,12,2)+"³ Saldo del Dia ........:"+Str_(saldia,12,2)
-? "Sumas Iguales .........:"+Str_(suming,12,2)+"³ Sumas Iguales ........:"+Str_(sumegr,12,2)
+? REplicate("ï¿½",80)
+? "Total ingresos del Dia :"+Str_(tdebe,12,2)+"ï¿½ Total Egresos del Dia :"+Str_(tHaber,12,2)
+? "Saldo Anterior ........:"+Str_(salant,12,2)+"ï¿½ Saldo del Dia ........:"+Str_(saldia,12,2)
+? "Sumas Iguales .........:"+Str_(suming,12,2)+"ï¿½ Sumas Iguales ........:"+Str_(sumegr,12,2)
 EJECT
 endprn(1,.f.)
 Select car_caja
@@ -1955,9 +1964,9 @@ if Eject
 EndIf
 ??Space(10)+nExpande(nNegrita(empresa))
 ?Space(26)+nExpande(nNegrita(empresa2))
-?Replicate('Ä',80)
+?Replicate('ï¿½',80)
 If Subtit<>Nil
   ?Nnegrita(Padc(Subtit,80))
-  ?Replicate('Ä',80)
+  ?Replicate('ï¿½',80)
 Endif
 Return
