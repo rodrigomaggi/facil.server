@@ -139,6 +139,9 @@ While .T.
 	//mailscobranzas()
 	//plazofijoonline()
     //ctrldeudas()     
+  Case op==84913
+    MenuTit("Cheques propios por Entrar")
+    chequesporentrar()
   Case op==9911
     MenuTit("Fondos de Inversion")
     fondoinv()

@@ -2222,7 +2222,7 @@ EndText
 				Error("Descuento autorizado por "+n_whoami(descauto->userid),"Cobrar $"+str(descauto->importe)+" para cancelar","valido hasta el "+dtoc(descauto->fecha))
 			endif
 		endif
-		@15,04 Say "C.Ant.:"+str(abonaxca,9,2)+" Des:"+str(descuxca,8,2)
+		@15,04 Say "C.A.:"+str(abonaxca,10,2)+" D.:"+str(descuxca,10,2)
 	endif    
 	if cuotasAdeuCtrl!=mae_Cred->CuotAdeu
 		Error("ERROR EN CANTIDAD DE CUOTAS ADEUDADAS",;
@@ -7566,9 +7566,9 @@ else
 
     cmd+= ifcmd({"A",doble+"RECIBO:"+alltrim(num_rec)+" "+alltrim(str(xabog))+" "+alltrim(Abogado->nombre),"0"})
     if escancelacion
-	cmd+= ifcmd({"A",doble+"CANCELACION","0"})
+		cmd+= ifcmd({"A",doble+"CANCELACION","0"})
     else
-	cmd+= ifcmd({"A",doble+"PAGO A CUENTA","0"})
+		cmd+= ifcmd({"A",doble+"PAGO A CUENTA","0"})
     endif
 endif
 

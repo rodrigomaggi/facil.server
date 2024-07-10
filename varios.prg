@@ -2,6 +2,73 @@
 #include "print.ch"
 #include "inkey.ch"
 
+procedure chequesporentrar()
+   local nota
+   local bco
+   local acre
+   local importe
+   local asubtot:= 0
+   local c
+   local aParam
+   local xid
+   local aRta
+   local cheq
+   local cantcheques
+   local r
+   local x
+   local aCheques:= {}
+   if !n_Login()
+      return
+   endif
+   aParam:= {}
+   xid:= qpr("CHEQUESPORENTRAR",aParam)
+   //esperar la respuesta.
+   mendesde("aguarde hasta recibir respuesta del servidor",time())
+   while !file("rta/"+strzero(xid,8)+".txt.rta")
+   enddo
+   menhasta()
+   aRta:= leerrta("rta/"+strzero(xid,8)+".txt.rta")
+   cantcheques:= val(respuesta(aRta,"CANTIDADCHEQUES")[2])
+
+   r:= 1
+   for c:= 1 to cantcheques
+      cheq:= respuesta(aRta,"CH"+alltrim(STR(c)))
+      bco:= left(cheq[2],3)
+      acre:= substr(cheq[2],5,8)
+      nota:= substr(cheq[2],14)
+      nota:= left(nota,len(nota)-14)
+      importe:= val(right(cheq[2],12))
+      aAdd(aCheques,{bco,ctod(acre),nota,importe})
+   end for
+   aCheques:= aSort(aCheques,,,{|x,y| x[1]+dtos(x[2])<y[1]+dtos(y[2])})
+   nRecu(5,4,maxrow()-1,86)
+   for c:= 1 to len(aCheques)
+      if r>20
+         confirm("Seleccione:",{"Continuar"})
+         nRecu(5,4,maxrow()-1,86)
+         r:= 1
+      endif
+      @ 5+r,5 Say dtoc(aCheques[c,2])+" "+aCheques[c,3]+" "+str(aCheques[c,4],12,2)
+      r++
+      aSubTot+= aCheques[c,4]
+      if c==len(aCheques) .or. aCheques[c,1]<>aCheques[c+1,1]
+         do case
+         case aCheques[c,1]=="810"
+            _bco:= "Macro"
+         case aCheques[c,1]=="840"
+            _bco:= "Roela"
+         otherwise
+            _bco:= aCheques[c,1]+"  "
+         end do
+         @ 5+r,55 Say "SubTotal "+_bco+": "+str(aSubtot,15,2)
+         r++
+         asubtot:= 0
+      endif      
+   end for
+   confirm("Seleccione:",{"Continuar"})
+return 
+
+
 procedure ctrlincob()
 startprn()
 select incob
