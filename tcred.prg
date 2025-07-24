@@ -58,7 +58,7 @@ while .t.
 	   compras->(dbgoto(val(cpa[2])))
 	   compras->(nrlock())
       compras->interno:= 0		   
-    endfor
+    end for
     arqueos->(dbsetorder(2))
     if arqueos->(dbseek(dtos(fec1),.f.))
        if arqueos->traspaso<>0
@@ -68,13 +68,15 @@ while .t.
     endif    
     dbunlockall()
     dbcommitall()
-    Error("Anulacion Remota realizada")
     close data
+    hb_idlesleep(10)
     arreglo_saldo(fec1)
     close data
+    Error("Anulacion Remota realizada")
+    Error("Presione Enter para volver a volver a traspasar")
     trcred(fec1)
-    Error("Nuevo traspaso realizado")
     close data
+    Error("Nuevo traspaso realizado")
     /*
     lstcaja2(fec1)
     Error("Traspaso impreso")
@@ -821,52 +823,59 @@ if fec1>=ctod("01/08/2011")
    recibos->(dbSetOrder(3))
    recibos->(dbSeek(dtos(fec1),.f.))
    while recibos->(!eof() .and. fecha<=fec1)
-      if !(recibos->anulado .or. recibos->bn)
-        contrato->(dbSeek(recibos->contrato,.F.))
-	if fec1>=ctod("29/04/2015") 
-	    xdescgr:= xdescex:= 0
-            IF "LOCAL"$contrato->depto_id .and. round(recibos->alquiler,2)>1500
-	        //en los locales el alquiler superior a 1500 pesos
-	        //es gravado
-	        xalqgr:= round(recibos->(alquiler-desc_alq)/1.21,2)
-	        xiva+= round(xalqgr*.21,2)
-	        xnetogr+= xalqgr
-
-	    else
-	        xalq+= recibos->(alquiler-desc_alq)
-	    endif
-	    if recibos->acuentaalq<>0
-		xalq+= recibos->acuentaalq
-	    endif
-
-	else
-	    xmm:= 0
+      if recibos->contrato==318 //galpon alemanes
+         _bn:= .f.
+      else
+         _bn:= recibos->bn 
+      endif
+      if !(recibos->anulado .or. _bn)
+         contrato->(dbSeek(recibos->contrato,.F.))
+	      if fec1>=ctod("29/04/2015")
+	         xdescgr:= xdescex:= 0
+            IF ("LOCAL"$contrato->depto_id .or. "LOCAL"$contrato->tipo_aju) .and. round(recibos->alquiler,2)>1500 .and. recibos->contrato<>318
+	            //en los locales el alquiler superior a 1500 pesos
+	            //es gravado
+	            xalqgr:= round(recibos->(alquiler-desc_alq)/1.21,2)
+	            xiva+= round(xalqgr*.21,2)
+	            xnetogr+= xalqgr
+	         else
+	            xalq+= recibos->(alquiler-desc_alq)
+	         endif
+	         if recibos->acuentaalq<>0
+		         xalq+= recibos->acuentaalq
+	         endif
+            if recibos->contrato==318
+               //si hay es el galpon los alemanes hay que sumar agua... etc...
+	            xalq+= recibos->(impuestos+expensas+agua+luz+punitorios+gastos+acuentaotr-desc_otr) //al alquiler le sumo lo exento
+            endif
+	      else
+            //esto no se usa mas desde 29/04/15
+	         xmm:= 0
             xalqgr:= 0
-            IF "LOCAL"$contrato->depto_id .and. round(recibos->alquiler,2)>1500
-	        //en los locales el alquiler superior a 1500 pesos
-	        //es gravado
-	        xalq+= recibos->(impuestos+expensas+agua+luz+acuenta)
-	        xmm+= recibos->(impuestos+expensas+agua+luz+acuenta)
-	        xalqgr:= round(recibos->alquiler/1.21,2)
-	    else
-	        xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+acuenta)
-	        xmm+= recibos->(alquiler+impuestos+expensas+agua+luz+acuenta)
-	    endif
-
-	    xdescex:= round(max(recibos->descuento - recibos->(punitorios+gastos),0),2)
+            IF ("LOCAL"$contrato->depto_id .or. "LOCAL"$contrato->tipo_aju) .and. round(recibos->alquiler,2)>1500
+	            //en los locales el alquiler superior a 1500 pesos
+	            //es gravado
+	            xalq+= recibos->(impuestos+expensas+agua+luz+acuenta)
+	            xmm+= recibos->(impuestos+expensas+agua+luz+acuenta)
+	            xalqgr:= round(recibos->alquiler/1.21,2)
+	         else
+	            xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+acuenta)
+	            xmm+= recibos->(alquiler+impuestos+expensas+agua+luz+acuenta)
+	         endif
+	         xdescex:= round(max(recibos->descuento - recibos->(punitorios+gastos),0),2)
             xdescgr:= round(recibos->descuento-xdescex,2)
 	 
-	    xalq-= xdescex
-	    xmm-= xdescex
+	         xalq-= xdescex
+	         xmm-= xdescex
 	 
-	    xneto:= round((recibos->(punitorios+gastos-xdescgr)/1.21)+xalqgr,2)
-	    xnetogr+= xneto
-	    xmm+= xneto
-	    xiva+= round(xneto*.21,2)
-	    xmm+= round(xneto*.21,2)
+	         xneto:= round((recibos->(punitorios+gastos-xdescgr)/1.21)+xalqgr,2)
+	         xnetogr+= xneto
+	         xmm+= xneto
+	         xiva+= round(xneto*.21,2)
+	         xmm+= round(xneto*.21,2)
 	 
-	    xiva+= round(recibos->(alquiler+impuestos+expensas+agua+luz+acuenta+punitorios+gastos-descuento)-xmm,2)
-	endif
+	         xiva+= round(recibos->(alquiler+impuestos+expensas+agua+luz+acuenta+punitorios+gastos-descuento)-xmm,2)
+	      endif
       endif
       recibos->(dbSkip())
    enddo
@@ -880,8 +889,6 @@ if fec1>=ctod("01/08/2011")
 endif
 
 // fin de alquileres
-
-
 //canje de valores en administracion
 xxdifcot:= 0
 transval->(dbSetOrder(1))

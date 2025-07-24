@@ -139,7 +139,7 @@ while .t.
 				aAbo[xposabo,2]+= cheq_ter->importe_ch
 				aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC ABO"})
 				xPCH:= len(aRengCH)
-				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" REC ABO"
+				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,12,2)+" REC ABO"
 				aRengCH[xPCH,3]+= " CL:"+cNombre
 				//setcomp(.t.)
 				//?? " CL:"+cNombre
@@ -156,9 +156,9 @@ while .t.
 	       			if xdeta=="S"
 	          			aAdd(aRengCh,{cheq_ter->nrocheque,"","",sabo})
 	          			xPCH:= len(aRengCH)
-	          			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" "+sabo
+	          			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,12,2)+" "+sabo
         	  			aRengCH[xPCH,3]+= " CL:"+cNombre
-	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),sabo
+	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,12,2),sabo
   	          			//setcomp(.t.)
 	          			//?? " CL:"+cNombre
 	          			if cLib<>cNombre
@@ -178,9 +178,9 @@ while .t.
 	       			aAbo[xposabo,4]+= cheq_ter->importe_ch
 	       			aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING ABO"})
 	       			xPCH:= len(aRengCH)
-	       			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING ABO"
+	       			aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,12,2)+" ING ABO"
                		aRengCH[xPCH,3]+= " CL:"+cNombre
-               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING ABO"
+               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,12,2),"ING ABO"
 	       			//setcomp(.t.)
 	       			//?? " CL:"+cNombre
 	       			if cLib<>cNombre
@@ -195,9 +195,9 @@ while .t.
 				chrecdev+= cheq_ter->importe_ch
 				aAdd(aRengCh,{cheq_ter->nrocheque,"","","REC DEV"})
 				xPCH:= len(aRengCH)
-				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,10,2)+" ING ABO"
+				aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(-cheq_ter->importe_ch,12,2)+" ING ABO"
 				aRengCH[xPCH,3]+= " CL:"+cNombre
-				//? cheq_ter->nrocheque,str(-cheq_ter->importe_ch,10,2),"REC DEV"
+				//? cheq_ter->nrocheque,str(-cheq_ter->importe_ch,12,2),"REC DEV"
 				//setcomp(.t.)
 				//?? " CL:"+cNombre
 				if cLib<>cNombre
@@ -212,9 +212,9 @@ while .t.
 	       			if xdeta=="S"
                   		aAdd(aRengCh,{cheq_ter->nrocheque,"","","DEVUELTO"})
                   		xPCH:= len(aRengCH)
-                  		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" DEVUELTO"
+                  		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,12,2)+" DEVUELTO"
                   		aRengCH[xPCH,3]+= " CL:"+cNombre
-	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"DEVUELTO"
+	          			//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,12,2),"DEVUELTO"
   	          			//setcomp(.t.)
 	          			//?? " CL:"+cNombre
 	          			if cLib<>cNombre
@@ -229,9 +229,9 @@ while .t.
 	       			chingdev+= cheq_ter->importe_ch
                		aAdd(aRengCh,{cheq_ter->nrocheque,"","","ING DEV"})
                		xPCH:= len(aRengCH)
-               		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,10,2)+" ING DEV"
+               		aRengCH[xPCH,2]+= cheq_ter->nrocheque+" "+str(cheq_ter->importe_ch,12,2)+" ING DEV"
                		aRengCH[xPCH,3]+= " CL:"+cNombre
-               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,10,2),"ING DEV"
+               		//? cheq_ter->nrocheque,str(cheq_ter->importe_ch,12,2),"ING DEV"
 	       			//setcomp(.t.)
 	       			//?? " CL:"+cNombre
 	       			if cLib<>cNombre
@@ -254,47 +254,47 @@ while .t.
       	endif
    	end for   
    	?? "","     TOTAL"
-   	? "SALDO ANTERIOR:",str(chendev,10,2)
+   	? "SALDO ANTERIOR:",str(chendev,12,2)
    	for xposabo:= 1 to len(aAbo)
       	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         	?? "",str(aAbo[xposabo,3],10,2)
+         	?? "",str(aAbo[xposabo,3],12,2)
       	endif
    	end for   
-   	?? "",str(chenabo+chendev,10,2)   
+   	?? "",str(chenabo+chendev,12,2)   
    	if chpasedev<>0
-      	? "PASE A ABOGADO:",str(-chpasedev,10,2)
+      	? "PASE A ABOGADO:",str(-chpasedev,12,2)
       	for xposabo:= 1 to len(aAbo)
          	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-            	?? "",str(0,10,2)
+            	?? "",str(0,12,2)
          	endif
       	end for   
-      	?? "",str(-chpasedev,10,2)   
+      	?? "",str(-chpasedev,12,2)   
    	endif
    
    
-   	? "RECUPERADO HOY:",str(-chrecdev,10,2)
+   	? "RECUPERADO HOY:",str(-chrecdev,12,2)
    	for xposabo:= 1 to len(aAbo)
       	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         	?? "",str(-aAbo[xposabo,2],10,2)
+         	?? "",str(-aAbo[xposabo,2],12,2)
       	endif
    	end for   
-   	?? "",str(-(chrecabo+chrecdev),10,2)
+   	?? "",str(-(chrecabo+chrecdev),12,2)
    
-   	? "INGRESADOS HOY:",str(chingdev,10,2)
+   	? "INGRESADOS HOY:",str(chingdev,12,2)
    	for xposabo:= 1 to len(aAbo)
       	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         	?? "",str(aAbo[xposabo,4],10,2)
+         	?? "",str(aAbo[xposabo,4],12,2)
       	endif
    	end for   
-   	?? "",str(chingabo+chingdev,10,2)
+   	?? "",str(chingabo+chingdev,12,2)
 
-   	? "SALDO ACTUAL..:",str(chendev+chingdev-chrecdev-chpasedev,10,2)
+   	? "SALDO ACTUAL..:",str(chendev+chingdev-chrecdev-chpasedev,12,2)
    	for xposabo:= 1 to len(aAbo)
       	if aAbo[xposabo,3]<>0 .or. aAbo[xposabo,2]<>0 .or. aAbo[xposabo,4]<>0
-         	?? "",str(aAbo[xposabo,3]+aAbo[xposabo,4]-aAbo[xposabo,2],10,2)
+         	?? "",str(aAbo[xposabo,3]+aAbo[xposabo,4]-aAbo[xposabo,2],12,2)
       	endif
    	end for   
-   	?? "",str((chendev+chingdev-chrecdev-chpasedev)+(chenabo+chingabo-chrecabo),10,2)
+   	?? "",str((chendev+chingdev-chrecdev-chpasedev)+(chenabo+chingabo-chrecabo),12,2)
 
    	setcomp(.f.)
    	?

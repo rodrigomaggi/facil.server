@@ -3,6 +3,9 @@
 #include "inkey.ch"
 #include "getmemo.ch"
 
+function rfv(x)
+return ''
+
 function comp_int(_compr,_busc)
 local _d:= date()
 local rr
@@ -1773,15 +1776,15 @@ if xxdni>0
 	    xpos:= at(n,query)
 	    query:= substr(query,xpos+1)
 	    while !empty(query)
-		xpos:= at(n,query)
-		if xpos>0
-		    reng:= left(query,xpos-1)
-		    query:= substr(query,xpos+1)
+		   xpos:= at(n,query)
+		   if xpos>0
+		      reng:= left(query,xpos-1)
+		      query:= substr(query,xpos+1)
 
-		    xpos:= at(t,reng)
-		    if xpos>0
-			__cuit:= left(reng,xpos-1)
-			reng:= substr(reng,xpos+1)
+		      xpos:= at(t,reng)
+		      if xpos>0
+			      __cuit:= left(reng,xpos-1)
+			      reng:= substr(reng,xpos+1)
 
 			xpos:= at(t,reng)
 			if xpos>0
@@ -5030,151 +5033,153 @@ Function verfirma(xdni)
    restore screen from scr
 Return .t.
 
-Function verfotos(pdni)
+Function verfotos(pdni,foto_ind)
    local scr:= savescreen()
    local xfin:= .f.
    xdni:= 0
    while .t.
-   if pdni==nil
-      nRecu(5,5,10,70)
-      xfoto:= 0
-      fotos->(dbsetorder(2))
-      fotos->(dbseek(str(xdni),.f.))
-      @ 6,6 Say "Foto: (-1 - Busca por detalle)" Get xfoto Picture "9999999" valid ayuverfoto(@xfoto)
-      @ 7,6 Say "DNI:" get xdni Picture "99999999" valid ayucli(@xdni) .or. fotos->(dbseek(str(xdni),.f.)) when xfoto==0
-      Read
-      if lastkey()==27
-         restore screen from scr
-         return .t.
-      endif
-      xfin:= .f.
-   else
-      xfoto:= 0
-      xdni:= pdni
-      xfin:= .t.
-   endif
-   if xfoto>0
-      if xfoto<10000
-         _foto:= "100_"+strzero(xfoto,4)+".jpg"+space(8)
-      else
-		 sfoto:= alltrim(str(xfoto))
-		 do case
-		 case len(sfoto)==5
-    	        _foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"+space(8)
-		 case len(sfoto)==6
-    	        _foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"+space(8)
-		 case len(sfoto)==7
-    	        _foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"+space(8)
-		 end case
-      endif
-      if file("/datos/fotos/"+alltrim(_foto))
-         __run(browser+" /datos/fotos/"+alltrim(_foto))
-         restore screen from scr
-      else
-         Error("Foto no registrada")
-      endif
-      fotos->(dbsetorder(1))
-      if !fotos->(dbseek(_foto,.f.))
-         if select("FCLI")==0
-            FACIL:= "/datos/sistema/facil/"
-            nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+      if pdni==nil
+         nRecu(5,5,10,70)
+         xfoto:= 0
+         fotos->(dbsetorder(2))
+         fotos->(dbseek(str(xdni),.f.))
+         @ 6,6 Say "Foto: (-1 - Busca por detalle)" Get xfoto Picture "9999999" valid ayuverfoto(@xfoto)
+         @ 7,6 Say "DNI:" get xdni Picture "99999999" valid ayucli(@xdni) .or. fotos->(dbseek(str(xdni),.f.)) when xfoto==0
+         Read
+         if lastkey()==27
+            restore screen from scr
+            return .t.
          endif
-         aCtrl:= {}
-         xOC:= " "
-	 xDeta:= space(50)
-	 xCli:= 0
-	 xFec:= mydate()
-	 nRecu(5,5,12,70,"Foto no registrada en ningun cliente")
-	 @ 8,6 Say "[O]bra / [C]heques" get xOC Picture "!" valid xOC$"OC"
-         @ 9,6 Say "Cliente:" Get xCli Picture "99999999" when xOC=="C" Valid FAyuCliCarga(@xCli,"LIBRADOR")
-	 @10,6 Say "Detalles:" Get xDeta Picture "@!" 
-	 @11,6 Say "Fecha:" get xfec valid !empty(xfec)
-	 read
-	 if lastkey()==13
-            if !n_Login()
-               Return
-            endif
-	    fotos->(ndbappend())
-	    fotos->foto:= _foto
-	    fotos->fecha:= xfec
-	    if xOC=="O"
-  	       fotos->tipo:= "OBRA"
-	    else
-  	       fotos->tipo:= "CHEQUES"
-	       fotos->dni:= xcli
-	    endif
-	    fotos->detalle:= xdeta
-	    fotos->userid:= n_userid()
-	    fotos->(dbunlock())
-	    fotos->(dbcommit())
-	    if xOC=="O"
-		//copiar a album de obra
-    		if file("/datos/fotos/"+alltrim(_foto))
-		    copy file ("/datos/fotos/"+alltrim(_foto)) to ("/datos/fotos/obra_al/"+alltrim(_foto))
-		endif
-	    endif
-	 endif	 
+         xfin:= .f.
       else
-         do case
-	 case alltrim(fotos->tipo)=="OBRA"
-    	    if file("/datos/fotos/"+alltrim(_foto))
-		copy file ("/datos/fotos/"+alltrim(_foto)) to ("/datos/fotos/obra_al/"+alltrim(_foto))
-	    endif
-            error("foto pertenece a la obra",dtoc(fotos->fecha)+" "+fotos->detalle)
-	 case alltrim(fotos->tipo)=="CHEQUES"
+         xfoto:= 0
+         xdni:= pdni
+         xfin:= .t.
+      endif
+      if xfoto>0
+         if xfoto<10000
+            _foto:= "100_"+strzero(xfoto,4)+".jpg"+space(8)
+         else
+		      sfoto:= alltrim(str(xfoto))
+            do case
+            case len(sfoto)==5
+    	         _foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"+space(8)
+		      case len(sfoto)==6
+    	         _foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"+space(8)
+		      case len(sfoto)==7
+    	         _foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"+space(8)
+		      end case
+         endif
+         if file("/datos/fotos/"+alltrim(_foto))
+            __run(browser+" /datos/fotos/"+alltrim(_foto))
+            restore screen from scr
+         else
+            Error("Foto no registrada")
+         endif
+         fotos->(dbsetorder(1))
+         if !fotos->(dbseek(_foto,.f.))
             if select("FCLI")==0
                FACIL:= "/datos/sistema/facil/"
                nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
             endif
-            fcli->(dbseek(fotos->dni,.f.))
-            error("(CHEQUES) foto pertenece a "+str(fotos->dni),fcli->nombre,dtoc(fotos->fecha)+" "+fotos->detalle)
-	 otherwise
-            mae_cli->(dbseek(fotos->dni,.f.))
-            error("foto pertenece a dni "+str(fotos->dni),mae_cli->nombre,dtoc(fotos->fecha)+" "+fotos->tipo)
-   	    xdni:= fotos->dni
-	 endcase
-      endif
-   else
-      fotos->(dbsetorder(2))
-      if fotos->(dbseek(str(xdni),.f.))
-		 _html:= "<title>"+str(xdni)+" "+alltrim(mae_cli->nombre)+"</title><table><tr>"
-		 _f:= 0
-         while fotos->(!eof() .and. dni==xdni)
-			if _f==3
-				_html+= "</tr>"
-			endif
-            if file("/datos/fotos/"+alltrim(fotos->foto))
-				/*
-				Error("Foto "+alltrim(fotos->foto),"Tomada el "+dtoc(fotos->fecha),alltrim(fotos->tipo)+" "+alltrim(fotos->detalle))
-                __run(browser+" /datos/fotos/"+alltrim(fotos->foto))
-                restore screen from scr
-				*/
-				_deta:= "Foto "+alltrim(fotos->foto)+" "+dtoc(fotos->fecha)+"<br>"+alltrim(fotos->tipo)+"<br>"+alltrim(fotos->detalle)
-				_html+= '<td><img src="/datos/fotos/'+alltrim(fotos->foto)+'" alt="" width="400px"><br>'+_deta+'</td>'
-	    	else
-				/*
-				Error("Foto "+alltrim(fotos->foto)+" No se encuentra","Tomada el "+dtoc(fotos->fecha),alltrim(fotos->tipo)+" "+alltrim(fotos->detalle))
-				*/
-				_deta:= "Foto "+alltrim(fotos->foto)+""+dtoc(fotos->fecha)+"<br>"+alltrim(fotos->tipo)+"<br>"+alltrim(fotos->detalle)
-				_html+= '<td><img src="/datos/fotos/'+alltrim(fotos->foto)+'" alt="" width="400px"><br>'+_deta+'</td>'
-   	    	endif
-			_f++
-            fotos->(dbskip())
-         enddo
-		 _html+= "</tr></table>"
-		 memowrit("fotos_"+alltrim(str(xdni))+".html",_html)
-         __run(browser+" fotos_"+alltrim(str(xdni))+".html")
-         hb_idlesleep(3)
-		 ferase("fotos_"+alltrim(str(xdni))+".html")
+            aCtrl:= {}
+            xOC:= " "
+	         xDeta:= space(50)
+         	xCli:= 0
+	         xFec:= mydate()
+	         nRecu(5,5,12,70,"Foto no registrada en ningun cliente")
+	         @ 8,6 Say "[O]bra / [C]heques" get xOC Picture "!" valid xOC$"OC"
+            @ 9,6 Say "Cliente:" Get xCli Picture "99999999" when xOC=="C" Valid FAyuCliCarga(@xCli,"LIBRADOR")
+	         @10,6 Say "Detalles:" Get xDeta Picture "@!" 
+	         @11,6 Say "Fecha:" get xfec valid !empty(xfec)
+	         read
+	         if lastkey()==13
+               if !n_Login()
+                  Return
+               endif
+	            fotos->(ndbappend())
+               fotos->foto:= _foto
+               fotos->fecha:= xfec
+               if xOC=="O"
+                  fotos->tipo:= "OBRA"
+               else
+                  fotos->tipo:= "CHEQUES"
+                  fotos->dni:= xcli
+               endif
+               fotos->detalle:= xdeta
+               fotos->userid:= n_userid()
+               fotos->(dbunlock())
+               fotos->(dbcommit())
+	            if xOC=="O"
+		            //copiar a album de obra
+    		         if file("/datos/fotos/"+alltrim(_foto))
+		               copy file ("/datos/fotos/"+alltrim(_foto)) to ("/datos/fotos/obra_al/"+alltrim(_foto))
+		            endif
+	            endif
+	         endif	 
+         else
+            do case
+	         case alltrim(fotos->tipo)=="OBRA"
+    	         if file("/datos/fotos/"+alltrim(_foto))
+		            copy file ("/datos/fotos/"+alltrim(_foto)) to ("/datos/fotos/obra_al/"+alltrim(_foto))
+	            endif
+               error("foto pertenece a la obra",dtoc(fotos->fecha)+" "+fotos->detalle)
+	         case alltrim(fotos->tipo)=="CHEQUES"
+               if select("FCLI")==0
+                  FACIL:= "/datos/sistema/facil/"
+                  nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+               endif
+               fcli->(dbseek(fotos->dni,.f.))
+               error("(CHEQUES) foto pertenece a "+str(fotos->dni),fcli->nombre,dtoc(fotos->fecha)+" "+fotos->detalle)
+	         otherwise
+               mae_cli->(dbseek(fotos->dni,.f.))
+               error("foto pertenece a dni "+str(fotos->dni),mae_cli->nombre,dtoc(fotos->fecha)+" "+fotos->tipo)
+   	         xdni:= fotos->dni
+	         endcase
+         endif
       else
-         error("Cliente no tiene fotos")   
+         fotos->(dbsetorder(2))
+         if fotos->(dbseek(str(xdni),.f.))
+		      _html:= "<title>"+str(xdni)+" "+alltrim(mae_cli->nombre)+"</title><table><tr>"
+		      _f:= 0
+            while fotos->(!eof() .and. dni==xdni)
+               if foto_ind==nil .or. alltrim(fotos->foto)==foto_ind
+                  if _f==3
+                     _html+= "</tr>"
+                  endif
+                  if file("/datos/fotos/"+alltrim(fotos->foto))
+                     /*
+                     Error("Foto "+alltrim(fotos->foto),"Tomada el "+dtoc(fotos->fecha),alltrim(fotos->tipo)+" "+alltrim(fotos->detalle))
+                        __run(browser+" /datos/fotos/"+alltrim(fotos->foto))
+                        restore screen from scr
+                     */
+                     _deta:= "Foto "+alltrim(fotos->foto)+" "+dtoc(fotos->fecha)+"<br>"+alltrim(fotos->tipo)+"<br>"+alltrim(fotos->detalle)
+                     _html+= '<td><img src="/datos/fotos/'+alltrim(fotos->foto)+'" alt="" width="400px"><br>'+_deta+'</td>'
+                  else
+                     /*
+                     Error("Foto "+alltrim(fotos->foto)+" No se encuentra","Tomada el "+dtoc(fotos->fecha),alltrim(fotos->tipo)+" "+alltrim(fotos->detalle))
+                     */
+                     _deta:= "Foto "+alltrim(fotos->foto)+""+dtoc(fotos->fecha)+"<br>"+alltrim(fotos->tipo)+"<br>"+alltrim(fotos->detalle)
+                     _html+= '<td><img src="/datos/fotos/'+alltrim(fotos->foto)+'" alt="" width="400px"><br>'+_deta+'</td>'
+                  endif
+                  _f++
+               endif
+               fotos->(dbskip())
+            enddo
+		      _html+= "</tr></table>"
+		      memowrit("fotos_"+alltrim(str(xdni))+".html",_html)
+            __run(browser+" fotos_"+alltrim(str(xdni))+".html")
+            hb_idlesleep(3)
+		      ferase("fotos_"+alltrim(str(xdni))+".html")
+         else
+            error("Cliente no tiene fotos")   
+         endif
       endif
-   endif
-   fotos->(dbsetorder(1))
-   restore screen from scr
-   if xfin
-      exit
-   endif
+      fotos->(dbsetorder(1))
+      restore screen from scr
+      if xfin
+         exit
+      endif
    enddo
 return .t.
 
@@ -6470,6 +6475,7 @@ function mailconfirm()
          ctrlcart->(dbcommit())
          
          datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
+         datos+= "$recno = '"+alltrim(str(ccrn))+"';"+lf
 
          datos+= "$body = file_get_contents('/var/www/phpmailer/credito.html', dirname(__FILE__));"+lf
 

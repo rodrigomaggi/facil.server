@@ -2,7 +2,7 @@
 ** CONTINUACION DEL FUERA **
 ****************************
 *
-* Copyright (c) 1992-95 Organización & Sistemas. All rights reserved.
+* Copyright (c) 1992-95 Organizacion & Sistemas. All rights reserved.
 *
 * Compile: /m /n /b
 *
@@ -152,7 +152,7 @@ Return 1+nII(f)+nINI(f)
 #define _ESC CHR(27)
 
 Procedure setelite(lswitch)
-* activa o desactiva la letra tamaño elite (12 CPI)
+* activa o desactiva la letra tamaï¿½o elite (12 CPI)
 * cuando la desactiva vuelve a la letra pica o normal (10 CPI)
 ifnil(@lswitch,.f.)
 if prdev()
@@ -214,7 +214,7 @@ Return Rta
 
 /* Funciones setLetra(lswitch,tama)
   activa o desactiva la letra 'Letra' en impresora laser
-  si lswitch=.t., tama (opcional,nil==10) puede especificar el tamaño
+  si lswitch=.t., tama (opcional,nil==10) puede especificar el tamaï¿½o
   de cuerpo (o paso, en Courier) de la letra
 */
 
@@ -311,7 +311,7 @@ return
 /* Funciones nTipoletra(s,tama)
   devuelven s modificada para:
   activar la letra Tipoletra, imprimir s, volver a Courier
-  tama (ifnil->10) especifica el tamaño de cuerpo (o 'paso' en Courier)
+  tama (ifnil->10) especifica el tamaï¿½o de cuerpo (o 'paso' en Courier)
 */
 
 Function nUnivers(s,tama)
@@ -630,7 +630,7 @@ if nform=0
 endif
 cajas(y-1,x-1,y+3,x+60)
 @y,x     say "+- Formulario: "+padr(ObtNomFormu(nform),44)
-@y+1,x   say "¦  Impresora                            Papel              "
+@y+1,x   say "ï¿½  Impresora                            Papel              "
 @y+2,x   say "+>                                                         "
 save scre to tscre1
 set cursor on
@@ -678,7 +678,7 @@ local pr,pc,n
 
 ********************************************** SECCION INDICES ********************
 *
-* Rutinas para reorganización de indices                       *
+* Rutinas para reorganizacion de indices                       *
 **********
 
 ************
@@ -695,18 +695,18 @@ else
 ENDIF
 X:= ROUND(CB/TB*100,2)
 @ RR+2,CC+2 SAY PADC(TIT,L-4) Color nGetColor(6)
-@ RR+4,CC+2 SAY PADR(REPLICATE("¦",X*(L-10)/100)+ALLTRIM(STR(X))+"%",L-3) Color nGetColor(6)
-@ RR+6,CC+2 SAY PADR(REPLICATE("¦",X1*(L-10)/100)+ALLTRIM(STR(X1))+"%",L-3) Color nGetColor(6)
+@ RR+4,CC+2 SAY PADR(REPLICATE("ï¿½",X*(L-10)/100)+ALLTRIM(STR(X))+"%",L-3) Color nGetColor(6)
+@ RR+6,CC+2 SAY PADR(REPLICATE("ï¿½",X1*(L-10)/100)+ALLTRIM(STR(X1))+"%",L-3) Color nGetColor(6)
 if modo
    @ RR+8,CC+2 SAY PADC("Archivo:"+AllTrim(Bases->Descrip)+" - COMPRIMIENDO",L-4) Color nGetColor(6)
 else
-   @ RR+8,CC+2 SAY PADC("Archivo:"+AllTrim(Bases->Descrip)+" - Indice Nº:"+Str(indi,2),L-4) Color nGetColor(6)
+   @ RR+8,CC+2 SAY PADC("Archivo:"+AllTrim(Bases->Descrip)+" - Indice Nï¿½:"+Str(indi,2),L-4) Color nGetColor(6)
 endif
 RETURN .T.
 
 *
 *****************************************************************
-* rutinas de reorganización según archivos bases.dbf y bases1.ntx
+* rutinas de reorganizacion segï¿½n archivos bases.dbf y bases1.ntx
 
 
 Function nIndices()
@@ -1151,10 +1151,10 @@ Return Rta
 
 Function CmpGraba(cBusq,Campo,nOrder,lSoft,noMove,NuevoValor,Agrega)
 
-/* Esta función se posiciona y reemplaza un campo por un nuevo valor
+/* Esta funcion se posiciona y reemplaza un campo por un nuevo valor
    cBusq:=Clave a buscar
    Campo:=Campo a reemplazar
-   nOrder:=Orden de la búsqueda
+   nOrder:=Orden de la bï¿½squeda
    lSoft:=Modo de la busqueda blanda o dura
    noMove:=Si vuelve al reg. que estaba antes de la busqueda
    Agrega:=Si no encuentra lo buscado y agrega es .t. se agregara un
@@ -1239,6 +1239,8 @@ if poruser
       rta:= ":9.0"
    case usr=="CONTADOR"
       rta:= ":10.0"
+   case usr=="CONTADOR2"
+      rta:= ":10.0"
    case usr=="WS10"
       rta:= ":30.0" //este no lo usa nadie
    case usr=="WS11"
@@ -1311,9 +1313,9 @@ if x>=3
       scons:= Set(_SET_CONSOLE,.f.)
       sprin:= Set(_SET_PRINTER,.t.)
       sfile:= Set(_SET_PRINTFILE,"Error.Doc",.t.)
-      qOut('Fecha:',myDate(),'Hora:',time(),"Estación:",lnetname())
-      qOut('Descripción.: Error en password - Programa cerrado por no desbloquearse')
-      qOut('Operación...: Password')
+      qOut('Fecha:',myDate(),'Hora:',time(),"Estacion:",lnetname())
+      qOut('Descripcion.: Error en password - Programa cerrado por no desbloquearse')
+      qOut('Operacion...: Password')
       i := 2
       while ( !Empty(ProcName(i)) )
               qOut("Llamado por", Trim(ProcName(i)) + ;
@@ -1340,9 +1342,9 @@ if x>=3
    scons:= Set(_SET_CONSOLE,.f.)
    sprin:= Set(_SET_PRINTER,.t.)
    sfile:= Set(_SET_PRINTFILE,"Error.Doc",.t.)
-   qOut('Fecha:',myDate(),'Hora:',time(),"Estación:",lnetname())
-   qOut('Descripción.: Error en password')
-   qOut('Operación...: Password')
+   qOut('Fecha:',myDate(),'Hora:',time(),"Estacion:",lnetname())
+   qOut('Descripcion.: Error en password')
+   qOut('Operacion...: Password')
    i := 2
    while ( !Empty(ProcName(i)) )
            qOut("Llamado por", Trim(ProcName(i)) + ;
@@ -1416,7 +1418,7 @@ if hallado
    i:=2
    s:=procname(1)
    do while !(procname(i)=="")
-     s+="«"+procname(i)
+     s+="ï¿½"+procname(i)
      i++
    enddo
    if Valtype(lregistra)#"L"
@@ -1555,7 +1557,7 @@ Function n_VeriPsswd(pass)
 return pass==n_GetPsswd()
 
 Function n_GetSession()
-* Devuelve el número de la sesión actual
+* Devuelve el nï¿½mero de la sesion actual
 sl=select()
 p_stat:=lnetname() // suponiendo que machine=P_Station...
 SetOpenIndex(.f.)
@@ -1718,9 +1720,9 @@ PROCEDURE ventana
   @ l1_,c1_ TO l2_,c2_
   FOR i = l1_ TO l2_-1
     j = j + 1
-    @ l1_+j,c2_+1 SAY '¦'
+    @ l1_+j,c2_+1 SAY 'ï¿½'
   NEXT
-  @ l2_+1,c1_+2 SAY REPLICATE('¯',c2_-c1_)
+  @ l2_+1,c1_+2 SAY REPLICATE('ï¿½',c2_-c1_)
 RETURN
 
 **************************
@@ -1936,7 +1938,7 @@ for i:= 1 to len(adatos)
          endif
       endif
       if empty(xcuenta)
-         error("ASIENTO Nº"+STR(ASIEN,5),"CON ERRORES (2)")
+         error("ASIENTO Nï¿½"+STR(ASIEN,5),"CON ERRORES (2)")
          mae_emp->(ndbunLock())
          if abreBases
             (150)->(nUse())
@@ -1951,7 +1953,7 @@ for i:= 1 to len(adatos)
 endfor
 //segundo si balancea
 if abs(round(xxSaldo,2))>0.01
-   error("ASIENTO Nº"+STR(ASIEN,5),"CON ERRORES (3)")
+   error("ASIENTO Nï¿½"+STR(ASIEN,5),"CON ERRORES (3)")
    mae_emp->(ndbunLock())
    if abreBases
       (150)->(nUse())
@@ -1999,7 +2001,7 @@ for i:= 1 to len(adatos)
                  mae_diar->md_explica with expli
          mae_diar->(ndbunLock())
       else
-         error("ASIENTO Nº"+STR(ASIEN,5),"CON ERRORES (2)")
+         error("ASIENTO Nï¿½"+STR(ASIEN,5),"CON ERRORES (2)")
       endif
    endif
 endfor
@@ -2016,7 +2018,7 @@ return
 PROCEDURE cr
 
 @ 22,00 TO 24,79
-@ 23,01 SAY "Organización & Sistemas - Sarmiento 71 2º Of 8 Cba. Te\Fax\MODEM:242545/254394"
+@ 23,01 SAY "Organizacion & Sistemas - Sarmiento 71 2ï¿½ Of 8 Cba. Te\Fax\MODEM:242545/254394"
 RETURN
 
 **********
@@ -2566,7 +2568,7 @@ ifnil(@lBox,.t.)
 if lbox
    nRecu(nTop,nLeft,nBottom,nRight)
    If Titulo<>Nil
-      Say("¦"+AllTrim(Titulo)+"¦",nTop,nLeft+1)
+      Say("ï¿½"+AllTrim(Titulo)+"ï¿½",nTop,nLeft+1)
    EndIf
 endif
 ifnil(@nLongLinea,(nRight-1)-(nLeft+1))
@@ -2620,7 +2622,7 @@ IF ( mGetPreValidate( oGet ) )
    if lbox
       nRecu(nTop,nLeft,nBottom,nRight)
       If Titulo<>Nil
-         Say("¦"+AllTrim(Titulo)+"¦",nTop,nLeft+1)
+         Say("ï¿½"+AllTrim(Titulo)+"ï¿½",nTop,nLeft+1)
       EndIf
       nTop++
       nLeft++
@@ -2877,13 +2879,13 @@ Local Cant:=MlCount(M),Renglon:=0
 If Cant>0
    ?'+'+Replicate('-',Largo)+'+'
    For Renglon=1 to Cant
-      ? '¦'+MemoLine(M,Largo,Renglon)+'¦'
+      ? 'ï¿½'+MemoLine(M,Largo,Renglon)+'ï¿½'
       If (PRow()>60 .and. !PrDev())
          ?'+'+Replicate('-',Largo)+'+'
          if bBloque!=nil
             eval(bBloque)
          endif
-         ?'...Continuación'
+         ?'...Continuacion'
          ?'+'+Replicate('-',Largo)+'+'
       EndIf
    Next Renglon
@@ -3081,7 +3083,7 @@ For F:=1 To 255
     (nArea)->(DbAppend())
     Replace (nArea)->Area With F
     Replace (nArea)->Nombre With (F)->(Alias())
-    Replace (nArea)->Activa With If(F=zBase,'«',' ')
+    Replace (nArea)->Activa With If(F=zBase,'ï¿½',' ')
     Cont++
   Endif
 Endfor
@@ -3091,7 +3093,7 @@ if (nArea)->(Eof())
 endif
 If !(nArea)->(Eof())
   ok4:= SetKey(K_F4,{|| openAlias(nArea)})
-  fin:= !Ayuda2('Area¦Alias',"Str(Area,4)+'¦'+Nombre+Activa",,Left(Tmp,8),{{'Alias:',2},{'Area :',1}})
+  fin:= !Ayuda2('Areaï¿½Alias',"Str(Area,4)+'ï¿½'+Nombre+Activa",,Left(Tmp,8),{{'Alias:',2},{'Area :',1}})
   SetKey(K_F4,ok4)
   Base:=(nArea)->Nombre
   While !fin
@@ -3107,7 +3109,7 @@ If !(nArea)->(Eof())
     nUse(Left(Tmp,8),{Left(Tmp2,8),Left(Tmp1,8)},.f.,.t.)
     SetOpenIndex(.t.)
     ok4:= SetKey(K_F4,{|| openAlias(nArea)})
-    fin:= !Ayuda2('Area¦Alias',"Str(Area,4)+'¦'+Nombre+Activa",,Left(Tmp,8),{{'Alias:',2},{'Area :',1}})
+    fin:= !Ayuda2('Areaï¿½Alias',"Str(Area,4)+'ï¿½'+Nombre+Activa",,Left(Tmp,8),{{'Alias:',2},{'Area :',1}})
     SetKey(K_F4,ok4)
     Base:=(nArea)->Nombre
   Enddo

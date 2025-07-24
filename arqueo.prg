@@ -320,7 +320,7 @@ endif
 
 if arqueos->cajero==supid
    error("El Arqueo fue realizado por la misma persona")
-   return
+   //return
 endif
 
 if suc==2 .and. pfecha>=ctod("27/03/2024")

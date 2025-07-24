@@ -201,6 +201,51 @@ xsigno:= val(parametro(aPar,"SIGNO")[2])
    dbcommitall()
 return nil //antes no decia nada
 
+Function f12xmil(aPar)
+    xLeyChe:= val(parametro(aPar,"MONTO")[2])
+    xbanco:= parametro(aPar,"BCO")[2]
+    xFecha:= CTOD(parametro(aPar,"FECHA")[2])
+    xid:= val(parametro(aPar,"ID")[2])
+    xHora:= parametro(aPar,"HORA")[2]
+    xdeta:= parametro(aPar,"DETALLE")[2]
+    xdebcre:= parametro(aPar,"DEBCRE")[2]
+    xintori:= val(parametro(aPar,"INTERORI")[2])
+    ninterno:= val(parametro(aPar,"INTERNO")[2])
+    xcodmov:= parametro(aPar,"CODMOV")[2]
+    xsigno:= val(parametro(aPar,"SIGNO")[2])
+    
+       decrbco->(ndbAppend())
+       decrbco->ID         := xid
+       decrbco->FECHA      := xfecha
+       decrbco->HORA       := xhora
+       decrbco->FECCOMP    := xfecha
+       decrbco->MONTO      := xleyche
+       decrbco->BCO        := xbanco
+       decrbco->DETALLE    := xdeta
+       decrbco->DEBCRE     := xdebcre
+       decrbco->interori   := xintori
+    
+       ctaban->(ndbAppend())
+       ctaban->nromov  := xID
+       ctaban->ctabanc := xBanco
+       ctaban->fecemis := xfecha
+       ctaban->fecacre := xfecha
+       ctaban->fecconf := xfecha
+       ctaban->detalle := xDeta
+       ctaban->codmov  := xcodmov
+     
+       if xsigno==1
+          ctaban->haber   := xLeyChe
+       else
+          ctaban->debe    := -xLeyChe
+       endif
+       CtaBan->NroInt := nInterno
+       decrbco->interno  := nInterno
+       dbunlockall()
+       dbcommitall()
+    return nil //antes no decia nada
+    
+
 Function f49xmil(aPar)
 xIngBru:= val(parametro(aPar,"MONTO")[2])
 xbanco:= parametro(aPar,"BCO")[2]

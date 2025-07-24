@@ -284,9 +284,11 @@ function modocasa()
       h:= fcreate(lnetname()+".casa")
       fwrite(h,dtos(date())+time())
       fclose(h)
+      hb_run("scp "+lnetname()+".casa ipgame:/srv/sistema/"+lnetname()+".casa")
       //Error("MODO CASA","ACTIVADO")
    else
       ferase(lnetname()+".casa")
+      hb_run('ssh ipgame "rm /srv/sistema/'+lnetname()+'.casa"')
       //Error("MODO CASA","DESACTIVADO")
    endif
    setkey(K_CTRL_P, {|| modocasa()})

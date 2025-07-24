@@ -171,12 +171,19 @@ if "/M"$upper(param1)
 endif
 
 if "/C"$upper(param1)
-   crmail()
+   //crmail()
    close data
    crmoramail()   
    close data
    //trmoramail()
    //close data
+   return
+endif
+
+if "/O"$upper(param1)
+   close data
+   mail_aviso_vto_alquiler()
+   close data
    return
 endif
 
@@ -443,7 +450,7 @@ oPopUp:AddItem( oItem)
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "&Listado Disco Tarjetas ",{|| menu1pr(10871)},,"Listado de disco de tarjetas.")
    oPopUp1:AddItem( oItem)
-   oItem :=_MenuItem( "&Cambio Nº de Solicitud ",{|| menu1pr(1092)},,"Cambio de Nº Solicitud.")
+   oItem :=_MenuItem( "&Cambio N§ de Solicitud ",{|| menu1pr(1092)},,"Cambio de N§ Solicitud.")
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "&Repedido de Plastico   ",{|| menu1pr(1097)},,"Repedido de Plastico.")
    oPopUp1:AddItem( oItem)
@@ -1340,7 +1347,7 @@ oPopUp:AddItem( oItem)
    oPopUp1:AddItem( oItem)
    oItem :=_MenuItem( "&Anulacion de Compras      " ,{|| menu1pr(10004)  },,"Anulacion de Compras." )
    oPopUp1:AddItem( oItem)
-   oItem :=_MenuItem( "&Modificacion de NºFactura " ,{|| menu1pr(100041) },,"Modificacion de Numero de Facturas." )
+   oItem :=_MenuItem( "&Modificacion de N§Factura " ,{|| menu1pr(100041) },,"Modificacion de Numero de Facturas." )
    oPopUp1:AddItem( oItem)
 
 oPopUp1:= popup()
@@ -1411,6 +1418,8 @@ oPopUp:AddItem( oItem)
       oItem :=_MenuItem( "&Vencimientos          ",{|| menu1pr(848) },,"Cambio de Vencimientos de Cheq.")
       oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Consulta Ch.Terceros  ",{|| menu1pr(849) },,"Consulta de Cheques de Terceros")
+      oPopUp1:AddItem( oItem)
+      oItem :=_MenuItem( "&Eliminar Ch.Terceros  ",{|| menu1pr(8490) },,"Eliminar Cheques de Terceros")
       oPopUp1:AddItem( oItem)
       oItem :=_MenuItem( "&Cuenta Corriente Clientes Ch",{|| menu1pr(8493) },,"Cuenta Corriente Clientes de Cheques de Terceros")
       oPopUp1:AddItem( oItem)

@@ -216,7 +216,7 @@ While .t.
 		xv:= mydate()
 	endif
 	@ 8,06 Say "  Vencimiento:" Get dVencim  Valid dVencim>xv
-	@ 9,06 Say "Importe Depo.:" Get nImpo    Picture "9999999999.99" Valid nImpo>0
+	@ 9,06 Say "Importe Depo.:" Get nImpo    Picture "9999999999.99" Valid if(xmodi,nImpo>=0,nImpo>0)
 	@10,06 Say "  Int.Ganados:" Get nIntGan  Picture "9999999999.99" Valid nIntGan>=0
 	@11,06 Say "  Retenciones:" Get nReten   Picture "9999999999.99" Valid nReten>=0
 	if !xmodi

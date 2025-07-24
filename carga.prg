@@ -935,7 +935,7 @@ if Lastkey()==13 .and. salok
    endif
 
    if xTransf<>" " .and. xMontoTransf>0
-      atr:= cargarTransf(xTransf,xMontoTransf,alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
+      atr:= cargarTransf(xTransf,xMontoTransf,alltrim(mae_cli->nombre)+"-"+alltrim(cod)+"/"+alltrim(str(numcre,10,0)))
       mae_cred->pase_id := aTr[1]
       mae_cred->exrt_id := aTr[2]
       mae_cred->interno := aTr[3]
@@ -1101,7 +1101,7 @@ procedure cargarTransf(xTransf,xMontoTransf,xObs)
          xbanco:= "840"
       endif
    endif
-   if xbanco<>""
+   if !empty(xbanco) //<>""
       xid:= ActRecurso(56)
       transval->(ndbAppend())
       transval->ID         := xid
@@ -3025,9 +3025,9 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
          if !lgca
             if Mae_Cred->PPagado<>0
                if Mae_Cred->PPagado>0
-                  ? "     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->ppagado,10,2))+".-"
+                  ? "     Pagado con PESOS: "+AllTrim(Str(Mae_Cred->(ppagado-montotr),12,2))+".-"
                else
-                  ? "     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,10,2))+".-"
+                  ? "     Cobrar PESOS: "+AllTrim(Str(-Mae_Cred->ppagado,12,2))+".-"
                endif
             endif
             if Mae_Cred->DPagado<>0
@@ -3045,7 +3045,19 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
                endif
             endif
          endif
-         if Mae_Cred->Descontar>0.001
+         if mae_cred->montotr>0
+            _banco:= ''
+            if mae_cred->transf=="R"
+               _banco:= 'Banco Roela'
+            endif
+            if mae_cred->transf=="M"
+               _banco:= 'Banco Macro'
+            endif
+            ? nNegrita("     Pagado con Transferencia Bancaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".- "+_banco)
+            ? nNegrita("     Cuenta Bancaria: "+mae_cred->cta_banc+" CBU: "+mae_cred->cbu)
+            ? nNegrita("     Alias: "+mae_cred->alias)
+         endif
+            if Mae_Cred->Descontar>0.001
             ? nNegrita("     Importes descontados en recibo(s) n§ "+left(mae_cred->recibos,32))
             if !empty(alltrim(substr(mae_cred->recibos,33)))
                ? nNegrita("     "+alltrim(substr(mae_cred->recibos,33)))
@@ -6350,7 +6362,14 @@ For III:= 1 to topeform
          endif
       endif
       if mae_cred->montotr>0
-         ? nNegrita("     Pagado con Transferencia Banciaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".-")
+         _banco:= ''
+         if mae_cred->transf=="R"
+            _banco:= 'Banco Roela'
+         endif
+         if mae_cred->transf=="M"
+            _banco:= 'Banco Macro'
+         endif
+         ? nNegrita("     Pagado con Transferencia Bancaria: "+AllTrim(Str(Mae_Cred->montotr,12,2))+".- "+_banco)
          ? nNegrita("     Cuenta Bancaria: "+mae_cred->cta_banc+" CBU: "+mae_cred->cbu)
          ? nNegrita("     Alias: "+mae_cred->alias)
       endif
@@ -8258,6 +8277,14 @@ xcapsol:= 0
 VERSICONFIRMA(X,,,,,,,,,@xcapsol)
 
 
+/*
+_data := consultaAfip(x)
+if len(_data)>0
+   confirm("Datos en Afip",_data,5,5,"M")
+endif
+*/
+
+
 if clubpref:= clubpref(x)
    error("Cliente en club preferencial")
 endif
@@ -8720,12 +8747,13 @@ if nntarj .or. nnBlue .or. OtroCredito .or. AJT .or. AJTB .or. GTarjeta .or. mbo
 			   verfotos(x)
 		   else
 	         _foto:= aFotos[xOpc-xposf1+1]
-    	     if file("/datos/fotos/"+alltrim(_foto))
-			    fotoscr:= savescreen()
-            	__run(browser+" /datos/fotos/"+alltrim(_foto))
-	            restore screen from fotoscr
-    	     else
-        	    Error("Foto no registrada")
+    	      if file("/datos/fotos/"+alltrim(_foto))
+               verfotos(x,alltrim(_foto))
+			      //fotoscr:= savescreen()
+            	//__run(browser+" /datos/fotos/"+alltrim(_foto))
+	            //restore screen from fotoscr
+    	      else
+        	      Error("Foto no registrada")
 	         endif
 		 endif
 
@@ -9762,10 +9790,10 @@ While .t.
          else
             depobco->(nrlock())
             //borrar movimientos en banco
-            ctaban->(dbSetOrder(4)) //CTABANC+CODMOV+COMPID
-            xbuscar:= depobco->(BCO+if(DEPEXT=="D","DEP","EXT")+NROCOMP+" ")
+            ctaban->(dbSetOrder(2)) //CTABANC+dtos(fecemis)
+            xbuscar:= depobco->(BCO+dtos(mae_cred->fecalta))
             if ctaban->(dbSeek(xbuscar,.f.))
-               While ctaban->(!Eof() .and. CTABANC+CODMOV+COMPID==xbuscar)
+               While ctaban->(!Eof() .and. CTABANC+DTOS(FECEMIS)==xbuscar)
                   if ctaban->nromov==depobco->id
                      ctaban->(nrlock())
                      //aca listo

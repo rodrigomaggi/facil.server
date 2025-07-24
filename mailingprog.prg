@@ -5,24 +5,27 @@ procedure main()
    use ctrlcart index ctrlcar1,ctrlcar2,ctrlcar3 new shared
    dbsetorder(1)
 
-   bloq:= memoread('/var/www/phpmailer/mailsprog/bloqueado.txt')
-   if !empty(bloq)
-      if bloq>dtos(date())+time()
-         return
-      endif
-   endif
-
-   //bloqueo el proceso cada ves que ingreso a este programa
-   //y lo desbloqueo a las 24 horas y solo permito 450 mails por vez
-   //por que gmail permite 500 mails diarios
-   memowrit('/var/www/phpmailer/mailsprog/bloqueado.txt',dtos(date()+1)+time())
-   
-   topemails:= 950
+   _x:= 0
+   abort:= .f.
+   topemails:= 100 //mando de a 100
    finmails:= .f.
    aRec:= {}
    contador:= 0
    ctrlcart->(dbseek(dtos(date()-10),.t.))
    while ctrlcart->(!eof() .and. fecha<=date())
+      _error:= .f.
+      if alltrim(ctrlcart->adj)=="MAILING" 
+         if empty(ctrlcart->hora) 
+            if !file('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+               //if !file('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha+1)+strzero(ctrlcart->(recno()),7))
+                  ? 'error',ctrlcart->(recno()),ctrlcart->fecha,"falta archivo /var/www/phpmailer/mailsprog/"+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)
+               //else
+               //   frename('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha+1)+strzero(ctrlcart->(recno()),7),'/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+               //endif
+            endif
+         endif
+      endif
+
       if alltrim(ctrlcart->adj)=="MAILING" .and. empty(ctrlcart->hora) .and. file('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
          mailnuevo:= ""
 	      mailviejo:= alltrim(ctrlcart->email)
@@ -40,6 +43,7 @@ procedure main()
 	      do case
          case mailnuevo==""
             if finmails
+               //pasan para mañana
                aAdd(aRec,ctrlcart->(recno()))
             else
                copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/datos/sistema/datos.php')
@@ -55,36 +59,63 @@ procedure main()
                   endif
                else
                   _respuesta:= ""
-               endif
-               if contador>450
-                  _mm:= "2"
-                  __run('php -f /var/www/phpmailer/enviar2.php')
+               endif               
+
+               _x:= get_x(_x)
+               if _x==nil
+                  //todo bloqueado
+                  finmails:= .t.
+                  aAdd(aRec,ctrlcart->(recno()))
+                  abort:= .t.
                else
-                  _mm:= "1"
-                  __run('php -f /var/www/phpmailer/enviar.php')
-               endif
-               if !empty(_respuesta)
-                  while !file(_respuesta)
-                  enddo
-                  buff:= memoread(_respuesta)
-                  mailok:= "mail enviado ok"$buff
-                  if mailok
-                     ferase(_respuesta)
+                  //
+                  do case
+                  case _x==2
+                     _mm:= str(_x,1) //"2" //facil.sa.prestamos@gmail.com
+                     __run('php -f /var/www/phpmailer/enviar2.php')
+                  case _x==3
+                     _mm:= str(_x,1) //"3" //noreply.facil.sa@gmail.com
+                     __run('php -f /var/www/phpmailer/enviarmailing.php')
+                  case _x==4
+                     _mm:= str(_X,1) //"4" //noreply.1.facil.sa@gmail.com
+                     __run('php -f /var/www/phpmailer/enviarmailing1.php')
+                  case _x==5 //no se usa mas
+                     _mm:= str(_x,1) //"5" //info@facilsa.com.ar
+                     __run('php -f /var/www/phpmailer/enviarmailing2.php')
+                  endcase               
+
+                  if !empty(_respuesta)
+                     while !file(_respuesta)
+                     enddo
+                     buff:= memoread(_respuesta)
+                     mailok:= "mail enviado ok"$buff
+                     if mailok
+                        ferase(_respuesta)
+                     else
+                        if "Daily user sending limit exceeded"$buff
+                           memowrit('/var/www/phpmailer/mailsprog/bloqueado.'+str(_x,1)+'.txt',dtos(date()+1)+time())
+                           ? 'bloqueado',_x,ctrlcart->(recno())
+                           //bloqueo este canal y reintento
+                           loop
+                        endif         
+                     endif
+                  else
+                     buff:= "sin archivo rta"
+                     mailok:= .t.
                   endif
-               else
-                  buff:= "sin archivo rta"
-                  mailok:= .t.
+                  if mailok
+                     copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/var/www/phpmailer/mailsend/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+                  endif      
+                  if !abort         
+                     ? ctrlcart->(recno()),ctrlcart->fecha,_mm,buff
+                     ctrlcart->hora:= time()
+                     ctrlcart->respfile:= strtran(_respuesta,"/srv/sistema/mails/","")
+                     ctrlcart->respuesta:= alltrim(buff)+"."+_mm
+                     ctrlcart->(dbunlock())
+                     ctrlcart->(dbcommit())
+                     contador++
+                  endif
                endif
-               if mailok
-                  copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/var/www/phpmailer/mailsend/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
-               endif
-               ? ctrlcart->(recno()),ctrlcart->fecha,_mm,buff
-   	         ctrlcart->hora:= time()
-               ctrlcart->respfile:= strtran(_respuesta,"/srv/sistema/mails/","")
-               ctrlcart->respuesta:= alltrim(buff)+"."+_mm
-               ctrlcart->(dbunlock())
-               ctrlcart->(dbcommit())
-               contador++
             endif
 	      case mailnuevo=="NO ENVIAR"
             copy file ('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)) to ('/var/www/phpmailer/mailsnoenviados/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
@@ -114,7 +145,7 @@ procedure main()
          if !finmails
             ferase(('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7)))
    	      //esperar 20 segundos
-            hb_idlesleep(3) 
+            hb_idlesleep(2) 
             if contador==topemails
                finmails:= .t.
             endif
@@ -123,16 +154,54 @@ procedure main()
       ctrlcart->(dbskip())
    enddo
 
-   for m:= 1 to len(aRec)
-      ctrlcart->(dbgoto(arec[m]))
-      ctrlcart->(nrlock())
-      __run("chmod 777 /var/www/phpmailer/mailsprog/"+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
-      frename('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7),'/var/www/phpmailer/mailsprog/'+dtos(date()+1)+strzero(ctrlcart->(recno()),7))
-      ctrlcart->fecha:= date()+1
-      ctrlcart->(dbunlock())
-      ctrlcart->(dbcommit())
-   endfor
+   if abort .and. time()>="21:00:00" //solamente si se aborto (todo bloqueado) por el problema de limites 
+                                    //y si la hora del dia es mayor a las 21hs
+                                    //paso todo lo que no se hizo para mañana
+      for m:= 1 to len(aRec)
+         ctrlcart->(dbgoto(arec[m]))
+         ctrlcart->(nrlock())
+         __run("chmod 777 /var/www/phpmailer/mailsprog/"+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7))
+         frename('/var/www/phpmailer/mailsprog/'+dtos(ctrlcart->fecha)+strzero(ctrlcart->(recno()),7),'/var/www/phpmailer/mailsprog/'+dtos(date()+1)+strzero(ctrlcart->(recno()),7))
+         ctrlcart->fecha:= date()+1
+         ctrlcart->(dbunlock())
+         ctrlcart->(dbcommit())
+      end for
+   end if
 
    ? 'fin'
 
 Return
+
+
+function get_x(_x)
+   local rta
+   local aBloqueados:= {}
+   while .t.
+      do case
+         case _x==0 .or. _x==4
+            rta:= 2
+         case _x==2
+            rta:= 3
+         case _x==3
+            rta:= 4
+      endcase
+
+      bloq:= memoread('/var/www/phpmailer/mailsprog/bloqueado.'+str(rta,1)+'.txt')
+      if !empty(bloq)
+         if bloq>dtos(date())+time()
+            //este canal rta esta bloqueado
+            _x:= rta
+            aAdd(aBloqueados,rta)
+            if len(aBloqueados)>=3
+               rta:= nil
+               exit
+            endif
+         else
+            ferase('/var/www/phpmailer/mailsprog/bloqueado.'+str(rta,1)+'.txt')
+            exit
+         endif
+      else
+         exit
+      endif
+   enddo
+return rta

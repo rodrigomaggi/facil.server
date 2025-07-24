@@ -795,21 +795,21 @@ while deptos->(!eof())
             enleg:= enlegales(acontratos[c])
             propi->(cmpreturn(contrato->prop_id,,1,.f.))
             xcred:= contrato->(alltrim(prop_id)+alltrim(depto_id))+"/"+alltrim(str(acontratos[c]))	    
-		    ensev:= .f.
-		    ensevg:= .f.
-		    ensevg2:= .f.
-		    if estaEnSeven(contrato->locador,xcred)
-	    	   ensev:= .t.
-		    endif
-		    if contrato->garante>0 .and. estaEnSeven(contrato->garante,xcred)
-	    	   ensevg:= .t.
-		    endif
-		    if contrato->garante2>0 .and. estaEnSeven(contrato->garante2,xcred)
-		       ensevg2:= .t.
-		    endif
-		    if ensev
+		      ensev:= .f.
+		      ensevg:= .f.
+		      ensevg2:= .f.
+		      if estaEnSeven(contrato->locador,xcred)
+	    	      ensev:= .t.
+		      endif
+		      if contrato->garante>0 .and. estaEnSeven(contrato->garante,xcred)
+	    	      ensevg:= .t.
+		      endif
+		      if contrato->garante2>0 .and. estaEnSeven(contrato->garante2,xcred)
+		         ensevg2:= .t.
+		      endif
+		      if ensev
                apersonas->(dbSeek(contrato->locador,.f.))
-		       seven->(ndbAppend())
+		         seven->(ndbAppend())
                seven->ADHERENTE   := "1813"
                seven->NRO_DOCUME  := strzero(contrato->locador,8)
                seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -817,12 +817,12 @@ while deptos->(!eof())
                seven->SEXO        := apersonas->sexo
                seven->AYN         := apersonas->nombre
                seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+contrato->(alltrim(depto_id))
-		       if enleg
-					seven->CODIGO_COB  := "AJ"
-		       else
+		         if enleg
+					   seven->CODIGO_COB  := "AJ"
+		         else
     	            seven->CODIGO_COB  := "M "
-		       endif
-    	       seven->FECHA_INGR  := myDate()
+		         endif
+    	         seven->FECHA_INGR  := myDate()
           	   seven->CODIGO_ACT  := "1"
                seven->AVAL        := "03"
                seven->BARRIO      := propi->barrio
@@ -830,10 +830,10 @@ while deptos->(!eof())
                seven->CPOSTAL     := allTrim(propi->codpost)
                seven->PROVINCIA   := "CORDOBA"
                seven->(ndbunlock())
-    	    endif		     
-	    if ensevg
+    	      endif		     
+	         if ensevg
                apersonas->(dbSeek(contrato->garante,.f.))
-	       seven->(ndbAppend())
+	            seven->(ndbAppend())
                seven->ADHERENTE   := "1813"
                seven->NRO_DOCUME  := strzero(contrato->garante,8)
                seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -841,11 +841,11 @@ while deptos->(!eof())
                seven->SEXO        := apersonas->sexo
                seven->AYN         := apersonas->nombre
                seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+contrato->(alltrim(depto_id))
-	       if enleg
+	            if enleg
                   seven->CODIGO_COB  := "JG"
-	       else
+	            else
                   seven->CODIGO_COB  := "MG"
-	       endif
+	            endif
                seven->FECHA_INGR  := myDate()
                seven->CODIGO_ACT  := "1"
                seven->AVAL        := "03"
@@ -854,10 +854,10 @@ while deptos->(!eof())
                seven->CPOSTAL     := allTrim(propi->codpost)
                seven->PROVINCIA   := "CORDOBA"
                seven->(ndbunlock())
-	    endif		     
-	    if ensevg2
+	         endif		     
+	         if ensevg2
                apersonas->(dbSeek(contrato->garante2,.f.))
-	       seven->(ndbAppend())
+	            seven->(ndbAppend())
                seven->ADHERENTE   := "1813"
                seven->NRO_DOCUME  := strzero(contrato->garante2,8)
                seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -865,11 +865,11 @@ while deptos->(!eof())
                seven->SEXO        := apersonas->sexo
                seven->AYN         := apersonas->nombre
                seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+contrato->(alltrim(depto_id))
-	       if enleg
+	            if enleg
                   seven->CODIGO_COB  := "JG"
-	       else
+	            else
                   seven->CODIGO_COB  := "MG"
-	       endif
+	            endif
                seven->FECHA_INGR  := myDate()
                seven->CODIGO_ACT  := "1"
                seven->AVAL        := "03"
@@ -878,10 +878,10 @@ while deptos->(!eof())
                seven->CPOSTAL     := allTrim(propi->codpost)
                seven->PROVINCIA   := "CORDOBA"
                seven->(ndbunlock())
-	    endif		     
-	 endif
+	         endif		     
+	      endif
       endif
-   endfor
+   end for
    if xcontrato>0
       contrato->(dbSetOrder(1))
       if contrato->(dbSeek(xcontrato,.f.))
@@ -891,26 +891,26 @@ while deptos->(!eof())
          enleg:= enlegales(xcontrato,,@s)
          rta:= StatusContrato(xcontrato)
          if rta<>nil
-		    /*
-		    XTOPE 01/12/2011
-		    ult periodo
-		    no mandar 01/12/2011 con pago a cuenta es mora 2 no mandar me debe diciembre y enero
-		    no mandar 01/12/2011 sin pago a cuenta es mora 1 no mandar me debe enero
-		    mandar 01/11/2011 sin pago a cuenta es mora 2 me debe diciembre y enero
-		    mandar 01/11/2011 con pago a cuenta es mora 3 me debe noviembre (con pago) diciembre y enero
-		    mandar 01/10/2011 es mora 3 me debe noviembre diciembre y enero
-		    */
+            /*
+            XTOPE 01/12/2011
+            ult periodo
+            no mandar 01/12/2011 con pago a cuenta es mora 2 no mandar me debe diciembre y enero
+            no mandar 01/12/2011 sin pago a cuenta es mora 1 no mandar me debe enero
+            mandar 01/11/2011 sin pago a cuenta es mora 2 me debe diciembre y enero
+            mandar 01/11/2011 con pago a cuenta es mora 3 me debe noviembre (con pago) diciembre y enero
+            mandar 01/10/2011 es mora 3 me debe noviembre diciembre y enero
+            */
 	    
-	    	__rta:= rta[1] 
-		    if rta[3]>=day(mydate())
-		       __rta:= incmonth(__rta,1)
-		    endif
+	    	   __rta:= rta[1] 
+		      if rta[3]>=day(mydate())
+		         __rta:= incmonth(__rta,1)
+		      endif
 	    
-		    if __rta<xtope .or. (enleg .and. s[3]<>"CANCELADO")
+		      if __rta<xtope .or. (enleg .and. s[3]<>"CANCELADO")
                if !estaEnSeven(contrato->locador,xcred)
                   apersonas->(dbSeek(contrato->locador,.f.))
-		          //mandar al locador
-		          seven->(ndbAppend())
+		            //mandar al locador
+		            seven->(ndbAppend())
                   seven->ADHERENTE   := "1813"
                   seven->NRO_DOCUME  := strzero(contrato->locador,8)
                   seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME)
@@ -918,11 +918,11 @@ while deptos->(!eof())
                   seven->SEXO        := apersonas->sexo
                   seven->AYN         := apersonas->nombre
                   seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-				  if enleg
+				      if enleg
                      seven->CODIGO_COB  := "AJ"
-				  else
+				      else
                      seven->CODIGO_COB  := "M "
-				  endif
+				      endif
                   seven->FECHA_INGR  := myDate()
                   seven->CODIGO_ACT  := "0"
                   seven->AVAL        := "03"
@@ -931,11 +931,11 @@ while deptos->(!eof())
                   seven->CPOSTAL     := allTrim(propi->codpost)
                   seven->PROVINCIA   := "CORDOBA"
                   seven->(ndbunlock())
-		       endif
+		         endif
                if !empty(contrato->garante) .and. !estaEnSeven(contrato->garante,xcred)
-	    	      //mandar al garante
+	    	         //mandar al garante
                   apersonas->(dbSeek(contrato->garante,.f.))
-	        	  seven->(ndbAppend())
+	        	      seven->(ndbAppend())
                   seven->ADHERENTE   := "1813"
                   seven->NRO_DOCUME  := strzero(contrato->garante,8)
                   seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME)
@@ -943,11 +943,11 @@ while deptos->(!eof())
                   seven->SEXO        := apersonas->sexo
                   seven->AYN         := apersonas->nombre
                   seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-				  if enleg
+				      if enleg
                      seven->CODIGO_COB  := "JG"
-				  else
+				      else
                      seven->CODIGO_COB  := "MG"
-				  endif
+				      endif
                   seven->FECHA_INGR  := myDate()
                   seven->CODIGO_ACT  := "0"
                   seven->AVAL        := "03"
@@ -956,11 +956,11 @@ while deptos->(!eof())
                   seven->CPOSTAL     := allTrim(propi->codpost)
                   seven->PROVINCIA   := "CORDOBA"
                   seven->(ndbunlock())
-		       endif
+		         endif
                if !empty(contrato->garante2) .and. !estaEnSeven(contrato->garante2,xcred)
-		          //mandar al garante2
+		            //mandar al garante2
                   apersonas->(dbSeek(contrato->garante2,.f.))
-		          seven->(ndbAppend())
+		            seven->(ndbAppend())
                   seven->ADHERENTE   := "1813"
                   seven->NRO_DOCUME  := strzero(contrato->garante2,8)
                   seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME)
@@ -968,11 +968,11 @@ while deptos->(!eof())
                   seven->SEXO        := apersonas->sexo
                   seven->AYN         := apersonas->nombre
                   seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-				  if enleg
+				      if enleg
                      seven->CODIGO_COB  := "JG"
-				  else
+				      else
                      seven->CODIGO_COB  := "MG"
-				  endif
+				      endif
                   seven->FECHA_INGR  := myDate()
                   seven->CODIGO_ACT  := "0"
                   seven->AVAL        := "03"
@@ -981,89 +981,89 @@ while deptos->(!eof())
                   seven->CPOSTAL     := allTrim(propi->codpost)
                   seven->PROVINCIA   := "CORDOBA"
                   seven->(ndbunlock())
-		       endif
-		       /*
+		         endif
+   		       /*
                ? deptos->prop_id,deptos->id
                ?? "",apersonas->nombre
                ?? "",dtoc(rta[1])
                ?? "",str(rta[2],10,2)
-		       */
-		       //esto enviar al seven
-		    else
-		       //si esta en seven
-	    	   ensev:= .f.
-		       ensevg:= .f.
-		       ensevg2:= .f.
-	    	   if estaEnSeven(contrato->locador,xcred)
-	        	  ensev:= .t.
-		       endif
-		       if contrato->garante>0 .and. estaEnSeven(contrato->garante,xcred)
-	    	      ensevg:= .t.
-		       endif
-		       if contrato->garante2>0 .and. estaEnSeven(contrato->garante2,xcred)
-	    	      ensevg2:= .t.
-			   endif
-		       if ensev .or. ensevg .or. ensevg2
-	    	      dardebaja:= .f.
-  		          if enleg 
-				     if s[3]=="CANCELADO"
-    	                //si esta en legales solo doy de baja por cancelacion
-						//sacar del seven
-						dardebaja:= .t.
-		    		 endif
-	  	          else
-				     //cambio en el modo de dar de baja 30/09/2014
-		    		 //antes
-				     /*
-  	    	         if __rta>xtope .or. (__rta==xtope .and. rta[2]>10)
-		    		    //si esta en mora 3 pero con pago a cuenta o
-				        //tiene menos de mora 3
-				        //sacar del seven
-						dardebaja:= .t.
-			    	 endif
-				     */
-				     //ahora
-				     //solo si se pone al dia
-				     //y si es el ultimo mes... hay que esperar que 
-				     //este entregada la llave
-				     //rta[1] contiene el ultimo periodo abonado o a cuenta
-				     //rta[2] contiene los pagos a cuenta
-				     //rta[3] contiene el dia de vencimiento
-				     if rta[2] == 0
-				        //no hay pago a cuenta
-						//es pago completo
-						__ultperpago:= fstday(rta[1])
-				     else
-				        //hay pago a cuenta
-						//el ultimo pago completo es el mes anterior
-						__ultperpago:= fstday(fstday(rta[1])-1)
-				     endif
-				     if rta[3]<=day(mydate())
-				        //si esto despues del dia de vencimiento
-						//el ultimo periodo que debe estar pago
-						//es el actual
-						__ultper:= fstday(mydate())
-				     else
-						__ultper:= fstday(fstday(mydate())-1)
-				     endif
-				     if __ultperpago>=__ultper
-				        //regularizo... 
-						//dar de baja
-						if __ultperpago==fstday(contrato->hasta)
-						   //si es el ultimo mes hay que esperar a 
-						   //que entregue la llave
-						   if !empty(contrato->entllave)
+	   	       */
+		         //esto enviar al seven
+		      else
+		         //si esta en seven
+	    	      ensev:= .f.
+		         ensevg:= .f.
+		         ensevg2:= .f.
+	    	      if estaEnSeven(contrato->locador,xcred)
+	        	      ensev:= .t.
+		         endif
+		         if contrato->garante>0 .and. estaEnSeven(contrato->garante,xcred)
+	    	         ensevg:= .t.
+		         endif
+		         if contrato->garante2>0 .and. estaEnSeven(contrato->garante2,xcred)
+	    	         ensevg2:= .t.
+			      endif
+		         if ensev .or. ensevg .or. ensevg2
+	    	         dardebaja:= .f.
+  		            if enleg 
+				         if s[3]=="CANCELADO"
+    	                  //si esta en legales solo doy de baja por cancelacion
+						      //sacar del seven
 						      dardebaja:= .t.
-						   endif
-						else
-						   dardebaja:= .t.
-						endif
-				     endif
-				  endif
-				  if dardebaja
-				     if ensev
+		    		      endif
+	  	            else
+				         //cambio en el modo de dar de baja 30/09/2014
+		    		      //antes
+				         /*
+  	    	            if __rta>xtope .or. (__rta==xtope .and. rta[2]>10)
+		    		         //si esta en mora 3 pero con pago a cuenta o
+				            //tiene menos de mora 3
+				            //sacar del seven
+						      dardebaja:= .t.
+			    	      endif
+				         */
+                     //ahora
+                     //solo si se pone al dia
+                     //y si es el ultimo mes... hay que esperar que 
+                     //este entregada la llave
+                     //rta[1] contiene el ultimo periodo abonado o a cuenta
+                     //rta[2] contiene los pagos a cuenta
+                     //rta[3] contiene el dia de vencimiento
+				         if rta[2] == 0
+				            //no hay pago a cuenta
+						      //es pago completo
+						      __ultperpago:= fstday(rta[1])
+				         else
+				            //hay pago a cuenta
+						      //el ultimo pago completo es el mes anterior
+						      __ultperpago:= fstday(fstday(rta[1])-1)
+				         endif
+				         if rta[3]<=day(mydate())
+				            //si esto despues del dia de vencimiento
+						      //el ultimo periodo que debe estar pago
+						      //es el actual
+						      __ultper:= fstday(mydate())
+				         else
+						      __ultper:= fstday(fstday(mydate())-1)
+				         endif
+				         if __ultperpago>=__ultper
+				            //regularizo... 
+						      //dar de baja
+						      if __ultperpago==fstday(contrato->hasta)
+						         //si es el ultimo mes hay que esperar a 
+						         //que entregue la llave
+						         if !empty(contrato->entllave)
+						            dardebaja:= .t.
+						         endif
+						      else
+						         dardebaja:= .t.
+						      endif
+				         endif
+				      endif
+				      if dardebaja
+				         if ensev
                         apersonas->(dbSeek(contrato->locador,.f.))
-		                seven->(ndbAppend())
+		                  seven->(ndbAppend())
                         seven->ADHERENTE   := "1813"
                         seven->NRO_DOCUME  := strzero(contrato->locador,8)
                         seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -1071,11 +1071,11 @@ while deptos->(!eof())
                         seven->SEXO        := apersonas->sexo
                         seven->AYN         := apersonas->nombre
                         seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-				        if enleg
+				            if enleg
                            seven->CODIGO_COB  := "AJ"
-		    		    else
+		    		         else
                            seven->CODIGO_COB  := "M "
-				        endif
+				            endif
                         seven->FECHA_INGR  := myDate()
                         seven->CODIGO_ACT  := "1"
                         seven->AVAL        := "03"
@@ -1084,10 +1084,10 @@ while deptos->(!eof())
                         seven->CPOSTAL     := allTrim(propi->codpost)
                         seven->PROVINCIA   := "CORDOBA"
                         seven->(ndbunlock())
-				     endif		     
-				     if ensevg
+				         endif		     
+				         if ensevg
                         apersonas->(dbSeek(contrato->garante,.f.))
-	    	            seven->(ndbAppend())
+	    	               seven->(ndbAppend())
                         seven->ADHERENTE   := "1813"
                         seven->NRO_DOCUME  := strzero(contrato->garante,8)
                         seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -1095,11 +1095,11 @@ while deptos->(!eof())
                         seven->SEXO        := apersonas->sexo
                         seven->AYN         := apersonas->nombre
                         seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-				        if enleg
+				            if enleg
                            seven->CODIGO_COB  := "JG"
-		        		else
+		        		      else
                            seven->CODIGO_COB  := "MG"
-				        endif
+				            endif
                         seven->FECHA_INGR  := myDate()
                         seven->CODIGO_ACT  := "1"
                         seven->AVAL        := "03"
@@ -1108,10 +1108,10 @@ while deptos->(!eof())
                         seven->CPOSTAL     := allTrim(propi->codpost)
                         seven->PROVINCIA   := "CORDOBA"
                         seven->(ndbunlock())
-				     endif		     
-				     if ensevg2
+				         endif		     
+				         if ensevg2
                         apersonas->(dbSeek(contrato->garante2,.f.))
-	    	            seven->(ndbAppend())
+	    	               seven->(ndbAppend())
                         seven->ADHERENTE   := "1813"
                         seven->NRO_DOCUME  := strzero(contrato->garante2,8)
                         seven->NRO_CREDIT  := cinco(xcred,seven->NRO_DOCUME,.t.)
@@ -1119,11 +1119,11 @@ while deptos->(!eof())
                         seven->SEXO        := apersonas->sexo
                         seven->AYN         := apersonas->nombre
                         seven->DOMICILIO   := propi->(alltrim(domicilio))+" "+deptos->(alltrim(id))
-		    		    if enleg
+		    		         if enleg
                            seven->CODIGO_COB  := "JG"
-				        else
+				            else
                            seven->CODIGO_COB  := "MG"
-				        endif
+				            endif
                         seven->FECHA_INGR  := myDate()
                         seven->CODIGO_ACT  := "1"
                         seven->AVAL        := "03"
@@ -1132,10 +1132,10 @@ while deptos->(!eof())
                         seven->CPOSTAL     := allTrim(propi->codpost)
                         seven->PROVINCIA   := "CORDOBA"
                         seven->(ndbunlock())
-				     endif		     
-				  endif
-		       endif
-		    endif
+				         endif		     
+				      endif
+		         endif
+		      endif
          endif
       endif
    endif
@@ -1481,7 +1481,8 @@ if confirm("confirma proceso",{"No","Si"})==2
    tilde(2,scr)
    SevenAlq(.t.)
    endproceso("ALTAS Y BAJAS DE ALQUILERES",xp)
-   tilde(3,scr)   
+   tilde(3,scr)
+   
    ChequesSeven()
    endproceso("ALTAS Y BAJAS DE CHEQUES DE TERCEROS",xp)
    tilde(4,scr)

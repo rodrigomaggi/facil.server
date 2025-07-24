@@ -979,41 +979,40 @@ While .t.
          (nArea)->(Grillacob("S"))
       
          xcantreg:= 0
-	 xcantmal:= 0
+	      xcantmal:= 0
          (nArea)->(dbGoTop())
-          While (nArea)->(!Eof())
-             if (nArea)->Cobrador <> 0 .and. !empty((nArea)->DTA)
-	        xcantreg++	     
-	     endif	 
-             if (nArea)->Cobrador <> 0 .and. empty((nArea)->DTA)
-	        xcantmal++
-	     endif
-             if (nArea)->Cobrador == 0 .and. !empty((nArea)->DTA)
-	        xcantmal++
-	     endif
-             (nArea)->(dbSkip())
-	  enddo
-	  if xcantreg==0
-	     if confirm("No selecciono ningun registro para enviar a cobrador",{"volver","salir"})==2
-	        xfin:= .t.
-	     else
-	        xfin:= .f.
-	     endif
-	  else
-	     if xcantmal<>0
-	        if confirm("Hay registros que le falta el cobrador o el destino",{"volver","salir"})==2
-	           xfin:= .t.
-	        else
-	           xfin:= .f.
-	        endif
-	     else
-	        xfin:= .t.
-	     endif
-	  endif	 
+         While (nArea)->(!Eof())
+            if (nArea)->Cobrador <> 0 .and. !empty((nArea)->DTA)
+	            xcantreg++	     
+	         endif	 
+            if (nArea)->Cobrador <> 0 .and. empty((nArea)->DTA)
+	            xcantmal++
+	         endif
+            if (nArea)->Cobrador == 0 .and. !empty((nArea)->DTA)
+	            xcantmal++
+	         endif
+            (nArea)->(dbSkip())
+	      enddo
+	      if xcantreg==0
+	         if confirm("No selecciono ningun registro para enviar a cobrador",{"volver","salir"})==2
+	            xfin:= .t.
+	         else
+	            xfin:= .f.
+	         endif
+	      else
+	         if xcantmal<>0
+	            if confirm("Hay registros que le falta el cobrador o el destino",{"volver","salir"})==2
+	               xfin:= .t.
+	            else
+	               xfin:= .f.
+	            endif
+	         else
+	            xfin:= .t.
+	         endif
+	      endif	 
       else
          xfin:= .t.
-      endif
-      
+      endif      
    enddo
    
    if xcantreg==0 
@@ -1154,12 +1153,12 @@ local btarj:= {|| !PROPIO$NOPROPIO}
 			   //aca error... buscar la ultima fecha...
                            fup:= ctod('')
                            impupago->(dbSeek(mae_cred->(codop+Str(nrocred,10)),.f.))
-			   while impupago->(!eof() .and. codop+Str(nrocred) == mae_cred->(codop+Str(nrocred)))
-			       if fup<impupago->fecha
-                                  fup:= impupago->fecha
-			       endif
-                               impupago->(dbSkip())
-			   enddo
+			                  while impupago->(!eof() .and. codop+Str(nrocred) == mae_cred->(codop+Str(nrocred)))
+			                     if fup<impupago->fecha
+                                 fup:= impupago->fecha
+			                     endif
+                              impupago->(dbSkip())
+			                  enddo
                            fupt:= ctod('')
                            if tarjetas->(cmpreturn(mae_Cred->codsolic,,1,.f.))
                               cta_tarj->(dbSeek(str(mae_Cred->codsolic+1,8),.t.))

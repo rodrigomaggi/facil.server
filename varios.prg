@@ -2,6 +2,98 @@
 #include "print.ch"
 #include "inkey.ch"
 
+PROCEDURE consultaAfip(x)
+
+   LOCAL cJsonFile   // JSON file containing the data
+   LOCAL cJsonData   // Variable to store raw JSON data
+   LOCAL cData       // Hash map to store parsed data
+   LOCAL aCuit       // Hash map to store parsed data
+   LOCAL c,d
+   Local Scr:= saveScreen()
+
+   Local aRta:= {}
+   
+   ? "buscando info en Afip"
+   //primero ejecuto el php con el dni
+   ferase("neofactura/"+alltrim(str(x))+".cuits")
+   hb_run("php neofactura/test.php "+alltrim(str(x)))
+   ? "esperando respuesta"
+   while !file("neofactura/"+alltrim(str(x))+".cuits")
+   enddo
+   ? "respuesta ok"
+
+   cJsonData:= memoread("/srv/sistema/neofactura/"+alltrim(str(x))+".cuits")
+   aCuit := HB_JSONDecode(cJsonData)
+
+   FOR c:= 1 to len(aCuit)
+      cJsonFile := "/srv/sistema/neofactura/"+alltrim(str(aCuit[c]))+".cuit"
+      if file(cJsonFile)
+         // Read JSON file
+         cJsonData := MemoRead(cJsonFile)
+
+         // Parse JSON data into a hash map
+         hData := HB_JSONDecode(cJsonData)
+
+         // Accessing individual data
+         aAdd(aRta, "Cuit: "+alltrim(str(aCuit[c])))
+         if hb_HHasKey(hData,"apellido")
+            aAdd(aRta, "Apellido: "+hData["apellido"])
+         endif 
+         if hb_HHasKey(hData,"nombre")
+            aAdd(aRta, "Nombre: "+ hData["nombre"])
+         endif
+         aAdd(aRta, "Tipo Persona: "+ hData["tipoPersona"])
+         //aAdd(aRta, "Documento: "+ hData["tipoDocumento"]+ hData["numeroDocumento"])
+         aAdd(aRta, hData["tipoClave"]+" "+ str(hData["idPersona"])+" "+ hData["estadoClave"])
+         //aAdd(aRta, "Fecha de Nacimiento: "+ hData["fechaNacimiento"])
+         if hb_HHasKey(hData,"descripcionActividadPrincipal")
+            aAdd(aRta, "Actividad Principal: "+ hData["descripcionActividadPrincipal"])
+         endif
+
+         if hb_HHasKey(hData,"domicilio")
+            hAddress := hData["domicilio"]
+            if hb_HHasKey(hAddress,"calle")
+               hAddress:= {hAddress}
+            endif       
+                  
+            // Accessing addresses
+            FOR d:= 1 to len(hAddress)
+               if hb_HHasKey(hAddress[d],"calle")
+                  aAdd(aRta, "Calle: "+ hAddress[d]["calle"])
+               endif
+               if hb_HHasKey(hAddress[d],"direccion")
+                  aAdd(aRta, "Direccion: "+ hAddress[d]["direccion"])
+               endif
+               if hb_HHasKey(hAddress[d],"numero")
+                  aAdd(aRta, "Numero: "+ str(hAddress[d]["numero"]))
+               endif
+               if hb_HHasKey(hAddress[d],"piso")
+                  aAdd(aRta, "Piso: "+ hAddress[d]["piso"])
+               end if
+               if hb_HHasKey(hAddress[d],"localidad")
+                  aAdd(aRta, "Localidad: "+ hAddress[d]["localidad"])
+               endif
+               if hb_HHasKey(hAddress[d],"descripcionProvincia")
+                  aAdd(aRta, "Provincia: "+ hAddress[d]["descripcionProvincia"])
+               endif
+               if hb_HHasKey(hAddress[d],"codigoPostal")
+                  aAdd(aRta, "Codigo Postal: "+ hAddress[d]["codigoPostal"])
+               endif
+               if hb_HHasKey(hAddress[d],"tipoDomicilio")
+                  aAdd(aRta, "Tipo de Domicilio: "+ hAddress[d]["tipoDomicilio"])
+               endif
+               if hb_HHasKey(hAddress[d],"datoAdicional")
+                  aAdd(aRta, "Dato Adicional: "+ hAddress[d]["datoAdicional"])
+               endif
+               aAdd(aRta, "---------------------------")
+            NEXT
+         end if
+      end if
+   end for
+   restore screen from scr
+
+RETURN aRta
+
 procedure chequesporentrar()
    local nota
    local bco
@@ -5062,17 +5154,17 @@ while .t.
     endif
       
    if opago->codint==5
-      @12,6 Say "Rec.Ch.Dev.: "+str(opago->ingchqdev,10,2)
-      @13,6 Say "Rec.Gastos.: "+str(opago->recgas,10,2)
-      @14,6 Say "Cob.en Efe.: "+str(opago->ingefec,10,2)
-      @15,6 Say "Cob.Bonos..: "+str(opago->ingbono,10,2)
-      @16,6 Say "      Total: "+str(opago->(ingefec+ingbono+recgas+ingchqdev),10,2)
-      @17,6 Say "Dep.en Bco.: "+str(opago->ingbanco,10,2)
-      @18,6 Say "Otros......: "+str(opago->ingotros,10,2)
+      @12,6 Say "Rec.Ch.Dev.: "+str(opago->ingchqdev,14,2)
+      @13,6 Say "Rec.Gastos.: "+str(opago->recgas,14,2)
+      @14,6 Say "Cob.en Efe.: "+str(opago->ingefec,14,2)
+      @15,6 Say "Cob.Bonos..: "+str(opago->ingbono,14,2)
+      @16,6 Say "      Total: "+str(opago->(ingefec+ingbono+recgas+ingchqdev),14,2)
+      @17,6 Say "Dep.en Bco.: "+str(opago->ingbanco,14,2)
+      @18,6 Say "Otros......: "+str(opago->ingotros,14,2)
    else
-      @ 9,6 Say "Efectivo: "+str(xtotefe,10,2)
-      @10,6 Say "Ch.Prop.: "+str(xchprop,10,2)
-      @11,6 Say "Ch.Terc.: "+str(xchterc,10,2)
+      @ 9,6 Say "Efectivo: "+str(xtotefe,14,2)
+      @10,6 Say "Ch.Prop.: "+str(xchprop,14,2)
+      @11,6 Say "Ch.Terc.: "+str(xchterc,14,2)
    endif
    if confirm("Confirma pago:",{"Si","No"})==1
       opago->(dbsetorder(1))
@@ -5082,7 +5174,7 @@ while .t.
             opago->(nrlock())
             opago->fecegr:= myDate()
             opago->cajero:= n_userid()
-		 endif
+		   endif
          opago->(dbSkip())
       enddo
       opago->(dbCommit())
@@ -5093,6 +5185,16 @@ while .t.
          While ctaban->(!Eof() .and. nroop==xid)
             ctaban->(nrlock())
             ctaban->fecconf:= myDate()
+            if ctaban->nroint==0
+               //generar el asiento asiBco
+               aParam:= {}
+               aAdd(aParam,{"CHEQUE",ctaban->ctabanc,alltrim(ctaban->compid),ctaban->fecacre,ctaban->fecemis,ctaban->haber,xid,ctaban->detalle})
+               aAdd(aParam,{"CTABAN",xid,ctaban->detalle,ctaban->ctabanc,ctaban->fecemis,ctaban->fecacre,"CHQ",alltrim(ctaban->compid),ctaban->haber})
+               xnota:= "CH:"+alltrim(ctaban->compid)+" O.P."+alltrim(str(xid))+"/"+alltrim(ctaban->detalle)
+               xxInterno:= asiBco(xnota,ctaban->ctabanc,ctaban->fecemis,ctaban->haber,xid,ctaban->fecacre,,aParam)
+               CtaBan->NroInt := xxInterno
+               //fin generar asiento
+            endif
             ctaban->(dbSkip())
             work()
          EndDo
@@ -5230,15 +5332,15 @@ while .t.
       ? "Recupero de Gastos.......:",str(0,12,2)
       ?
       ? "Detalle de Cheques de Terceros:"
-      ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,getbanco(cheq_ter->codbanco),cheq_ter->nrofactura
+      ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,getbanco(cheq_ter->codbanco),cheq_ter->nrofactura
       if cheq_ter->dev_che
          ?? " (Cheque Devuelto)"
       endif
       ? "                     Pago a cuenta"
-      ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+      ? "    Importe Cheque:",str(cheq_ter->importe_ch)
       ? "  Pagos anteriores:",Str(xImporte,10,2)
       ? "     Pago a Cuenta:",Str(-xImporte,10,2)
-      ? "             Saldo:",Str(cheq_Ter->importe_ch,10,2)
+      ? "             Saldo:",str(cheq_ter->importe_ch)
       ?
       ? "Composicion del Egreso:"
       ? "      Cheques Egresados por valor de:",str(0,12,2)
@@ -5478,13 +5580,13 @@ while .t.
 	       //es un deposito en el banco
 	       xpac:= 0
 	    endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,getbanco(cheq_ter->codbanco),comp_int(cheq_ter->nrofactura,.t.)
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,getbanco(cheq_ter->codbanco),comp_int(cheq_ter->nrofactura,.t.)
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0 .or. cheq_Ter->PagoACta>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
                ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
                ? "     Pago a Cuenta:",Str(xPAC,10,2)
                ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
@@ -5954,12 +6056,11 @@ while .t.
       @ 7,6 Say "Fecha de Carga" get xFecCar valid totgastEGJ(xAbog,@opTotal,@xFecCar,@aRec,xmodo)
    endif
    @ 7,35 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
-   @ 8,6 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0 when .f.
-   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
-   @ 9,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
-   
-   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
+   @ 8,6 Say "Total:" get opTotal    Picture "999999999.99" valid opTotal>0 when .f.
+   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
+   @ 9,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)   
+   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @11,6 Say "Efectivo:" get nEfec   Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
    read
    if lastkey()==27
       exit
@@ -6047,8 +6148,9 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
          endFor
       endif
       if nchterc>0
@@ -6137,16 +6239,16 @@ while .t.
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "          Cheques Propios:",str(nchprop,12,2)
       ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -6166,16 +6268,16 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,Str(cheq_Ter->importe_ch,10,2),ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,Str(cheq_Ter->importe_ch),ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+               ? "     Pago a Cuenta:",Str(xPAC,12,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
          end for
       endif
@@ -6221,7 +6323,7 @@ while !Eof()
    if xmodo==2
       contrato->(dbseek(gastosju->contrato,.f.))
       apersonas->(dbseek(contrato->locador,.f.))
-      aAdd(aLista,padr(left(alltrim(apersonas->nombre)+"/"+alltrim(gastosju->tipo),69),69)+" "+str(gastosju->monto,8,2)+" ")
+      aAdd(aLista,padr(left(alltrim(apersonas->nombre)+"/"+alltrim(gastosju->tipo),69),69)+" "+str(gastosju->monto,10,0)+" ")
       aAdd(aDatosAux,{ctagjch->(recno()),"X",gastosju->monto})
    else
       opTotal+= gastosju->monto
@@ -6244,7 +6346,7 @@ if xmodo==2
       EndFor
    endif
 endif
-@ 8,6 Say "Total: "+str(opTotal,10,2)
+@ 8,6 Say "Total: "+str(opTotal,10,0)
 return xadd
 
 Function totgastEGJ(xAbog,opTotal,xFecCar,aRec,xmodo)
@@ -6262,7 +6364,7 @@ while ctagjch->(!Eof() .and. fecha==xFecCar)
       if entgj->(dbSeek(ctagjch->(entgj_id),.f.)) .and. entgj->abogado==xAbog
          if xmodo==2
             fcli->(dbseek(entgj->cli_id,.f.))
-            aAdd(aLista,padr(left(alltrim(fcli->nombre)+"/"+alltrim(ctagjch->comprob)+"/"+alltrim(ctagjch->obs),69),69)+" "+str(ctagjch->(debe-haber),8,2)+" ")
+            aAdd(aLista,padr(left(alltrim(fcli->nombre)+"/"+alltrim(ctagjch->comprob)+"/"+alltrim(ctagjch->obs),69),69)+" "+str(ctagjch->(debe-haber),10,0)+" ")
             aAdd(aDatosAux,{ctagjch->(recno()),"X",ctagjch->(debe-haber)})
          else
             opTotal+= ctagjch->(debe-haber)
@@ -6286,7 +6388,7 @@ if xmodo==2
       EndFor
    endif
 endif
-@ 8,6 Say "Total: "+str(opTotal,10,2)
+@ 8,6 Say "Total: "+str(opTotal,10,0)
 return xadd
    
 Procedure OPGasAbo()
@@ -6330,12 +6432,11 @@ while .t.
    @ 6,6 Say "Abogado:" get xabog Picture "999" valid AyuAbogado(@xAbog)
    @ 7,6 Say "N§ Int:" get xNroInt Picture "99999999" valid totgast(xAbog,@opTotal,@xNroInt,@aRecCR,@aRecTR,@aNroInt,xmodo)
    @ 7,35 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact) when xmodo==1
-   @ 8,6 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0 when .f.
-   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
+   @ 8,6 Say "Total:" get opTotal    Picture "999999999.99" valid opTotal>0 when .f.
+   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
    @ 9,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
-   
-   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
+   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @11,6 Say "Efectivo:" get nEfec   Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
    read
    if lastkey()==27
       exit
@@ -6422,9 +6523,10 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
-         endFor
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -6508,16 +6610,16 @@ while .t.
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "          Cheques Propios:",str(nchprop,12,2)
       ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -6537,16 +6639,16 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,Str(cheq_Ter->importe_ch,10,2),ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+               ? "     Pago a Cuenta:",Str(xPAC,12,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
          endfor
       endif
@@ -6609,7 +6711,7 @@ while gastoscr->(!Eof() .and. nroint==xcomprob)
          if xmodo==2
             mae_cred->(cmpreturn(gastoscr->(CODOP+STR(NROCRED)),,3,.f.))
             mae_cli->(cmpReturn(mae_Cred->codsolic,,1,.f.))
-            aAdd(aLista,"CR."+gastoscr->(padr(alltrim(CODOP)+"/"+alltrim(STR(NROCRED)),10))+"-"+mae_cli->nombre+"->"+str(gastoscr->monto,8,2)+" ")
+            aAdd(aLista,"CR."+gastoscr->(padr(alltrim(CODOP)+"/"+alltrim(STR(NROCRED)),10))+"-"+mae_cli->nombre+"->"+str(gastoscr->monto,10,0)+" ")
             aAdd(aDatosAux,{gastoscr->(recno()),"C",gastoscr->monto})
          else
             opTotal+= gastoscr->monto
@@ -6634,7 +6736,7 @@ while gastostr->(!Eof() .and. nroint==xcomprob)
       if xa==xAbog
          if xmodo==2
             mae_cli->(cmpReturn(gastostr->titular,,1,.f.))
-            aAdd(aLista,"TA."+gastostr->(str(titular,10))+"-"+mae_cli->nombre+"->"+str(gastostr->monto,8,2)+" ")
+            aAdd(aLista,"TA."+gastostr->(str(titular,10))+"-"+mae_cli->nombre+"->"+str(gastostr->monto,10,0)+" ")
             aAdd(aDatosAux,{gastostr->(recno()),"T",gastostr->monto})
          else
             opTotal+= gastostr->monto
@@ -6665,7 +6767,7 @@ endif
 if xadd
    aAdd(aNroInt,xNroInt)
 endif
-@ 8,6 Say "Total: "+str(opTotal,10,2)
+@ 8,6 Say "Total: "+str(opTotal,10,0)
 xNroInt:= -1
 return .f.
 
@@ -6698,11 +6800,11 @@ while .t.
    @ 6,6 Say "Firma:" get xfirma Picture "@!" valid !Empty(xfirma)
    @ 7,6 Say "Concepto:" get xconc Picture "@!" valid !Empty(xconc)
    @ 8,6 Say "N§ Ch.:" get cNroCH Picture "@!" valid ValiCambioCh(@cNroCH,@opTotal,@aCambio)
-   @ 8,40 Say "Total:" get opTotal Picture "9999999.99" when .f.
-   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
+   @ 8,40 Say "Total:" get opTotal   Picture "999999999.99" when .f.
+   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
    @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
-   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
+   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @11,6 Say "Efectivo:" get nEfec   Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
    read
    if lastkey()==27
       exit
@@ -6791,9 +6893,10 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
-         endFor
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -6859,16 +6962,16 @@ while .t.
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "          Cheques Propios:",str(nchprop,12,2)
       ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -6888,16 +6991,16 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+               ? "     Pago a Cuenta:",Str(xPAC,12,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
          endfor
       endif
@@ -7043,13 +7146,13 @@ while .t.
    @ 6,40 Say "Tipo:" get xTipo Picture "99999" valid {|| xx:= ayugastos(xTipo,"E"), xconc:= padr(tipogas->descrip,25),xx}
    @ 7,6 Say "Concepto:" get xconc Picture "@!" valid !Empty(xconc)
    @ 8,6 Say "N§ Compr.:" get cFact Picture "@!" valid !Empty(cFact)
-   @ 8,40 Say "Total:" get opTotal Picture "9999999.99" valid opTotal>0
-   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc+nDescuento),.t.} valid nChProp>=0
+   @ 8,40 Say "Total:" get opTotal   Picture "999999999.99" valid opTotal>0
+   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc+nDescuento),.t.} valid nChProp>=0
    @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
    @10,40 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
-   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp+nDescuento),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp+nDescuento),.t.}
-   @12,6 Say "Descuento:" get nDescuento Picture "9999999.99" when {|| nDescuento:= opTotal-(nChTerc+nChProp+nEfec),.t.} valid ndescuento>=0
+   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp+nDescuento),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @11,6 Say "Efectivo:" get nEfec   Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp+nDescuento),.t.}
+   @12,6 Say "Descuento:" get nDescuento Picture "999999999.99" when {|| nDescuento:= opTotal-(nChTerc+nChProp+nEfec),.t.} valid ndescuento>=0
    read
    if lastkey()==27
       exit
@@ -7101,7 +7204,7 @@ while .t.
          endif
          //grabo cheques propios
          for i:= 1 to len(aChProp)
-		    aParam:= {}
+		      aParam:= {}
             aAdd(aParam,{"CHEQUE",aChProp[i,2],aChProp[i,1],aChProp[i,4],mydate(),aChProp[i,3],xid,xfirma})
             mae_bank->(ndbAppend())
             mae_bank->NROCTABAN       := aChProp[i,2]
@@ -7122,9 +7225,10 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
-         endFor
+            //cambio a confirmacion de orden de pago
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -7182,16 +7286,16 @@ while .t.
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "          Cheques Propios:",str(nchprop,12,2)
       ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -7213,18 +7317,18 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+               ? "     Pago a Cuenta:",Str(xPAC,12,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
-         endfor
+         end for
       endif
       if nchprop<>0
          ? "Detalle de Cheques Propios:"
@@ -7288,12 +7392,12 @@ while .t.
    xconc:= "DEV.FONDO GARANTIA"
    //GRILLA DE CHEQUES
    @ 6,6 Say "Firma:" get xfirma Picture "@!" valid !Empty(xfirma)
-   @ 7,6 Say "Fondo Gar.:" get opTotal Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@opTotal,0,@aFondoGar,3)
-   @ 9,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
+   @ 7,6 Say "Fondo Gar.:" get opTotal Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@opTotal,0,@aFondoGar,3)
+   @ 9,6 Say "Chq.Prop:" get nCHProp   Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
    @ 9,40 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh,@cCta)
    @10,40 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when nchprop>0 .and. !empty(cCh)
-   @10,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @11,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
+   @10,6 Say "Chq.Ter.:" get nCHTerc   Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @11,6 Say "Efectivo:" get nEfec     Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp),.t.}
    read
    if lastkey()==27
       exit
@@ -7381,9 +7485,10 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
-         endFor
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -7441,22 +7546,22 @@ while .t.
       for i:= 1 to len(aFondoGar)
          if !empty(aFondoGar[i,3])
             ximpo:= aFondoGar[i,9]
-            ? "     N§",cheq_ter->nrocheque,"$"+str(ximpo,10,2)
+            ? "     N§",cheq_ter->nrocheque,"$"+str(ximpo,12,2)
          endif
       endfor
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "          Cheques Propios:",str(nchprop,12,2)
       ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -7476,18 +7581,18 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+               ? "     Pago a Cuenta:",Str(xPAC,12,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
-         endfor
+         end for
       endif
       if nchprop<>0
          ? "Detalle de Cheques Propios:"
@@ -7681,7 +7786,7 @@ while .t.
    @ 9,6 Say "  Cliente: "+chCli()
    @10,6 Say " Librador: "+chLib()
    @11,6 Say "  Vencim.: "+dtoc(cheq_ter->vtocheque)
-   @12,6 Say "  Importe: "+Str(cheq_ter->importe_ch,10,2)
+   @12,6 Say "  Importe: "+str(cheq_ter->importe_ch)
    if confirm("Confirma Cambio de Estado",{"Si","No"})==1
       do case
       case cheq_ter->nrodeop==1
@@ -8129,7 +8234,7 @@ while .t.
    @11,6 Say "Cuenta de Egreso: "+cheq_ter->depos_cta
    @12,6 Say "Importe.........: "+str(cheq_Ter->importe_ch)
    if alltrim(cheq_ter->depos_cta)=="300" .or. alltrim(cheq_ter->depos_cta)=="400" .or. alltrim(cheq_ter->depos_cta)=="EFE" .or. alltrim(cheq_ter->depos_cta)=="BONOS"
-      @ 9,6 Say "Gasto....:" Get nGasto Picture "9999999.99" valid nGasto>=0 when alltrim(cheq_ter->depos_cta)=="300" .or. alltrim(cheq_ter->depos_cta)=="400" .or. alltrim(cheq_ter->depos_cta)=="EFE" .OR. alltrim(cheq_ter->depos_cta)=="BONOS"
+      @ 9,6 Say "Gasto....:" Get nGasto Picture "999999999.99" valid nGasto>=0 when alltrim(cheq_ter->depos_cta)=="300" .or. alltrim(cheq_ter->depos_cta)=="400" .or. alltrim(cheq_ter->depos_cta)=="EFE" .OR. alltrim(cheq_ter->depos_cta)=="BONOS"
       read
       if lastkey()==27
          exit
@@ -8142,10 +8247,10 @@ while .t.
       aChProp:= {}
       aChTerc:= {}
       xTotal:= cheq_Ter->importe_ch+nGasto
-      @14,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= xTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
+      @14,6 Say "Chq.Prop:" get nCHProp Picture "999999999.99"  when {|| nChProp:= xTotal-(nEfec+nChTerc),.t.} valid nChProp>=0
       @14,30 Say "N§ Ch:" get cChP Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cchp)
-      @15,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,xTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= xTotal-(nEfec+nChProp),.t.}
-      @16,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= xTotal-(nChTerc+nChProp),.t.}
+      @15,6 Say "Chq.Ter.:" get nCHTerc Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,xTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= xTotal-(nEfec+nChProp),.t.}
+      @16,6 Say "Efectivo:" get nEfec   Picture "999999999.99" when {|| nEfec:= xTotal-(nChTerc+nChProp),.t.}
       read
       if lastkey()==27
          exit 
@@ -8285,9 +8390,10 @@ while .t.
                   ctaban->compid  := aChProp[i,1]
                   ctaban->haber   := aChProp[i,3]
                   xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-                  nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-                  CtaBan->NroInt := nInterno
-               endFor
+                  //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+                  //CtaBan->NroInt := nInterno
+                  //cambio a confirmacion de orden de pago
+               end For
             endif
             if nchterc>0
                //grabo salida cheques terc
@@ -8296,8 +8402,8 @@ while .t.
                   xpagoacta:= .f.
                   xPAC:= 0
                   if abs(aChTerc[i,2]-aChTerc[i,8])<=0.01
-		     aChTerc[i,8]:= 0
-		  endif
+		               aChTerc[i,8]:= 0
+		            endif
                   if aChTerc[i,8]<>0
                      ximpo:= round(aChTerc[i,8],2)
                      xpagoacta:= Round(aChTerc[i,8],2)<Round(aChTerc[i,2],2)
@@ -8348,16 +8454,16 @@ while .t.
             ?
             ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
             if !empty(opago->pesos)
-               ? "                         -> En Pesos:",str(opago->pesos,10,2)
+               ? "                         -> En Pesos:",str(opago->pesos,12,2)
             endif
             if !empty(opago->dolar)
-               ? "                         -> En Dolar:",str(opago->dolar,10,2)
+               ? "                         -> En Dolar:",str(opago->dolar,12,2)
             endif
             if !empty(opago->bonos)
-               ? "                         -> En LECOR:",str(opago->bonos,10,2)
+               ? "                         -> En LECOR:",str(opago->bonos,12,2)
             endif
             if !empty(opago->lecop)
-               ? "                         -> En LECOP:",str(opago->lecop,10,2)
+               ? "                         -> En LECOP:",str(opago->lecop,12,2)
             endif
             ? "          Cheques Propios:",str(nchprop,12,2)
             ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -8377,16 +8483,16 @@ while .t.
                   if cheq_Ter->pagoacta<>0
                      xpac:= xImpo
                   endif
-                  ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+                  ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
                   if cheq_ter->dev_che
                      ?? " (Cheque Devuelto)"
                   endif
                   if xPAC<>0
                      ? "                     Pago a cuenta"
-                     ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-                     ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-                     ? "     Pago a Cuenta:",Str(xPAC,10,2)
-                     ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+                     ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+                     ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+                     ? "     Pago a Cuenta:",Str(xPAC,12,2)
+                     ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
                   endif
                endfor
             endif
@@ -8398,7 +8504,7 @@ while .t.
             endif
             ?
             ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
-            ? "Gastos:",Str(nGasto,10,2)
+            ? "Gastos:",Str(nGasto,12,2)
             ?
             ? "     Tira N§",Str(opago->numtira,10)
             ?
@@ -8471,8 +8577,9 @@ while .t.
                ctaban->compid  := aChProp[i,1]
                ctaban->haber   := aChProp[i,3]
                xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-               nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-               CtaBan->NroInt := nInterno
+               //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+               //CtaBan->NroInt := nInterno
+               //cambio a confirmacion de orden de pago
             endFor
          endif
          if nchterc>0
@@ -8531,16 +8638,16 @@ while .t.
          ?
          ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
          if !empty(opago->pesos)
-            ? "                         -> En Pesos:",str(opago->pesos,10,2)
+            ? "                         -> En Pesos:",str(opago->pesos,12,2)
          endif
          if !empty(opago->dolar)
-            ? "                         -> En Dolar:",str(opago->dolar,10,2)
+            ? "                         -> En Dolar:",str(opago->dolar,12,2)
          endif
          if !empty(opago->bonos)
-            ? "                         -> En LECOR:",str(opago->bonos,10,2)
+            ? "                         -> En LECOR:",str(opago->bonos,12,2)
          endif
          if !empty(opago->lecop)
-            ? "                         -> En LECOP:",str(opago->lecop,10,2)
+            ? "                         -> En LECOP:",str(opago->lecop,12,2)
          endif
          ? "          Cheques Propios:",str(nchprop,12,2)
          ? "      Cheques de Terceros:",str(nchterc,12,2)
@@ -8560,16 +8667,16 @@ while .t.
                if cheq_Ter->pagoacta<>0
                   xpac:= xImpo
                endif
-               ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+               ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
                if cheq_ter->dev_che
                   ?? " (Cheque Devuelto)"
                endif
                if xPAC<>0
                   ? "                     Pago a cuenta"
-                  ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-                  ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-                  ? "     Pago a Cuenta:",Str(xPAC,10,2)
-                  ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+                  ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+                  ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
+                  ? "     Pago a Cuenta:",Str(xPAC,12,2)
+                  ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
                endif
             endfor
          endif
@@ -8676,11 +8783,11 @@ while .t.
    nGasto:= 0
    nRecu(5,5,20,70)
    @ 6,6 Say "N§ Interno de Factura:" get cFact Picture "@!" valid {|| xx:= (!Empty(cFact) .and. cambioch->(cmpreturn(cFact,,1,.f.))) .and. empty(cambioch->nroop) .and. !cambioch->anulada, opTotal:= if(cambioch->mutuo,-cambioch->(capital+total),cambioch->(capital-total)),xx}
-   @ 7,6 Say "Chq.Prop:" get nCHProp Picture "9999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0  
+   @ 7,6 Say "Chq.Prop:" get nCHProp  Picture "999999999.99"  when {|| nChProp:= opTotal-(nEfec+nChTerc),.t.} valid nChProp>=0  
    @ 7,30 Say "N§ Ch:" get cCh Picture "@!" when nchprop>0 valid chProp(nCHProp,@aChProp,@cCh)
-   @ 8,6 Say "Chq.Ter.:" get nCHTerc Picture "9999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
-   @ 9,6 Say "Gas.Varios:" get nGasto Picture "9999999.99" valid nGasto>=0
-   @10,6 Say "Efectivo:" get nEfec   Picture "9999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp+nGasto),.t.}
+   @ 8,6 Say "Chq.Ter.:" get nCHTerc  Picture "999999999.99" valid lastkey()==K_UP .or. chTerc(@nCHTerc,opTotal-(nEfec+nChProp),@aChTerc) when {|| nChTerc:= opTotal-(nEfec+nChProp),.t.}
+   @ 9,6 Say "Gas.Varios:" get nGasto Picture "999999999.99" valid nGasto>=0
+   @10,6 Say "Efectivo:" get nEfec    Picture "999999999.99" when {|| nEfec:= opTotal-(nChTerc+nChProp+nGasto),.t.}
    read
    if lastkey()==27
       exit
@@ -8716,16 +8823,16 @@ while .t.
 	      xid:= ActRecurso(82) //un numero mayor a 9000000 nueve millones
       else
 	      xid:= ActRecurso(45)
-	  endif
+	   endif
       cambioch->nroop:= xid
       cambioch->fechaop:= myDate()
       opago->(ndbAppend())
       opago->supervisor:= n_userid()
       if cambioch->fecha>cambioch->date
 	      opago->codint:= 9 //orden de pago por operaciones a3
-	  else
+	   else
           opago->codint:= 1
-	  endif
+	   endif
       opago->id:= xid
       opago->compr:= cFact
       opago->firma:= cambioch->nombre
@@ -8768,9 +8875,10 @@ while .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
-            CtaBan->NroInt := nInterno
-         endFor
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE,,aParam)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -8832,16 +8940,16 @@ while .t.
       ?
       ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,12,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,12,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,12,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,12,2)
       endif
       ? "                   Gastos:",Str(nGasto,12,2)
       ? "          Cheques Propios:",str(nchprop,12,2)
@@ -8862,16 +8970,16 @@ while .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
                ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
             endif
          endfor
       endif
@@ -8894,42 +9002,40 @@ while .t.
       ? "      ---------------------        ------------------------------"
       ? "           Rendido Por                 Firma y Sello del Cajero"
 
-	if cambioch->fecha>cambioch->date
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		?
-		? '---------------------------------------------------------'
-		? '*                                                       *' 
-		? '*Pase a Caja 2             Nro',str(xid,5),'   Fecha:',cambioch->date,'*'
-		? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),12,2),'      V.',cambioch->fecha,'                 *'
-		if opago->dolar<>0
-			? '*Dolar: '+str(opago->dolar,12,2)+'                                    *' 
-		endif
-		if opago->bonos<>0
-			? '*Bonos: '+str(opago->bonos,12,2)+'                                    *' 
-		endif
-		if opago->lecop<>0
-			? '*Lecop: '+str(opago->lecop,12,2)+'                                    *' 
-		endif
-		? '*                                                       *' 
-		? '---------------------------------------------------------'
-	endif
-
-
+      if cambioch->fecha>cambioch->date
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ?
+         ? '---------------------------------------------------------'
+         ? '*                                                       *' 
+         ? '*Pase a Caja 2             Nro',str(xid,5),'   Fecha:',cambioch->date,'*'
+         ? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),12,2),'     V.',cambioch->fecha,'                 *'
+         if opago->dolar<>0
+            ? '*Dolar: '+str(opago->dolar,12,2)+'                                   *' 
+         endif
+         if opago->bonos<>0
+            ? '*Bonos: '+str(opago->bonos,12,2)+'                                   *' 
+         endif
+         if opago->lecop<>0
+            ? '*Lecop: '+str(opago->lecop,12,2)+'                                   *' 
+         endif
+         ? '*                                                       *' 
+         ? '---------------------------------------------------------'
+      endif
       eject
       EndPrn(1,.f.)
    endif
@@ -9221,7 +9327,7 @@ While .t.
 	      xvtonue:= dvto
       endif
       if (nImpo<>cheq_ter->importe_ch) 
-         fcambios += " IMPORTE "+str(cheq_ter->importe_ch,10,2)+" x "+str(nImpo,10,2)
+         fcambios += " IMPORTE "+str(cheq_ter->importe_ch)+" x "+str(nImpo,10,2)
       endif
       if (nCliente<>cheq_ter->cliente) 
          fcambios += " CLI "+alltrim(str(cheq_ter->cliente))+" x "+alltrim(str(nCliente))
@@ -9351,14 +9457,14 @@ While .t.
       ctaban->(dbseek(padr(cCta,10)+"CHQ"+padr(cCH,15),.f.))
       while ctaban->(!eof() .and. ctabanc==padr(cCta,10) .and. codmov=="CHQ" .and. compid==padr(cCh,15))
          if ctaban->fecemis==xfec .and. ctaban->fecacre==xvto .and. round(ctaban->haber,2)==round(ximporte,2)
-	    rcb:= ctaban->(recno())
-	    exit
-	 endif	 
+	         rcb:= ctaban->(recno())
+	         exit
+	      endif	 
          ctaban->(dbskip())
       enddo
       if rcb==0
          Error("Error movimiento no esta registrado","correctamente")
-	 Loop      
+	      Loop      
       endif
       
       mae_bank->(nrlock())
@@ -9369,15 +9475,15 @@ While .t.
       if CheqCom->(dbSeek(cCh,.f.))
          arec:= {}
          while CheqCom->(!Eof() .and. nrocheque==cCH)
-	    aAdd(arec,cheqcom->(recno()))
+	         aAdd(arec,cheqcom->(recno()))
             CheqCom->(dbSkip())
          enddo
-	 for r:= 1 to len(arec)
-	    cheqcom->(dbgoto(arec[r]))
-	    cheqcom->(nrlock())
+	      for r:= 1 to len(arec)
+	         cheqcom->(dbgoto(arec[r]))
+	         cheqcom->(nrlock())
             cheqcom->NROCHEQUE:= xNro
-	    cheqcom->CTABAN:= xCta
-	 endfor
+	         cheqcom->CTABAN:= xCta
+	      endfor
       endif
       CheqCom->(dbSetOrder(1))
 
@@ -9402,13 +9508,15 @@ enddo
 Restore Screen From Scr
 Return
 
-Function consucht(xch)
+Function consucht(xch,soloborrar)
 Local Scr:= SaveScreen()
 Local cCh:= Space(10)
 local xop
 local rn:= 0
 local or:= 0
 local aStatus:= {"EN CARTERA","EN TRANSITO","EGRESADO","DEVUELTO","RECUPERADO","EN ABOGADO","RECUP.ABOGADO"}
+local eliminarCheque:= {}
+ifnil(@soloborrar,.f.)
 if !n_Login()
    Return
 endif
@@ -9420,14 +9528,25 @@ FACIL:= "/datos/sistema/facil/"
 nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
 While .t.
    if xch==nil
-      nRecu(5,5,10,70)
+      if soloborrar
+         nRecu(5,5,25,70)
+         for iii:= 1 to len(eliminarCheque)
+            @ 6+iii,6 say eliminarCheque[iii]
+         end for
+      else
+         nRecu(5,5,25,70)
+      endif
       cheq_ter->(dbSetOrder(2))
       @ 6,6 Say "N§ Cheque:" Get cCh Picture "@!" Valid {|| cheq_ter->(dbSetOrder(2)),xrta:= !Empty(cCh) .and. cheq_ter->(dbSeek(cCh,.f.)),if(!xrta,ayuCheq(),nil),xrta}
       Read
       if lastkey()==27
          exit
       endif
-      startprn(,1)
+      if !soloborrar
+         startprn(,1)
+      else
+         StartPrint('/srv/sistema/cht.txt',4)
+      endif      
    else
       cCh:= xCh
       rn:= cheq_ter->(recno())
@@ -9438,7 +9557,9 @@ While .t.
    xop:= 0
    ? "Ch:",cCh
    cheq_ter->(dbSetOrder(2))
+   chExiste:= .f.
    if cheq_ter->(dbSeek(cCh,.f.))
+      chExiste:= .t.
       xop:= cheq_ter->nro_op
       ? "Banco:",bancos->(cmpreturn(cheq_ter->CodBanco,{|| denombanco},1,.f.))
       ? "Carga:",cheq_ter->fechaCarga
@@ -9505,32 +9626,54 @@ While .t.
             endif
          endif
       endif
-   endif
-   if cheq_Ter->PagoACta<>0
-      xtotal:= 0
-      ? "Pagos a cuenta"
-      chtpac->(dbSetOrder(2))
-      chtpac->(dbSeek(cheq_ter->nrocheque,.f.))
-      While chtpac->(!Eof() .and. nrocheque==cheq_ter->nrocheque)
-         ? "OP:"+str(chtpac->nroop)+" Fecha:"+dtoc(chtpac->fecha)+" $"+Str(chtpac->importe,10,2)
-         xtotal+= chtpac->importe
-         chtpac->(dbSkip())
-      EndDo
-      chtpac->(dbSetOrder(1))
-      ? "                       Total $"+Str(xtotal,10,2)
+      if cheq_Ter->PagoACta<>0
+         xtotal:= 0
+         ? "Pagos a cuenta"
+         chtpac->(dbSetOrder(2))
+         chtpac->(dbSeek(cheq_ter->nrocheque,.f.))
+         While chtpac->(!Eof() .and. nrocheque==cheq_ter->nrocheque)
+            ? "OP:"+str(chtpac->nroop)+" Fecha:"+dtoc(chtpac->fecha)+" $"+Str(chtpac->importe,10,2)
+            xtotal+= chtpac->importe
+            chtpac->(dbSkip())
+         EndDo
+         chtpac->(dbSetOrder(1))
+         ? "                       Total $"+Str(xtotal,10,2)
+      endif
    endif
    audich->(dbsetorder(1))
    if audich->(dbseek(cCh,.f.))
       while audich->(!eof() .and. nrocheque==cCh)
          ? audich->fecha,n_whoami(audich->usuario),alltrim(audich->cambios),alltrim(audich->observ)
-	      audich->(dbskip())
+         audich->(dbskip())
       enddo
    endif
    if xch==nil
-      Eject
-      endPrn()
-      if xop>0
-         impop(xop)
+      if !soloborrar
+         Eject
+         endPrn()
+         if xop>0
+            impop(xop)
+         endif
+      else
+         endprint()
+         buff_scr:= saveScreen()
+         buff_ch:= memoread(getlstarch())
+         ch_reng:= 1
+         nRecu(ch_reng,29,maxrow()-1,maxcol()-1)
+         while !empty(buff_ch)
+            buff_pos:= at(chr(10),buff_ch)
+            if buff_pos>0
+               buff_reng:= left(buff_ch,buff_pos-1)
+               buff_ch:= substr(buff_ch,buff_pos+2)
+            else
+               buff_reng:= buff_ch
+               buff_ch:= ""
+            endif
+            if ch_reng>1
+               @ ch_reng,30 Say padr(buff_reng,68) color nGetColor(6)
+            endif
+            ch_reng++
+         enddo
       endif
    else
       ? "----------------------------------------------------------------"
@@ -9538,22 +9681,59 @@ While .t.
       cheq_ter->(dbsetorder(or))
       exit
    endif      
-   auxopc:= confirm("Cheque: "+cCh,{"Continuar","Modificar","Eliminar"})
-   if auxopc==2
-      ModiVto(cch)
-   endif
-   if auxopc==3
-      BorrarCH(cch)
+   if chExiste
+      if !soloborrar
+         auxopc:= confirm("Cheque: "+cCh,{"Continuar","Modificar","Eliminar"})
+      else
+         auxopc:= confirm("Cheque: "+cCh,{"Continuar","Eliminar"})
+         if auxopc==2
+            auxopc:= 3
+         endif
+      endif
+      if soloborrar
+         restore screen from buff_scr
+      endif
+      if auxopc==2
+         ModiVto(cch)
+      endif
+      if auxopc==3
+         if aScan(eliminarCheque,cch)==0
+            aAdd(eliminarCheque,cch)
+         else
+            Error("Cheque "+cch,"Ya esta seleccionado para eliminar")
+         endif
+         //BorrarCH(cch)
+      endif
+   else
+      Error("Cheque "+cCh,"No encontrado")
    endif
 enddo
+if len(eliminarCheque)>0
+   nRecu(1,1,28,15,"Eliminar estos cheques")
+   for _c:= 1 to len(eliminarCheque)
+      @ _c+3,2 Say eliminarCheque[_c]
+   end for
+   if confirm("Esta seguro de eliminar estos "+alltrim(str(len(eliminarCheque)))+" cheques",{"Si","No"})==1
+      for _c:= 1 to len(eliminarCheque)
+         BorrarCH(eliminarCheque[_c],.f.)
+      end for
+   endif
+endif
 fcli->(nuse())
 Restore Screen From Scr
 Return
 
-Function BorrarCH(cCh)
+Function BorrarCH(cCh,withConf)
    local rn
+   local _ok
+   ifnil(@withConf,.t.)
    cheq_ter->(cmpreturn(cCH,,2,.f.))
-   if confirm("Confirma baja del cheque",{"No","Si"})==2
+   if withConf
+      _ok:= confirm("Confirma baja del cheque",{"No","Si"})==2
+   else
+      _ok:= .t.
+   endif
+   if _ok
       cheq_ter->(nrlock())
       audich->(ndbappend())
       audich->estacion:= lnetname()
@@ -9568,7 +9748,9 @@ Function BorrarCH(cCh)
       cheq_ter->(dbdelete())
       cheq_ter->(dbunlock())
       cheq_ter->(dbcommit())
-      Error("Cheque "+cCh,"Eliminado")
+      if withConf
+         Error("Cheque "+cCh,"Eliminado")
+      endif
    endif
 return
    
@@ -9610,7 +9792,7 @@ if rta
    if cheq_Ter->PagoACta<>0
       xtotal:= 0
       aLista:= {}
-      aAdd(aLista,"CH:"+cheq_ter->nrocheque+" Fecha:"+dtoc(cheq_ter->vtocheque)+" $"+Str(cheq_ter->importe_ch,10,2))
+      aAdd(aLista,"CH:"+cheq_ter->nrocheque+" Fecha:"+dtoc(cheq_ter->vtocheque)+" $"+str(cheq_ter->importe_ch))
       aAdd(aLista,"---------------------------------------------")
       chtpac->(dbSetOrder(2))
       chtpac->(dbSeek(cheq_ter->nrocheque,.f.))
@@ -9724,7 +9906,7 @@ if rta
    if cheq_Ter->PagoACta<>0
       xtotal:= 0
       aLista:= {}
-      aAdd(aLista,"CH:"+cheq_ter->nrocheque+" Fecha:"+dtoc(cheq_ter->vtocheque)+" $"+Str(cheq_ter->importe_ch,10,2))
+      aAdd(aLista,"CH:"+cheq_ter->nrocheque+" Fecha:"+dtoc(cheq_ter->vtocheque)+" $"+str(cheq_ter->importe_ch))
       aAdd(aLista,"---------------------------------------------")
       chtpac->(dbSetOrder(2))
       chtpac->(dbSeek(cheq_ter->nrocheque,.f.))
@@ -10090,55 +10272,55 @@ if nChProp<=0
 endif
 
 if cCH<>nil
-  if !empty(cch)
-   if mae_bank->(cmpreturn(cch,,2,.f.))
-      Error("Cheque ya registrado")
-      aChProp:= {}
-      nChProp:= 0
-      return .f.
-   else
-      xop:= confirm("Cuenta Bancaria",{"Elija una","810-Bisel","840-Roela","815-Roela Imp","870-Mercado Pago"})
-      if xop<2
+   if !empty(cch)
+      if mae_bank->(cmpreturn(cch,,2,.f.))
+         Error("Cheque ya registrado")
          aChProp:= {}
          nChProp:= 0
          return .f.
-      endif
-      if cCta==nil
-         aChProp:= {}
-         do case
-	      case xop==5
-	         auxCta:= "870       "
-	      case xop==4
-	         auxCta:= "815       "
-	      case xop==2
-	         auxCta:= "810       "
-	      otherwise
-	         auxCta:= "840       "
-	      endcase
-         aAdd(aChProp,{cch,auxcta,nChProp,mydate(),nChProp})
-         cch:= space(10)
-         return .t.
       else
-         aChProp:= {}
-         do case
-	      case xop==5
-	         cCta:= "870       "
-         case xop==4
-            cCta:= "815       "
-         case xop==2
-	         cCta:= "810       "
-	      otherwise
-	         cCta:= "840       "
-	      endcase
-	      return .t.
+         xop:= confirm("Cuenta Bancaria",{"Elija una","810-Bisel","840-Roela","815-Roela Imp","870-Mercado Pago"})
+         if xop<2
+            aChProp:= {}
+            nChProp:= 0
+            return .f.
+         endif
+         if cCta==nil
+            aChProp:= {}
+            do case
+            case xop==5
+               auxCta:= "870       "
+            case xop==4
+               auxCta:= "815       "
+            case xop==2
+               auxCta:= "810       "
+            otherwise
+               auxCta:= "840       "
+            endcase
+            aAdd(aChProp,{cch,auxcta,nChProp,mydate(),nChProp})
+            cch:= space(10)
+            return .t.
+         else
+            aChProp:= {}
+            do case
+            case xop==5
+               cCta:= "870       "
+            case xop==4
+               cCta:= "815       "
+            case xop==2
+               cCta:= "810       "
+            otherwise
+               cCta:= "840       "
+            endcase
+            return .t.
+         endif
       endif
    endif
-  endif
 endif
 
 aAdd(aStru, {"ctabanc"  ,"C",10,0})
 aAdd(aStru, {"nrocheque","C",10,0})
-aAdd(aStru, {"importe"  ,"N",10,2})
+aAdd(aStru, {"importe"  ,"N",12,2})
 aAdd(aStru, {"vencim"   ,"D", 8,0})
 
 auxdbf:= getnomdbfaux("chq",".dbf")
@@ -10159,7 +10341,7 @@ chqtmp->(dbGoTop())
 //            titulo                      campo
 aAdd(aDatos,{"CTA.BANC."           ,"M","CTABANC"        ,"@!"        ,".T.","ayuBancos2(CTABANC)",Nil   })
 aAdd(aDatos,{"NROCHEQUE"           ,"M","NROCHEQUE"      ,"@!"        ,".T.","valichProp()"       ,Nil   })
-aAdd(aDatos,{"IMPORTE"             ,"M","IMPORTE"        ,"9999999.99",".T.",".T."                ,Nil   })
+aAdd(aDatos,{"IMPORTE"             ,"M","IMPORTE"        ,"999999999.99",".T.",".T."                ,Nil   })
 aAdd(aDatos,{"VENCIMIENTO"         ,"M","VENCIM"         ,""          ,".T.",".T."                ,Nil   })
 
 chqtmp->(abmTabla(,,,,aDatos,0,,))
@@ -10358,7 +10540,7 @@ While .t.
    nRecu(5,5,20,70,"DEPOSITOS EN EFECTIVO/EXTRACCIONES")
    @ 8,6 Say "COMPROB:" get xcomp Picture "@!" valid !empty(xcomp)
    @ 9,6 Say "BANCO..:" get xbanco Picture "@!" valid ayuBancos(@xbanco)
-   @10,6 Say "MONTO..:" get xmonto Picture "9999999.99" valid xmonto>0
+   @10,6 Say "MONTO..:" get xmonto Picture "99999999999.99" valid xmonto>0
    @11,6 Say "DEP./EXTR.:" get xdepext Picture "!" valid xdepext$"DE"
    @12,6 Say "CHEQ.CLIENTES:" get nCheq Picture "@!" when xdepext$"D" valid AyuCheqCli(nCheq)
    read
@@ -10368,7 +10550,7 @@ While .t.
    if !empty(ncheq)
       if cheq_ter->(cmpreturn(nCheq,,2,.f.))
          if round(cheq_ter->importe_ch,2)<>round(xmonto,2)
-            Error("Error en monto","monto del cheque: "+str(cheq_ter->importe_ch,10,2))
+            Error("Error en monto","monto del cheque: "+str(cheq_ter->importe_ch))
             Loop
          endif
          cheq_ter->(nrlock())
@@ -13352,14 +13534,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13367,7 +13549,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13375,7 +13557,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -13480,14 +13662,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13495,7 +13677,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13503,7 +13685,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -13670,14 +13852,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13685,7 +13867,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13693,7 +13875,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -13746,14 +13928,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13761,7 +13943,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13769,7 +13951,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -13892,14 +14074,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13907,7 +14089,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -13915,7 +14097,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -13993,14 +14175,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -14008,7 +14190,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -14016,7 +14198,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
@@ -14120,14 +14302,14 @@ while .t.
          case aCh[nChq,3]==1
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
          case aCh[nChq,3]==2
             ximpo:= aCh[nChq,2]
             cheq_ter->(dbGoto(aCh[nChq,1]))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -14135,7 +14317,7 @@ while .t.
             ximpo:= aCh[nChq,2]
             chtpac->(dbGoto(aCh[nChq,1]))
             cheq_Ter->(cmpreturn(chtpac->nrocheque,,2,.f.))
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
@@ -14143,7 +14325,7 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
             ? "  Pagos anteriores:",Str(ximpopa,10,2)
             ? "     Pago a Cuenta:",Str(ximpo,10,2)
             ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)

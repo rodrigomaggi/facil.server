@@ -3965,26 +3965,31 @@ While .t.
    
    
    //alquileres
-    if xcaja==1 .and. fec1>=ctod("01/08/2011")
-	xalq:= 0
-	nuse("ALQ/RECIBOS",{"ALQ/RECIBOS1","ALQ/RECIBOS2","ALQ/RECIBOS3"},.T.,.T.)
-	recibos->(dbSetOrder(3))
-	recibos->(dbSeek(dtos(fec1),.t.))
-	while recibos->(!eof() .and. fecha<=fec2)
-	    if !(recibos->anulado .or. recibos->bn)
-		if recibos->fecha>=ctod("29/04/2015")
-	             xalq+= recibos->(alquiler+acuentaalq-desc_alq)
-		else
-        	     xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
-		endif
-		//xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
-	    endif
-	    recibos->(dbSkip())
-	enddo
-	recibos->(ndbclosearea())
-	si++
-	aAdd(aIng,{"ALQUILERES COBR..",xalq,0,0,0,0})
-    endif
+   if xcaja==1 .and. fec1>=ctod("01/08/2011")
+      xalq:= 0
+      nuse("ALQ/RECIBOS",{"ALQ/RECIBOS1","ALQ/RECIBOS2","ALQ/RECIBOS3"},.T.,.T.)
+      recibos->(dbSetOrder(3))
+      recibos->(dbSeek(dtos(fec1),.t.))
+      while recibos->(!eof() .and. fecha<=fec2)
+         if recibos->contrato==318
+            _bn:= .f.
+         else
+            _bn:= recibos->bn
+         endif
+         if !(recibos->anulado .or. _bn)
+            if recibos->fecha<ctod("29/04/2015") .or. recibos->contrato==318
+               xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
+            else
+               xalq+= recibos->(alquiler+acuentaalq-desc_alq)
+            endif
+            //xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
+         endif
+         recibos->(dbSkip())
+      enddo
+      recibos->(ndbclosearea())
+      si++
+      aAdd(aIng,{"ALQUILERES COBR..",xalq,0,0,0,0})
+   endif
    
    //fin de alquileres
 

@@ -138,8 +138,8 @@ While .t.
    topeLecop:= 0
    topeBono:= 0
    topeBono:= tBonos+tPesos+cambio(tDolar,"DXP","+","V",exj,0)
-   @ 6,30 Say "Total en Pesos: "+Str(topeBono,10,2)
-   @ 8,30 Say "Total en Dolar: "+Str(tDolar+cambio(tPesos,"DXP","-","C",exj,0)+cambio(tBonos,"DXB","-","C",exj,0),10,2)
+   @ 6,30 Say "Total en Pesos: "+Str(topeBono,12,2)
+   @ 8,30 Say "Total en Dolar: "+Str(tDolar+cambio(tPesos,"DXP","-","C",exj,0)+cambio(tBonos,"DXB","-","C",exj,0),12,2)
    //@ 9,30 Say "Total en Bonos: "+Str(tBonos+cambio(tDolar,"DXB","+","V",exj,0,.t.)+cambio(tPesos,"BXP","-","C",exj,0),10,2) //x
    //@10,30 Say "Total en Lecop: "+Str(tBonos+cambio(tDolar,"DXL","+","V",exj,0,.t.)+cambio(tPesos,"LXP","-","C",exj,0),10,2) //x
    if porctope<>1
@@ -205,13 +205,13 @@ While .t.
       //@10,30 Say "Total en Lecop: "+Str(tBonos+cambio(tDolar,"DXL","+","V",exj,0,.t.)+cambio(tPesos-topeBono,"LXP","-","C",exj,0)+topeBono,10,2) //x
    endif
    //@ 7,30 Say " Tope en Bonos: "+Str(topeBono,10,2)
-   if !lCER
-      @ 6,6 Say "U$S"+Str(tDolar,8,2) Get mDolar Picture "9999999.99" Valid mDolar>=0
+   if !lCER                                                
+      @ 6,6 Say "U$S"+Str(tDolar,12,2) Get mDolar Picture "999999999.99" Valid mDolar>=0
    else
       mDolar:= 0
-      @ 6,6 Say "U$S"+Str(tDolar,8,2) Get mDolar Picture "9999999.99"
+      @ 6,6 Say "U$S"+Str(tDolar,12,2) Get mDolar Picture "999999999.99"
    endif
-   @ 7,6 Say " $ "+Str(tPesos,8,2)
+   @ 7,6 Say " $ "+Str(tPesos,12,2)
    //@ 8,6 Say "BON"+Str(tBonos,8,2) Get mBonos Picture "9999999.99" Valid mBonos==0 When .f.
    //@ 8,6 Say "NAC"+Str(tBonos,8,2) Get mLecop Picture "9999999.99" Valid mLecop>=0
    ok7:= SetKey(K_F7,{|| cambiocot(tPesos,tDolar,tBonos,exj,porctope,lcer,xabog,porcdolar)})
@@ -346,7 +346,7 @@ While .t.
       dPesos:= 0
       if iDolar>0
          vDxP:= cambio(iDolar,"DXP","+","C",exj,@xxdxp) //esto es 1 a 1
-         @10,6 Say "Vuelto en Dolares: "+Str(iDolar,10,2)+" en Pesos "+Str(vDxP,10,2)
+         @10,6 Say "Vuelto en Dolares: "+Str(iDolar,12,2)+" en Pesos "+Str(vDxP,12,2)
          mPesos-= vDxP
       endif
       if mLecop>topeLecop
@@ -376,10 +376,10 @@ While .t.
       dxp-= xxdxp
       bxp-= xxbxp
       lxp-= xxlxp
-      @ 7,6 Say " $ "+Str(tPesos,8,2)+" "+Str(mPesos,10,2)
+      @ 7,6 Say " $ "+Str(tPesos,8,2)+" "+Str(mPesos,12,2)
       //@ 8,6 Say "BON"+Str(tBonos,8,2)+" "+Str(mBonos,10,2)
       //@ 9,6 Say "     LECOP: "+Str(mLecop,10,2)
-      @13,6 Say "Cambios de Cotizacion: D x P:"+Str(dxp,10,2)
+      @13,6 Say "Cambios de Cotizacion: D x P:"+Str(dxp,12,2)
       //@14,6 Say "                       B x P:"+Str(bxp,10,2)
       //@15,6 Say "                       L x P:"+Str(lxp,10,2)
       //@16,6 Say "                       D x B:"+Str(dxb,10,2)

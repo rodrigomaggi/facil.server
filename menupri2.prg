@@ -407,7 +407,10 @@ While .T.
     ModiVto()
   Case op==849
     MenuTit("Consulta de Cheques de Terceros")
-    consucht()
+    consucht(,.f.)
+  Case op==8490
+    MenuTit("Eliminar Cheques de Terceros")
+    consucht(,.t.)
   Case op==849999
     MenuTit("Anulacion de Pagos a Cuenta Cheq.Terc.")
     anulapagacta()

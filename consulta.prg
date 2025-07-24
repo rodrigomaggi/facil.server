@@ -258,7 +258,7 @@ endif
 
 aAdd(aDatos,{"ID","V","ID" ,"999999",".T.",".T.",Nil   })
 aAdd(aDatos,{"FEC.TRANSF","M","FEC_TRANSF" ,"","wauto()",".T.",Nil   })
-aAdd(aDatos,{"DNI","M","DNI" ,"99999999","wauto()","vdni()",Nil   })
+aAdd(aDatos,{"DNI","M","DNI" ,"99999999999","wauto()","vdni()",Nil   })
 aAdd(aDatos,{"ABOG","M","ABOG" ,"9999","wauto()","vabo()",Nil   })
 aAdd(aDatos,{"NOMB","V","nomb()" ,"@!",".T.",".T.",Nil   })
 aAdd(aDatos,{"IMPORTE","M","IMPORTE" ,"999999999999.99","wimporte()","vimporte()",Nil   })

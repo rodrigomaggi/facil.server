@@ -4776,7 +4776,7 @@ Procedure DetaCh(xop,h,fec1)
          xtot+= ximpo
          dbSkip()
       enddo
-      ?? " SubTotal:",Str(xtot,10,2)
+      ?? " SubTotal:",Str(xtot,14,2)
    endif
    xtot:= 0
    dbSetOrder("CHEQ_TE3")
@@ -4796,7 +4796,7 @@ Procedure DetaCh(xop,h,fec1)
          xtot+= ximpo
          dbSkip()
       enddo
-      ?? " SubTotal:",Str(xtot,10,2)
+      ?? " SubTotal:",Str(xtot,14,2)
    endif
    if chtpac->(dbSeek(str(xop,10),.f.))
       While chtpac->(!Eof() .and. nroop==xop)
@@ -6068,29 +6068,34 @@ While .t.
          endif
          plazofij->(dbskip())
       enddo
-      //agregar los fondos de inversion... depositos y extraccion
-      fondos->(dbgotop())
-      while fondos->(!eof())
-         //fondos->id
-         //fondos->fondoinv
+   endif
+   //agregar los fondos de inversion... depositos y extraccion
+
+   fondos->(dbgotop())
+   while fondos->(!eof())
+      //fondos->id
+      //fondos->fondoinv
+      if alltrim(fondos->bco)==alltrim(xbanco)
          fondomov->(dbsetorder(2)) //str(fondo)+dtos(fecha)+hora+str(id)
          fondomov->(dbseek(str(fondos->id)+dtos(xfec1),.t.))
          while fondomov->(!eof() .and. fondomov->fondo_id==fondos->id .and. fecha<=xfec2)
-            if alltrim(fondomov->tipo)=="DEPOSITO" .or. alltrim(fondomov->tipo)=="EXTRACCION"
-               aAdd(aMov,{"F",fondomov->(recno()),fondomov->fecha})
-               xpos:= ascan(aResumen,{|x| x[1]==fondos->abrev})
-               if xpos==0
-                  aAdd(aResumen,{fondos->abrev,0,0})
-                  xpos:= len(aResumen)
+            if alltrim(fondomov->bco)==alltrim(xbanco)
+               if (alltrim(fondomov->tipo)=="DEPOSITO" .or. alltrim(fondomov->tipo)=="EXTRACCION")
+                  aAdd(aMov,{"F",fondomov->(recno()),fondomov->fecha})
+                  xpos:= ascan(aResumen,{|x| x[1]==fondos->abrev})
+                  if xpos==0
+                     aAdd(aResumen,{fondos->abrev,0,0})
+                     xpos:= len(aResumen)
+                  endif
+                  aResumen[xpos,2]+= fondomov->egreso
+                  aResumen[xpos,3]+= fondomov->ingreso
                endif
-               aResumen[xpos,2]+= fondomov->egreso
-               aResumen[xpos,3]+= fondomov->ingreso
             endif
             fondomov->(dbskip())
          enddo
-         fondos->(dbskip())
-      enddo
-   endif
+      end if
+      fondos->(dbskip())
+   enddo
    aMov:= aSort(aMov,,,{|x,y| dtos(x[3])+x[1]+str(x[2],7)<dtos(y[3])+y[1]+str(y[2],7)})
    for m:= 1 to len(aMov)
       do case
@@ -6136,7 +6141,7 @@ While .t.
             "OP:"+str(ctaban->nroop),;
             "INT:"+str(ctaban->nroint)
       endcase
-   endfor
+   end for
 
 
    For r:= 1 to len(aResumen)
@@ -6522,15 +6527,15 @@ aAdd(astru,{"TIPOGAS"  ,"N", 5,0})
 aAdd(astru,{"OPAGO"    ,"N",10,0})
 aAdd(astru,{"COMPR"    ,"C",15,0})
 aAdd(astru,{"FIRMA"    ,"C",20,0})
-aAdd(astru,{"EFECTIVO" ,"N",11,2})
-aAdd(astru,{"CHPROP"   ,"N",11,2})
-aAdd(astru,{"CHTERC"   ,"N",11,2})
-aAdd(astru,{"RECGAS"   ,"N",10,2})
-aAdd(astru,{"INGEFEC"  ,"N",10,2})
-aAdd(astru,{"INGBONO"  ,"N",10,2})
-aAdd(astru,{"INGBANCO" ,"N",10,2})
-aAdd(astru,{"INGOTROS" ,"N",10,2})
-aAdd(astru,{"INGCHQDEV","N",11,2})
+aAdd(astru,{"EFECTIVO" ,"N",14,2})
+aAdd(astru,{"CHPROP"   ,"N",14,2})
+aAdd(astru,{"CHTERC"   ,"N",14,2})
+aAdd(astru,{"RECGAS"   ,"N",14,2})
+aAdd(astru,{"INGEFEC"  ,"N",14,2})
+aAdd(astru,{"INGBONO"  ,"N",14,2})
+aAdd(astru,{"INGBANCO" ,"N",14,2})
+aAdd(astru,{"INGOTROS" ,"N",14,2})
+aAdd(astru,{"INGCHQDEV","N",14,2})
 aAdd(astru,{"DETALLE"  ,"C",25,0})
 tmpdbf:= getnomdbfaux("IE")
 dbCreate(tmpdbf,astru)
@@ -6980,7 +6985,7 @@ while .t.
             While !Eof() .and. xie==IE .and. xfecha==fecegr .and. xtipoop==tipoop
                titingegr(@h,xsubtit)
                setcomp(.t.)
-               ? xfecha,xtipoop,opago,compr,firma,detalle,efectivo,chprop,chterc,recgas,ingefec,ingbono,ingbanco,ingchqdev
+               ? xfecha,xtipoop,opago,compr,firma,detalle,efectivo,chprop,chterc,str(recgas,10,1),str(ingefec,11,1),str(ingbanco,11,1),str(ingchqdev,10,1)
                setcomp(.f.)
                  defectivo+= efectivo
                  dchprop+=   chprop
@@ -7008,7 +7013,7 @@ while .t.
          */
       enddo
       setcomp(.t.)
-      ? PadL("Total General:",93),str(tefectivo,11,2),str(tchprop,11,2),str(tchterc,11,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
+      ? PadL("Total General:",93),str(tefectivo,14,2),str(tchprop,14,2),str(tchterc,14,2),str(trecgas,10,2),str(tingefec,11,2),str(tingbanco,11,2),str(tingchqdev,10,2)
       setcomp(.f.)
       eject
    enddo
@@ -7051,11 +7056,11 @@ while .t.
          enddo
          titingegr(@h,"Resumen")
          setcomp(.t.)
-         ? PadL("Tipo de Operacion: "+xtipoop,93),str(defectivo,11,2),str(dchprop,11,2),str(dchterc,11,2),str(drecgas,10,2),str(dingefec,10,2),str(dingbono,10,2),str(dingbanco,10,2),str(dingchqdev,10,2)
+         ? PadL("Tipo de Operacion: "+xtipoop,93),str(defectivo,14,2),str(dchprop,14,2),str(dchterc,14,2),str(drecgas,10,2),str(dingefec,11,2),str(dingbanco,11,2),str(dingchqdev,10,2)
          setcomp(.f.)
       enddo
       setcomp(.t.)
-      ? PadL("Total General:",93),str(tefectivo,11,2),str(tchprop,11,2),str(tchterc,11,2),str(trecgas,10,2),str(tingefec,10,2),str(tingbono,10,2),str(tingbanco,10,2),str(tingchqdev,10,2)
+      ? PadL("Total General:",93),str(tefectivo,14,2),str(tchprop,14,2),str(tchterc,14,2),str(trecgas,10,2),str(tingefec,11,2),str(tingbanco,11,2),str(tingchqdev,10,2)
       setcomp(.f.)
    enddo
    ? "Total de Recupero de Gastos x Ch.Dev.:",str(tgrecgas,10,2)
@@ -7078,7 +7083,7 @@ if h==1 .or. prow()>38
    ? xst,"    Periodo:",xFec1,xFec2,"            Emision:",mydate(),"Hoja N§",str(h++,3)
    setcomp(.t.)
    ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
-   ? "  FECHA  TIPO OPER. O.PAGO/MOV COMPROBANTE     FIRMA                DETALLE                      EFECTIVO   CH.PROPIO    CH.TERC. ING.R.GAS. CH X EFEC. CH X BONOS CH X BANCO REC.CH.DEV"
+   ? "  FECHA  TIPO OPER. O.PAGO/MOV COMPROBANTE     FIRMA                DETALLE                         EFECTIVO      CH.PROPIO       CH.TERC. ING.R.GAS.  CH X EFEC.  CH X BANCO REC.CH.DEV"
    ? "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
    setcomp(.f.)
 endif

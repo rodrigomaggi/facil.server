@@ -160,16 +160,16 @@ aAdd(descris,'{"CLIENTE"        ,""    , "99999999"       }')
 aAdd(descris,'{"LIBRADOR"       ,""    , "99999999"       }')
 aAdd(descris,'{"BANCO"          ,""    , "@!"             }')
 aAdd(descris,'{"CHEQUE"         ,""    , "99999999"     }') //@
-aAdd(descris,'{"IMPORTE"        ,""    , "9999999.99"     }')
-aAdd(descris,'{"FONDO;GARANTIA" ,""    , "9999999.99"     }')
+aAdd(descris,'{"IMPORTE"        ,""    , "999999999.99"     }')
+aAdd(descris,'{"FONDO;GARANTIA" ,""    , "999999999.99"     }')
 aAdd(descris,'{"ACREDITA."      ,""    , ""               }')
 aAdd(descris,'{"VENCIM."        ,""    , ""               }')
 aAdd(descris,'{"TASA"           ,""    , "999.999999"     }')
 aAdd(descris,'{"IMPUESTO"       ,""    , "999.999999"     }')
-aAdd(descris,'{"GASTOS"         ,""    , "9999999.99"     }')
+aAdd(descris,'{"GASTOS"         ,""    , "999999999.99"     }')
 aAdd(descris,'{"DIAS"           ,""    , "9999999"        }')
-aAdd(descris,'{"NETO"           ,""    , "9999999.99"     }')
-aAdd(descris,'{"DIFER."         ,""    , "9999999.99"     }')
+aAdd(descris,'{"NETO"           ,""    , "999999999.99"     }')
+aAdd(descris,'{"DIFER."         ,""    , "999999999.99"     }')
 aAdd(descris,'{"SIN;CESION"     ,"N"   , "!"              }')
 aAdd(descris,'{"COND;CHEQ"      ,"1"   , "!"              }')
 
@@ -502,7 +502,7 @@ while .t.
 	@ 7,5 Say "Interes:" get xinte Picture "9999999.99" valid xinte>=0
 	@ 8,5 Say "Retenciones:" get xrete Picture "9999999.99" valid xrete>=0
 	@ 9,5 Say "[F]actura/Nota [C]red.:" get xtipo Picture "!" valid xtipo$"FC"
-	@10,5 Say "Interes Cuenta N§:" get xIntCta Picture "@!" valid empty(xIntCta) .or. (cheq_Ter->(cmpreturn(xIntCta,,2,.f.)) .and. empty(cheq_ter->nrofactura) .and. empty(cheq_ter->egreso_che))
+	@10,5 Say "Interes Cuenta Nø:" get xIntCta Picture "@!" valid empty(xIntCta) .or. (cheq_Ter->(cmpreturn(xIntCta,,2,.f.)) .and. empty(cheq_ter->nrofactura) .and. empty(cheq_ter->egreso_che))
 	@11,5 Say "Detalle:"
 	read
 	if lastkey()==27
@@ -734,11 +734,11 @@ local xop
 xop:= confirm("Confirma correr el numero de factura",{"No","A","B"})
 if xop==2
    dnroFact:= ActRecurso(33)
-   Error("Tomar factura N§ A1-"+Str(dNroFact))
+   Error("Tomar factura Nø A1-"+Str(dNroFact))
 endif
 if xop==3
    dnroFact:= ActRecurso(37)
-   Error("Tomar factura N§ B1-"+Str(dNroFact))
+   Error("Tomar factura Nø B1-"+Str(dNroFact))
 endif
 Return
 
@@ -1000,8 +1000,8 @@ for i:= 1 to copi
          xtotal:= (totVenta+totcomis+totiva+totivani+trete+tretib)*xsigno
          ?
          ?
-         ? nNegrita("      ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ")
-         ? nNegrita("      Firma, documento y aclaraci¢n.")
+         ? nNegrita("      ..............................")
+         ? nNegrita("      Firma, documento y aclaracion.")
          ?
          ? nNegrita("                                                     "+Str(totventa*xsigno,11,2)+" "+Str((totcomis+totiva)*xsigno,11,2))
          ?
@@ -1012,8 +1012,8 @@ for i:= 1 to copi
          EndFor
          ?
          ?
-         ? nNegrita("      ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ")
-         ? nNegrita("      Firma, documento y aclaraci¢n.")
+         ? nNegrita("      ------------------------------")
+         ? nNegrita("      Firma, documento y aclaracion.")
          ?
          ? nNegrita("                                                                 "+Str(totcomis,11,2))
          xivains:= totiva*xsigno
@@ -1051,7 +1051,7 @@ for i:= 1 to copi
          ? nNegrita("Autorizo a incluir mis datos las empresas de  morosida")
          ? nNegrita("en caso de constituirme en mora o cheques devueltos.")
          ?
-         ? nNegrita("      ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ")
+         ? nNegrita("      ------------------------------")
          ? nNegrita("      Firma, documento y aclaraci¢n.")
          ?
          ? nNegrita("                                                     "+Str(totventa,11,2)+" "+Str(totcomis+totiva,11,2))
@@ -1076,7 +1076,7 @@ for i:= 1 to copi
          ? nNegrita("Autorizo a incluir mis datos las empresas de  morosida")
          ? nNegrita("en caso de constituirme en mora o cheques devueltos.")
          ?
-         ? nNegrita("      ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ")
+         ? nNegrita("      ------------------------------")
          ? nNegrita("      Firma, documento y aclaraci¢n.")
          ?
          ? nNegrita("                                                                 "+Str(totcomis,11,2))
@@ -1188,7 +1188,7 @@ mae_cli->(dbgoto(mcrn))
 ? 'cuyo importe total asciende a $'+alltrim(str(cambioch->capital,12,2))+' descontados, en los t‚rminos y'
 ? 'condiciones que se establecen a continuaci¢n:'
 setcomp(.t.)
-?
+? 
 ? '1) El deudor garantiza la existencia y legitimidad de los cr‚ditos a cobrar que dieron origen a libramiento y endoso de los'
 ? '   Documentos Descontados. En particular, el deudor declara que las firmas de los libradores, endosantes y avalistas   (los'
 ? '   Firmantes) de los documentos descontados son autenticas y que corresponden a quienes estaban facultados para  ello,  as¡'
@@ -1229,7 +1229,7 @@ endif
 if prow()>51
     eject
 endif
-? //51
+? //51  
 ? '5) Correr n a cargo del Deudor los impuestos y tasas que graven el descuento. Ser n tambi‚n a cargo del  Deudor  todos  los'
 ? '   gastos que se originen en la eventual cobranza judicial o extrajudicial de los Documentos  Descontados,  sea  contra  el'
 ? '   Deudor o los Firmantes, incluy‚ndose en tal concepto los honorarios de los letrados u otros profesionales de la empresa,'
@@ -1496,10 +1496,23 @@ _dni:= xdoc
 _tipodoc:= '80' //cuit
 _interno:= alltrim(cambioch->compr)
 
+do case
+   case xtc==1
+      _condIvaRecep:= '1'
+   case xtc==5
+      _condIvaRecep:= '6'
+   case xtc==3
+      _condIvaRecep:= '4'
+   case xtc==4
+      _condIvaRecep:= '5'      
+   otherwise
+      _condIvaRecep:= '1'
+endcase
+
 if xfactura==nil .or. empty(xfactura) .or. alltrim(xfactura)=="ERROR"
 	if internet_conectado()
 	   bloqueafe()
-    	__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
+    	__run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+' 0 0 0 '+_condIvaRecep)
 	   desbloqueafe()
     	reimpre:= .f.
 	else
@@ -1710,7 +1723,7 @@ if xtipo<>nil
     if xtipo=="C"
 		//es nota de credito
         xsigno:= -1
-		cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+		cmd+= ifcmd({"?",if(xletra=="A","R","S"),"S",""})
     else
 		cmd+= ifcmd({"@",xletra,"S"})
     endif
@@ -2028,10 +2041,10 @@ if h==1 .or. prow()>60
    endif
    ? "Fecha de emision:",mydate(),"CONTROL DE FECHAS DE CHEQUES     Hoja",str(h++,3)
    SetComp(.t.)
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "-------------------------------------------------------------------------------------"
    ? "                                                   CHEQUES        CHEQUES            "
-   ? "N§     CLIENTE                                   SIN ENTRAR    EN ESTA CARGA    TOTAL"
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "Nø     CLIENTE                                   SIN ENTRAR    EN ESTA CARGA    TOTAL"
+   ? "-------------------------------------------------------------------------------------"
    SetComp(.f.)
 endif
 return
@@ -2044,18 +2057,18 @@ if h==1 .or. prow()>60
       eject
    endif
    ? "Listado de cheques ya egresados:",date(),"              Hoja",str(h++,3)
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "-------------------------------------------------------------------------------------"
    SetComp(.t.)
-   ? "CHEQUE N§  BANCO               VENCIM.   IMPORTE   EGRESO  DEPOSITO EN                    OBS."
+   ? "CHEQUE Nø  BANCO               VENCIM.   IMPORTE   EGRESO  DEPOSITO EN                    OBS."
 //    1234567890 123 123456789012345 12345678 56789012 12345678  123 123456789012345
    SetComp(.f.)
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "-------------------------------------------------------------------------------------"
 endif
 return
 
 function ayubco(codbanco)
 if empty(codbanco)
-   Ayuda2("CODIGO  NOMBRE             ","CODBANCO+'³'+DENOMBANCO","CODBANCO","BANCOS",{{"Nombre:",2},{"Codigo:",1}})
+   Ayuda2("CODIGO  NOMBRE             ","CODBANCO+'|'+DENOMBANCO","CODBANCO","BANCOS",{{"Nombre:",2},{"Codigo:",1}})
    return .f.
 else
    return bancos->(cmpreturn(codbanco,,1,.f.))
@@ -2228,7 +2241,7 @@ endif
 if discr
    if h>1
       SetComp(.t.)
-      ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+      ? "-------------------------------------------------------------------------------------"
       SetComp(.f.)
       ?
    endif
@@ -2246,10 +2259,10 @@ if h==1 .or. prow()>60
    endif
    ? "Fecha de emision:",mydate(),"CONTROL DE FECHAS DE CHEQUES     Hoja",str(h++,3)
    SetComp(.t.)
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "--------------------------------------------------------------------------"
    ? "                                                   CHEQUES        CHEQUES "
-   ? "N§     CLIENTE                                     VENCIDOS       A VENCER"
-   ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+   ? "Nø     CLIENTE                                     VENCIDOS       A VENCER"
+   ? "--------------------------------------------------------------------------"
    SetComp(.f.)
 endif
 return
@@ -2652,7 +2665,7 @@ endif
 if discr
    if h>1
       SetComp(.t.)
-      ? "ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"
+      ? "-------------------------------------------------------------------------------------"
       SetComp(.f.)
       ?
    endif
@@ -2809,8 +2822,8 @@ if xmail
 else
    StartPrn(.f.,1)
    ? "Fecha de operaci¢n:",nFecha
-   ? "     IMPORTE  VENCIM. TASA MENSUAL     GASTOS    DIAS       NETO DIFERENCIA"
-   // 123456789012 12345678 123456789012 1234567890 1234567 1234567890 1234567890
+   ? "     IMPORTE  VENCIM. TASA MENSUAL       GASTOS    DIAS         NETO   DIFERENCIA"
+   // 123456789012 12345678 123456789012 123456789012 1234567 123456789012 123456789012
 endif
 dbgotop()
 While !Eof()
@@ -2825,13 +2838,13 @@ While !Eof()
          vBody+= "<TD>"+str(importe)+"</TD>"
          vBody+= "<TD>"+dtoc(fecvenc)+"</TD>"
          vBody+= "<TD>"+str(tasa)+"</TD>"
-         vBody+= "<TD>"+str(gastos,10,2)+"</TD>"
+         vBody+= "<TD>"+str(gastos,12,2)+"</TD>"
          vBody+= "<TD>"+str(xdias(),7)+"</TD>"
-         vBody+= "<TD>"+str(neto(),10,2)+"</TD>"
-         vBody+= "<TD>"+str(dif(),10,2)+"</TD>"
+         vBody+= "<TD>"+str(neto(),12,2)+"</TD>"
+         vBody+= "<TD>"+str(dif(),12,2)+"</TD>"
          vBody+= "</TR>"
       else
-         ? importe,fecvenc,tasa,Str(gastos,10,2),Str(xdias(),7),Str(neto(),10,2),str(dif(),10,2)
+         ? importe,fecvenc,tasa,Str(gastos,12,2),Str(xdias(),7),Str(neto(),12,2),str(dif(),12,2)
       endif	 
       tot1+= importe
       tot2+= gastos
@@ -2845,17 +2858,17 @@ if xmail
    vBody+= "<TD>"+str(tot1,12,2)+"</TD>"
    vBody+= "<TD></TD>"
    vBody+= "<TD></TD>"
-   vBody+= "<TD>"+str(tot2,10,2)+"</TD>"
+   vBody+= "<TD>"+str(tot2,12,2)+"</TD>"
    vBody+= "<TD></TD>"
-   vBody+= "<TD>"+str(tot3,10,2)+"</TD>"
-   vBody+= "<TD>"+str(tot4,10,2)+"</TD>"
+   vBody+= "<TD>"+str(tot3,12,2)+"</TD>"
+   vBody+= "<TD>"+str(tot4,12,2)+"</TD>"
    vBody+= "</TR>"
    xmail:= ''
    _mail	:= '/usr/bin/thunderbird '
    memowrit(alltrim(getenv('HOME'))+'/tmp/cotiza.html',vBody)
    __run(_mail+' -compose to='+alltrim(xMail)+',subject=Cotizacion,body=ver Archivo cotizacion,attachment=file:///'+alltrim(getenv('HOME'))+'/tmp/cotiza.html')
 else
-   ? str(tot1,12,2),space(8),space(12),str(tot2,10,2),space(7),str(tot3,10,2),str(tot4,10,2)
+   ? str(tot1,12,2),space(8),space(12),str(tot2,12,2),space(7),str(tot3,12,2),str(tot4,12,2)
 
 	tipoiva:= val(mae_cli->CondIva)
 	if tipoiva==0
@@ -2885,10 +2898,10 @@ else
 	endif     
 	*/
   
-	? " IVA: ",str(totiva,10,2)
-	? "IIBB: ",str(totingbru,10,2)
-	? "RET.: ",str(totrete,10,2)
-	? "Total:",str(totcomis+totiva+totingbru+totrete,10,2)
+	? " IVA: ",str(totiva,14,2)
+	? "IIBB: ",str(totingbru,14,2)
+	? "RET.: ",str(totrete,14,2)
+	? "Total:",str(totcomis+totiva+totingbru+totrete,14,2)
    
    Eject
    EndPrn(,,,,,,.t.)
@@ -3073,7 +3086,7 @@ Return rta
 Function AyuCli(x)
 local rta
 if Empty(x)
-   if Ayuda2("DNI    APELIDO Y NOMBRE(S)","STR(CODIGO)+'³'+NOMBRE",,"MAE_CLI",{{"NOMBRE:",2},{"DNI...:",1}})
+   if Ayuda2("DNI    APELIDO Y NOMBRE(S)","STR(CODIGO)+'|'+NOMBRE",,"MAE_CLI",{{"NOMBRE:",2},{"DNI...:",1}})
       x:= MAE_CLI->CODIGO
       _UltDni:= x
       return .t.
@@ -3185,7 +3198,7 @@ return rangos(xtipodoc,1,6)
 Function ayuBarrio2(X)
 
 if empty(x)
-   if ayuda2("CODIGO BARRIO","Str(CODIGO)+'³'+DESCRIP",,"BARRIOS",{{"Nombre:",2},{"C¢digo:",1}})
+   if ayuda2("CODIGO BARRIO","Str(CODIGO)+'|'+DESCRIP",,"BARRIOS",{{"Nombre:",2},{"C¢digo:",1}})
       X:= Barrios->Codigo
       return .t.
    else
@@ -3347,7 +3360,7 @@ else
    if xcount == 1
       rta:= .t.
    else
-      if ayuda2("NOMBRE                       CUIT     DNI","NOMBRE+'³'+STR(CUIT)+'³'+STR(DNI)",,"UIF",{{"Nombre:",3},{"DNI...:",1},{"CUIT..:",2}})
+      if ayuda2("NOMBRE                       CUIT     DNI","NOMBRE+'|'+STR(CUIT)+'|'+STR(DNI)",,"UIF",{{"Nombre:",3},{"DNI...:",1},{"CUIT..:",2}})
          rta:= .t.                                                          
       else
          rta:= .f.
@@ -3425,7 +3438,7 @@ else
    if xcount == 1
       rta:= .t.
    else
-      if ayuda2("RAZON SOCIAL","RS+'³'+DTOC(FECHA)",,"QUIEBRAS",{{"Nombre:",1},{"Carga.:",1}})
+      if ayuda2("RAZON SOCIAL","RS+'|'+DTOC(FECHA)",,"QUIEBRAS",{{"Nombre:",1},{"Carga.:",1}})
          rta:= .t.
       else
          rta:= .f.
@@ -3473,7 +3486,7 @@ go top
 if xcount == 0
    rta:= .f.
 else
-   if ayuda2("RAZON SOCIAL","RS+'³'+DTOC(FECHA)",,"QUIEBRAS",{{"Nombre:",1},{"Carga.:",1}})
+   if ayuda2("RAZON SOCIAL","RS+'|'+DTOC(FECHA)",,"QUIEBRAS",{{"Nombre:",1},{"Carga.:",1}})
       rta:= .t.
    else
       rta:= .f.

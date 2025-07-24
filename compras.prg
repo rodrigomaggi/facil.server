@@ -535,9 +535,10 @@ While .t.
             ctaban->compid  := aChProp[i,1]
             ctaban->haber   := aChProp[i,3]
             xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-            nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
-            CtaBan->NroInt := nInterno
-         endFor
+            //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
+            //CtaBan->NroInt := nInterno
+            //cambio a confirmacion de orden de pago
+         end For
       endif
       if nchterc>0
          //grabo salida cheques terc
@@ -2183,8 +2184,9 @@ While .t.
             nAnti:= 0
          endif
       endif
-      if esbanco
-         @17,55 Say "N§ Ch:" get cCh Picture "@!" when {|| nchprop:= xtotal,.t.} valid chProp(nCHProp,@aChProp,@cCh,@cCta)
+      bancook:= .f.
+      if esbanco                  
+         @17,55 Say "N§ Ch:" get cCh Picture "@!" when {|| nchprop:= xtotal,.t.} valid {|| bancook:= chProp(nCHProp,@aChProp,@cCh,@cCta), bancook }
          @18,55 Say "  Cta:" get cCta Picture "@!" valid ayuBancos(@cCta) when !empty(cCh)
       endif
 
@@ -2198,8 +2200,14 @@ While .t.
       __lista:= getlist
       read
       servpers->(dbsetorder(1))
-      if lastkey()<>13
-         exit
+      if esbanco
+         if !bancook
+            exit
+         endif
+      else
+         if lastkey()<>13
+            exit
+         endif
       endif
       if !empty(xservpers)
          xpfd:= fstday(xvto)
@@ -2445,8 +2453,9 @@ While .t.
                   ctaban->compid  := aChProp[i,1]
                   ctaban->haber   := aChProp[i,3]
                   xnota:= "CH:"+mae_bank->nrocheque+" O.P."+alltrim(str(xid))+"/"+alltrim(mae_bank->firma)
-                  nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
-                  CtaBan->NroInt := nInterno
+                  //nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,xid,mae_bank->VTOCHEQUE)
+                  //CtaBan->NroInt := nInterno
+                  //cambio a confirmacion de orden de pago
 				      ctaban->(dbunlock())
 				      ctaban->(dbcommit())
                end for
@@ -2857,11 +2866,13 @@ while .t.
    if lastkey()==27
       loop
    endif
+
+   auxtotal:= round(xneto+xiva+xneto27+xiva27+xneto105+xiva105+xperc+xpib+ximpint+xibmuni+xexento,2)
+
    if round(xtotal,2)<>round(auxtotal,2)
       error("no se puede cambiar el monto total")
       Loop
    endif
-
    if aTComp[xtc,2] <> xsigno
       error("no se puede cambiar de signo")
       Loop
@@ -3040,13 +3051,15 @@ while .t.
       Error("Comprobante registra movimientos en cuenta corriente")
       Loop
    endif
-   if compras->interno<>0
-      //deberia reprocesar este dia completo... en arqueo de ese dia y en tesoreria tambien
-      while compras->interno<>0
-         Error("compra ya traspasada a la tesoreria","Anular Traspaso dia: "+dtoc(compras->date),"y luego continuar")
-      enddo
-   endif
    if confirm("Confirma Anulacion de Comprobante",{"Si","No"})==1
+      if compras->interno<>0
+         MenDesde("compra ya traspasada a la tesoreria","Anular Traspaso dia: "+dtoc(compras->date),"y espere unos minutos. sin cerrar esta pantalla")
+         //deberia reprocesar este dia completo... en arqueo de ese dia y en tesoreria tambien
+         while compras->interno<>0
+            @ 1,1 Say compras->interno
+         enddo
+         MenHasta()
+      endif   
       compras->(nrlock())
       compras->(dbDelete())
       ctaprov->(dbSetOrder(1))
@@ -3187,9 +3200,14 @@ return
 
 Function valiIva(_neto,_iva,xalic,xrow,xcol)
    local rta:= .t.
+   local auxdif:= 0
    if _neto==0 
       if _iva>0
          _neto := round(_iva/(xalic/100),2)
+         auxdif:= abs(xtot-(_neto+_iva))
+         if auxdif<1
+            _neto := xtot-_iva
+         endif
          @ xrow,xcol say str(_neto,10,2)
       else
          if _iva<0
@@ -3201,9 +3219,20 @@ Function valiIva(_neto,_iva,xalic,xrow,xcol)
       if !rta
          if _iva>0
             _neto := round(_iva/(xalic/100),2)
+            auxdif:= abs(xtot-(_neto+_iva))
+            if auxdif<1
+               _neto := xtot-_iva
+            endif   
             @ xrow,xcol say str(_neto,10,2)
             rta:= .t.
          endif
+      else
+         auxdif:= abs(xtot-(_neto+_iva))
+         if auxdif<1
+            _neto := xtot-_iva
+            @ xrow,xcol say str(_neto,10,2)
+            rta:= .t.
+         endif   
       endif
    endif
 return rta

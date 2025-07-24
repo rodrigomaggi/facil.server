@@ -1085,10 +1085,10 @@ while .t.
       dbSkip()
    EndDo
    ?
-   ? "Saldo al",xFecha,Str(xSaldo,10,2)
-   ? " Falta Acreditar:",Str(xPendH,10,2)
-   ? "   Falta Debitar:",Str(xPendD,10,2)
-   ? "     Saldo Banco:",Str(xSaldo-(xPendH-xPendD),10,2),"  Ultima conciliacion:",xFecConc
+   ? "Saldo al",xFecha,Str(xSaldo,15,2)
+   ? " Falta Acreditar:",Str(xPendH,15,2)
+   ? "   Falta Debitar:",Str(xPendD,15,2)
+   ? "     Saldo Banco:",Str(xSaldo-(xPendH-xPendD),15,2),"  Ultima conciliacion:",xFecConc
    Eject
    EndPrn()
 enddo
@@ -1110,8 +1110,8 @@ Local Campos:={'{"Codigo                 ","M",".F.         ","Ver2Caja(Codigo)"
 
 Local Descris:={'{"Cod.          ",""  ,"999"      }',;
                 '{"Concepto      ",""  ,"@!"       }',;
-                '{"Ingresos      ",""  ,"999999.99"}',;
-                '{"Egresos       ",""  ,"999999.99"}',;  
+                '{"Ingresos      ",""  ,"999999999.99"}',;
+                '{"Egresos       ",""  ,"999999999.99"}',;  
                 '{"Nota          ",""  ,"@S22"     }',;  
                 '{"Fecha;Acredit.",""   ,""        }'}  
 
@@ -1306,7 +1306,7 @@ Else
      left(nota,5)=="DEB.>" .or. ;
      left(nota,5)=="CRE.>" .or. ;
      left(nota,7)=="CH.DEV."
-     if confirm(alltrim(nota)+". "+alltrim(str(abs(debe-haber),10,2))+" 0.6% "+alltrim(str(abs(debe-haber)*0.006,10,2)),{"Si","No"})==1
+     if confirm(alltrim(nota)+". "+alltrim(str(abs(debe-haber),15,2))+" 0.6% "+alltrim(str(abs(debe-haber)*0.006,15,2)),{"Si","No"})==1
         if left(nota,7)=="CH.DEV."
            add6xmil(debe-haber,,-1)
         else
@@ -1316,7 +1316,7 @@ Else
   endif
   if left(nota,4)=="DEP." .or. ;
      left(nota,7)=="CH.DEV."
-     if confirm(alltrim(nota)+". "+alltrim(str(abs(debe-haber),10,2))+" 0.50% "+alltrim(str(abs(debe-haber)*0.0050,10,2)),{"Si","No"})==1
+     if confirm(alltrim(nota)+". "+alltrim(str(abs(debe-haber),15,2))+" 0.50% "+alltrim(str(abs(debe-haber)*0.0050,15,2)),{"Si","No"})==1
         if left(nota,7)=="CH.DEV."
            add49xmil(debe-haber,-1)
         else
@@ -1591,7 +1591,7 @@ PROCEDURE porfe
 
 SELE 1
 DECLARE campos[1],titulo[1]
-campos[1] = ' STR(codigo,3)+" ³ "+STR(debe,10,2)+" ³ "+STR(haber,10,2)+" ³ "+DTOC(fecha)+"  ³  "+nota '
+campos[1] = ' STR(codigo,3)+" ³ "+STR(debe,15,2)+" ³ "+STR(haber,15,2)+" ³ "+DTOC(fecha)+"  ³  "+nota '
 SET COLOR TO /W
 titulo[1] = ' C¢d.  INGRESOS     EGRESOS    FECHA MOVTO.     NOTA EXPLICATIVA '
 SET COLOR TO
@@ -1678,8 +1678,8 @@ ELSE
           mNro_Rec=Val(Nro_Rec)
           @ 10,03 SAY "Fecha de la Caja ->"+DTOC(fecha)
           @ 12,03 SAY "C¢digo de Cuenta :"+STR(codigo,3)
-          @ 14,03 SAY "Ingresos :"+STR(debe,10,2)
-          @ 16,03 SAY "Egresos :"+STR(haber,10,2)
+          @ 14,03 SAY "Ingresos :"+STR(debe,15,2)
+          @ 16,03 SAY "Egresos :"+STR(haber,15,2)
           @ 18,03 SAY "Nota Explicativa :"+left(nota,30)
           confbaj=" "
           SET CONFIRM ON
@@ -2025,7 +2025,7 @@ while i<=len(aCheq)
       if canting==1 .and. cantegr==0
          titchtr(@h)
          SetComp(.t.)
-         ? str(nch,10),xnota,str(impo1,10,2)
+         ? str(nch,10),xnota,str(impo1,15,2)
          SetComp(.f.)
          xtotal+= impo1
          xcant++
@@ -2113,7 +2113,7 @@ While tolo=0
     ? REPLI("-",80)
     IF pri=0
         setComp(.t.)
-        ? Space(11)+"SALDO ULTIMA MAYORIZACION AL "+DTOC(fecha_1-1)+" INCLUSIVE"+Space(27)+Str_(salult,10,2)
+        ? Space(11)+"SALDO ULTIMA MAYORIZACION AL "+DTOC(fecha_1-1)+" INCLUSIVE"+Space(27)+Str_(salult,15,2)
         setComp(.f.)
         pri=1
     ENDIF
@@ -2245,7 +2245,7 @@ WHILE !Eof() .and. eval(bFin)
       STORE (saldo+haber-debe) to saldo
       if xRD=="D"
          setComp(.t.)
-         ? DTOC(fechaAcre)+" "+nota+" "+Str_(haber,10,2)+" "+Str_(debe,10,2)+" "+Str_(saldo,10,2)
+         ? DTOC(fechaAcre)+" "+nota+" "+Str_(haber,15,2)+" "+Str_(debe,15,2)+" "+Str_(saldo,15,2)
          setComp(.f.)
       else
          xnota:= nota
@@ -2295,13 +2295,13 @@ if xRD=="R"
    for xpos:= 1 to len(aResu)
       xxsaldo+= aResu[xpos,2]-aResu[xpos,3]
       setComp(.t.)
-      ? PadR(aResu[xpos,1],67),Str_(aResu[xpos,2],10,2)+"  "+Str_(aResu[xpos,3],10,2)+"  "+Str_(xxsaldo,10,2)
+      ? PadR(aResu[xpos,1],67),Str_(aResu[xpos,2],15,2)+"  "+Str_(aResu[xpos,3],15,2)+"  "+Str_(xxsaldo,15,2)
       setComp(.f.)
   endfor
 endif
 ? REPLI("=",80)
 setComp(.t.)
-? Space(67),Str_(ha,10,2)+"  "+Str_(De,10,2)+"  "+Str_(ha-de,10,2)
+? Space(67),Str_(ha,15,2)+"  "+Str_(De,15,2)+"  "+Str_(ha-de,15,2)
 setComp(.f.)
 Eject
 EndPrn(,,11,,10)
@@ -2783,7 +2783,7 @@ if confirm("Confirma baja del cheque",{"No","Si"})==2
    audich->hora:= time()
    audich->nrocheque:= cheq_ter->nrocheque
    audich->importe:= cheq_ter->importe_ch
-   audich->cambios:= cheq_ter->("BAJA - VTO:"+dtoc(vtocheque)+" $"+str(importe_ch,10,2))
+   audich->cambios:= cheq_ter->("BAJA - VTO:"+dtoc(vtocheque)+" $"+str(importe_ch,15,2))
    audich->(dbunlock())
    audich->(dbcommit())
    cheq_ter->(dbdelete())
@@ -2903,7 +2903,7 @@ While !Eof()
    audich->hora:= time()
    audich->nrocheque:= cheq_ter->nrocheque
    audich->importe:= cheq_ter->importe_ch
-   audich->cambios:= cheq_ter->("ALTA - VTO:"+dtoc(vtocheque)+" $"+str(importe_ch,10,2))
+   audich->cambios:= cheq_ter->("ALTA - VTO:"+dtoc(vtocheque)+" $"+str(importe_ch,15,2))
    audich->(dbunlock())
    audich->(dbcommit())
 	
@@ -7326,7 +7326,7 @@ Private Panta:=SaveScreen()
 SELE 5
 SET ORDER TO 2
 DECLARE campos[1],titulo[1]
-campos[1] = ' STR(codigo,3)+" ³ "+STR(debe,10,2)+" ³ "+STR(haber,10,2)+" ³ "+DTOC(fecha)+"  ³  "+nota '
+campos[1] = ' STR(codigo,3)+" ³ "+STR(debe,15,2)+" ³ "+STR(haber,15,2)+" ³ "+DTOC(fecha)+"  ³  "+nota '
 SET COLOR TO /W
 titulo[1] = ' C¢d.  INGRESOS     EGRESOS    FECHA MOVTO.     NOTA EXPLICATIVA '
 SET COLOR TO
@@ -7391,8 +7391,8 @@ ELSE
           @ 09,02 TO 23,79 DOUBLE
           @ 10,03 SAY "Fecha del Movimiento de Banco ->"+DTOC(fecha)
           @ 12,03 SAY "C¢digo de Cuenta :"+STR(codigo,3)
-          @ 14,03 SAY "Ingresos :"+STR(debe,10,2)
-          @ 16,03 SAY "Egresos :"+STR(haber,10,2)
+          @ 14,03 SAY "Ingresos :"+STR(debe,15,2)
+          @ 16,03 SAY "Egresos :"+STR(haber,15,2)
           @ 18,03 SAY "Nota Explicativa :"+nota
           confbaj=" "
           SET CONFIRM ON
@@ -8010,7 +8010,7 @@ Case Paso=1
     ?
     ? "SALDO DE CHEQUES DESDE EL :"+ DTOC(fec) +"  HASTA EL : "+DTOC(fec1)
     ?
-    ? "Total sin egresar                        : "+str(total1,10,2)
+    ? "Total sin egresar                        : "+str(total1,15,2)
     ?
 Case Paso=2
     ? Replicate("Ä",132)
@@ -8029,13 +8029,13 @@ Case Paso=2
     ?
     ?
     ? "FECHAS CONSULTADAS DESDE EL :"+ DTOC(fec) +"  HASTA EL : "+DTOC(fec1)+" CHEQUES "+dencon
-    ? "Total sin egresar                        : "+str(total1,10,2)
+    ? "Total sin egresar                        : "+str(total1,15,2)
     ?
     ?
 OtherWise
     ?
     ?
-    ? "Total sin egresar    : "+str(total1,10,2)
+    ? "Total sin egresar    : "+str(total1,15,2)
     ?
     ?
 EndCase
@@ -9248,7 +9248,7 @@ While vuelta#2
   ? DTOC(feccomp)
   ??Space(5)+numcom
   ??Space(07)+tipocom
-  ??Space(15)+Str(imabcl,10,2)
+  ??Space(15)+Str(imabcl,15,2)
   ?
   ?"Abonado con :"
   DO CASE
@@ -9290,7 +9290,7 @@ While vuelta#2
       ??Space(6)+tb_denom
       SELE (NOMBRE)
       ??Space(5)+DTOC(vtocheque)
-      ??Space(3)+Str(importe_ch,10,2)
+      ??Space(3)+Str(importe_ch,15,2)
     Endif
     SKIP
   ENDDO
@@ -9306,22 +9306,22 @@ While vuelta#2
       ?? denombanco
       SELE (Nombre1)
       ?? DTOC(vtocheque)
-      ?? Str(importe_ch,10,2)
+      ?? Str(importe_ch,15,2)
     Endif
     SKIP
   ENDDO
   totgira=tcontado+tchequep+tchequet+tbonos
   ? REPLI("Ä",80)
   ? "TOTAL CH./PROPIOS ............................................:"
-  ??Space(7)+Str(tchequep,10,2)
+  ??Space(7)+Str(tchequep,15,2)
   ? "TOTAL CH./DE TERCEROS ........................................:"
-  ??Space(7)+Str(tchequet,10,2)
+  ??Space(7)+Str(tchequet,15,2)
   ? "TOTAL EFECTIVO ...............................................:"
-  ??Space(7)+Str(tcontado,10,2)
+  ??Space(7)+Str(tcontado,15,2)
   ? "TOTAL BONOS CECOR ............................................:"
-  ??Space(7)+Str(tbonos,10,2)
+  ??Space(7)+Str(tbonos,15,2)
   ? "TOTAL PAGADO .................................................:"
-  ??Space(7)+Str(totgira,10,2)
+  ??Space(7)+Str(totgira,15,2)
   ?
   ?
   ?Space(12)+"              CONFECCIONO          AUTORIZO  "

@@ -1284,7 +1284,7 @@ while .t.
     @ 5,6 Say "Si es NC: Imputado a:" Get xComp Picture "!9999-99999999" valid empty(xComp) .or. librovta->(cmpreturn(xcomp,,1,.f.))
     read
     if lastkey()==27
-	exit
+		exit
     endif
     buff:= "<?php"+rc
     
@@ -1350,7 +1350,7 @@ while .t.
 	    if xPE==1
 	        xletra:= "B"
 	    else
-	        if xtc=="I"
+	        if xtc$"IM"
 	    	    xletra:= "A"
 			else
 			    xletra:= "B"
@@ -1394,10 +1394,13 @@ while .t.
 			_cuit:= '30694291674'
 			_pvta:= strzero(xpvta,4)
 
+			_nroorig:= substr(xcomp,7,8) 
 			if xletra=="A"
-			    _tipocomp:= '03'
+				_tipocomp:= '03'
+				_tipocomp_orig:= '01'
 			else
-		    	_tipocomp:= '08'
+				_tipocomp:= '08'
+				_tipocomp_orig:= '06'
 			endif
 
 			_dni:= alltrim(librovta->cuit)
@@ -1407,6 +1410,8 @@ while .t.
 		    	_tipodoc:= '96' //dni
 			endif
 			_interno:= alltrim(xcomp)+"NC"
+			_compasoc:= ' '+_pvta+' '+_tipocomp_orig+' '+_nroorig
+
 	    else
 			buff += "$dni = '"+alltrim(str(xdni))+"';"+rc
 
@@ -1430,15 +1435,29 @@ while .t.
 			if xPE==2
 			    _tipodoc:= '80' //cuit
 			    _dni:= alltrim(strtran(xcuit,"-",""))
+				buff += "$cuit_cont = '"+_dni+"';"+rc
 			else
 			    _tipodoc:= '96' //dni
 			    _dni:= alltrim(str(xdni))
 			endif
 			_interno:= _dni+dtos(date())+strtran(time(),":","")
+			_compasoc:= ' 0 0 0'
 	    endif
+		xcir:= ' 5'
+		do case
+			case xtc=="C"
+				xcir:= ' 5'
+			case xtc=="I"
+				xcir:= ' 1'
+			case xtc=="E"
+				xcir:= ' 4'
+			case xtc=="M"
+				xcir:= ' 6'
+		endcase
+
 
 	    bloqueafe()
-	    __run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
+	    __run('php -f /srv/sistema/fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+_compasoc+xcir)
 	    desbloqueafe()
 
 	    xfactura:= ""
@@ -1685,15 +1704,20 @@ function factura_contador()
 				endif
 			endif
 
+			xcir:= ' 5'
 			do case
 				case xtc=="C"
 					xtipocont:= "Consumidor Final"
+					xcir:= ' 5'
 				case xtc=="I"
 					xtipocont:= "Responsable Inscripto"
+					xcir:= ' 1'
 				case xtc=="E"
 					xtipocont:= "Exento"
+					xcir:= ' 4'
 				case xtc=="M"
 					xtipocont:= "Monotributo"
+					xcir:= ' 6'
 			endcase
 	
 			buff += "$tipocont = '"+xtipocont+"';"+rc
@@ -1772,6 +1796,7 @@ function factura_contador()
 				if xPE==2
 					_tipodoc:= '80' //cuit
 					_dni:= alltrim(strtran(xcuit,"-",""))
+					buff += "$cuit_cont = '"+_dni+"';"+rc
 				else
 					_tipodoc:= '96' //dni
 					_dni:= alltrim(str(xdni))
@@ -1781,9 +1806,9 @@ function factura_contador()
 	
 			bloqueafe()
 			if empty(xcomp)
-				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno)
+				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+' 0 0 0'+xcir)
 			else
-				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+' '+_pvta+' '+_tipocomp_orig+' '+_nroorig)
+				__run('php -f /srv/sistema/mawas_fe/fe.php '+_pvta+' '+_tipocomp+' '+_tipodoc+' '+_dni+' '+alltrim(str(_tneto,13,2))+' '+alltrim(str(_tiva,13,2))+' '+alltrim(str(_texento,13,2))+' '+_interno+' '+_pvta+' '+_tipocomp_orig+' '+_nroorig+xcir)
 			endif
 			desbloqueafe()
 	

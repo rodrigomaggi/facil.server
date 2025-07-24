@@ -2440,7 +2440,8 @@ While .t.
       endif	 
 
       skip
-   endDo   
+   endDo
+   
    
 
    //alquileres
@@ -2676,7 +2677,8 @@ While .t.
       endif	 
 
       skip
-   endDo   
+   endDo
+   
    
 
    //alquileres
@@ -3337,7 +3339,7 @@ While .t.
             xnota2:= "PENDIENTE CH:"+mae_bank->nrocheque+"/"+alltrim(mae_bank->firma)
             nInterno:= asiBco(xnota,mae_bank->NROCTABAN,mae_bank->FECEMISION,mae_bank->IMPORTECHE,0,mae_bank->VTOCHEQUE,XNOTA2)
             CtaBan->NroInt := nInterno
-         endfor
+         end for
       endif
       dbCommitAll()
       dbunlockAll()

@@ -904,12 +904,17 @@ if _caja==1 .and. fec1>=ctod("01/08/2011")
    recibos->(dbSetOrder(3))
    recibos->(dbSeek(dtos(fec1),.f.))
    while recibos->(!eof() .and. fecha<=fec1)
-      if !(recibos->anulado .or. recibos->bn)
-	if fec1>=ctod("29/04/2015")
-         xalq+= recibos->(alquiler+acuentaalq-desc_alq)
-	else
-         xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
-	endif
+      if recibos->contrato==318
+         _bn:= .f.
+      else
+         _bn:= recibos->bn
+      endif
+      if !(recibos->anulado .or. _bn)
+	      if fec1<ctod("29/04/2015") .or. recibos->contrato==318
+            xalq+= recibos->(alquiler+impuestos+expensas+agua+luz+punitorios+gastos+acuenta-descuento)
+	      else
+            xalq+= recibos->(alquiler+acuentaalq-desc_alq)
+	      endif
       endif
       recibos->(dbSkip())
    enddo
@@ -2105,12 +2110,12 @@ if conacum
    setcomp(.f.)
 else
    setcomp(.t.)
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴TOTAL컴컴컴컴컴컴컴컴횾ESOS컴컴컴컴컴컴컴컴횯OLARES컴컴컴컴컴컴컴컴EUROS컴컴컴"
-   ? "MOVIMIENTOS                                           INGRESO     EGRESO    INGRESO     EGRESO    INGRESO     EGRESO    INGRESO     EGRESO"
-   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴TOTAL컴컴컴컴컴컴컴컴횾ESOS컴컴컴컴컴컴컴컴횯OLARES컴컴컴컴컴컴컴EUROS컴컴컴컴컴"
+   ? "MOVIMIENTOS                                       INGRESO       EGRESO      INGRESO       EGRESO    INGRESO     EGRESO    INGRESO     EGRESO"
+   ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    setcomp(.f.)
 endif
-    //12345678901234567890123456789012345678901234567890 1234567890 1234567890 1234567890
+    //12345678901234567890123456789012345678901234 123456789012 123456789012 123456789012 123456789012 1234567890 1234567890 1234567890 1234567890
 select arqueos
 dbsetorder(1)
 select salCaj
@@ -2163,7 +2168,7 @@ while mcdeta->(!Eof() .and. id==xarq)
       __NSaldoAcum+= xsaldo[5]
       __ESaldoAcum+= xsaldo[6]
       setComp(.t.)
-      ? padr(alltrim(mcdeta->Nota),44,"."),sstr(xsaldo[1],12,2),sstr(xsaldo[2],12,2),sstr(xsaldo[3],10,2),sstr(xsaldo[6],10,2)
+      ? padr(alltrim(mcdeta->Nota),44,"."),sstr(xsaldo[1],12,2),sstr(xsaldo[2],12,2),sstr(xsaldo[3],12,2),sstr(xsaldo[6],12,2)
       setComp(.f.)
    else
       setComp(.t.)
@@ -2384,7 +2389,7 @@ if (de+ha<>0) .or. (dde+dha<>0) .or. (bde+bha<>0) .or. (bnde+bnha<>0) .or. (ede+
       setComp(.f.)
    else
       setComp(.t.)
-      ? padr(alltrim(mNota),44,"."),sstr(de,12,2),sstr(ha,12,2),sstr(de-(Dde+Bde+BNde+Ede),12,2),sstr(ha-(Dha+Bha+BNha+Eha),10,2),sstr(Dde,10,2),sstr(Dha,10,2),sstr(Ede,10,2),sstr(Eha,10,2)
+      ? padr(alltrim(mNota),44,"."),sstr(de,12,2),sstr(ha,12,2),sstr(de-(Dde+Bde+BNde+Ede),12,2),sstr(ha-(Dha+Bha+BNha+Eha),12,2),sstr(Dde,10,2),sstr(Dha,10,2),sstr(Ede,10,2),sstr(Eha,10,2)
       setComp(.f.)
    endif
    aAdd(aCodInt,mnota)

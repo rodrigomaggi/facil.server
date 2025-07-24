@@ -5715,28 +5715,28 @@ endif
 infoCob->(ndbunlock())
 infoCob->(dbCommit())
 if xfoto>0
-    if xfoto<10000
-		_foto:= "100_"+strzero(xfoto,4)+".jpg"
-    else
-		sfoto:= alltrim(str(xfoto))
-		do case
-		case len(sfoto)==5
-            _foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"
-		case len(sfoto)==6
-            _foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"
-		case len(sfoto)==7
-            _foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"
-		end case
-    endif
+   if xfoto<10000
+   _foto:= "100_"+strzero(xfoto,4)+".jpg"
+   else
+   sfoto:= alltrim(str(xfoto))
+   do case
+   case len(sfoto)==5
+         _foto:= "10"+left(sfoto,1)+"_"+substr(sfoto,2)+".jpg"
+   case len(sfoto)==6
+         _foto:= "1"+left(sfoto,2)+"_"+substr(sfoto,3)+".jpg"
+   case len(sfoto)==7
+         _foto:= left(sfoto,3)+"_"+substr(sfoto,4)+".jpg"
+   end case
+   endif
 
-   	if !fotos->(cmpreturn(_foto,,1,.f.))
+   if !fotos->(cmpreturn(_foto,,1,.f.))
       fotos->(ndbappend())
       fotos->dni:= xdni
       fotos->foto:= _foto
       fotos->fecha:= mydate()
       fotos->tipo:= "INFORME COBRADOR"
-	  mae_cli->(cmpreturn(xdni,,1,.f.))
-	  fotos->detalle:= mae_cli->(alltrim(domicilio)+"|"+alltrim(getbarrio(barrio))+"|"+alltrim(mae_cli->localidad))
+      mae_cli->(cmpreturn(xdni,,1,.f.))
+      fotos->detalle:= mae_cli->(alltrim(domicilio)+"|"+alltrim(getbarrio(barrio))+"|"+alltrim(mae_cli->localidad))
       fotos->userid:= n_userid()	       
       fotos->(dbunlock())
       fotos->(dbcommit())
