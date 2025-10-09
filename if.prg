@@ -65,7 +65,7 @@ if !Autorizado({"EXTRASUP"})
 endif
 while .t.
     nRecu(5,5,10,70)
-    @ 6,6 Say "Factura Electronica N¦" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
+    @ 6,6 Say "Factura Electronica Nï¿½" Get xfact Picture "!9999-99999999" valid file("/srv/sistema/fe/"+xfact+".pdf")
     Read
     if lastkey()==27
 	exit
@@ -254,52 +254,52 @@ for i:= 1 to 1
     _arch:= "/srv/sistema/fe/"+_interno+".fe"
 
     if file(_arch)
-    _ferta:= memoread(_arch)
-    _resultado:= leerfe(_ferta,"Resultado")
-    _code:= leerfe(_ferta,"Code")
-    _msg:= leerfe(_ferta,"Msg")
-    _tipocomp:= padl(leerfe(_ferta,"CbteTipo"),2,"0")
-    _pvta:= padl(leerfe(_ferta,"PtoVta"),4,"0")
-    _cuit:= leerfe(_ferta,"Cuit")
+		_ferta:= memoread(_arch)
+		_resultado:= leerfe(_ferta,"Resultado")
+		_code:= leerfe(_ferta,"Code")
+		_msg:= leerfe(_ferta,"Msg")
+		_tipocomp:= padl(leerfe(_ferta,"CbteTipo"),2,"0")
+		_pvta:= padl(leerfe(_ferta,"PtoVta"),4,"0")
+		_cuit:= leerfe(_ferta,"Cuit")
 
-    rta:= .f.
+		rta:= .f.
 
-    if _resultado<>nil
-        if _resultado=="A"
-    	    _Cuit:= leerfe(_ferta,"Cuit")
-	    _CAE:= leerfe(_ferta,"CAE")
-	    _CAEFchVto:= leerfe(_ferta,"CAEFchVto")
-	    _FchProceso:= leerfe(_ferta,"FchProceso")
-	    _FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
-	
-	    _CbteDesde:= leerfe(_ferta,"CbteDesde")
-	    _codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
-		    
-	    if _tipocomp=="03"
-		_letra:= "a"
-	    else
-		_letra:= "b"
-	    endif
-	    
-	    _rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
+		if _resultado<>nil
+			if _resultado=="A"
+				_Cuit:= leerfe(_ferta,"Cuit")
+				_CAE:= leerfe(_ferta,"CAE")
+				_CAEFchVto:= leerfe(_ferta,"CAEFchVto")
+				_FchProceso:= leerfe(_ferta,"FchProceso")
+				_FchProceso:= substr(_FchProceso,7,2)+"/"+substr(_FchProceso,5,2)+"/"+substr(_FchProceso,1,4)+" "+substr(_FchProceso,9,2)+":"+substr(_FchProceso,11,2)+":"+substr(_FchProceso,13,2)
+			
+				_CbteDesde:= leerfe(_ferta,"CbteDesde")
+				_codbar:= codbar(_cuit,_tipocomp,_pvta,_cae,_caefchvto)
+					
+				if _tipocomp=="03"
+					_letra:= "a"
+				else
+					_letra:= "b"
+				endif
+				
+				_rec:= _letra+_pvta+"-"+strzero(val(_CbteDesde),8)
 
-	    if librovta->(dbseek(_rec,.f.))
-		librovta->(nrlock())
-		
-		librovta->cae:= _cae
-		librovta->caevto:= _caefchvto
-		librovta->fechaproc:= _FchProceso
-		librovta->codbar:= _codbar
+				if librovta->(dbseek(_rec,.f.))
+					librovta->(nrlock())
+					
+					librovta->cae:= _cae
+					librovta->caevto:= _caefchvto
+					librovta->fechaproc:= _FchProceso
+					librovta->codbar:= _codbar
 
-		librovta->(dbunlock())
-    		librovta->(dbcommit())
-	    else
-		error(_rec)
-	    endif
-	endif
-    endif
+					librovta->(dbunlock())
+					librovta->(dbcommit())
+				else
+					error(_rec)
+				endif
+			endif
+		endif
     else
-	error(_arch)
+		error(_arch)
     endif
 endfor
 return
@@ -1022,8 +1022,8 @@ local rta:= ''
 local l
 local c
 
-xnombre:= strtran(xnombre,chr(195)+chr(145),"¥")
-xnombre:= strtran(xnombre,chr(241),"¥")
+xnombre:= strtran(xnombre,chr(195)+chr(145),"ï¿½")
+xnombre:= strtran(xnombre,chr(241),"ï¿½")
 
 for l:= 1 to len(xnombre)
     c:= substr(xnombre,l,1)
@@ -1344,6 +1344,7 @@ while .t.
     else
 		__ok:= .f.
     endif
+	_rec:= ''
     if __ok
 	    //va por webservice factura electronica
 
@@ -2017,7 +2018,7 @@ while .t.
 
 		cmd+= ifcmd({chr(147),"1",xcomp})
 
-		cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+		cmd+= ifcmd({"ï¿½",if(xletra=="A","R","S"),"S",""})
 	
 		cmd+= ifcmd({"A",alltrim(xnota),"0"})
 
@@ -2027,7 +2028,7 @@ while .t.
 		if xexento>0
 	    	cmd+= ifcmd({"B","MONTO EXENTO:","1.000",alltrim(str(xexento,12,2)),"0.00","M","0.00","0","B"})
 		endif
-		cmd+= ifcmd({"","3"})
+		cmd+= ifcmd({"ï¿½","3"})
 
 		xfactura:= ""
 		rta:= sndcmd(cmd,"NC",xcomp,@xfactura)
@@ -2237,7 +2238,7 @@ while .t.
 
 	cmd+= ifcmd({chr(147),"1",alltrim(xcod)+"-"+alltrim(str(xcred))})
 
-	cmd+= ifcmd({"€",if(xletra=="A","R","S"),"S",""})
+	cmd+= ifcmd({"ï¿½",if(xletra=="A","R","S"),"S",""})
 	
 	if !empty(xnota)
 	    cmd+= ifcmd({"A",alltrim(xnota),"0"})
@@ -2245,7 +2246,7 @@ while .t.
 
 	cmd+= ifcmd({"B","DESCUENTO:","1.000",alltrim(str(xdescuento,12,2)),"21.00","M","0.00","0","T"})
 
-	cmd+= ifcmd({"","2"})
+	cmd+= ifcmd({"ï¿½","2"})
 
 	xfactura:= ""
 	rta:= sndcmd(cmd,"NCD",alltrim(xcod)+"-"+alltrim(str(xcred)),@xfactura)
@@ -2436,9 +2437,9 @@ while .t.
     impfis->res:= resp
 
 
-    if impfis->cmd$"@E€" //es un comando de apertura o de cierre de comprobante
+    if impfis->cmd$"@Eï¿½ï¿½" //es un comando de apertura o de cierre de comprobante
 			  //@E factura y el 3 y 4 son nota de credito
-	if impfis->cmd$"€"
+	if impfis->cmd$"ï¿½"
 	    //es nota de credito //remito
 	    if aEnvio[2]=="R"
 		xtipo:= "C"
@@ -2485,7 +2486,7 @@ while .t.
     else
 	impfis->factura := xfactura
     endif
-    if impfis->cmd$"“"
+    if impfis->cmd$"ï¿½"
 	//imputado a...
 	if len(aEnvio)>=3
 	    ximputadoa:= aEnvio[3]

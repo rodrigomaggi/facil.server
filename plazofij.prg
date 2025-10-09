@@ -8,6 +8,7 @@ local tmp
 local i
 local xtotal:= 0
 local xcant:= 0
+local _txt
 
 if !n_Login()
    Return
@@ -17,6 +18,8 @@ if !(Autorizado("EXTRASUP") .or. alltrim(n_WhoAmi())=="CESAR")
    Return
 endif
 
+
+
 aadd(astru, {"id" ,"N",10,0})
 aadd(astru, {"importe","N",12,2})
 aadd(astru, {"intgan","N",8,2})
@@ -25,9 +28,27 @@ aadd(astru, {"retgan","N",8,2})
 tmp:= getnomdbfaux("pf")
 dbcreate(tmp,astru)
 nuse(tmp,{},.f.,.t.,,"PF")
+
+//buscar en pf.txt 
+_txt:= GetUltimoPF()
+aplazos:= LeerPF(_txt)
+
+for i:= 1 to len(aPlazos)
+	xid:= val(aPlazos[i,9])
+	if !plazofij->(cmpreturn("314"+str(xid,10),,1,.f.))
+		pf->(ndbappend())
+		pf->id:= val(aPlazos[i,9])
+		pf->importe:= aPlazos[i,6]
+		pf->intgan:= aPlazos[i,7]
+		pf->retgan:= 0
+		pf->vto:= ctod(aPlazos[i,5])
+	else
+		Error(str(xid),"Plazo fijo ya cargado")
+	endif
+end for
 for i:= 1 to 15
 	pf->(ndbappend())
-endfor
+end for
 pf->(dbgotop())
 
 aAdd(aDatos,{"NUMERO","M","ID" ,"9999999999",".T.","validpf()",Nil   })
@@ -93,11 +114,123 @@ while .t.
 			pf->(dbskip())
 		enddo
 		Error("Plazos fijos grabados")
+		ferase(_txt)
 		exit
 	endif
 enddo
 
 Return
+
+
+FUNCTION LeerPF(_txt)
+   
+   LOCAL cTexto := MEMOREAD( _txt )
+   LOCAL aLineas := HB_ATOKENS( cTexto, HB_OSNewLine() )
+   LOCAL aPlazos := {}
+   LOCAL cLinea, aCampos
+   LOCAL nCapital, nInteres, nTasa
+
+   FOR EACH cLinea IN aLineas
+      cLinea := ALLTRIM( cLinea )
+
+      IF LEFT( cLinea, 5 ) == "Banca"
+         // Normaliza espacios m£ltiples
+         DO WHILE "  " $ cLinea
+            cLinea = STRTRAN( cLinea, "  ", "|" )
+         ENDDO
+
+         // Si quedaron pipes dobles porque hab¡a m s de 2 espacios, los limpiamos
+         DO WHILE "||" $ cLinea
+            cLinea = STRTRAN( cLinea, "||", "|" )
+         ENDDO
+
+         aCampos = HB_ATOKENS( cLinea, "|" )
+
+         // Limpieza de importes manteniendo signo
+         nCapital := Val( StrTran(Strtran( Strtran( aCampos[6], "$", "" ), ".", "" ),",",".") )
+         nInteres := Val( StrTran(Strtran( Strtran( aCampos[7], "$", "" ), ".", "" ),",",".") )
+         nTasa    := Val( Strtran( aCampos[8], "%", "" ) )
+
+         AADD( aPlazos, { ;
+            aCampos[1], ;  // Producto
+            aCampos[2], ;  // Estado
+            aCampos[3], ;  // Fecha constituci¢n
+            Val( aCampos[4] ), ; // Plazo
+            aCampos[5], ;  // Fecha vencimiento
+            nCapital, ;    // Capital
+            nInteres, ;    // Intereses
+            nTasa, ;       // Tasa
+            aCampos[9];     // Comprobante
+         } )
+
+      ENDIF
+   NEXT
+
+   RETURN aPlazos
+
+
+   FUNCTION GetUltimoPF()
+   LOCAL cPath := GetEnv( "HOME" )+"/Descargas/"
+   LOCAL aFiles := DIRECTORY( cPath+"Consulta_Historica_Plazos_Fijos*.txt" )
+   LOCAL cBestFile := ""
+   LOCAL dBestFecha := Ctod("")     // La mejor fecha
+   LOCAL nBestSeg := 0              // Mejor hora en segundos
+
+   LOCAL i, cFile, dFecha, nSeg
+
+   FOR i := 1 TO LEN( aFiles )
+      cFile := aFiles[i][1]  // Nombre del archivo
+
+      IF EsArchivoReciente( cPath,cFile, @dFecha, @nSeg )
+         // Si es el primero que cumple o es m s reciente que el anterior
+         IF dBestFecha == Ctod("") .OR. dFecha > dBestFecha .OR. ;
+            (dFecha == dBestFecha .AND. nSeg > nBestSeg)
+
+            dBestFecha := dFecha
+            nBestSeg   := nSeg
+            cBestFile  := cFile
+         ENDIF
+      ENDIF
+   NEXT
+
+   RETURN cPath+cBestFile   // Puede devolver "" si no hay ninguno v lido
+
+FUNCTION EsArchivoReciente( cPath, cArchivo, dFechaOut, nSegOut )
+   LOCAL cTexto := MEMOREAD( cPath+cArchivo )
+   LOCAL aLineas := HB_ATOKENS( cTexto, HB_OSNewLine() )
+   LOCAL cLinea, dFechaDescarga, nSegDescarga, nSegActual
+	LOCAL cFechaHora
+
+	LOCAL cFecha
+	LOCAL cHora
+
+   FOR EACH cLinea IN aLineas
+      IF "Fecha de descarga:" $ cLinea
+		cFechaHora := ALLTRIM( SUBSTR( cLinea, AT( ":", cLinea ) + 1 ) )
+
+        cFecha := SUBSTR( cFechaHora, 1, 10 )
+        cHora  := SUBSTR( cFechaHora, 12 )
+
+
+         dFechaDescarga := CTOD( cFecha )
+         nSegDescarga := Val( SUBSTR(cHora,1,2) ) * 3600 + ;
+                         Val( SUBSTR(cHora,4,2) ) * 60 + ;
+                         Val( SUBSTR(cHora,7,2) )
+
+         // Guardamos para comparaci¢n externa
+         dFechaOut := dFechaDescarga
+         nSegOut   := nSegDescarga
+
+         // Validar que no tenga m s de 15 minutos
+         IF dFechaDescarga == DATE() .AND. ;
+            Abs( SECONDS() - nSegDescarga ) <= 900
+            RETURN .T.
+         ENDIF
+         RETURN .F.
+      ENDIF
+   NEXT
+   RETURN .F.
+
 
 Function asiPF_Online(xid,xvto,xcap,xint,xret)
 Local nInterno:= 0

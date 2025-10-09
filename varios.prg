@@ -5692,10 +5692,17 @@ xbanco:= space(10)
 nOp:= 0
 while .t.
    nRecu(5,5,20,70)
-   @ 7,6 Say "N§ Op.:" get nOP Picture "9999999999" valid opago->(cmpreturn(nop,,1,.f.)) .and. opago->codint==5 .and. empty(opago->fecegr)
+   @ 7,6 Say "N§ Op.:" get nOP Picture "9999999999" valid opago->(cmpreturn(nop,,1,.f.)) .and. opago->codint==5 //.and. empty(opago->fecegr)
    read
    if lastkey()==27
       exit
+   endif
+   //antes solo se podia con ordenes que no estaban confirmadas
+   //ahora el asiento de banco es solo cuando se confirma la orden
+   if !empty(opago->fecegr)
+      if confirm("Atencion OP ya fue confirmada por el cajero",{"Continuar","volver"})<>1
+         loop
+      endif
    endif
    nChTerc:= 0
    aChTerc:= {}
@@ -5733,7 +5740,7 @@ while .t.
       if aChTerc[i,7]
          xcontcamb++
       endif
-   endfor
+   end for
    aCambios:= {}
    if xcontcamb>0 
       xopc:= confirm("Confirma operacion:",{"Si","No"})
@@ -5778,8 +5785,8 @@ while .t.
                auxcta:= cheq_Ter->depos_cta
                cheq_Ter->depos_cta := aCambios[auxpos,2]
                newcuenta:= cheq_Ter->depos_cta
-
-               if left(auxcta,1)=="8"
+              
+               if left(auxcta,1)=="8" 
 
                   ctaban->(ndbAppend())
                   ctaban->nroop   := nop
@@ -5790,18 +5797,17 @@ while .t.
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
                   ctaban->haber   := cheq_ter->importe_ch
-                  //aca123
 
-                  if select("FCLI")==0
-                     FACIL:= "/datos/sistema/facil/"
-                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  if !empty(opago->fecegr) //si esta confirmado el egreso debo anular el egreso
+                     if select("FCLI")==0
+                        FACIL:= "/datos/sistema/facil/"
+                        nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                     endif                     
+                     xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                     nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                     CtaBan->NroInt := nInterno
+                     fcli->(nuse())
                   endif
-                  
-                  xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
-                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
-                  CtaBan->NroInt := nInterno
-
-                  fcli->(nuse())
                endif
 
                if left(newcuenta,1)=="8"
@@ -5815,18 +5821,19 @@ while .t.
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
                   ctaban->debe    := cheq_ter->importe_ch
-                  //aca123
 
-                  if select("FCLI")==0
-                     FACIL:= "/datos/sistema/facil/"
-                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  if !empty(opago->fecegr) //si esta confirmado debo volver a crear el asiento
+                     if select("FCLI")==0
+                        FACIL:= "/datos/sistema/facil/"
+                        nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                     endif
+                     
+                     xNota:= "DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                     nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                     CtaBan->NroInt := nInterno
+
+                     fcli->(nuse())
                   endif
-                  
-                  xNota:= "DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
-                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
-                  CtaBan->NroInt := nInterno
-
-                  fcli->(nuse())
                endif
 
                if cheq_ter->dev_che
@@ -5843,8 +5850,6 @@ while .t.
                      xingotros+= cheq_ter->importe_ch
                   endcase
                endif
-   
-
             else
                //es baja
                auxcta:= cheq_Ter->depos_cta
@@ -5878,18 +5883,17 @@ while .t.
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
                   ctaban->haber   := cheq_ter->importe_ch
-                  //aca123
 
-                  if select("FCLI")==0
-                     FACIL:= "/datos/sistema/facil/"
-                     nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                  if !empty(opago->fecegr) //si esta confirmado debo volver a crear el asiento
+                     if select("FCLI")==0
+                        FACIL:= "/datos/sistema/facil/"
+                        nUSE(FACIL+"mae_cli",{FACIL+"Mae_Cli1",FACIL+"Mae_Cli2"},.T.,.T.,,"FCLI")
+                     endif                    
+                     xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
+                     nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
+                     CtaBan->NroInt := nInterno
+                     fcli->(nuse())
                   endif
-                  
-                  xNota:= "ANULA.DEP.CH.TERC. "+cheq_Ter->nrocheque+"-"+chcli()
-                  nInterno:= asiMovBco(xnota,ctaban->ctabanc,myDate(),ctaban->debe,ctaban->haber,nop,myDate(),.t.)
-                  CtaBan->NroInt := nInterno
-
-                  fcli->(nuse())
                endif
             endif
          else
@@ -5910,7 +5914,7 @@ while .t.
                endcase
             endif
          endif
-      endfor
+      end for
 
       opago->chterc     :=  nChTerc
       opago->ingchqdev  :=  xingchqdev
@@ -11086,63 +11090,63 @@ Return
 
 
 Function AnulaDCBco()
-if !n_Login()
-   Return
-endif
-if !Autorizado("EXTRASUP")
-   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-   Return
-endif
+   if !n_Login()
+      Return
+   endif
+   if !Autorizado("EXTRASUP")
+      Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
+      Return
+   endif
 
-xid:= 0
-astr:= {}
-arec:= {}
-xfecha:= mydate()
-nRecu(5,5,10,70)
-@ 6,6 say "Fecha del Debito/Credito:" Get xFecha valid !empty(xfecha)
-Read
-if lastkey()==27
-   return
-endif
-decrbco->(dbsetorder(1))
-if decrbco->(dbseek(dtos(xfecha),.f.))
-   while decrbco->(!eof() .and. fecha==xfecha)
-      decrbco->(aAdd(astr,hora+" "+nrocomp+" "+str(monto)+" "+bco+" "+debcre+" "+detalle+" "+str(id)))
-      aAdd(arec,decrbco->(recno()))
-      decrbco->(dbskip())
-   enddo
-endif
-
-if len(astr)==0
-   return
-endif
-xpos:= confirm("Seleccione",astr,5,5,"M")
-if xpos==0
-   return
-endif
-decrbco->(dbgoto(arec[xpos]))
-xid:= decrbco->id
-xfeccomp:= decrbco->feccomp
-
-//xop:= confirm("Seleccione:",{"Modificar","Anular"})
-xop:= confirm("Seleccione:",{"Anular"})
-if xop==0
-   return
-endif
-if xop==1
-    xop:= 2
-endif
-if xop==1
-   xCta:= decrbco->bco
-   cctacaj:= val(tab_Banc->(cmpreturn(xCta,{|| TB_CODCAJA},1,.f.)))
+   xid:= 0
+   astr:= {}
+   arec:= {}
+   xfecha:= mydate()
    nRecu(5,5,10,70)
-   @ 6,6 Say "Cuenta:" Get xCta valid val(tab_Banc->(cmpreturn(xCta,{|| TB_CODCAJA},1,.f.)))>0 .and. xCta<>decrbco->bco
+   @ 6,6 say "Fecha del Debito/Credito:" Get xFecha valid !empty(xfecha)
    Read
    if lastkey()==27
       return
-   endif   
-   xctacaj:= tab_banc->tb_codcaja
-endif
+   endif
+   decrbco->(dbsetorder(1))
+   if decrbco->(dbseek(dtos(xfecha),.f.))
+      while decrbco->(!eof() .and. fecha==xfecha)
+         decrbco->(aAdd(astr,hora+" "+nrocomp+" "+str(monto)+" "+bco+" "+debcre+" "+detalle+" "+str(id)))
+         aAdd(arec,decrbco->(recno()))
+         decrbco->(dbskip())
+      enddo
+   endif
+
+   if len(astr)==0
+      return
+   endif
+   xpos:= confirm("Seleccione",astr,5,5,"M")
+   if xpos==0
+      return
+   endif
+   decrbco->(dbgoto(arec[xpos]))
+   xid:= decrbco->id
+   xfeccomp:= decrbco->feccomp
+
+   //xop:= confirm("Seleccione:",{"Modificar","Anular"})
+   xop:= confirm("Seleccione:",{"Anular"})
+   if xop==0
+      return
+   endif
+   if xop==1
+      xop:= 2
+   endif
+   if xop==1 //no se usa mas
+      xCta:= decrbco->bco
+      cctacaj:= val(tab_Banc->(cmpreturn(xCta,{|| TB_CODCAJA},1,.f.)))
+      nRecu(5,5,10,70)
+      @ 6,6 Say "Cuenta:" Get xCta valid val(tab_Banc->(cmpreturn(xCta,{|| TB_CODCAJA},1,.f.)))>0 .and. xCta<>decrbco->bco
+      Read
+      if lastkey()==27
+         return
+      endif   
+      xctacaj:= tab_banc->tb_codcaja
+   endif
 
    decrbco->(dbsetorder(1))
    decrbco->(nrlock())
@@ -11152,56 +11156,56 @@ endif
    if ctaban->(dbseek(xbco+dtos(xfeccomp),.f.))
       while ctaban->(!eof() .and. ctabanc==xbco .and. fecemis==xfeccomp)
          if ctaban->nromov==xid
-	    ctaban->(nrlock())
-	    xinterno:= ctaban->nroint
+            ctaban->(nrlock())
+            xinterno:= ctaban->nroint
 
-            if xop==1
-	       //cambiar la cuenta de banco
-	       auxint:= ctaban->nroint
+            if xop==1 //no se usa mas
+               //cambiar la cuenta de banco
+               auxint:= ctaban->nroint
       
                car_caja->(dbsetorder(5))
                car_caja->(dbseek(str(auxint,8),.f.))
                while car_caja->(!eof() .and. nro_rec==str(auxint,8))
                   if car_caja->codigo==cctacaj
-         	     car_caja->(nrlock())
-         	     car_caja->codigo:= xctacaj
-         	  endif
+                     car_caja->(nrlock())
+                     car_caja->codigo:= xctacaj
+         	      endif
                   car_caja->(dbskip())
                enddo
                car_caja->(dbsetorder(1))
-	    else	    
-  	       contraasiento(0,xfeccomp,xinterno) 
-	    endif
+	         else	    
+  	            contraasiento(0,xfeccomp,xinterno) 
+	         endif
 
-	    compras->(dbsetorder(3))
-	    if compras->(dbseek(dtos(xfecha),.f.))
-	       while compras->(!eof() .and. date<=xfecha)
-	          if compras->interno==xinterno
-		     compras->(nrlock())
-                     if xop==1
-	                //cambiar la cuenta de banco
-    			tab_Banc->(cmpreturn(xcta,,1,.f.))
-		        proveed->(cmpreturn(tab_banc->tb_proveed,,1,.f.))
-    			compras->prov_id:= tab_banc->tb_proveed //90 //banco bisel    239 societe suquia 34 265 CORDOBA 266 NACION
-    			compras->razonsoc:= proveed->nombre
-    			compras->cuit:= proveed->cuit
-    			compras->banco:= xcta
-	             else	    
-		        compras->(dbdelete())
-		     endif
-		     exit
-		  endif
-	          compras->(dbskip())
-	       enddo
-	    endif
+            compras->(dbsetorder(3))
+            if compras->(dbseek(dtos(xfecha),.f.))
+               while compras->(!eof() .and. date<=xfecha)
+                  if compras->interno==xinterno
+                     compras->(nrlock())
+                     if xop==1 //no se usa mas
+	                     //cambiar la cuenta de banco
+    		   	         tab_Banc->(cmpreturn(xcta,,1,.f.))
+		                  proveed->(cmpreturn(tab_banc->tb_proveed,,1,.f.))
+    			            compras->prov_id:= tab_banc->tb_proveed //90 //banco bisel    239 societe suquia 34 265 CORDOBA 266 NACION
+    			            compras->razonsoc:= proveed->nombre
+    			            compras->cuit:= proveed->cuit
+    			            compras->banco:= xcta
+	                  else	    
+		                  compras->(dbdelete())
+		               endif
+		               exit
+		            endif
+	               compras->(dbskip())
+	            enddo
+	         endif
             if xop==1
-	       //cambiar la cuenta de banco
-	       ctaban->ctabanc:= xcta	       
-	    else	    
-	       ctaban->(dbdelete())
-	    endif
-	    exit
-	 endif
+	            //cambiar la cuenta de banco
+	            ctaban->ctabanc:= xcta	       
+	         else	    
+	            ctaban->(dbdelete())
+	         endif
+	         exit
+	      endif
          ctaban->(dbskip())
       enddo
    endif

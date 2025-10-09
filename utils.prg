@@ -418,12 +418,61 @@ return
 function email(_m)
 return hb_translate(alltrim(_m),"cp850","UTF8")
 
-procedure str2html(x)
-   x:= strtran(x,"¥","&Ntilde;")
-   x:= strtran(x,"¤","&Ntilde;")
-   x:= strtran(x,"ñ","&Ntilde;")
-   x:= strtran(x,"š","&Uuml;")
+function sacarcomillas(x)
+   x := strtran( x, '"', "`" )
+   x := strtran( x, "'", "`" )
 return x
+
+procedure str2html( x )
+
+   //comillas
+   x := strtran( x, '"', "&quot;" )
+   x := strtran( x, "'", "&apos;" )
+
+   // Vocales con tilde may£sculas
+   x := strtran( x, "µ", "&Aacute;" )
+   x := strtran( x, "", "&Eacute;" )
+   x := strtran( x, "Ö", "&Iacute;" )
+   x := strtran( x, "à", "&Oacute;" )
+   x := strtran( x, "é", "&Uacute;" )
+
+   // Vocales con tilde min£sculas
+   x := strtran( x, " ", "&aacute;" )
+   x := strtran( x, "‚", "&eacute;" )
+   x := strtran( x, "¡", "&iacute;" )
+   x := strtran( x, "¢", "&oacute;" )
+   x := strtran( x, "£", "&uacute;" )
+
+   // ¥ y ¤
+   x := strtran( x, "¥", "&Ntilde;" )
+   x := strtran( x, "¤", "&ntilde;" )
+
+   // š y 
+   x := strtran( x, "š", "&Uuml;" )
+   x := strtran( x, "", "&uuml;" )
+
+   // Otros s¡mbolos £tiles
+   x := strtran( x, "¨", "&iquest;" )
+   x := strtran( x, "­", "&iexcl;" )
+   x := strtran( x, "®", "&laquo;" )
+   x := strtran( x, "¯", "&raquo;" )
+   x := strtran( x, "?", "&euro;" )
+   x := strtran( x, "¸", "&copy;" )
+   x := strtran( x, "©", "&reg;" )
+   x := strtran( x, "ø", "&deg;" )
+   x := strtran( x, "ñ", "&plusmn;" )
+
+   // Por si hay problemas de codificaci¢n UTF-8 mal interpretada:
+   x := strtran( x, "ï¿½", "&ntilde;" )  // ¤
+   x := strtran( x, "Ã¡", "&iacute;" )  // ¡
+   x := strtran( x, "Ã³", "&oacute;" )  // ¢
+   x := strtran( x, "Ã£", "&uacute;" )  // £
+   x := strtran( x, "Ãƒ", "&aacute;" )  //  
+   x := strtran( x, "Ã‰", "&eacute;" )  // ‚
+   x := strtran( x, "Ã¥", "&Ntilde;" )  // ¥
+
+return x
+
 
 procedure arrectacte()
 error("1111")
@@ -2513,19 +2562,19 @@ acuotas:= {}
 xpvto:= credpren->pvto
 for i:= 1 to credpren->plazo
 
-              // ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 1 cuota
-              // ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 2 saldo intereses
-              // ³ ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 3 saldo gastos
-              // ³ ³ ³ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 4 saldo punitorios
-              // ³ ³ ³ ³        ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ 5 ultimo pago
-              // ³ ³ ³ ³        ³     ÚÄÄÄÄÄÄÄÄÄ 6 vencimiento
-              // ³ ³ ³ ³        ³     ³ ÚÄÄÄÄÄÄÄ 7 punitorios generados
-              // ³ ³ ³ ³        ³     ³ ³  ÚÄÄÄÄ 8 Liquidada
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
-              // ³ ³ ³ ³        ³     ³ ³  ³
+              // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1 cuota
+              // ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 2 saldo intereses
+              // ï¿½ ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 3 saldo gastos
+              // ï¿½ ï¿½ ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 4 saldo punitorios
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 5 ultimo pago
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 6 vencimiento
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 7 punitorios generados
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½ï¿½ï¿½ï¿½ï¿½ 8 Liquidada
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
+              // ï¿½ ï¿½ ï¿½ ï¿½        ï¿½     ï¿½ ï¿½  ï¿½
               aAdd(aCuotas,{i,0,0,0,ctod(''),xpvto,0,"N",{},0})
 
    auxd:= (xpvto-day(xpvto)+35)     ///con esto sumamos un mes
@@ -3311,7 +3360,7 @@ while .t.
    endif
    @ 7,6 Say "Cliente: "+mae_cli->nombre
    if xff<mydate()-365
-      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antiga.",{"Volver","Continuar"})<>2
+      if confirm("Fecha de defuncion ("+dtoc(xff)+") demasiado antigï¿½a.",{"Volver","Continuar"})<>2
          loop
       endif
    endif
@@ -3854,9 +3903,9 @@ while .t.
             ?
             ? nNegrita('    Estimado Cliente de Tarjeta Facil Card.   Nro de Gestion:'+str(xgestion,8,0))
             ?
-            ? nNegrita('    Se¤or/a: '+mae_Cli->nombre)
+            ? nNegrita('    Seï¿½or/a: '+mae_Cli->nombre)
 	    if tarjetas->(cmpreturn(xxdni,,1,.f.))
-               ? nNegrita('                                              USUARIO N§ '+tarjetas->ntarj)
+               ? nNegrita('                                              USUARIO Nï¿½ '+tarjetas->ntarj)
 	    else
 	       ?
 	    endif     
@@ -4486,7 +4535,7 @@ Return aJuega[rta]
 
 FUNCTION menuTit(Str)
 nRecu(00,00,3,maxCol())
-Say(PadC("´"+Str+"Ã",maxCol()-2,"Ä"),00,01,nGetColor(1))
+Say(PadC("ï¿½"+Str+"ï¿½",maxCol()-2,"ï¿½"),00,01,nGetColor(1))
 @ 01,01 Say empresa                    color nGetColor(6)
 @ 01,40 Say lnetname()                  color nGetColor(6)
 @ 01,65 Say 'SUCURSAL:'                color nGetColor(6)
@@ -5248,7 +5297,7 @@ while !Eof()
          ? nNegrita(empresa)
          ? "Fecha:",myDate()
          ? "Listado de bajas sin fecha de promesa de pago"
-         ? "                                          Hoja N§",Str(h++,3)
+         ? "                                          Hoja Nï¿½",Str(h++,3)
          ?
       endif
       SetComp(.t.)
@@ -5585,7 +5634,7 @@ Function ConfDomi(xdni)
          @20, 6 Say "CARGO..:" Color nGetColor(6) Get xCargo   Picture "@!" when salario<>0
          @21, 6 Say "TURNO..:" Color nGetColor(6) Get xTurno   Picture "@!" when salario<>0
          @22, 6 Say "F.INGR.:" Color nGetColor(6) Get xFecIng               when salario<>0
-         @23, 6 Say "N§JUB..:" Color nGetColor(6) Get xNJub    Picture "@!" when salario<>0
+         @23, 6 Say "Nï¿½JUB..:" Color nGetColor(6) Get xNJub    Picture "@!" when salario<>0
          lwhencuil:= .t.
          @17,35 Say "SEXO:" color nGetColor(6) Get xSexo color nGetColor(11)  Picture "@!" valid {|| xx:= xSexo$"MF",lwhencuil:= if(xx,getcuil2(xdni,xsexo,@xcuil),.t.),xx}
          @18,35 Say "CUIL...:" color nGetColor(6) Get xcuil color nGetColor(11)  Picture "99999999999" valid len(alltrim(str(xcuil,11,0)))==11 .and. val(substr(str(xcuil,11,0),3,8))==xdni when lwhencuil
@@ -5807,7 +5856,7 @@ return xes
 
 Function ayulocalidad(xloc)
 if empty(xloc)
-   if ayuda2(" CODIGO LOCALIDAD                      CARGO   KM","STR(ID)+'³'+NOMBRE+'³'+if(informe<0,'   NO VA  ',STR(INFORME))+'³'+STR(KM)",,"LOCALIDA",{{"Nombre:",2},{"Código:",1}})
+   if ayuda2(" CODIGO LOCALIDAD                      CARGO   KM","STR(ID)+'ï¿½'+NOMBRE+'ï¿½'+if(informe<0,'   NO VA  ',STR(INFORME))+'ï¿½'+STR(KM)",,"LOCALIDA",{{"Nombre:",2},{"Cï¿½digo:",1}})
       if localida->informe>=0
          xloc:= localida->id
          return .t.
@@ -5994,7 +6043,7 @@ local scr:= saveScreen()
    @20, 6 Say "CARGO..:" Color nGetColor(6) Get xCargo   Picture "@!"
    @21, 6 Say "TURNO..:" Color nGetColor(6) Get xTurno   Picture "@!"
    @22, 6 Say "F.INGR.:" Color nGetColor(6) Get xFecIng
-   @23, 6 Say "N§JUB..:" Color nGetColor(6) Get xNJub    Picture "@!"
+   @23, 6 Say "Nï¿½JUB..:" Color nGetColor(6) Get xNJub    Picture "@!"
    lwhencuil:= .t.
    @17,35 Say "SEXO:" color nGetColor(6) Get xSexo color nGetColor(11)  Picture "@!" valid {|| xx:= xSexo$"MF",lwhencuil:= if(xx,getcuil2(xdni,xsexo,@xcuil),.t.),xx}
    @18,35 Say "CUIL...:" color nGetColor(6) Get xcuil color nGetColor(11)  Picture "99999999999" valid len(alltrim(str(xcuil,11,0)))==11 .and. val(substr(str(xcuil,11,0),3,8))==xdni when lwhencuil
@@ -6401,6 +6450,7 @@ function mailpreaprobado()
       ctrlcart->(dbcommit())
       
       datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
+      datos+= "$recno = '"+alltrim(str(ccrn))+"';"+lf
 
       datos+= "$body = file_get_contents('/var/www/phpmailer/preaprob.html', dirname(__FILE__));"+lf
 
@@ -6653,7 +6703,7 @@ if xdni<>0
                aAdd(aConf,"CARGO: "+alltrim(confsue->cargo))
                aAdd(aConf,"TURNO: "+alltrim(confsue->turno))
                aAdd(aConf,"FEC.ING: "+dtoc(confsue->FecIng))
-               aAdd(aConf,"N§JUB: "+alltrim(confsue->NJUB))
+               aAdd(aConf,"Nï¿½JUB: "+alltrim(confsue->NJUB))
                aAdd(aConf,"CUIL: "+alltrim(str(confsue->cuil)))
                datosaux:= confsue->({sueldo,legajo,seccion,cargo,turno,fecing,njub,cuil,saluserid})
             endif
@@ -7612,7 +7662,6 @@ if xdni>0
 endif
 Return rta
 
-
 Function prnCobr(forzado,esparatarj)
    local scr:= savescreen()
    MARG:= "    "
@@ -7811,7 +7860,6 @@ Function prnCobr(forzado,esparatarj)
    restore screen from scr
 Return .t.
 
-
 Function ConfIC()
 local scr:= saveScreen()
 local xdatosok:= " "
@@ -7973,7 +8021,7 @@ if ctrlcart->(dbSeek(str(xdni,8),.f.))
    endif
    ? "Listado de cartas enviadas"
    ? "Cliente:",xdni,mae_cli->nombre
-   ? "Fecha Tipo Carta N§Carta"
+   ? "Fecha Tipo Carta Nï¿½Carta"
    ? "---------------------------------------------------------------------"
    arec:= {}
    while ctrlcart->(!Eof() .and. dni==xdni)
@@ -8062,7 +8110,7 @@ return
 
 Function ayumotdev(xmot)
 if empty(xmot)
-   if ayuda2("CODIGO DESCRIPCION","STR(CODIGO)+'³'+NOMBRE",,"MOTDEV",{{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","STR(CODIGO)+'ï¿½'+NOMBRE",,"MOTDEV",{{"Cï¿½digo:",1}})
       xmot:= motdev->codigo
       return .t.
    else
@@ -8075,7 +8123,7 @@ return .f.
 
 Function ayutipocarta(xtc)
 if empty(xtc)
-   if ayuda2("CODIGO DESCRIPCION","STR(CODIGO)+'³'+NOMBRE",,"TIPOCAR",{{"Código:",1}})
+   if ayuda2("CODIGO DESCRIPCION","STR(CODIGO)+'ï¿½'+NOMBRE",,"TIPOCAR",{{"Cï¿½digo:",1}})
       xtc:= TIPOCAR->codigo
       return .t.
    else
@@ -8442,19 +8490,19 @@ cheq_ter->(dbSeek(str(xdni,8),.f.))
 while cheq_Ter->(!Eof() .and. cliente==xdni)
    if cheq_ter->nrodeop==1
       if cheq_Ter->dev_che
-         aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario)+"/Obs.: "+alltrim(cheq_Ter->observ))
+         aAdd(aRta,"CH.DEV.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario)+"/Obs.: "+alltrim(cheq_Ter->observ))
       else
          if cheq_ter->(empty(egreso_che))
-            aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario))
+            aAdd(aRta,"CH.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+"/Para ser aplicado a: "+alltrim(cheq_Ter->comentario))
          endif
       endif
    else
       if cheq_Ter->dev_che
-         //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+         //aAdd(aRta,"CH.DEV.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
 	 tieneop:= .t.
       else
          if cheq_ter->(empty(egreso_che))
-            //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+            //aAdd(aRta,"CH.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
   	    tieneop:= .t.
          endif
       endif
@@ -8475,11 +8523,11 @@ if found()
    while cheq_Ter->(!Eof() .and. cliente==xcuenta)
       if cheq_ter->nrodeop<>1
          if cheq_Ter->dev_che
-            //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+            //aAdd(aRta,"CH.DEV.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
             tieneop:= .t.
          else
             if cheq_ter->(empty(egreso_che))
-               //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+               //aAdd(aRta,"CH.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
  	       tieneop:= .t.
             endif
          endif
@@ -8493,11 +8541,11 @@ if found()
          if cheq_ter->nrodeop<>1
             if cheq_Ter->dev_che
 	       tieneop:= .t.
-               //aAdd(aRta,"CH.DEV.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+               //aAdd(aRta,"CH.DEV.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
             else
                if cheq_ter->(empty(egreso_che))
  	          tieneop:= .t.
-                  //aAdd(aRta,"CH.N§"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
+                  //aAdd(aRta,"CH.Nï¿½"+Cheq_ter->nrocheque+" vto:"+dtoc(cheq_Ter->vtocheque)+" "+str(cheq_ter->importe_ch,10,2)+" /Cheque ingresado por operacion" )
                endif
             endif
          endif

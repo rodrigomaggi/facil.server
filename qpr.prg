@@ -8,15 +8,15 @@ while .t.
 
     _senactu:= .f.
     if date()>_auxfec .or. seconds()>_auxsec 
-	qpr->(nrlock())
-	qpr->fecha:= date()
-	qpr->hora:= time()
-	qpr->status:= "0"
-	qpr->(dbunlock())
-	qpr->(dbcommit())
-	_auxsec:= seconds()+(60*10)
-	_auxfec:= date()
-	_senactu:= .t.
+        qpr->(nrlock())
+        qpr->fecha:= date()
+        qpr->hora:= time()
+        qpr->status:= "0"
+        qpr->(dbunlock())
+        qpr->(dbcommit())
+        _auxsec:= seconds()+(60*10)
+        _auxfec:= date()
+        _senactu:= .t.
     endif
    
     aDir:= Directory("*.zip")
@@ -24,26 +24,26 @@ while .t.
         aDir:= aSort(aDir,,,{|x,y| val(left(x[1],8))<val(left(y[1],8))})
         for i:= 1 to len(aDir)
             azip := aDir[i,1]
-	    if internet(azip,"")
-        	__run("./qpr.sh "+azip+" > "+azip+".res")
-        	buff:= memoread(azip+".res")
-        	if "transferido"$buff
-            	    ferase(azip)
-            	    ferase(azip+".res")
-   		endif
-	    endif
-        endfor
+            if internet(azip,"")
+                __run("./qpr.local.sh "+azip+" > "+azip+".res")
+                buff:= memoread(azip+".res")
+                if "transferido"$buff
+                    ferase(azip)
+                    ferase(azip+".res")
+                endif
+            endif
+        end for
     endif
 
     conpausa1:= len(aDir)==0
 
     if _senactu    
-	qpr->(nrlock())
-	qpr->fecha1:= date()
-	qpr->hora1:= time()
-	qpr->status:= "1"
-	qpr->(dbunlock())
-	qpr->(dbcommit())
+        qpr->(nrlock())
+        qpr->fecha1:= date()
+        qpr->hora1:= time()
+        qpr->status:= "1"
+        qpr->(dbunlock())
+        qpr->(dbcommit())
     endif
 
     aDir:= Directory("*.txt")
@@ -53,10 +53,10 @@ while .t.
         fa:= 0
         for i:= 1 to len(aDir)
             buff:= memoread(aDir[i,1])
-	    if right(buff,3)=="EOF"
-	        sarch+= aDir[i,1]+" "
-	        fa:= i
-	    endif      
+            if right(buff,3)=="EOF"
+                sarch+= aDir[i,1]+" "
+                fa:= i
+            endif      
         endfor
         if fa>0
             azip := strtran(aDir[fa,1],".txt",".zip")
@@ -67,25 +67,25 @@ while .t.
     conpausa2:= len(aDir)==0
 
     if _senactu    
-	qpr->(nrlock())
-	qpr->fecha2:= date()
-	qpr->hora2:= time()
-	qpr->status:= "2"
-	qpr->(dbunlock())
-	qpr->(dbcommit())
+        qpr->(nrlock())
+        qpr->fecha2:= date()
+        qpr->hora2:= time()
+        qpr->status:= "2"
+        qpr->(dbunlock())
+        qpr->(dbcommit())
     endif
 
     if conpausa1 .and. conpausa2
         //hacer pausas de 15 segundos
-	__fec:= date()
+    	__fec:= date()
         _sec:= second()+15
 
         while second()<_sec
-	    if __fec<>date()
-		exit
-	    endif
-   	    hb_idlestate()
-	enddo
+	        if __fec<>date()
+		        exit
+	        endif
+   	        hb_idlestate()
+	    enddo
     endif
 
 enddo
@@ -93,6 +93,11 @@ return
 
 function internet(p1,p2)
 local buff
+IF hb_DirExists( "/srv/sistema/tesoreria/sistema/qpr/" )
+    return .t. //en servidor local
+else
+    return .f.
+endif
 __run("php -f /var/www/test.php > /tmp/conexion.log")
 buff:= memoread("/tmp/conexion.log")
 ferase("/tmp/conexion.log")

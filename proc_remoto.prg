@@ -11,18 +11,20 @@ _auxsec:= seconds()
 _auxfec:= date()
 
 while .t.
-    hb_idlestate()
+    //hb_idlestate()
+    hb_idlesleep(1)
     _senactu:= .f.
     if date()>_auxfec .or. seconds()>_auxsec 
-	procrem->(nrlock())
-	procrem->fecha:= date()
-	procrem->hora:= time()
-	procrem->status:= "0"
-	procrem->(dbunlock())
-	procrem->(dbcommit())
-	_auxsec:= seconds()+(60*10)
-	_auxfec:= date()
-	_senactu:= .t.
+        procrem->(nrlock())
+        procrem->fecha:= date()
+        procrem->hora:= time()
+        procrem->status:= "0"
+        procrem->(dbunlock())
+        procrem->(dbcommit())
+        //_auxsec:= seconds()+(60*10)
+        _auxsec:= seconds()+10
+        _auxfec:= date()
+        _senactu:= .t.
     endif
 
     aDir:= Directory("sqpr/*.txt")
@@ -30,24 +32,27 @@ while .t.
     aEval(aDir,{|aFile| epr(aFile)})
 
     if _senactu
-	procrem->(nrlock())
-	procrem->fecha1:= date()
-	procrem->hora1:= time()
-	procrem->status:= "1"
-	procrem->(dbunlock())
+        procrem->(nrlock())
+        procrem->fecha1:= date()
+        procrem->hora1:= time()
+        procrem->status:= "1"
+        procrem->(dbunlock())
         procrem->(dbcommit())
    endif
     //hacer pausas de 3 minutos
     if len(aDir)==0
-	__fec:= date()
-        _sec:= second()+15
+      hb_idlesleep(1)
+      /*
+      __fec:= date()
+      _sec:= second()+15
 
-        while second()<_sec
-	    if __fec<>date()
-		exit
-	    endif
-   	    hb_idlestate()
-	enddo
+      while second()<_sec
+         if __fec<>date()
+            exit
+         endif
+         hb_idlestate()
+      enddo
+      */
     endif
    
 
@@ -71,13 +76,13 @@ IF len(aPar)>0
     pproc:= parametro(aPar,"PROCESO")
     if pproc<>nil
         proceso:= &("{|aPar| "+alltrim(pproc[2])+"(aPar) }")
-		aRta:= eval(proceso, aPar)
+		   aRta:= eval(proceso, aPar)
         frename('sprexec/'+aFile[1],'sprexec2/'+aFile[1])
 
 		if aRta<>nil
-	   	    IF (nHandle := FCREATE(arch, 0)) == -1
+	   	IF (nHandle := FCREATE(arch, 0)) == -1
 				? "File cannot be created:", FERROR()
-		    ELSE
+		   ELSE
 				FOR i:= 1 to len(aRta)
 			    	for j:= 1 to len(aRta[i])
 						FWRITE(nHandle, aRta[i,j])
@@ -86,20 +91,20 @@ IF len(aPar)>0
 						else
 						    FWRITE(nHandle, xtab)
 						endif
-				    endfor
-				ENDFOR
+				    end for
+				END FOR
 				FWRITE(nHandle,"EOF")
 				FCLOSE(nHandle)
 				//copiar al servidor.
 				reintentos:= 0
 				while reintentos<10
-	    		    __run("./rta.sh "+arch+" > "+afile[1]+".res")
-		            buff:= memoread(afile[1]+".res")
-		    	    if "transferido"$buff
-		        		ferase(aFile[1]+".res")
-	    	    		exit
-	    		    endif
-	    	        reintentos++
+               __run("./rta.local.sh "+arch+" > "+afile[1]+".res")
+               buff:= memoread(afile[1]+".res")
+               if "transferido"$buff
+                  ferase(aFile[1]+".res")
+                  exit
+               endif
+               reintentos++
 				enddo
 		    ENDIF
 		endif
@@ -109,6 +114,7 @@ IF len(aPar)>0
 else
     frename('sqpr/'+aFile[1],'sprnoexec/'+aFile[1])
 ENDIF
+close data
 return
 
 function ractrecurso(aPar)
@@ -123,7 +129,7 @@ for i:= 1 to can
    c:= val(parametro(aPar,"RECURSO"+strzero(i,2))[3])
    xid:= ActRecurso(n,c)-c+1
    aAdd(aRta,{"RECURSO"+strzero(i,2),str(xid,10)})
-endfor
+end for
 return aClone(aRta)
 
 Function ActRecurso(x,c)
@@ -141,10 +147,10 @@ if decrbco->(dbseek(xIntOrig,.f.))
       ctaban->(dbseek(decrbco->(bco+dtos(fecha)),.f.))
       while ctaban->(!eof() .and. ctabanc==decrbco->bco .and. fecemis==decrbco->fecha)
          if ctaban->nromov==decrbco->id
-	    //borrar
-	    ctaban->(nrlock())
-	    ctaban->(dbdelete())
-	 endif
+            //borrar
+            ctaban->(nrlock())
+            ctaban->(dbdelete())
+         endif
          ctaban->(dbskip())
       enddo
       //borrar
@@ -326,27 +332,27 @@ enddo
 while !empty(buff)
     xpos:= at(chr(10),buff)
     if xpos>0
-	xreng:= left(buff,xpos-1)
-	buff:= substr(buff,xpos+1)
+	    xreng:= left(buff,xpos-1)
+	    buff:= substr(buff,xpos+1)
     else
-	xreng:= buff
-	buff:= ""
+	    xreng:= buff
+	    buff:= ""
     endif
 
     if !empty(xreng)
-	aAdd(aPar,{})
-	i:= len(aPar)
+	    aAdd(aPar,{})
+	    i:= len(aPar)
     endif    
     while !empty(xreng)
-	xpos:= at(chr(9),xreng)
-	if xpos>0
-	    xpar:= left(xreng,xpos-1)
-	    xreng:= substr(xreng,xpos+1)
-	else
-	    xpar:= xreng
-	    xreng:= ""
-	endif
-	aAdd(aPar[i],xpar)
+        xpos:= at(chr(9),xreng)
+        if xpos>0
+            xpar:= left(xreng,xpos-1)
+            xreng:= substr(xreng,xpos+1)
+        else
+            xpar:= xreng
+            xreng:= ""
+        endif
+        aAdd(aPar[i],xpar)
     enddo
 enddo
 return aPar
