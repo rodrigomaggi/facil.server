@@ -1,5 +1,4 @@
 #include "inkey.ch"
-#include "memoedit.ch"
 #include "print.ch"
 #include "getmemo.ch"
 
@@ -113,7 +112,7 @@ nUse("numauto",{},.t.,.t.)
 nuse("alic.dbf",{"alic1"},.t.,.t.)
 nuse("cotiza",{},.t.,.t.)
 
-if "/C"$param1
+if "/C"$param1 //no esta en el crontab --- no se usa mas
 	cron_fe() //agregado 24 de marzo 2020 para que no se sigan facturando las posdatadas...//quitado el 6 de abril... abarca desde 20 de marzo a 6 de abril
 	return
 endif
@@ -351,6 +350,7 @@ While .t.
 							else
 								printmutuo(dNroFact,dprefijo)
 								error("Factura "+xfactura,"Emitida")
+                        enviarpormail(xfactura)
 							endif
 						else
                      //esto ya no funciona mas 23/11/21
@@ -425,6 +425,14 @@ endif
 rta:= !(!rta1 .or. !rta2)
 return rta
 
+function enviarpormail(xFactura)
+   if !empty(xfactura) .and. file('/srv/sistema/fe/'+alltrim(xfactura)+'.pdf')
+      mae_cli->(cmpreturn(cambioch->cliente,,1,.f.))
+      _email:= alltrim(mae_cli->mail)
+      _nombre:= alltrim(mae_cli->nombre)
+      __run("php -f /var/www/phpmailer/mailfe.php '"+_email+"' '"+_nombre+"' '/srv/sistema/fe/"+alltrim(xfactura)+".pdf'")
+   endif
+return .t.
 
 Function valimpo(x,cli)
 //controlar el cheque q me traen cliente y cli2
@@ -1842,6 +1850,34 @@ select (ca)
 
 return
 
+function validmail(x)
+   if empty(x)
+      return .t.
+   else
+      x:= alltrim(x)
+      if " "$x
+         return .f.
+      else
+         xposarroba:= at("@",x)
+         xpospunto:= at(".",x)
+         if xposarroba<=1
+            return .f.
+         endif         
+         if xpospunto<=xposarroba+1
+            return .f.
+         endif         
+         if xpospunto==len(x)
+            return.f.
+         endif
+         if at("@",substr(x,xposarroba+1))>0
+            return .f.
+         endif
+         if at(".",substr(x,xpospunto+1))>0
+            return .f.
+         endif
+      endif
+   endif
+return .t.
 
 Function limit(xmodo)
 local scr:= saveScreen()
@@ -1852,7 +1888,7 @@ CondicionIva:={"1-RESP. INSC.",;
                "3-EXENTO",;
                "4-CONS.FINAL",;
                "5-MONOTRIBUTO"}
-nRecu(5,5,18,70)
+nRecu(5,5,18,120)
 if cliente <> 0 .and. mae_cli->(cmpreturn(cotaux->cliente,,1,.f.))
    xdni1:= mae_cli->dni
    xcuit1:= mae_cli->cuit
@@ -1861,6 +1897,7 @@ if cliente <> 0 .and. mae_cli->(cmpreturn(cotaux->cliente,,1,.f.))
    lim1:= mae_cli->limiteche
    obs1:= mae_cli->obsche
    xDomi1:= mae_cli->Domicilio
+   xMail:= mae_cli->mail
    xRS1:= mae_cli->nombre
    esvip1:= mae_cli->vip
    xpass1:= mae_cli->password
@@ -1868,6 +1905,7 @@ if cliente <> 0 .and. mae_cli->(cmpreturn(cotaux->cliente,,1,.f.))
       @ 6,6 Say "Lim. de cheq de "+alltrim(mae_cli->nombre)+":" get lim1 picture "99999999999.99" when essupervisor
       @ 7,6 Say "Razon Social:" Get xRS1 Picture "@!" valid !empty(xRS1)
       @ 8,6 Say "Domicilio:" Get xDomi1 Picture "@!" valid !empty(xDomi1)
+      @ 8,60 Say "Mail:" Get xMail valid empty(xMail) .or. validMail(xMail)
       @ 9,6 Say "Obs:" Get obs1 Picture "@!"
       @10,6 Say "DNI:" Get xdni1 Picture "99999999" valid xdni1 >= 0
       @10,30 Say "CUIT:" Get xcuit1 Picture "99-99999999-9" 
@@ -1888,6 +1926,7 @@ if cli2 <> 0 .and. cli2<>cliente .and. mae_cli->(cmpreturn(cotaux->cli2,,1,.f.))
    lim2:= mae_cli->limiteche
    obs2:= mae_cli->obsche
    xDomi2:= mae_cli->Domicilio
+   xMail2:= mae_cli->mail
    xRS2:= mae_cli->nombre
    esvip2:= mae_cli->vip
    xpass2:= mae_cli->password
@@ -1895,6 +1934,7 @@ if cli2 <> 0 .and. cli2<>cliente .and. mae_cli->(cmpreturn(cotaux->cli2,,1,.f.))
       @12,6 Say "Lim. de cheq de "+alltrim(mae_cli->nombre)+":" get lim2 picture "99999999999.99" when essupervisor
       @13,6 Say "Razon Social:" Get xRS2 Picture "@!" valid !empty(xRS2)
       @14,6 Say "Domicilio:" Get xDomi2 Picture "@!" valid !empty(xDomi2)
+      @14,60 Say "Mail:" Get xMail2 valid empty(xMail2) .or. validMail(xMail2)
       @15,6 Say "Obs:" Get obs2 Picture "@!"
       @16,6 Say "DNI:" Get xdni2 Picture "99999999" valid xdni2 >= 0
       @16,30 Say "CUIT:" Get xcuit2 Picture "99-99999999-9"
@@ -1917,13 +1957,14 @@ if sen
             mae_cli->obsche:= obs1
             mae_cli->cuit:= xcuit1
             mae_cli->ingbru:= xingbru1
-	    mae_cli->dni:= xdni1
+	         mae_cli->dni:= xdni1
             mae_cli->domicilio:= xdomi1
+            mae_cli->mail:= xMail
             mae_cli->nombre:= xRS1
             mae_cli->condiva:= str(xcondiva1,1)
-	    mae_cli->vip:= esvip1
-	    mae_cli->password:= xpass1
-	 endif
+	         mae_cli->vip:= esvip1
+	         mae_cli->password:= xpass1
+	      endif
          mae_cli->(dbunlock())
          mae_cli->(dbcommit())
       endif
@@ -1934,13 +1975,14 @@ if sen
             mae_cli->obsche:= obs2
             mae_cli->cuit:= xcuit2
             mae_cli->ingbru:= xingbru2
-	    mae_cli->dni:= xdni2
+	         mae_cli->dni:= xdni2
             mae_cli->domicilio:= xdomi2
+            mae_cli->mail:= xMail2
             mae_cli->nombre:= xRS2
             mae_cli->condiva:= str(xcondiva2,1)
-	    mae_cli->vip:= esvip2
-	 endif
-	 mae_cli->password:= xpass2
+	         mae_cli->vip:= esvip2
+	      endif
+	      mae_cli->password:= xpass2
          mae_cli->(dbunlock())
          mae_cli->(dbcommit())
       endif

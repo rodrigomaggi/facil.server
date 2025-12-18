@@ -1589,26 +1589,26 @@ for jj:= 1 to len(aRecCta)
    //endif
    ?? PadR(AllTrim(des),36)
    if round(debe,3)<>0.000
-      //if codint<>1 //SF
-	      aCSV+= strtran(Transform(debe,"9999999.99"),".",",")+tab+tab
+      //if codint<>1 //SF               1234567890
+	      aCSV+= strtran(Transform(debe,"999999999.99"),".",",")+tab+tab
       //endif
-      ??Transform(debe,"9999999.99")+space(11)
+      ??Transform(debe,"999999999.99")+space(13)
       msald=msald+debe
       t[codint]+=debe
    else
       //if codint<>1 //SF
-	      aCSV+= tab+strtran(Transform(haber,"9999999.99"),".",",")+tab
+	      aCSV+= tab+strtran(Transform(haber,"999999999.99"),".",",")+tab
       //endif
-      ??space(11)+Transform(haber,"9999999.99")
+      ??space(13)+Transform(haber,"999999999.99")
       msald=msald-haber
       t[codint]-=haber
    endif
    mDebe+=debe
    mhaber+=haber
    //if codint<>1 //SF
-      aCSV+= strtran(Transform(msald,"9999999.99"),".",",")+cr
+      aCSV+= strtran(Transform(msald,"999999999.99"),".",",")+cr
    //endif
-   ??Transform(msald,"9999999.99")
+   ??Transform(msald,"999999999.99")
    if xcyo
       ?? " ADRIANA BLANCO"
    endif
@@ -1623,11 +1623,11 @@ else
   tdebe:= thaber:= 0
   For I:= 1 to len(aResumen)
     des=con_res->(cmpreturn(aResumen[i,1],{||alltrim(descrip)},1,.f.))
-    ? des,str(aResumen[i,2],10,2),str(aResumen[i,3],10,2)
+    ? des,str(aResumen[i,2],14,2),str(aResumen[i,3],14,2)
     tdebe+= aResumen[i,2]
     thaber+= aResumen[i,3]
   EndFor
-  ? space(12),str(tdebe,10,2),str(thaber,10,2),str(tdebe-thaber,10,2)
+  ? space(12),str(tdebe,14,2),str(thaber,14,2),str(tdebe-thaber,14,2)
   Eject
   EndPrn()
 endif
@@ -1678,7 +1678,7 @@ local s
    ?empresa
    ? direcc+" "+telef
    ?replicate("-",80)
-   ?"  FECHA DESCRIPCION DEL MOVIMIENTO             DEBE      HABER      SALDO"
+   ?"  FECHA DESCRIPCION DEL MOVIMIENTO                  DEBE        HABER        SALDO"
    ?REPLICATE("-",80)
    h++
 return

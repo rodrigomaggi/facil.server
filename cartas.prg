@@ -2,15 +2,12 @@
 
 function mailmoraalq()
 local c:= 0
-if !n_Login()
-   Return
+
+if !(day(mydate())==6 .or. day(mydate())==15 .or. day(mydate())==25)
+   return
 endif
-if !Autorizado("EXTRASUP")
-   Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
-   Return
-endif
-//xtope:= fstday(lstday(mydate())-40) //usar esto si el tope es mora 2. van al seven de mora 2 sin pago a cuenta o mas de mora 2
-xtope:= fstday(mydate()) //usar esto si el tope es mora 1.
+
+
 openalq()
 deptos->(dbSetOrder(1))
 deptos->(dbgotop())
@@ -49,7 +46,13 @@ while deptos->(!eof())
 		         if mora>0 .and. day(mydate())<=rta[3]
     			      mora--
 		         endif
-		         if mora>1
+               if mora==1 //tengo que ver si tuvo pago a cuenta
+                  if acuenta
+                     //si tengo pago acuenta
+                     mora:= 0 //lo pongo en 0 para que no salga
+                  endif
+               endif
+		         if mora>0
 			         garantede:= "garante de: "
                   if apersonas->(dbSeek(contrato->locador,.f.))
 			            garantede+= alltrim(apersonas->nombre)
@@ -67,16 +70,18 @@ while deptos->(!eof())
 				            sendmail_alq(apersonas->mail,apersonas->cuit,apersonas->nombre,mora,xcred,"Locador",xdomi)
 			            endif
 			         endif
-                  if !empty(contrato->garante)
-                     if apersonas->(dbSeek(contrato->garante,.f.))
-				            sendmail_alq(apersonas->mail,apersonas->cuit,apersonas->nombre,mora,xcred,garantede,xdomi)
-			            endif
-			         endif
-                  if !empty(contrato->garante2)
-                     if apersonas->(dbSeek(contrato->garante2,.f.))
-				            sendmail_alq(apersonas->mail,apersonas->cuit,apersonas->nombre,mora,xcred,garantede,xdomi)
-			            endif
-	    		      endif
+                  if mora>=2
+                     if !empty(contrato->garante)
+                        if apersonas->(dbSeek(contrato->garante,.f.))
+                           sendmail_alq(apersonas->mail,apersonas->cuit,apersonas->nombre,mora,xcred,garantede,xdomi)
+                        endif
+                     endif
+                     if !empty(contrato->garante2)
+                        if apersonas->(dbSeek(contrato->garante2,.f.))
+                           sendmail_alq(apersonas->mail,apersonas->cuit,apersonas->nombre,mora,xcred,garantede,xdomi)
+                        endif
+                     endif
+                  endif
 		         endif
 		      endif
          endif
@@ -99,13 +104,12 @@ if !empty(xmail) .and. "@"$xmail .and. "."$xmail
    ctrlcart->dni:= xdni
    ctrlcart->tipocart:= xtc
    ctrlcart->email:= xmail
-   ctrlcart->adj:= xadj
-   ctrlcart->(dbunlock())
-   ctrlcart->(dbcommit())
 
    lf:= chr(10)
    datos:= "<?php"+lf
    datos+= "$recno = "+str(ctrlcart->(recno()))+";"+lf
+   respuesta := '/srv/sistema/mails/'+dtos(mydate())+strtran(ctrlcart->hora,':','')+strzero(xdni,8)+'.rta'
+   datos+= "$respuesta = '"+respuesta+"';"+lf
    datos+= "$nombre = '"+alltrim(xnombre)+"';"+lf
    datos+= "$htmlnombre = '"+alltrim(str2html(xnombre))+"';"+lf
    datos+= "$email  = '"+email(xmail)+"';"+lf
@@ -113,9 +117,11 @@ if !empty(xmail) .and. "@"$xmail .and. "."$xmail
    datos+= "$cuenta = '"+xpropiedad+"';"+lf
    datos+= "$domicilio = '"+xdomi+"';"+lf
    datos+= "$locatario = '"+xgarantede+"';"+lf
-   datos+= "$body = file_get_contents('/var/www/phpmailer/alqmora"+str(if(xmora>=4,4,xmora),1)+".html', dirname(__FILE__));"+lf
+   datos+= "$body = file_get_contents('/var/www/phpmailer/alqmora"+str(if(xmora>=4,4,xmora),1)+"n.html', dirname(__FILE__));"+lf
    xadj:= "alqmora"+str(if(xmora>=4,4,xmora),1)
    //datos+= "$body = eregi_replace('[\]','',$body);"+lf
+   ctrlcart->adj:= xadj
+   ctrlcart->respuesta:= "sin respuesta"
 
    datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
    datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
@@ -127,6 +133,19 @@ if !empty(xmail) .and. "@"$xmail .and. "."$xmail
    memowrit('/datos/sistema/datos.php',datos)
 
    __run('php -f /var/www/phpmailer/enviar.php')
+
+   while !file(respuesta)
+   enddo
+   buff:= memoread(respuesta)
+   _mailok:= "mail enviado ok"$buff
+   if _mailok
+      ferase(respuesta) //si esta ok la borro
+   endif    
+
+   ctrlcart->respfile:= strtran(respuesta,"/srv/sistema/mails/","")
+   ctrlcart->respuesta:= buff
+   ctrlcart->(dbunlock())
+   ctrlcart->(dbcommit())
 
 endif
 return
@@ -287,7 +306,7 @@ endif
          datos+= "?>"
          memowrit('/datos/sistema/datos.php',datos)
 	 
-	 Error("tarjeta",str(tarjetas->titular))
+	      Error("tarjeta",str(tarjetas->titular))
 	    
          __run('php -f /var/www/phpmailer/enviar.php')
       
@@ -507,6 +526,7 @@ while mae_cred->(!eof() .and. if(empty(xcod),.t.,mae_Cred->codop==xCod))
       ctrlcart->nrocred:= mae_cred->nrocred
       ctrlcart->titular:= 0
       ctrlcart->email:= xmail
+      ctrlcart->respuesta:= "sin respuesta"
       ctrlcart->(dbcommit())
 
       respuesta := '/srv/sistema/mails/'+dtos(mydate())+strtran(ctrlcart->hora,':','')+strzero(mae_cli->codigo,8)+'.rta'
@@ -582,8 +602,8 @@ while mae_cred->(!eof() .and. if(empty(xcod),.t.,mae_Cred->codop==xCod))
       while !file(respuesta)
       enddo
       buff:= memoread(respuesta)
-      mailok:= "mail enviado ok"$buff
-      if mailok
+      _mailok:= "mail enviado ok"$buff
+      if _mailok
          ferase(respuesta) //si esta ok la borro
       endif    
 
@@ -738,7 +758,7 @@ while mae_cred->(!eof() .and. if(empty(xcod),.t.,mae_Cred->codop==xCod))
       ctrlcart->adj:= 'atrazo.html'
       ctrlcart->(dbunlock())
       ctrlcart->(dbcommit())
-      
+      //NO SE USA MAS
       
    endif
    mae_cred->(dbSkip())
@@ -3709,7 +3729,7 @@ local datos
 local lf
 local respuesta
 local buff
-local mailok
+local _mailok
 
    ifnil(@escobranza,.f.)
    //si es cobranza... ya viene le rec_Fac posicionado
@@ -3721,6 +3741,7 @@ local mailok
       ctrlcart->dni:= xdni
       ctrlcart->email:= xmail
       ctrlcart->tipocart:= tc
+      ctrlcart->respuesta:= "sin respuesta"
       ctrlcart->(dbcommit())
       if escobranza
          ctrlcart->obs:= rec_fac->fiscal
@@ -3795,8 +3816,8 @@ local mailok
       while !file(respuesta)
       enddo
       buff:= memoread(respuesta)
-      mailok:= "mail enviado ok"$buff
-      if mailok
+      _mailok:= "mail enviado ok"$buff
+      if _mailok
          ferase(respuesta) //si esta ok la borro
       endif
       ctrlcart->respfile:= strtran(respuesta,"/srv/sistema/mails/","")

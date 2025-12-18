@@ -6446,12 +6446,14 @@ function mailpreaprobado()
       ctrlcart->email:= maximo->email
       ctrlcart->adj:= 'preaprob.html'
       ccrn:= ctrlcart->(recno())
-      ctrlcart->(dbunlock())
-      ctrlcart->(dbcommit())
+      ctrlcart->respuesta:= "sin respuesta"
       
       datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
       datos+= "$recno = '"+alltrim(str(ccrn))+"';"+lf
 
+      _respuesta := '/srv/sistema/mails/'+dtos(mydate())+strtran(ctrlcart->hora,':','')+strzero(ctrlcart->dni,8)+'.rta'
+      datos+= "$respuesta = '"+_respuesta+"';"+lf
+   
       datos+= "$body = file_get_contents('/var/www/phpmailer/preaprob.html', dirname(__FILE__));"+lf
 
       datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
@@ -6468,7 +6470,23 @@ function mailpreaprobado()
    
       __run('php -f /var/www/phpmailer/enviar.php')
 
-      Error("OK")	       
+      while !file(_respuesta)
+      enddo
+      buff:= memoread(_respuesta)
+      _mailok:= "mail enviado ok"$buff
+
+      ctrlcart->respfile:= strtran(_respuesta,"/srv/sistema/mails/","")
+      ctrlcart->respuesta:= buff
+      ctrlcart->(dbunlock())
+      ctrlcart->(dbcommit())
+      if _mailok
+         ferase(_respuesta) //si esta ok la borro
+         Error("OK")	       
+      else
+         Error("Error",alltrim(buff))
+      endif    
+
+
    endif
 return
 
@@ -6521,12 +6539,14 @@ function mailconfirm()
          ctrlcart->email:= confdat->email
          ctrlcart->adj:= 'credito.html'
          ccrn:= ctrlcart->(recno())
-         ctrlcart->(dbunlock())
-         ctrlcart->(dbcommit())
+         ctrlcart->respuesta:= "sin respuesta"
          
          datos+= "$ccrn = '"+alltrim(str(ccrn))+"';"+lf
          datos+= "$recno = '"+alltrim(str(ccrn))+"';"+lf
-
+         
+         _respuesta := '/srv/sistema/mails/'+dtos(mydate())+strtran(ctrlcart->hora,':','')+strzero(ctrlcart->dni,8)+'.rta'
+         datos+= "$respuesta = '"+_respuesta+"';"+lf
+   
          datos+= "$body = file_get_contents('/var/www/phpmailer/credito.html', dirname(__FILE__));"+lf
 
          datos+= "$body = str_replace('%htmlnombre%',$htmlnombre,$body);"+lf
@@ -6547,7 +6567,22 @@ function mailconfirm()
       
          __run('php -f /var/www/phpmailer/enviar.php')
 
-         Error("OK")	       
+         while !file(_respuesta)
+         enddo
+         buff:= memoread(_respuesta)
+         _mailok:= "mail enviado ok"$buff
+
+         ctrlcart->respfile:= strtran(_respuesta,"/srv/sistema/mails/","")
+         ctrlcart->respuesta:= buff
+         ctrlcart->(dbunlock())
+         ctrlcart->(dbcommit())
+         if _mailok
+            ferase(_respuesta) //si esta ok la borro
+            Error("OK")	       
+         else
+            Error("Error",alltrim(buff))
+         endif    
+
       endif
       
    endif

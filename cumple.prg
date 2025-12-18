@@ -26,20 +26,34 @@ while !eof()
       xmail:= getmail(mae_cli->email)
       if !empty(xmail) 
         //ver que no este fallecido
-	if !defunc->(dbseek(mae_cli->codigo,.f.))
+         if !defunc->(dbseek(mae_cli->codigo,.f.))
             //ver que no este en legales
-	    if !enabogado(mae_cli->codigo)
-	       lf:= chr(10)
-	       datos:= "<?php"+lf
-	       if mae_cli->sexo<>"F"
-   	          datos+= "$querido = 'Estimado';"+lf
-	       else
-   	          datos+= "$querido = 'Estimada';"+lf
-	       endif
-	       datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
-	       datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
+            if !enabogado(mae_cli->codigo)
+
+               ctrlcart->(dbappend())
+               ctrlcart->fecha:= date()
+               ctrlcart->hora:= time()
+               ctrlcart->dni:= mae_cli->codigo
+               ctrlcart->tipocart:= "CUMPLE"
+               ctrlcart->email:= xmail
+               ctrlcart->adj:= 'cumple.html'
+
+               lf:= chr(10)
+               datos:= "<?php"+lf
+
+               datos+= "$recno = "+str(ctrlcart->(recno()))+";"+lf
+               respuesta := '/srv/sistema/mails/'+dtos(date())+strtran(ctrlcart->hora,':','')+strzero(ctrlcart->dni,8)+'.rta'
+               datos+= "$respuesta = '"+respuesta+"';"+lf
+
+               if mae_cli->sexo<>"F"
+                  datos+= "$querido = 'Estimado';"+lf
+               else
+                  datos+= "$querido = 'Estimada';"+lf
+               endif
+               datos+= "$nombre = '"+alltrim(mae_cli->nombre)+"';"+lf
+               datos+= "$htmlnombre = '"+alltrim(str2html(mae_cli->nombre))+"';"+lf
                datos+= "$email  = '"+xmail+"';"+lf
-	       datos+= "$tema   = 'Feliz cumple!';"+lf
+               datos+= "$tema   = 'Feliz cumple!';"+lf
 
                datos+= "$body = file_get_contents('/var/www/phpmailer/cumple"+str(year(date()),4)+".html', dirname(__FILE__));"+lf
                //datos+= "$body = eregi_replace('[\]','',$body);"+lf
@@ -48,21 +62,25 @@ while !eof()
                datos+= "$body = str_replace('%nombre%',$nombre,$body);"+lf
                datos+= "$body = str_replace('%querido%',$querido,$body);"+lf
                datos+= "$body = str_replace('%email%',$email,$body);"+lf
-	       datos+= "?>"
-	       memowrit('/datos/sistema/datos.php',datos)
-	    
-	       __run('php -f /var/www/phpmailer/enviar.php')
+               datos+= "?>"
+               memowrit('/datos/sistema/datos.php',datos)
 
-		ctrlcart->(dbappend())
-		ctrlcart->fecha:= date()
-		ctrlcart->hora:= time()
-		ctrlcart->dni:= mae_cli->codigo
-		ctrlcart->tipocart:= "CUMPLE"
-		ctrlcart->email:= xmail
-		ctrlcart->adj:= 'cumple.html'
-		ctrlcart->(dbunlock())
-		ctrlcart->(dbcommit())
-	    endif
+               __run('php -f /var/www/phpmailer/enviar.php')
+
+               while !file(respuesta)
+               enddo
+               buff:= memoread(respuesta)
+               _mailok:= "mail enviado ok"$buff
+               if _mailok
+                  ferase(respuesta) //si esta ok la borro
+               endif    
+
+               ctrlcart->respfile:= strtran(respuesta,"/srv/sistema/mails/","")
+               ctrlcart->respuesta:= buff
+
+               ctrlcart->(dbunlock())
+               ctrlcart->(dbcommit())
+      	   endif
          endif
       endif	       
    endif
