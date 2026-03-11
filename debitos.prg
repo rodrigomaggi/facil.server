@@ -278,13 +278,13 @@ While .T.
               Carg_Afi->(dbSkip())
            EndDo
            if xPersonas==0
-              if Confirm("No se han cargado los adherentes",{"Cancela operación?","Vuelve a cargar?"})==2
+              if Confirm("No se han cargado los adherentes",{"Cancela operaci¢n?","Vuelve a cargar?"})==2
                  Loop
               endif
               xCancela:= .t.
               exit
            else
-              op2:= Confirm("Confirma Carga de "+Str(xPersonas,2)+" personas?",{"Si","Vuelve a cargar?","Cancela Operación?"})
+              op2:= Confirm("Confirma Carga de "+Str(xPersonas,2)+" personas?",{"Si","Vuelve a cargar?","Cancela Operaci¢n?"})
               if op2==3 .or. op2==0
                  xCancela:= .t.
                  exit
@@ -395,7 +395,7 @@ While .T.
         case op3==1
            getlist:= gl
            Read
-           if lastkey()==27 .or. Confirm("Confirma modificación",{"Si","No"})!=1
+           if lastkey()==27 .or. Confirm("Confirma modificaci¢n",{"Si","No"})!=1
               loop
            endif
            if (xModiAdi=="S" .or. xPersonas==0) .and. xPlan==0
@@ -413,13 +413,13 @@ While .T.
                     Carg_Afi->(dbSkip())
                  EndDo
                  if xPersonas==0
-                    if Confirm("No se han cargado los adherentes",{"Cancela operación?","Vuelve a cargar?"})==2
+                    if Confirm("No se han cargado los adherentes",{"Cancela operaci¢n?","Vuelve a cargar?"})==2
                        Loop
                     endif
                     xCancela:= .t.
                     exit
                  else
-                    op2:= Confirm("Confirma Carga de "+Str(xPersonas,2)+" personas?",{"Si","Vuelve a cargar?","Cancela Operación?"})
+                    op2:= Confirm("Confirma Carga de "+Str(xPersonas,2)+" personas?",{"Si","Vuelve a cargar?","Cancela Operaci¢n?"})
                     if op2==3 .or. op2==0
                        xCancela:= .t.
                        exit
@@ -597,7 +597,7 @@ endif
 
 nRecu(9,5,12,75)
 Say(n_WhoAmi(),9,7)
-@ 10, 6 Say "Periodo a generar liquiación:" Color nGetColor(6) Get vMes Picture "99" Valid vMes>0 .And. vMes<13
+@ 10, 6 Say "Periodo a generar liquiaci¢n:" Color nGetColor(6) Get vMes Picture "99" Valid vMes>0 .And. vMes<13
 @ 10,39 Say "/" Color nGetColor(6) Get vAno Picture "9999" Valid vAno>=1994
 Read
 if LastKey()=27
@@ -606,11 +606,11 @@ if LastKey()=27
 Endif
 Fec1:=AToD({1,vMes,vAno})
 If Debitos->(DbSeek(Dtos(Fec1),.T.))
-  Error("Este mes ya se encuentra liquidado","Verifique.........!","Operación cancelada")
+  Error("Este mes ya se encuentra liquidado","Verifique.........!","Operaci¢n cancelada")
   Restore Screen From Scr
   Return
 Endif
-If Confirm("Seguro de generar liquidación",{"SI","NO"})==1
+If Confirm("Seguro de generar liquidaci¢n",{"SI","NO"})==1
   GetCAnt()
   xcierre:= cierres->feccierre
   Start_TTS()
@@ -703,12 +703,12 @@ If Confirm("Seguro de generar liquidación",{"SI","NO"})==1
                  Serv_Afi->(dbCommit())
               endif
             Else
-              Error("No se encuentra Correc.def. la cantidad","en Titular:"+Str(Serv_Afi->Titular,8),"Código:"+Str(Serv_Afi->Codigo,5))
+              Error("No se encuentra Correc.def. la cantidad","en Titular:"+Str(Serv_Afi->Titular,8),"C¢digo:"+Str(Serv_Afi->Codigo,5))
             Endif
          EndIf
       endif
     Else
-      Error("No se encontro el servicio liquidado en","en Titular:"+Str(Serv_Afi->Titular,8),"Código:"+Str(Serv_Afi->Codigo,5))
+      Error("No se encontro el servicio liquidado en","en Titular:"+Str(Serv_Afi->Titular,8),"C¢digo:"+Str(Serv_Afi->Codigo,5))
     Endif
     Serv_Afi->(DbSkip())
   Enddo
@@ -727,7 +727,7 @@ Local SCR:=SaveScreen(),Fec1:=myDate(),vMes:=Month(myDate()),vAno:=Year(myDate()
 
 nRecu(9,5,12,75)
 Say(LoginNombre,9,7)
-@ 10, 6 Say "Periodo a Anular liquiación :" Color nGetColor(6) Get vMes Picture "99" Valid vMes>0 .And. vMes<13
+@ 10, 6 Say "Periodo a Anular liquiaci¢n :" Color nGetColor(6) Get vMes Picture "99" Valid vMes>0 .And. vMes<13
 @ 10,39 Say "/" Color nGetColor(6) Get vAno Picture "9999" Valid vAno>=1994
 Read
 if LastKey()=27
@@ -736,11 +736,11 @@ if LastKey()=27
 Endif
 Fec1:=AToD({1,vMes,vAno})
 If !Debitos->(DbSeek(Dtos(Fec1),.T.))
-  Error("Este mes no se encuentra liquidado","Verifique.........!","Operación cancelada")
+  Error("Este mes no se encuentra liquidado","Verifique.........!","Operaci¢n cancelada")
   Restore Screen From Scr
   Return
 Endif
-If Confirm("Seguro de anular la liquidación",{"SI","NO"})==1
+If Confirm("Seguro de anular la liquidaci¢n",{"SI","NO"})==1
   Start_TTS()
   While !Debitos->(Eof()) .And. Debitos->Fecha==Fec1
     if Serv_Afi->(dbSeek(debitos->(str(codigo)+str(titular)),.f.))
@@ -774,10 +774,10 @@ Return(Mae_Cli->(CmpReturn(Codigo,{||Nombre},1,.F.)))
 Function VerComercios(Cod)
 
 Local Campos:={'{"Nombre              ","Nombre Comercio       ","L",".T.         ","@!"   }',;
-               '{"Comercio            ","Código                ","L",".T.         ","99999"}'}
+               '{"Comercio            ","C¢digo                ","L",".T.         ","99999"}'}
 
-Local Indices:={'{"Denominación        ","Comerci2","2"}',;
-                '{"Código comercio     ","Comerci1","1"}'}
+Local Indices:={'{"Denominaci¢n        ","Comerci2","2"}',;
+                '{"C¢digo comercio     ","Comerci1","1"}'}
 
 Return(!Empty(Ver(Campos,'Comercio',Indices,'Comercio','Nombre',Cod,0,35,13,78,1)))
 
@@ -797,11 +797,11 @@ Return(!Empty(Ver(Campos,'Mae_Cli',Indices,'Codigo','Nombre',Cod,0,27,13,78,1)))
 
 Function VerCodigo(Cod)
 
-Local Campos :={'{"Descrip           ","Denominación     ","L",".T.         ","@!"   }',;
-                '{"Codigo            ","Código           ","L",".T.         ","99999"}'}
+Local Campos :={'{"Descrip           ","Denominaci¢n     ","L",".T.         ","@!"   }',;
+                '{"Codigo            ","C¢digo           ","L",".T.         ","99999"}'}
 
-Local Indices:={'{"Denominación     ","Servici2","2"}',;
-                '{"Código           ","Servici1","1"}'}
+Local Indices:={'{"Denominaci¢n     ","Servici2","2"}',;
+                '{"C¢digo           ","Servici1","1"}'}
 
 Return(!Empty(Ver(Campos,'Servicio',Indices,'Codigo','Descrip',Cod,0,27,13,78,1)))
 
@@ -826,7 +826,7 @@ mano=xper[1]
 do while .t.
   cajas(15,58,18,78)
   @16,60 say "MES a Listar:" ctx get mmes picture "99" valid mmes>0 .and. mmes<13
-  @17,60 say "AÑO a Listar:" ctx get mano picture "9999" valid mano>=0
+  @17,60 say "A¥O a Listar:" ctx get mano picture "9999" valid mano>=0
   read
   if lastkey()=27
      exit
@@ -838,7 +838,7 @@ do while .t.
   f:=AtoD({01,mmes,mano})
   fnd:=debitos->(cmpreturn(f,,.f.,.t.))
   if eof() .or. month(debitos->fecha)#mmes
-    error("No hubo débitos en el mes especificado")
+    error("No hubo d‚bitos en el mes especificado")
   else
    do case
      case tipo="S"
@@ -961,7 +961,7 @@ Procedure Preptit(a)
 return a
 
 Procedure nlistado(p1,p2,p3,p4)
-/* Rutina genérica para listados
+/* Rutina gen‚rica para listados
    p1: tipo --> array: definicion de titulo (un elemento por linea)
                        OBS: una linea que empieza con "--","--",o "@@"
                        indica "encabezado de campos", en el caso de las "@@",
@@ -1151,7 +1151,7 @@ While !Serv_Afi->(Eof())
            endif
            ? nNegrita(Str(Serv_Afi->Titular)+' '+mae_cli->(cmpReturn(Serv_Afi->titular,{|| left(nombre,30) },1,.f.))+' '+Str(Serv_Afi->Personas)+Str(&Cobrar,11,2)+Str(&Pagar,11,2)+Str(&Cobrar-&Pagar,11,2))
            if Serv_Afi->Cuotas>0
-              ? nNegrita("         Cuota Nº "+Str(Serv_Afi->Cuot_canc+1,3)+" de "+Str(Serv_Afi->Cuotas,2))
+              ? nNegrita("         Cuota Nø "+Str(Serv_Afi->Cuot_canc+1,3)+" de "+Str(Serv_Afi->Cuotas,2))
               if Serv_Afi->Cuotas==Serv_Afi->Cuot_canc
                  ?? nNegrita(" ULTIMA CUOTA")
               endif
@@ -1217,7 +1217,7 @@ if salto .or. h==1 .or. prow()>55
    ?
    ? nNegrita("PARA EL MES DE "+cMonth(vFec)+" DE "+str(year(vFec)))
    ?
-   ? nNegrita("SERVICIO: "+SERVICIO->(CmpReturn(servi,{|| str(codigo)+' '+descrip},1,.f.))),nNegrita("   Hoja Nº"+Str(h,3))
+   ? nNegrita("SERVICIO: "+SERVICIO->(CmpReturn(servi,{|| str(codigo)+' '+descrip},1,.f.))),nNegrita("   Hoja Nø"+Str(h,3))
    ?
    ?
    ? nNegrita("---------------------------------------------------------------------------")
@@ -1318,7 +1318,7 @@ While !bs->(Eof())
      endif
      ? nNegrita(Str(bs->Titular)+' '+mae_cli->(cmpReturn(bs->titular,{|| left(nombre,30) },1,.f.))+' '+Str(bs->Personas)+Str(&Cobrar,11,2)+Str(&Pagar,11,2)+Str(&Cobrar-&Pagar,11,2))
      if bs->Cuotas>0
-        ? nNegrita("         Cuota Nº "+Str(bs->Cuot_canc+1,3)+" de "+Str(bs->Cuotas,2))
+        ? nNegrita("         Cuota Nø "+Str(bs->Cuot_canc+1,3)+" de "+Str(bs->Cuotas,2))
         if bs->Cuotas==bs->Cuot_canc
            ?? nNegrita(" ULTIMA CUOTA")
         endif
@@ -1377,13 +1377,13 @@ Procedure cartabajadeb(ptitular,pcodigo,pfechabaja)
 Servicio->(DbSeek(pCodigo,.F.))
 StartPrint(plaser,1)
 ?? nExpande(empresa)
-? nNegrita("Préstamos personales")
+? nNegrita("Pr‚stamos personales")
 ? "---------------------------------------------------------------------------"
 ? nComprime(direcc+" - "+telef)
 ?
 ? nNegrita(PADL(UPPER(FmtDay(pfechabaja,"CORDOBA,")),75))
 ?
-? nNegrita('       Señores:  '+mae_Cli->(cmpReturn(ptitular,{|| nombre},1,.f.)))
+? nNegrita('       Se¤ores:  '+mae_Cli->(cmpReturn(ptitular,{|| nombre},1,.f.)))
 ? nNegrita('       Domicilio:'+mae_cli->domicilio)
 ? nNegrita('                 Barrio '+Barrios->(CmpReturn(mae_cli->Barrio,{||Descrip})))
 ? nNegrita('                 '+Str(mae_cli->CodPost,4)+"-"+mae_cli->Localidad)
@@ -1398,7 +1398,7 @@ SetNegrita(.t.)
 ?
 ? "                      Nos dirijimos a ud con el motivo de informarle que el"
 ?
-? "   Servicio de Debito Automatico por Tarjeta de Crédito FACIL CARD fue sus-"
+? "   Servicio de Debito Automatico por Tarjeta de Cr‚dito FACIL CARD fue sus-"
 ?
 ? "   pendido debido a que su tarjeta de credito se encuentra en  el  DEPARTA-"
 ?
@@ -1408,7 +1408,7 @@ SetNegrita(.t.)
 ?
 ? "   "+alltrim(servicio->descrip)+".-"
 ?
-? "   Para mas informacion llamar al (0351) 4218991  o  Dirijirse  a  nuestras"
+? "   Para mas informacion llamar al 351-5551330  o  Dirijirse  a  nuestras"
 ?
 ? "   oficinas citas en",AllTrim(Direcc)+"-"
 ?

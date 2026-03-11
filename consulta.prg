@@ -6758,7 +6758,7 @@ For copia:= 1 to 2
       ? nNegrita("CUIT 20-20080586-1")
    endif
    ? nNegrita("IVA RESPONSABLE NO INSCRIPTO")
-   ? nNegrita("Av Olmos 20 SubSuelo - Cba - Te: 4218991")
+   ? nNegrita("Av Olmos 20 SubSuelo - Cba - Te: 351-5551330")
    ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�"
    if copia==1
       ? nNegrita("                                              Original")

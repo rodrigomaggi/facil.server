@@ -1805,7 +1805,7 @@ AddCarta(ncarta,mae_cli->codigo,"MORATAR","",0,tarjetas->titular,mae_cli->domici
 ? "negativa iniciaremos las acciones judiciales tendientes al cobro con"
 ? "costas e intereses a su cargo."
 ?
-? "                          Solicite  mayor información al Te.4218991."
+? "                          Solicite  mayor información al Te.351-5551330."
 ?
 ?
 ? "                                     Saludamosle muy atte."
@@ -8911,7 +8911,7 @@ AddCarta(ncarta,mae_cli->codigo,"MORACRE",cod,cre,0,mae_cli->domicilio,mae_cli->
 ? "negativa iniciaremos las acciones judiciales tendientes al cobro con"
 ? "costas e intereses a su cargo."
 ?
-? "                          Solicite  mayor información al Te.4218991."
+? "                          Solicite  mayor información al Te.351-5551330."
 ?
 ?
 ? "                                     Saludamosle muy atte."
@@ -10116,7 +10116,7 @@ if h==1 .or. prow()>50 .or. forzado
          ?
          ?
          ? nExpande("Facil S.A."),nComprime("                                       Av. Olmos 20 2§ Subsuelo Local A,B y C - Cordoba - Argentina")
-         ? Space(30),                                                nComprime("          Tel.: (0351)4218991 - Email: facil@powernet.net.ar")
+         ? Space(30),                                                nComprime("          Tel.: 351-5551330 - Email: facil@powernet.net.ar")
          ? "---------------------------------------------------------------------------"
          ? nNegrita("Pr‚stamos personales")
          ?

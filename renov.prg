@@ -76,7 +76,7 @@ Mae_Cli->(cmpreturn(mae_cred->codsolic,,1,.f.))
 ?
 ?
 ? nExpande("Facil S.A."),nComprime("                                       Av. Olmos 20 2� Subsuelo Local A,B y C - Cordoba - Argentina")
-? Space(30),                                                nComprime("          Tel.: (0351)4218991 - Email: facil@arnet.com.ar")
+? Space(30),                                                nComprime("          Tel.: 351-5551330 - Email: facil@arnet.com.ar")
 ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�"
 ? nNegrita("Pr굎tamos personales")
 ?

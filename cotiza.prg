@@ -426,11 +426,24 @@ rta:= !(!rta1 .or. !rta2)
 return rta
 
 function enviarpormail(xFactura)
-   if !empty(xfactura) .and. file('/srv/sistema/fe/'+alltrim(xfactura)+'.pdf')
+   local scr:= saveScreen()
+   if !empty(xfactura) .and. left(xFactura,1)=="A" .and. file('/srv/sistema/fe/'+alltrim(xfactura)+'.pdf')
       mae_cli->(cmpreturn(cambioch->cliente,,1,.f.))
       _email:= alltrim(mae_cli->mail)
       _nombre:= alltrim(mae_cli->nombre)
-      __run("php -f /var/www/phpmailer/mailfe.php '"+_email+"' '"+_nombre+"' '/srv/sistema/fe/"+alltrim(xfactura)+".pdf'")
+      if validmail(_email) .and. !empty(_email)
+         errorz("Enviando factura por mail",_email,xFactura)
+         __run("php -f /var/www/phpmailer/mailfe.php '"+_email+"' '"+_nombre+"' '/srv/sistema/fe/"+alltrim(xfactura)+".pdf'")
+         respuesta := '/srv/sistema/mailfe.rta'
+         while !file(respuesta)
+         enddo
+         buff:= memoread(respuesta)
+         _mailok:= "mail enviado ok"$buff
+         if !_mailok
+            Error("El mail no se envio",buff)
+         endif
+         restore Screen from scr
+      endif
    endif
 return .t.
 
@@ -1213,7 +1226,7 @@ setcomp(.t.)
 ? '   interpelaci¢n con cualquiera de los firmantes y la previa excusi¢n de sus bienes. Todos los  pagos  deber n  hacerse  en'
 ? '   efectivo. Los pagos en cheques u otros valores solo se imputaran una vez acreditados. Los pagos ser n  imputados  en  el'
 ? '   siguiente orden: primero a gastos (si los hubiere), segundo a intereses  y  tercero  a  capital.  Lo  acordado  en  esta'
-? '   cl usula en nada obsta el derecho de ejercer, en cualquier momento, las acciones que le asistan  contra  los  firmantes,'
+? '   cl£usula en nada obsta el derecho de ejercer, en cualquier momento, las acciones que le asistan  contra  los  firmantes,'
 ? '   pero en ning£n caso Facil S.A. ser  responsable del resultado de estas acciones. Las  esperas  que  la  empresa  pudiera'
 ? '   conceder a los firmantes no perjudican el derecho de la empresa contra el avalista de los Documentos  Descontados  (art.'
 ? '   32/34 del Decreto Ley 5965/63 y art. 55 del Decreto 4776/63). El interes punitorio se establece en el  5%  mensusal  mas'
@@ -1223,7 +1236,7 @@ if prow()>55
 endif
 ?
 ? '3) FACIL S.A. podr  examinar la documentaci¢n contable y/o pedir documentacion o facturas respaldatorias del Deudor  a  los'
-? '   fines de comprobar el cumplimiento de la obligaci¢n que asume en la presente cl usula.'
+? '   fines de comprobar el cumplimiento de la obligaci¢n que asume en la presente cl£usula.'
 if prow()>53
     eject
 endif
@@ -1238,7 +1251,7 @@ if prow()>51
     eject
 endif
 ? //51  
-? '5) Correr n a cargo del Deudor los impuestos y tasas que graven el descuento. Ser n tambi‚n a cargo del  Deudor  todos  los'
+? '5) Correr‚n a cargo del Deudor los impuestos y tasas que graven el descuento. Ser n tambi‚n a cargo del  Deudor  todos  los'
 ? '   gastos que se originen en la eventual cobranza judicial o extrajudicial de los Documentos  Descontados,  sea  contra  el'
 ? '   Deudor o los Firmantes, incluy‚ndose en tal concepto los honorarios de los letrados u otros profesionales de la empresa,'
 ? '   los cables y llamadas telef¢nicas, fotocopias, franqueo, vi ticos de personal y en general todos aquellos que la empresa'
@@ -1859,20 +1872,17 @@ function validmail(x)
          return .f.
       else
          xposarroba:= at("@",x)
-         xpospunto:= at(".",x)
-         if xposarroba<=1
+         if xposarroba<=1 //si no tengo arroba o comieza con arroba error
             return .f.
          endif         
-         if xpospunto<=xposarroba+1
+         xpospunto:= at(".",substr(x,xposarroba+1))
+         if xpospunto<=1 //si no tengo un punto despues del arroba o si el punto esta justo despues del arroba error
             return .f.
          endif         
-         if xpospunto==len(x)
+         if Right(x,1)=="." //no puede terminar con un .
             return.f.
          endif
-         if at("@",substr(x,xposarroba+1))>0
-            return .f.
-         endif
-         if at(".",substr(x,xpospunto+1))>0
+         if at("@",substr(x,xposarroba+1))>0 //no puedo tener 2 arrobas
             return .f.
          endif
       endif
@@ -3977,7 +3987,7 @@ endif
 ? nExpande("Facil S.A.")
 ? nNegrita("Prestamos personales")
 ? "---------------------------------------------------------------------------"
-? nComprime("Av. Olmos 20 S.S. - Cordoba - (0351)4218991"),"              ",nNegrita(dtoc(mydate())+"   N:"+strzero(nInfo,8))
+? nComprime("Av. Olmos 20 S.S. - Cordoba - 351-5551330"),"              ",nNegrita(dtoc(mydate())+"   N:"+strzero(nInfo,8))
 ?
 ?
 ?

@@ -146,22 +146,24 @@ FUNCTION LeerPF(_txt)
 
          aCampos = HB_ATOKENS( cLinea, "|" )
 
-         // Limpieza de importes manteniendo signo
-         nCapital := Val( StrTran(Strtran( Strtran( aCampos[6], "$", "" ), ".", "" ),",",".") )
-         nInteres := Val( StrTran(Strtran( Strtran( aCampos[7], "$", "" ), ".", "" ),",",".") )
-         nTasa    := Val( Strtran( aCampos[8], "%", "" ) )
+		 if alltrim(aCampos[2])=='Ejecutada'
+			// Limpieza de importes manteniendo signo
+			nCapital := Val( StrTran(Strtran( Strtran( aCampos[6], "$", "" ), ".", "" ),",",".") )
+			nInteres := Val( StrTran(Strtran( Strtran( aCampos[7], "$", "" ), ".", "" ),",",".") )
+			nTasa    := Val( Strtran( aCampos[8], "%", "" ) )
 
-         AADD( aPlazos, { ;
-            aCampos[1], ;  // Producto
-            aCampos[2], ;  // Estado
-            aCampos[3], ;  // Fecha constituci¢n
-            Val( aCampos[4] ), ; // Plazo
-            aCampos[5], ;  // Fecha vencimiento
-            nCapital, ;    // Capital
-            nInteres, ;    // Intereses
-            nTasa, ;       // Tasa
-            aCampos[9];     // Comprobante
-         } )
+			AADD( aPlazos, { ;
+				aCampos[1], ;  // Producto
+				aCampos[2], ;  // Estado
+				aCampos[3], ;  // Fecha constituci¢n
+				Val( aCampos[4] ), ; // Plazo
+				aCampos[5], ;  // Fecha vencimiento
+				nCapital, ;    // Capital
+				nInteres, ;    // Intereses
+				nTasa, ;       // Tasa
+				aCampos[9];     // Comprobante
+			} )
+		 endif
 
       ENDIF
    NEXT

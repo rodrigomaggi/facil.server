@@ -16,7 +16,7 @@ _Deci:= 2
 If Param1==NIL
    Param1:=""
 endif
-Telef     :='Rotativas 421-8991'
+Telef     :='Rotativas 351-5551330'
 Direcc    :='Olmos 20 2§ Sub - Cba.'
 empresa   :='FACIL S.A.'
 mcuit     :='30-69429167-4'

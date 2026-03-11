@@ -9129,12 +9129,12 @@ if xmodo==2
 endif
 aAdd(aStru, {"nrocheque","C",10,0})
 aAdd(aStru, {"registro" ,"N", 7,0})
-aAdd(aStru, {"importe"  ,"N",10,2})
-aAdd(aStru, {"pagoacta" ,"N",10,2})
+aAdd(aStru, {"importe"  ,"N",12,2})
+aAdd(aStru, {"pagoacta" ,"N",12,2})
 aAdd(aStru, {"cuenta"   ,"C",10,0})
 aAdd(aStru, {"obs1"     ,"C",50,0})
 aAdd(aStru, {"obs2"     ,"C",50,0})
-aAdd(aStru, {"fondogar" ,"N",10,2})
+aAdd(aStru, {"fondogar" ,"N",12,2})
 
 auxdbf:= getnomdbfaux("chq",".dbf")
 dbCreate(auxdbf,aStru)
@@ -9182,13 +9182,13 @@ endif
 if xmodo==2
    aAdd(aDatos,{"CUENTA"              ,"V","CUENTA"           ,"@!"        ,".T.",".T."                   ,Nil   })
 endif
-aAdd(aDatos,{"IMPORTE"             ,"V","IMPORTE"          ,"9999999.99",".T.",".T."                   ,Nil   })
+aAdd(aDatos,{"IMPORTE"             ,"V","IMPORTE"          ,"999999999.99",".T.",".T."                   ,Nil   })
 if xmodo==3
-   aAdd(aDatos,{"PAGO CTA."           ,"V","PAGOACTA"         ,"9999999.99",".T.",".T.",Nil   })
-   aAdd(aDatos,{"FONDO GAR"           ,"V","FONDOGAR"         ,"9999999.99",".T.",".T.",Nil   })
+   aAdd(aDatos,{"PAGO CTA."           ,"V","PAGOACTA"         ,"999999999.99",".T.",".T.",Nil   })
+   aAdd(aDatos,{"FONDO GAR"           ,"V","FONDOGAR"         ,"999999999.99",".T.",".T.",Nil   })
 else
-   aAdd(aDatos,{"PAGO CTA."           ,"M","PAGOACTA"         ,"9999999.99",".T.","valipac()",Nil   }) //aca modifica
-   aAdd(aDatos,{"FONDO GAR"           ,"M","FONDOGAR"         ,"9999999.99",".T.","cambiofg()",Nil   })
+   aAdd(aDatos,{"PAGO CTA."           ,"M","PAGOACTA"         ,"999999999.99",".T.","valipac()",Nil   }) //aca modifica
+   aAdd(aDatos,{"FONDO GAR"           ,"M","FONDOGAR"         ,"999999999.99",".T.","cambiofg()",Nil   })
 endif
 aAdd(aDatos,{"OBS."                ,"V","PadR(Alltrim(OBS1)+'/'+AllTrim(OBS2),50)"             ,"@!"        ,".T.",".T."                   ,Nil   })
 
