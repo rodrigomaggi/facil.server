@@ -18,6 +18,8 @@ local rc:= chr(10)
 local buff:= "<?php"+rc
 local dbuff := "$deta2 = ["+rc
 local tbuff := "$deta = array ("+rc
+local descu_ppc:= 0
+local liq_ppc:= ''
 local _tneto:= 0
 local _texento:= 0
 local _ntarj:= ""
@@ -267,8 +269,8 @@ while .t.
 
 	_col:= 18
 	
-	@ 2,1 say "S/G COD  CRED.MORA   VTO   CUOTA SEGURO  VENCIDO "+padl(tmes(mydate()),8)+" "+padl(tmes(lstday(mydate())+1),8)+" VTO FUTURO SALDO TOT.      ABONA"
-		    // 123 123 123456 12 12/12/12 01/12 123.11 12345678 12345678 12345678 1234567890 1234567890 1234567890
+	@ 2,1 say "S/G COD  CRED.MORA   VTO   CUOTA SEGURO   VENCIDO "+padl(tmes(mydate()),8)+" "+padl(tmes(lstday(mydate())+1),7)+" VTO FUTURO SALDO TOT.      ABONA"
+		    // 123 123 123456 12 12/12/12 01/12 123.11 123456789 12345678 12345678 1234567890 1234567890 1234567890
     for c:= 1 to len(aCred)
 		mae_cred->(dbgoto(aCred[c,1]))
 		cod:= mae_cred->codop
@@ -362,10 +364,15 @@ while .t.
 		credito:= "credito"+strzero(c,2)
 		minimo:= "minimo"+strzero(c,2)
 		esactivo:= "esactivo"+strzero(c,2)
-		&campo:= saldovenc+saldomes
+		if saldovenc+saldomes>saldovenc+saldomes+saldoprox+saldofutu-saldoseguro //cambiado por que cuando hay cancelacion el seguro no se cobra
+			&campo:= saldovenc+saldomes+saldoprox+saldofutu-saldoseguro
+			totalabona+= saldovenc+saldomes+saldoprox+saldofutu-saldoseguro
+		else
+			&campo:= saldovenc+saldomes
+			totalabona+= saldovenc+saldomes //quiza aqui el problema deberiamos restar el saldoseguro si hay cancelacion
+		endif
 		&minimo:= saldovenc+saldomes
 		&esactivo:= aCred[c,2]=="A"
-		totalabona+= saldovenc+saldomes
 		ant:= 0
 		&tope:= saldovenc+saldomes+saldoprox+saldofutu-saldoseguro
 		&credito:= mae_cred->(codop+str(nrocred))
@@ -399,7 +406,7 @@ while .t.
 				endif			
 			endif
 		endif
-		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,6,0)+" "+str(saldovenc,8,0)+" "+str(saldomes,8,0)+" "+str(saldoprox,8,0)+" "+str(saldofutu,10,0)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
+		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,6,0)+" "+str(saldovenc,9,0)+" "+str(saldomes,8,0)+" "+str(saldoprox,7,0)+" "+str(saldofutu,10,0)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
 		_col2:= col()+1
 		@ c+2,_col2 get (&campo) Picture "9999999.99" valid (&campo)>=0 .and. round((&campo),2)<=round((&tope),2) .and. vertotal(&campo,ant,&credito,&minimo) when {|| ant:= &campo, soloactivos==&esactivo}
 		if essolic
@@ -585,7 +592,10 @@ while .t.
 	                replace rec_fac->fecha   with mydate()
 	                replace rec_fac->total   with totcobrado
 	                replace rec_fac->totp    with totcobrado
-	                replace rec_fac->pesos   with totcobrado    
+	                replace rec_fac->pesos   with totcobrado
+					if enDolares(mae_cred->codop)
+						replace rec_fac->cotiza  with coti->vd
+					endif    
 					do case
 					case xformapago==3
 						replace rec_fac->banco with "810" //macro
@@ -762,6 +772,12 @@ while .t.
 								else
 									_obs:= "CUOTA "+str(_cta,2)+"/"+str(mae_cred->cuotas,2)
 								endif
+                        		if cod=="PPC" .and. aRta[5]<>0
+                            		descu_ppc+= aRta[5]
+									if !alltrim(mae_cred->factura)$liq_ppc					
+										liq_ppc+= ", "+alltrim(mae_cred->factura)
+									endif
+                        		endif
 								dbuff += "['"+alltrim(cod)+"-"+alltrim(str(cre,10))+" "+_obs+"',"+alltrim(str(aRta[1]))+","+alltrim(str(aRta[2]))+","+alltrim(str(aRta[3]))+","+alltrim(str(aRta[4]))+","+alltrim(str(-aRta[5]))+","+alltrim(str(aRta[1]+aRta[2]+aRta[3]+aRta[4]-aRta[5]))+",'"+__seguro+"'],"+rc
 								
 							endif
@@ -1038,6 +1054,11 @@ while .t.
 			buff += dbuff
 			buff += tbuff
 
+	        if descu_ppc<>0
+				liq_ppc:= substr(liq_ppc,3) //para sacar la primer coma
+    	        buff += "$descu_ppc1 = '(*) Beneficio Premio Cuota Puntual Ref.Liq. "+alltrim(liq_ppc)+"';"+rc
+        	    buff += "$descu_ppc2 = '    Total del Premio Otorgado en este comprobante: $"+alltrim(str(descu_ppc,16,2))+"';"+rc
+        	endif
 
 			buff += "$total = '$"+alltrim(str(totalabona,16,2))+"';"+rc
 			do case

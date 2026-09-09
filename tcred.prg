@@ -87,6 +87,9 @@ enddo
 return
 
 function trcred(ff)
+local _coti_ant:= 0 //cotizacion del dolar al dia xx //siempre se busca el dia anterior
+local _coti_hoy:= 0 //cotizacion del dolar al dia xx //siempre se busca el dia anterior
+
 
 if ff<>nil
    fec1:= ff
@@ -132,32 +135,61 @@ xcapicomer:= 0
 xcapidol:= 0
 xselladol:= 0
 xcargodol:= 0
+xsegurodol:= 0
 xintdol:= 0
 totdebitos:= 0
 
+//busco la fecha
+if !cotifec->(dbseek(fec1,.f.)) 
+   //sino la encuentro guardo la cotizacion ultima para usarla ma¤ana durante todo el dia
+   cotifec->(ndbappend())
+   cotifec->fecha:= fec1
+   cotifec->cotidol:= coti->vd
+   cotifec->(dbunlock())
+   cotifec->(dbcommit())
+endif
+_coti_hoy:= cotifec->cotidol 
+cotifec->(dbskip(-1)) //busco la cotizacion anterior a hoy la idea es que el asiento de prestamos en dolares 
+                      //y los aportes sean con la misma cotizacion
+_coti_ant:= cotifec->cotidol 
 
-while !EOF() .and. fecalta==fec1               //comercio al que no se paga con op
-      totdebitos+= mae_cred->debitos
-      if mae_cred->comercio<>0 .and. mae_cred->comercio<>213
-         xcapicomer+= capital
-      endif
-      if substr(factura,2,1)=="4"
-         xcapicc += capital
-         xsellacc += sellado
-         xcargocc += cargos
-	      xsegurocc += seguro
+while !EOF() .and. fecalta==fec1               
+      //comercio al que no se paga con op
+      mae_oper->(dbseek(mae_cred->codop,.f.))
+      endolares:= mae_oper->moneda==2
+      if endolares
+         mae_cred->(nrlock())
+         mae_cred->cotiza := _coti_ant
+         mae_cred->(dbunlock())
+         mae_cred->(dbcommit())
+         xcapidol+= capital*_coti_ant
+         xselladol += sellado*_coti_ant
+         xcargodol += cargos*_coti_ant
+         xsegurodol += seguro*_coti_ant
+         xintdol+= ((impcuota*cuotas)-capital)*_coti_ant
       else
-         xcapisuc+= capital
-         xsellasuc += sellado
-         xcargosuc += cargos
-	      xsegurosuc += seguro
+         totdebitos+= mae_cred->debitos
+         if mae_cred->comercio<>0 .and. mae_cred->comercio<>213
+            xcapicomer+= capital
+         endif
+         if substr(factura,2,1)=="4"
+            xcapicc += capital
+            xsellacc += sellado
+            xcargocc += cargos
+            xsegurocc += seguro
+         else
+            xcapisuc+= capital
+            xsellasuc += sellado
+            xcargosuc += cargos
+            xsegurosuc += seguro
+         endif
+         xint+= (impcuota*cuotas)-capital
       endif
-      xint+= (impcuota*cuotas)-capital
-   skip
+      skip
 enddo
 xiva:= round(xint-(xint/(1+nII(fec1))),2)
 
-//xivadol:= round(xintdol-(xintdol/(1+nII(fec1))),2)
+xivadol:= round(xintdol-(xintdol/(1+nII(fec1))),2)
 
 xInterno:= ActRecurso(47)
 xActuCaja(_comerapagar,fec1,totdebitos,0  ,"(CC) FACT DEL DIA ",0,0,.F.,,,xInterno)
@@ -169,6 +201,7 @@ xActuCaja(_selladosuc,fec1,xsellasuc,0,"(SUC) FACT DEL DIA ",0,0,.F.,,,xInterno)
 xActuCaja(_cargocc ,fec1,xcargocc, 0,"(RIV) FACT DEL DIA ",0,0,.F.,,,xInterno)
 xActuCaja(_cargosuc,fec1,xcargosuc,0,"(SUC) FACT DEL DIA ",0,0,.F.,,,xInterno)
 
+
 if fec1>=ctod("13/03/2013")
    xActuCaja(_segurocc ,fec1,xsegurocc, 0,"(RIV) FACT DEL DIA ",0,0,.F.,,,xInterno)
    xActuCaja(_segurosuc,fec1,xsegurosuc,0,"(SUC) FACT DEL DIA ",0,0,.F.,,,xInterno)
@@ -177,6 +210,19 @@ endif
 xActuCaja(_deudfincc ,fec1,0,xint,"INTERESES FACTURADOS DEL DIA",0,0,.F.,,,xInterno)
 xActuCaja(_intergan  ,fec1,xint-xiva,0,"INTERESES FACTURADOS DEL DIA",0,0,.F.,,,xInterno)
 xActuCaja(_ivadebito ,fec1,xiva,0,"INTERESES FACTURADOS DEL DIA ",0,0,.F.,,,xInterno)
+
+
+//dolares //crear todas las cuentas
+if xcapidol<>0
+   xInterno:= ActRecurso(47)
+   xActuCaja(_deudfindol ,fec1,0,xcapidol  ,"(DOL) FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_selladodol ,fec1,xselladol, 0,"(DOL) FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_cargodol ,fec1,xcargodol, 0,"(DOL) FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_segurodol ,fec1,xsegurodol, 0,"(DOL) FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_deudfindol ,fec1,0,xintdol,"(DOL) INT FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_intergandol  ,fec1,xintdol-xivadol,0,"(DOL) INT FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   xActuCaja(_ivadebitodol ,fec1,xivadol,0,"(DOL) INT FACT DEL DIA ("+alltrim(str(_coti_ant,10,2))+")",0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+endif
 
 select impupago
 dbSetOrder(2)
@@ -193,6 +239,10 @@ xgastb5:= afill(array(50),0)
 xpunib5:= afill(array(50),0)
 xdescb5:= afill(array(50),0)
 
+xcuotdol:= 0
+xgastdol:= 0
+xpunidol:= 0
+xdescdol:= 0
 
 DBSeek(Dtos(fec1),.t.)
 While !eof() .and. Fecha<=Fec1
@@ -201,81 +251,100 @@ While !eof() .and. Fecha<=Fec1
    else
       xrecibo:= recibo
    endif
-   do case
-   case substr(xrecibo,2,1)=="4"
-      xcuotb1+= capital+interes
-      xgastb1+= gastosrec
-      xpunib1+= punitorios
-      xdescb1+= descuentos
-   case substr(xrecibo,2,1)=="2"
-      xcuotb2+= capital+interes
-      xgastb2+= gastosrec
-      xpunib2+= punitorios
-      xdescb2+= descuentos
-   case substr(xrecibo,2,1)=="3"
-      caj_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
-      xabo:= caj_cred->abogado
-      if xabo==0
-         xabo:= 4
-      endif
-      fecrec:= impupago->Fecha
-      num_rec:= impupago->recibo
-      if moracpag->(cmpreturn(dtos(fecRec)+num_rec,,3,.f.))
-         if !rangos(xabo,20,40)
-            xabo:= 5
-         endif
-      else
-         if xabo==5
+   mae_oper->(dbseek(impupago->codop,.f.))
+   endolares:= mae_oper->moneda==2
+   if endolares
+      xcuotdol:= (capital+interes)
+      xgastdol:= gastosrec
+      xpunidol:= punitorios
+      xdescdol:= descuentos
+      xInterno:= ActRecurso(47)
+      _nota:= alltrim(impupago->recibo)+" USD"+alltrim(str(xcuotdol))+" ("+alltrim(str(_coti_ant,10,2))+")"
+      xActuCaja(_deudfindol ,fec1,xcuotdol*_coti_ant, 0 ,_nota,0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+      _nota:= alltrim(impupago->recibo)+" USD"+alltrim(str(xgastdol))+" ("+alltrim(str(_coti_ant,10,2))+")"
+      xActuCaja(_recgastdol ,fec1,xgastdol*_coti_ant, 0 ,_nota,0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+      _nota:= alltrim(impupago->recibo)+" USD"+alltrim(str(xpunidol))+" ("+alltrim(str(_coti_ant,10,2))+")"
+      xActuCaja(_intpunidol ,fec1,xpunidol*_coti_ant, 0 ,_nota,0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+      _nota:= alltrim(impupago->recibo)+" USD"+alltrim(str(xdescdol))+" ("+alltrim(str(_coti_ant,10,2))+")"
+      xActuCaja(_descotordol ,fec1,0,xdescdol*_coti_ant,_nota,0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+   else   
+      do case
+      case substr(xrecibo,2,1)=="4"
+         xcuotb1+= capital+interes
+         xgastb1+= gastosrec
+         xpunib1+= punitorios
+         xdescb1+= descuentos
+      case substr(xrecibo,2,1)=="2"
+         xcuotb2+= capital+interes
+         xgastb2+= gastosrec
+         xpunib2+= punitorios
+         xdescb2+= descuentos
+      case substr(xrecibo,2,1)=="3"
+         caj_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
+         xabo:= caj_cred->abogado
+         if xabo==0
             xabo:= 4
          endif
-      endif
-      if !empty(caj_cred->fec3)
-         xabo:= 6
-      else
-         if xabo==6
-	    xabo:= 4
-         endif	
-      endif
-      xcuotb3[xabo]+= capital+interes
-      xgastb3[xabo]+= gastosrec
-      xpunib3[xabo]+= punitorios
-      xdescb3[xabo]+= descuentos
-   case substr(xrecibo,2,1)=="5"
-      caj_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
-      xabo:= caj_cred->abogado
-      if xabo==0
-         xabo:= 4
-      endif
-      fecrec:= impupago->Fecha
-      num_rec:= impupago->recibo
-      if moracpag->(cmpreturn(dtos(fecRec)+num_rec,,3,.f.))
-         if !rangos(xabo,20,40)
-            xabo:= 5
+         fecrec:= impupago->Fecha
+         num_rec:= impupago->recibo
+         if moracpag->(cmpreturn(dtos(fecRec)+num_rec,,3,.f.))
+            if !rangos(xabo,20,40)
+               xabo:= 5
+            endif
+         else
+            if xabo==5
+               xabo:= 4
+            endif
          endif
-      else
-         if xabo==5
+         if !empty(caj_cred->fec3)
+            xabo:= 6
+         else
+            if xabo==6
+         xabo:= 4
+            endif	
+         endif
+         xcuotb3[xabo]+= capital+interes
+         xgastb3[xabo]+= gastosrec
+         xpunib3[xabo]+= punitorios
+         xdescb3[xabo]+= descuentos
+      case substr(xrecibo,2,1)=="5"
+         caj_cred->(dbSeek(impupago->(codop+str(nrocred)),.f.))
+         xabo:= caj_cred->abogado
+         if xabo==0
             xabo:= 4
          endif
-      endif
-      if !empty(caj_cred->fec3)
-         xabo:= 6
-      else
-         if xabo==6
-	    xabo:= 4
-         endif	
-      endif
-      xcuotb5[xabo]+= capital+interes
-      xgastb5[xabo]+= gastosrec
-      xpunib5[xabo]+= punitorios
-      xdescb5[xabo]+= descuentos
-   otherwise
-      xcuotee+= capital+interes
-      xgastee+= gastosrec
-      xpuniee+= punitorios
-      xdescee+= descuentos
-   endcase
+         fecrec:= impupago->Fecha
+         num_rec:= impupago->recibo
+         if moracpag->(cmpreturn(dtos(fecRec)+num_rec,,3,.f.))
+            if !rangos(xabo,20,40)
+               xabo:= 5
+            endif
+         else
+            if xabo==5
+               xabo:= 4
+            endif
+         endif
+         if !empty(caj_cred->fec3)
+            xabo:= 6
+         else
+            if xabo==6
+         xabo:= 4
+            endif	
+         endif
+         xcuotb5[xabo]+= capital+interes
+         xgastb5[xabo]+= gastosrec
+         xpunib5[xabo]+= punitorios
+         xdescb5[xabo]+= descuentos
+      otherwise
+         xcuotee+= capital+interes
+         xgastee+= gastosrec
+         xpuniee+= punitorios
+         xdescee+= descuentos
+      endcase
+   endif
    skip
 enddo
+
 xInterno:= ActRecurso(47)
 xActuCaja(_deudfincc ,fec1,xcuotb1, 0 ,"(B4) COBRANZA DE CREDITOS ",0,0,.F.,,,xInterno)
 xActuCaja(_deudfinsuc ,fec1,xcuotb2, 0 ,"(B2) COBRANZA DE CREDITOS ",0,0,.F.,,,xInterno)
@@ -548,9 +617,9 @@ for i:= 1 to len(aComercio)
             manticli:= mcomision
             if cupones->fecalt>ctod("12/11/2007")
                mtotal:= int(total-(mcomision*0.70))
-	    else   
+	         else   
                mtotal:= int(total-(mcomision/2))
-	    endif   
+	         endif   
             if cupones->fecalt>=ctod("26/09/2006")
                //redondear el capital de 5 en 5
                auxi:= val(substr(str(mtotal,10,2),7,1))
@@ -758,22 +827,22 @@ if fec1>=ctod("07/02/2006")
       if recibocp->moneda==2
          auxid:= recibocp->(interes-(pinteres/dolar))
          xtotcpd+= auxid
-	 xdc:= (auxid*dolar)-auxid
+	      xdc:= (auxid*dolar)-auxid
 	
          auxid:= recibocp->(capital-(pcapital/dolar))	
          xtotcpcd+= auxid
-	 xdc+= (auxid*dolar)-auxid
+	      xdc+= (auxid*dolar)-auxid
 	 	
          xtotcp+= recibocp->pinteres
          xtotcpc+= recibocp->pcapital
 	
-	 xdifcot+= xdc
+	      xdifcot+= xdc
       else
          xtotcp+= recibocp->interes
          xtotcpc+= recibocp->capital
-	 if !empty(recibocp->cheque)
-	    xcheques+= recibocp->(interes+capital)
-	 endif
+	      if !empty(recibocp->cheque)
+	         xcheques+= recibocp->(interes+capital)
+	      endif
       endif
       if recibocp->legales<>0
          apos:= ascan(atotleg,{|x| x[1]==recibocp->abogado})
@@ -836,7 +905,7 @@ if fec1>=ctod("01/08/2011")
 	            //en los locales el alquiler superior a 1500 pesos
 	            //es gravado
 	            xalqgr:= round(recibos->(alquiler-desc_alq)/1.21,2)
-	            xiva+= round(xalqgr*.21,2)
+	            xiva+= round(recibos->(alquiler-desc_alq)-xalqgr,2)
 	            xnetogr+= xalqgr
 	         else
 	            xalq+= recibos->(alquiler-desc_alq)
@@ -1423,9 +1492,35 @@ while !Eof() .and. fecha==fec1
    endif
    dbskip()
 enddo
+
+/*
+esto es venta
+            toted+= IMPOR1 1000
+            totip+= IMPOR2 1410000
+
+esto es compra
+            totid+= IMPOR1
+            totep+= IMPOR2
+*/
+if toted<>0 .and. totip<>0
+   //hubo venta de dolares por pesos
+   //asiento
+   xInterno:= ActRecurso(47)
+   _cot_aux:= alltrim(str(totip/toted))
+   xActuCaja(_difcotiza,fec1,totip,0,"VTA DOL "+alltrim(str(toted))+" x $"+alltrim(str(totip))+" ("+_cot_aux+")",0,0,.F.,,,xInterno,ctod(""),val(_cot_aux),"D")
+endif
+if totid<>0 .and. totep<>0
+   //hubo venta de dolares por pesos
+   //asiento
+   xInterno:= ActRecurso(47)
+   _cot_aux:= alltrim(str(totep/totid))
+   xActuCaja(_difcotiza,fec1,0,totep,"CPA $"+alltrim(str(totep))+" x DOL "+alltrim(str(totid))+" ("+_cot_aux+")",0,0,.F.,,,xInterno,ctod(""),val(_cot_aux),"D")
+endif
+/*
 xdifcot:= round((totip+totib+totibn+totid+totie)-(totep+toteb+totebn+toted+totee),2)
 xInterno:= ActRecurso(47)
 xActuCaja(_difcotiza,fec1,xdifcot,0,"DIFERENCIA CAMBIO X CAMBIOS DE MONEDA",0,0,.F.,,,xInterno)
+*/
 xactas:= 0
 if cobdolar->(cmpreturn(dtos(fec1),,2,.f.))
    xactas:= 0
@@ -1448,11 +1543,36 @@ if cobdolar->(cmpreturn(dtos(fec1),,2,.f.))
 endif
 xtotgca:= 0
 xdifcot:= 0
+xnew_difcot:= 0
 //diferencias de cotizacion
 if rec_Fac->(cmpreturn(dtos(fec1),,1,.f.))
    while rec_fac->(!Eof() .and. fecha==fec1)
-      if rec_fac->totp<>0 .or. rec_fac->totd<>0 .or. rec_fac->totb<>0
-         xdifcot+= rec_fac->((bonos+lecop+pesos+dolar)-(totp+totd+totb))
+      if rec_fac->cotiza<>0
+         xnew_difcot:=(rec_fac->total*_coti_ant)-rec_fac->pesos //monto en pesos a cotizacion dia de ayer
+         //o bien... registrar en diferencia de cotizacion cada recibo
+         //recibo xxx USD 1000 (1420/1410) $1410000
+         xInterno:= ActRecurso(47)         
+         _por:= ""
+         if rec_fac->pesos<>0
+            _por:= "$"+alltrim(str(rec_fac->pesos))
+         endif
+         if rec_fac->dolar<>0
+            if rec_fac->pesos<>0
+               _por+= "+"
+            endif
+            _por+= "USD"+alltrim(str(rec_fac->dolar))
+         endif
+         _nota:= rec_fac->(alltrim(recibo)+" USD"+alltrim(str(total))+"/"+_por)
+         if rec_fac->cotiza<>_coti_ant
+            _nota+= "("+alltrim(str(rec_fac->cotiza,10,2))+"/"+alltrim(str(_coti_ant,10,2))+")"
+         else
+            _nota+= "("+alltrim(str(rec_fac->cotiza,10,2))+")"
+         endif
+         xActuCaja(_difcotiza,fec1,0,xnew_difcot,_nota,0,0,.F.,,,xInterno,ctod(""),_coti_ant,"D")
+      else
+         if rec_fac->totp<>0 .or. rec_fac->totd<>0 .or. rec_fac->totb<>0
+            xdifcot+= rec_fac->((bonos+lecop+pesos+dolar)-(totp+totd+totb))
+         endif
       endif
       xtotgca+= rec_fac->gca
       rec_fac->(dbSkip())
@@ -1698,77 +1818,99 @@ if plazofij->(DBSeek(Dtos(fec1),.f.))
 endif
 
 ///faltantes o sobrantes de caja
-   tfs:= 0
-   tfsd:= 0
-   tfsb:= 0
-   tfsbn:= 0
+tfs:= 0
+tfsd:= 0
+tfsb:= 0
+tfsbn:= 0
+select mcdeta
+dbSetOrder(1)
+select arqueos
+dbSetOrder(2)
+dbSeek(dtos(fec1),.t.)
+While !Eof() .and. fecha<=fec1
    select mcdeta
-   dbSetOrder(1)
-   select arqueos
-   dbSetOrder(2)
-   dbSeek(dtos(fec1),.t.)
-   While !Eof() .and. fecha<=fec1
-      select mcdeta
-      dbSeek(arqueos->id,.f.)
-      while !Eof() .and. id==arqueos->id
-         if codint==50 .or. codint==51
-            tfs+= debe-haber
-         endif
-         if codint==52 .or. codint==53
-            tfsd+= debe-haber
-         endif
-         if codint==54 .or. codint==55
-            tfsb+= debe-haber
-         endif
-         if codint==56 .or. codint==57
-            tfsbn+= debe-haber
-         endif
-         dbSkip()
-      enddo
-      select arqueos
+   dbSeek(arqueos->id,.f.)
+   while !Eof() .and. id==arqueos->id
+      if codint==50 .or. codint==51
+         tfs+= debe-haber
+      endif
+      if codint==52 .or. codint==53
+         tfsd+= debe-haber
+      endif
+      if codint==54 .or. codint==55
+         tfsb+= debe-haber
+      endif
+      if codint==56 .or. codint==57
+         tfsbn+= debe-haber
+      endif
       dbSkip()
    enddo
-   dbsetorder(1)
+   select arqueos
+   dbSkip()
+enddo
+dbsetorder(1)
+
+if _coti_hoy<>_coti_ant
+   //ajustar el saldo de la cuenta 2 Deudores Por Prestmos en Dolares pesificados
    xInterno:= ActRecurso(47)
-   if tfs>0
-      xActuCaja(_Sob,fec1,tfs,0,"SOBRANTE DE CAJA",0,0,.F.,,,xInterno)
-   else
-      xActuCaja(_Fal,fec1,0,abs(tfs),"FALTANTE DE CAJA",0,0,.F.,,,xInterno)
-   endif
-   if tfsd>0
-      xActuCaja(_Sob,fec1,tfsd,0,"SOBRANTE DE CAJA U$S",0,0,.F.,,,xInterno)
-   else
-      xActuCaja(_Fal,fec1,0,abs(tfsd),"FALTANTE DE CAJA U$S",0,0,.F.,,,xInterno)
-   endif
-   if tfsb>0
-      xActuCaja(_Sob,fec1,tfsb,0,"SOBRANTE DE CAJA BONOS",0,0,.F.,,,xInterno)
-   else
-      xActuCaja(_Fal,fec1,0,abs(tfsb),"FALTANTE DE CAJA BONOS",0,0,.F.,,,xInterno)
-   endif
-   if tfsbn>0
-      xActuCaja(_Sob,fec1,tfsbn,0,"SOBRANTE DE CAJA BONOS NAC.",0,0,.F.,,,xInterno)
-   else
-      xActuCaja(_Fal,fec1,0,abs(tfsbn),"FALTANTE DE CAJA BONOS NAC.",0,0,.F.,,,xInterno)
-   endif
-   if ff==nil
-      cls
-      Close Data
-      lstcaja2(fec1)
-      cls
-   endif
+   //2 es deudores Financieros en Dolares
+   AjuDolar(2,_coti_hoy,_coti_ant,fec1,xInterno,__traspaso)
+endif
+
+xInterno:= ActRecurso(47)
+if tfs>0
+   xActuCaja(_Sob,fec1,tfs,0,"SOBRANTE DE CAJA",0,0,.F.,,,xInterno)
+else
+   xActuCaja(_Fal,fec1,0,abs(tfs),"FALTANTE DE CAJA",0,0,.F.,,,xInterno)
+endif
+if tfsd>0
+   xActuCaja(_Sob,fec1,tfsd,0,"SOBRANTE DE CAJA U$S",0,0,.F.,,,xInterno)
+else
+   xActuCaja(_Fal,fec1,0,abs(tfsd),"FALTANTE DE CAJA U$S",0,0,.F.,,,xInterno)
+endif
+if tfsb>0
+   xActuCaja(_Sob,fec1,tfsb,0,"SOBRANTE DE CAJA BONOS",0,0,.F.,,,xInterno)
+else
+   xActuCaja(_Fal,fec1,0,abs(tfsb),"FALTANTE DE CAJA BONOS",0,0,.F.,,,xInterno)
+endif
+if tfsbn>0
+   xActuCaja(_Sob,fec1,tfsbn,0,"SOBRANTE DE CAJA BONOS NAC.",0,0,.F.,,,xInterno)
+else
+   xActuCaja(_Fal,fec1,0,abs(tfsbn),"FALTANTE DE CAJA BONOS NAC.",0,0,.F.,,,xInterno)
+endif
+
+
+if ff==nil
+   cls
+   Close Data
+   lstcaja2(fec1)
+   cls
+endif
 
 return
 
-FUNCTION xActuCaja(codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,fecorig)
+function AjuDolar(_cuenta,_coti_hoy,_coti_ant,_fec,_interno,__traspaso)
+local aParam:= {}
+aAdd(aParam,{"PARAMETROS", _cuenta, _difcotiza ,_coti_hoy,_coti_ant, _fec, _interno,__traspaso})
+qpr("AjuDolar",aParam)
+return
+
+
+
+FUNCTION xActuCaja(codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,fecorig,_coti,_moneda)
 local ca:= select()
 local aParam:= {}
 if !(codi==0 .or. de+ha==0)
-	ifnil(@fecorig,ctod(""))
-    ifnil(@mNro_Op,0)
-    ifnil(@mNro_Rec,0)
-    aAdd(aParam,{"PARAMETROS",codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,__traspaso,fecorig})
-    qpr("tActuCaja",aParam)
-    select (ca)
+   ifnil(@fecorig,ctod(""))
+   ifnil(@mNro_Op,0)
+   ifnil(@mNro_Rec,0)
+   if _coti<>nil
+      aAdd(aParam,{"PARAMETROS",codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,__traspaso,fecorig,_coti,_moneda})
+   else
+      aAdd(aParam,{"PARAMETROS",codi,fechas,de,ha,mNota,mNro_op,mNro_Rec,Modif,Automa,FechaA,xInterno,__traspaso,fecorig})
+   endif
+   qpr("tActuCaja",aParam)
+   select (ca)
 endif
 return xInterno
 

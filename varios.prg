@@ -2944,20 +2944,20 @@ while !empty(__txt)
 	__txt:= substr(__txt,__pos+1)
     endif
     if !empty(__reng)
-	tiras->(ndbappend())
-	tiras->cab:= xpv
-	xpv:= .f.
-	tiras->id:= xid
-	tiras->fecha:= date()
-	tiras->hora:= xhora
-	tiras->reng:= __reng
-   if !imprime
-      tiras->userid_vis:= "RECXBANCO"
-      tiras->fecha_vis:= date()
-      tiras->hora_vis:= xhora
-   endif
-	tiras->(dbunlock())
-	tiras->(dbcommit())
+      tiras->(ndbappend())
+      tiras->cab:= xpv
+      xpv:= .f.
+      tiras->id:= xid
+      tiras->fecha:= date()
+      tiras->hora:= xhora
+      tiras->reng:= __reng
+      if !imprime
+         tiras->userid_vis:= "RECXBANCO"
+         tiras->fecha_vis:= date()
+         tiras->hora_vis:= xhora
+      endif
+      tiras->(dbunlock())
+      tiras->(dbcommit())
     endif
 enddo
 select (ca)
@@ -3588,7 +3588,7 @@ while file(__tiraaux)
    hb_idlestate()
 enddo
 fh:= fCreate(__tiraaux)
-fWrite(fh,chr(27)+"!0"+xAccion+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
+fWrite(fh,xAccion+chr(13)+chr(10))
 fWrite(fh,"CM N§: "+Str(xid,10)+" SUC:"+str(xsuc,2)+chr(13)+chr(10))
 fWrite(fh,"CAMBIO DE MONEDA  Fecha:"+dtoc(fec)+" "+xHora+""+chr(13)+chr(10))
 fWrite(fh,"Sr/a: "+xCliente+""+chr(13)+chr(10))
@@ -5328,8 +5328,8 @@ while .t.
       ? "En concepto:",alltrim(xconc)
       ? "Comprobante:",xcomp
       ?
-      ? "Total Cheques de Terceros:",str(-xImporte,12,2)
-      ? "Recupero de Gastos.......:",str(0,12,2)
+      ? "Total Cheques de Terceros:",str(-xImporte,14,2)
+      ? "Recupero de Gastos.......:",str(0,14,2)
       ?
       ? "Detalle de Cheques de Terceros:"
       ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_ter->importe_ch),cheq_ter->depos_cta,getbanco(cheq_ter->codbanco),cheq_ter->nrofactura
@@ -5338,18 +5338,18 @@ while .t.
       endif
       ? "                     Pago a cuenta"
       ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-      ? "  Pagos anteriores:",Str(xImporte,10,2)
-      ? "     Pago a Cuenta:",Str(-xImporte,10,2)
+      ? "  Pagos anteriores:",Str(xImporte,14,2)
+      ? "     Pago a Cuenta:",Str(-xImporte,14,2)
       ? "             Saldo:",str(cheq_ter->importe_ch)
       ?
       ? "Composicion del Egreso:"
-      ? "      Cheques Egresados por valor de:",str(0,12,2)
+      ? "      Cheques Egresados por valor de:",str(0,14,2)
       ?
       ? "Composicion del Ingreso:"
       if cheq_ter->dev_che
-         ? "        Cobro en Efectivo:",str(-xImporte,12,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(-xImporte,14,2)," (por cheque devuelto)"
       else
-         ? "        Cobro en Efectivo:",str(-xImporte,12,2)
+         ? "        Cobro en Efectivo:",str(-xImporte,14,2)
       endif
       ?
       ?
@@ -5369,15 +5369,15 @@ while .t.
       ?
       ? "Composicion de Ingreso de Caja:"
       if cheq_ter->dev_che
-         ? "        Cobro en Efectivo:",str(-ximporte,12,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(-ximporte,14,2)," (por cheque devuelto)"
       else
-         ? "        Cobro en Efectivo:",str(-ximporte,12,2)
+         ? "        Cobro en Efectivo:",str(-ximporte,14,2)
       endif
       ?
-      ? "                    Total:",str(-ximporte,12,2)
+      ? "                    Total:",str(-ximporte,14,2)
       ?
       ? "Composicion de Egreso de Caja.:"
-      ? "      Cheques Egresados por valor de:",str(0,12,2)
+      ? "      Cheques Egresados por valor de:",str(0,14,2)
       eject
    EndPrn(1,.f.)
    dbunlockall()
@@ -5748,14 +5748,14 @@ while .t.
          for i:= 1 to len(aChTerc)
             if aChTerc[i,7]
                cheq_Ter->(dbGoto(aChTerc[i,3]))
-               auxcta:= cheq_Ter->depos_cta
+               _auxcta:= cheq_Ter->depos_cta
                nRecu(5,5,10,70)
                @ 6,6 Say "Cheque: "+cheq_Ter->nrocheque+" $"+str(cheq_Ter->importe_ch)
-               @ 7,6 Say "Cuenta:" Get auxcta Picture "999" valid auxcta$"^810^840^EFE^ANU^" .and. auxcta<>cheq_Ter->depos_cta
+               @ 7,6 Say "Cuenta:" Get _auxcta Picture "999" valid alltrim(_auxcta)$"^810^840^EFE^ANU^" .and. _auxcta<>cheq_Ter->depos_cta
                @ 8,6 Say "en cuenta escribir 810/840/EFE o ANU para anular el egreso"
                Read
-               if lastkey()==13 .and. auxcta<>"ANU"
-                  aAdd(aCambios,{cheq_ter->(recno()),auxcta})
+               if lastkey()==13 .and. _auxcta<>"ANU"
+                  aAdd(aCambios,{cheq_ter->(recno()),_auxcta})
                end if
             endif
          endfor
@@ -5782,17 +5782,17 @@ while .t.
             auxpos:= ascan(aCambios,{|x| x[1] == cheq_ter->(recno()) })
             if auxpos<>0
                //modifica cuenta
-               auxcta:= cheq_Ter->depos_cta
+               _auxcta:= cheq_Ter->depos_cta
                cheq_Ter->depos_cta := aCambios[auxpos,2]
                newcuenta:= cheq_Ter->depos_cta
               
-               if left(auxcta,1)=="8" 
+               if left(_auxcta,1)=="8" 
 
                   ctaban->(ndbAppend())
                   ctaban->nroop   := nop
                   ctaban->codmov  := "ACT"
                   ctaban->detalle := "ANULA DEP."+cheq_Ter->nrocheque
-                  ctaban->ctabanc := auxcta
+                  ctaban->ctabanc := _auxcta
                   ctaban->fecemis := myDate()
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
@@ -5852,7 +5852,7 @@ while .t.
                endif
             else
                //es baja
-               auxcta:= cheq_Ter->depos_cta
+               _auxcta:= cheq_Ter->depos_cta
                ch_audit->(ndbAppend())
                ch_audit->nrocheque:= cheq_Ter->nrocheque
                ch_audit->importe_ch:= cheq_Ter->importe_ch
@@ -5872,13 +5872,13 @@ while .t.
                   cheq_ter->nro_op:= 0
                endif
 
-               if left(auxcta,1)=="8"
+               if left(_auxcta,1)=="8"
 
                   ctaban->(ndbAppend())
                   ctaban->nroop   := nop
                   ctaban->codmov  := "ACT"
                   ctaban->detalle := "ANULA DEP."+cheq_Ter->nrocheque
-                  ctaban->ctabanc := auxcta
+                  ctaban->ctabanc := _auxcta
                   ctaban->fecemis := myDate()
                   ctaban->fecacre := myDate()
                   ctaban->compid  := cheq_Ter->nrocheque
@@ -9298,7 +9298,7 @@ While .t.
       nCH:= xch
       cheq_ter->(cmpreturn(nCh,,2,.f.))
       nImpo:= cheq_ter->importe_ch
-      say(str(nImpo,10,2),9,20)
+      say(str(nImpo,15,2),9,20)
       dVto := cheq_ter->vtocheque
       say(dtoc(dvto),10,20)
       say(chCli(),12,32)
@@ -9306,7 +9306,7 @@ While .t.
       @ 8,6 Say "N§ de Cheque: "+nCh
    endif
    @ 9,31 Get xCI Picture "!" valid xCI$"SN"
-   @ 9,6 Say "     Importe:" Get nImpo When {|| nImpo:= cheq_ter->importe_ch,xCI=="S"} Picture "9999999.99"
+   @ 9,6 Say "     Importe:" Get nImpo When {|| nImpo:= cheq_ter->importe_ch,xCI=="S"} Picture "999999999999.99"
    @10,29 Get xCV Picture "!" valid xCV$"SN"
    @10,6 Say " Vencimiento:" Get dVto  When {|| dVto := cheq_ter->vtocheque,xCV=="S"} Valid !Empty(dVto)
    @11,6 Say "Observaciones:" Get xobs Picture "@!@S30" When {|| xobs := cheq_ter->observ,.t.}
@@ -9331,7 +9331,7 @@ While .t.
 	      xvtonue:= dvto
       endif
       if (nImpo<>cheq_ter->importe_ch) 
-         fcambios += " IMPORTE "+str(cheq_ter->importe_ch)+" x "+str(nImpo,10,2)
+         fcambios += " IMPORTE "+alltrim(str(cheq_ter->importe_ch))+" x "+alltrim(str(nImpo,15,2))
       endif
       if (nCliente<>cheq_ter->cliente) 
          fcambios += " CLI "+alltrim(str(cheq_ter->cliente))+" x "+alltrim(str(nCliente))
@@ -10293,15 +10293,15 @@ if cCH<>nil
             aChProp:= {}
             do case
             case xop==5
-               auxCta:= "870       "
+               _auxCta:= "870       "
             case xop==4
-               auxCta:= "815       "
+               _auxCta:= "815       "
             case xop==2
-               auxCta:= "810       "
+               _auxCta:= "810       "
             otherwise
-               auxCta:= "840       "
+               _auxCta:= "840       "
             endcase
-            aAdd(aChProp,{cch,auxcta,nChProp,mydate(),nChProp})
+            aAdd(aChProp,{cch,_auxcta,nChProp,mydate(),nChProp})
             cch:= space(10)
             return .t.
          else
@@ -10477,7 +10477,7 @@ Procedure CargaTransf()
       @ 8,6 Say "COMPROB..:" get xcomp     Picture "@!" valid !empty(xcomp)
       @ 9,6 Say "B.Origen.:" get xbanco1   Picture "@!" valid ayuBancos(@xbanco1)
       @10,6 Say "B.Destino:" get xbanco2   Picture "@!" valid ayuBancos(@xbanco2)
-      @11,6 Say "MONTO....:" get xmonto    Picture "9999999.99" valid xmonto>0
+      @11,6 Say "MONTO....:" get xmonto    Picture "999999999.99" valid xmonto>0
       read
       if lastkey()==27
          exit

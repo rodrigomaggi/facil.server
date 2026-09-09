@@ -5774,7 +5774,7 @@ While .t.
                      marg:= space(50)
                      ?
                      ?
-                     ? marg+nNegrita("Señores:")
+                     ? marg+nNegrita("Se¤ores:")
                      ? marg+nNegrita(nombre)
                      ?
                      ? marg+domicilio
@@ -6817,9 +6817,9 @@ While .t.
    xModo:= " "
    fAJ:= myDate()
    Cajas(7,10,12,50)
-   @ 8,11 Say 'Ingrese período:' Get dmes Picture '99' Range 1,12
+   @ 8,11 Say 'Ingrese periodo:' Get dmes Picture '99' Range 1,12
    @ 8,31 Say '/' Get dano Picture '9999' Valid dano>1990
-   @ 9,11 Say '  Hasta período:' Get dmes2 Picture '99' Range 1,12
+   @ 9,11 Say '  Hasta periodo:' Get dmes2 Picture '99' Range 1,12
    @ 9,31 Say '/' Get dano2 Picture '9999' Valid dano2>1990
    @10,11 Say 'Hoja Inicial:' Get Hoja Picture "99999999"
    Read
@@ -7046,7 +7046,7 @@ While .t.
    xModo:= " "
    fAJ:= myDate()
    Cajas(7,10,12,50)
-   @ 8,11 Say 'Ingrese período:' Get dmes Picture '99' Range 1,12
+   @ 8,11 Say 'Ingrese periodo:' Get dmes Picture '99' Range 1,12
    @ 8,31 Say '/' Get dano Picture '9999' Valid dano>1990
    @10,11 Say 'Hoja Inicial:' Get Hoja Picture "99999999"
    @11,11 Say 'Fecha tope A.J.:' Get fAj
@@ -7344,7 +7344,7 @@ Procedure CTit_LibIva()
 ?nExpande('LIBRO IVA VENTAS (CUPONES/PLAN FINANC.)')
 ?nNegrita(Empresa)
 ?nNegrita(Direcc+' '+Telef+' C.U.I.T.:'+mCuit+' I.BRUTOS:'+mIngBru)
-?'Correspondiente al mes '+Str(dmes,2)+' del año '+Str(dano,4)+Space(5)+'Hoja:'+Str(Hoja++,8)
+?'Correspondiente al mes '+Str(dmes,2)+' del a¤o '+Str(dano,4)+Space(5)+'Hoja:'+Str(Hoja++,8)
 SetComp(.t.)
 ?Replicate('-',130)
 ?'Tarjeta             Cliente                             Cupon           Vence      Interes   Iva Int.       Total'
@@ -7641,7 +7641,7 @@ Return vCuota
 
 
 ********************************
-* Listado de Créditos Cancelados
+* Listado de Creditos Cancelados
 ********************************
 Procedure Cred_Cance()
 // modificado el 3/nov/95 para que valide la fecha de cancelacion de legales
@@ -7655,8 +7655,8 @@ fec1:=fec2:=myDate()
 nrecu(4,10,6,70)
 @ 5,12 say " LISTADO DE CREDITOS CANCELADOS EN UN PERIODO"
 nrecu(10,18,14,70)
-@ 11,20 say "Ingrese fecha comienzo de Período    : " get fec1  valid !empty(fec1)
-@ 12,20 say "Ingrese fecha finalización de Período: " get fec2  valid (fec2>=fec1)
+@ 11,20 say "Ingrese fecha comienzo de Periodo    : " get fec1  valid !empty(fec1)
+@ 12,20 say "Ingrese fecha finalizacion de Periodo: " get fec2  valid (fec2>=fec1)
 @ 13,20 say "Controla seven (S/N) ?...............: " get xCS Picture '!' Valid xCS$'SN'
 Read
 if lastkey()<>27
@@ -7965,7 +7965,7 @@ else
    ? nexpande(" C R E D I T O S    C A N C E L A D O S")
 ENDIF
 ? nnegrita(empresa)+"                                                    HOJA: "+str(conhoj,3)
-? "         Créditos Cancelados en el Período: "+dtoc(fec1)+" al "+dtoc(fec2)
+? "         Creditos Cancelados en el Periodo: "+dtoc(fec1)+" al "+dtoc(fec2)
 ? " "
 ? Replicate('-',80)
 SetComp(.t.)
@@ -7986,8 +7986,8 @@ save screen to pan1
 nrecu(4,10,6,70)
 @ 5,12 say " LISTADO DE TARJETAS CON VENCIMIENTOS EN UN PERIODO"
 nrecu(10,18,13,70)
-@ 11,20 say "Ingrese Fecha comienzo de Período    : " get fec1
-@ 12,20 say "Ingrese Fecha finalización de Período: " get fec2  valid (fec2>=fec1)
+@ 11,20 say "Ingrese Fecha comienzo de Periodo    : " get fec1
+@ 12,20 say "Ingrese Fecha finalizacion de Periodo: " get fec2  valid (fec2>=fec1)
 read
 if lastkey()<>27
    startprn(,1)
@@ -8064,7 +8064,7 @@ endif
 ? "                               Emitido el:",date(),time()
 ? nexpande(" T A R J E T A S      V E N C I D A S")
 ? nnegrita(empresa)+"                                                    HOJA: "+str(conhoj,3)
-? "         Tarjetas Vencidas en el Período: "+dtoc(fec1)+" al "+dtoc(fec2)
+? "         Tarjetas Vencidas en el Periodo: "+dtoc(fec1)+" al "+dtoc(fec2)
 ? Replicate('-',80)
 SetComp(.t.)
 ? " Nro. Tarjeta        Titular/Adicional      Nombre            Vencimiento solicitud Boletin     Ult.Mov.  Cred AJ Obs."
@@ -8205,7 +8205,7 @@ if conhoja==1 .or. prow()>60
    endif
    ? nexpande(" SALDOS DE TARJETAS "+DTOC(f))
    ? nnegrita(empresa)+"                                                     HOJA: "+str(conhoja,3)
-   ? nNegrita("Fecha de emisión: "+dtoc(myDate()))
+   ? nNegrita("Fecha de emision: "+dtoc(myDate()))
    if deta
       ? subtit
       ? "-----------------------------------------------------------------------------------------------------------"
@@ -8951,9 +8951,9 @@ procedure tit_salt(fec2)
 conhoj=conhoj+1
 ? nexpande(" SALDOS DE TARJETAS "+DTOC(fec2))
 ? nnegrita(empresa)+"                                                     HOJA: "+str(conhoj,3)
-? nNegrita("Fecha de emisión: "+dtoc(myDate()))
+? nNegrita("Fecha de emision: "+dtoc(myDate()))
 ? Replicate('-',80)
-? " Código                         Nombre                        Importe"
+? " Codigo                         Nombre                        Importe"
 ? Replicate('-',80)
 return
 
@@ -9149,10 +9149,23 @@ enddo
 eject
 endprn()
 return	  
+
+
+function enDolares2(_cod,_num)
+if _cod=="HD "
+   return .t.
+else
+   if _cod=="C  "
+      if _num>=413
+         return .t.
+      endif
+   endif
+endif
+return .f.
 *
 *
 ********************************
-* Listado de Saldos de Créditos
+* Listado de Saldos de Creditos
 ********************************
 Procedure listsaldcre()
 local xModo
@@ -9212,7 +9225,7 @@ endif
 fec1:= fec
 nrecu(4,10,9,70)
 @ 5,12 say " LISTADO DE SALDOS DE CREDITOS"
-@ 6,12 Say "[F]acil,Acción [J]udicial,[A]mbos:" Get xModo Picture "!" Valid xModo$"FJA"
+@ 6,12 Say "[F]acil,Accion [J]udicial,[A]mbos:" Get xModo Picture "!" Valid xModo$"FJA"
 @ 7,12 Say "Fecha desde:" Get fec1 Valid !Empty(fec1)
 @ 8,12 Say "Fecha tope.:" Get fec  Valid fec>=fec1
 Read
@@ -9226,7 +9239,7 @@ if lastkey()<>27
    endif
    lsuma:= .f.
 
-   /// aÃ±adir cobranza por primer cuota del credito
+   /// a¤adir cobranza por primer cuota del credito
    dsegcred:= 0
    segcred:= 0
    mae_cred->(dbsetorder(4))
@@ -9327,7 +9340,8 @@ if lastkey()<>27
 			if cta_cte->fecmov<=fec
 				if credant<>cta_cte->(codop+str(nrocred))
 					if !empty(credant)
-						ld:= codcredant=="HD "
+                  ld:= enDolares2(cta_cte->codop,cta_cte->nrocred)
+						//ld:= codcredant$"^HD ^C  ^"
 						//ver si el saldoant tenia algun valor
 						//y si este cambio de estado
 						if saldoant<>0
@@ -9413,7 +9427,8 @@ if lastkey()<>27
 					nrocredant:= cta_cte->nrocred
 					//aca comienza un credito nuevo
 					//poner algunas variables por unica vez
-					ld:= cta_cte->codop=="HD " //es dolar
+					//ld:= cta_cte->codop$"^HD ^C  ^" //es dolar
+               ld:= enDolares2(cta_cte->codop,cta_cte->nrocred)
 					enajc:= En_ajc(cta_cte->codop,cta_cte->nrocred)
 					if enajc
 						if caj_cred->fecha>fec
@@ -9720,8 +9735,9 @@ if lastkey()<>27
    While ImpuPago->(!Eof() .and. Fecha<=Fec)
       if !ImpuPago->PROPIO$NOPROPIO
          if credant<>impupago->(codop+str(nrocred))
-	    credant:= impupago->(codop+str(nrocred))
-            ld:= impupago->codop=="HD "
+	         credant:= impupago->(codop+str(nrocred))
+            ld:= enDolares2(impupago->codop,impupago->nrocred)
+            //ld:= impupago->codop$"^HD ^C  ^"
             enajc:= En_ajc(impupago->codop,impupago->nrocred)
             if enajc
                if caj_cred->fecha>fec
@@ -9796,13 +9812,14 @@ if lastkey()<>27
    ImpuPago->(dbSeek(dtos(Fec1),.t.))
    While ImpuPago->(!Eof() .and. Fecha<=Fec)
       if !ImpuPago->PROPIO$NOPROPIO
-         ld:= impupago->codop=="HD "
+         ld:= enDolares2(impupago->codop,impupago->nrocred)
+         //ld:= impupago->codop$"^HD ^C  ^" // cambiado 29 de mayo 2026 pero es retroactivo al 7/4
          if left(impupago->Recibo,1)=='X'
             xrecibo:= subStr(impupago->Recibo,2)
          else
             xrecibo:= impupago->Recibo
          endif
-	 if ld
+	      if ld
             if subStr(xRecibo,2,1)="3"
                enajc:= En_ajc(impupago->codop,impupago->nrocred)
                if enajc
@@ -10205,9 +10222,9 @@ else
    ?? nNegrita("CREDITOS EN LEGALES")
 endif
 ? nnegrita(empresa)+"                                                     HOJA: "+str(conhoj,3)
-? nNegrita("Fecha de emisión: "+dtoc(Date()))
+? nNegrita("Fecha de emision: "+dtoc(Date()))
 ? Replicate('-',80)
-? " Código                         Nombre                        Importe"
+? " Codigo                         Nombre                        Importe"
 ? Replicate('-',80)
 return
 
@@ -10218,9 +10235,9 @@ if conhoj>1
 endif
 ?? nexpande(" SALDOS DE CREDITOS "+DTOC(fec))
 ? nnegrita(empresa)+"                                                     HOJA: "+str(conhoj,3)
-? nNegrita("Fecha de emisión: "+dtoc(Date()))
+? nNegrita("Fecha de emision: "+dtoc(Date()))
 ? Replicate('-',80)
-? " Código                          Act.      Legales     Incobr.       Total"
+? " Codigo                          Act.      Legales     Incobr.       Total"
 ? Replicate('-',80)
 return
 
@@ -10232,7 +10249,7 @@ xCod:= 0
 nRecu(5,5,7,70)
 @ 6,6 Say "Codigo (-1 -> Todos):" Get xCod Picture "99" Valid xCod==-1 .or. ayudamot(xCod)
 Read
-If lastkey()==K_ENTER .and. Confirm('¿Confirma emisión?',{'NO','SI'})=2
+If lastkey()==K_ENTER .and. Confirm('¿Confirma emision?',{'NO','SI'})=2
    xPer:= GetCAct()
    if empty(xPer)
       Error("cierres con error")
@@ -10318,7 +10335,7 @@ else
    ?? " El motivo",mot_BOLE->(cmpReturn(xcod,{|| descrip},1,.f.))
 endif
 ?Replicate('-',71)
-?'Tarjeta             Motivo       Pagos   Seven    Compras   Ult.Crédito'
+?'Tarjeta             Motivo       Pagos   Seven    Compras   Ult.Credito'
 ?Replicate('-',71)
 Return
 
@@ -10342,7 +10359,7 @@ xmes:= month(myDate())
 xano:= year(myDate())
 nRecu(3,10,6,50)
 @ 04,11 Say "Mes:" Color nGetColor(6) Get xMes  Picture "99" valid Rangos(xMes,1,12)
-@ 05,11 Say "Año:" Color nGetColor(6) Get xAno  Picture "9999" valid Rangos(xAno,1900,2999)
+@ 05,11 Say "A¤o:" Color nGetColor(6) Get xAno  Picture "9999" valid Rangos(xAno,1900,2999)
 Read
 If LastKey()==27
    Restore Screen From Scr
@@ -10407,7 +10424,7 @@ xano:= dano
 nRecu(3,10,6,50)
 xDeta:= "N"
 @ 04,11 Say "Mes:" Color nGetColor(6) Get xMes  Picture "99" valid Rangos(xMes,1,12)
-@ 05,11 Say "Año:" Color nGetColor(6) Get xAno  Picture "9999" valid Rangos(xAno,1900,2999)
+@ 05,11 Say "A¤o:" Color nGetColor(6) Get xAno  Picture "9999" valid Rangos(xAno,1900,2999)
 Read
 If LastKey()==27
    Restore Screen From Scr

@@ -1,6 +1,7 @@
 #include "inkey.ch"
 #include "print.ch"
 #include "getmemo.ch"
+#include "memoedit.ch"
 
 function iibbexento(_alic)
 local _cuit:= val(strtran(mae_cli->cuit,"-",""))
@@ -562,6 +563,7 @@ while .t.
 		endif
 		totrete:= xrete
 
+      /*
 		if xtipo=="C"
 			if round(-xcapi,2)<round(-(totComis+totIva+totIvaNI+xrete),2)
 				Error("el capital no puede ser inferior","a al total de comisiones")
@@ -573,6 +575,7 @@ while .t.
 				Loop
 			endif
 		endif
+      */
 
 		if tipoiva<=2
 			dnroFact:= ActRecurso(33)

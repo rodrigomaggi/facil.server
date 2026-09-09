@@ -2777,13 +2777,21 @@ while .t.
    xprov:= 0
    xfirma:= space(35)
    xcuit:= space(13)
-   nRecu(1,5,24,70,"MODIFICACION DE COMPROBANTES")
+   nRecu(1,5,24,95,"MODIFICACION DE COMPROBANTES")
    @ 3,6 Say "Proveedor:" color "W+/B" get xprov Picture "9999999999" valid {|| x:= ayuprov(@xprov),xfirma:=proveed->nombre,xcuit:=proveed->cuit ,say(xfirma,4,15),x}
    @ 4,6 Say "Nombre:" color "W+/B" get xfirma Picture "@!" when .f.
    @ 5,6 Say "CUIT:" color "W+/B" get xcuit Picture "99-99999999-9" when .f.
    read
    if lastkey()==27
       exit
+   endif
+   xnewprov:= xprov
+   @ 3,46 Say "Nuevo Prov:" color "W+/B" get xnewprov Picture "9999999999" valid {|| x:= ayuprov(@xnewprov),xfirma:=proveed->nombre,xcuit:=proveed->cuit ,say(xfirma,46,15),x}
+   @ 4,46 Say "Nombre:" color "W+/B" get xfirma Picture "@!" when .f.
+   @ 5,46 Say "CUIT:" color "W+/B" get xcuit Picture "99-99999999-9" when .f.
+   read
+   if lastkey()==27
+      loop
    endif
    xletra:= "A"
    xsuc:= 0
@@ -2796,23 +2804,38 @@ while .t.
    xnnro:= 0
    @ 7,6 Say "Nuevo Comp.:" color "W+/B" get xnletra Picture "!" valid xnletra$"ABCM "
    @ 7,21 Get xnsuc Picture "99999" valid xnsuc>=0 when !empty(xnletra)
-   @ 7,27 Get xnnro Picture "99999999" valid lastkey()==K_UP .or. (xnnro>0 .and. !compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))) when !empty(xnletra)
+   @ 7,27 Get xnnro Picture "99999999" valid lastkey()==K_UP .or. (xnnro>0 .and. !compras->(cmpreturn(str(xnewprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))) when !empty(xnletra)
    read
    if lastkey()==27
       Loop
    endif
 
+   //si xnletra cambio es que estoy intentanto cambiar el numero de factura
    if xnletra<>" "
-      if compras->(cmpreturn(str(xprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))
+      //me fijo si el nuevo numero existe
+      if compras->(cmpreturn(str(xnewprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))
          Error("comprobante nuevo ya registrado")
          Loop
       endif
+   else
+      if xprov<>xnewprov
+         xnletra:= xletra
+         xnsuc:= xsuc
+         xnnro:= xnro
+         //no intento cambiar de numero pero si de proveedor 
+         if compras->(cmpreturn(str(xnewprov,10)+xnletra+str(xnsuc,5)+str(xnnro,8),,1,.f.))
+            Error("comprobante nuevo ya registrado")
+            Loop
+         endif
+      endif
    endif      
 
+   //me posiciono en el original
    if !compras->(cmpreturn(str(xprov,10)+xletra+str(xsuc,5)+str(xnro,8),,1,.f.))
       Error("comprobante no existe")
       Loop
    endif
+   
    ///////////
    xtc:= compras->TIPOCOM_ID
    xsigno:= aTComp[xtc,2]
@@ -2920,6 +2943,9 @@ while .t.
    endif
    if confirm("Confirma Modificacion de Comprobante",{"Si","No"})==1
       compras->(nrlock())
+      compras->prov_id:= xnewprov
+      compras->razonsoc:= xfirma
+      compras->cuit:= xcuit
       compras->LETRA:= xnletra
       compras->PREFIJO:= xnsuc
       compras->NROCOMP:= xnnro
@@ -2947,11 +2973,13 @@ while .t.
       for x:= 1 to len(arec)
          ctaprov->(dbgoto(arec[x]))
          ctaprov->(nrlock())
+         ctaprov->prov_id:= xnewprov
          ctaprov->nrocomp:= cnfact
       endfor
       for x:= 1 to len(aRecOp)
          opago->(dbgoto(arecop[x]))
          opago->(nrlock())
+         opago->prov_id:= xnewprov
          opago->compr:= cnfact
       endfor
       if compras->interno<>0
@@ -2973,7 +3001,6 @@ while .t.
          xnota:= compras->(LETRA+"-"+strzero(prefijo)+"-"+strzero(nrocomp)+"/"+razonsoc)
 
          compras->interno:= xinterno
-         
 
          aParam:= {}
          aAdd(aParam,{"INTERNO",xinterno})

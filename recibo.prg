@@ -5,6 +5,7 @@ function print_recibo(xrecibo,xfecha,cobdni)
     local rc:= chr(10)
     local buff:= "<?php"+rc
     local dbuff := "$deta2 = ["+rc
+    local descu_ppc:= 0
     local tbuff := "$deta = array ("+rc  
     local comillas := '"'
     local xpos
@@ -14,6 +15,7 @@ function print_recibo(xrecibo,xfecha,cobdni)
     local _tiva:= 0
     local _tneto:= 0
     local _texento:= 0
+    local _ttotal:= 0
     local _CAE:= ""
     local _CAEFchVto:= ""
     local _Fch:= ""
@@ -26,6 +28,17 @@ function print_recibo(xrecibo,xfecha,cobdni)
     local _letra:= "B"
     local _cuit:= '30694291674'
     local _rec:= ""
+    local aMon
+    local enDolares:= .f.
+
+    //para los recibos en dolares
+    //rec_fac en pesos viene el monto de los "pesos" que entran y en "dolar" el monto de dolares que entran y en "total" es el total en dolares
+
+    //aMon:= GetMoneda(xrecibo,xfecha) //{benpun,tp,td,fpp,fpd,fpb} //nuevo para los recibos en dolares
+
+    //GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+    //GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+
 
     //solo sirve para reimprimir el ultimo recibo   
 
@@ -46,6 +59,11 @@ function print_recibo(xrecibo,xfecha,cobdni)
     totalabona:= 0
 
     if rec_fac->(dbseek(dtos(xfecha)+xrecibo,.f.))
+        if !empty(rec_fac->codop)
+            if mae_oper->(cmpReturn(rec_fac->codop,,1,.f.))
+		        enDolares:= mae_oper->moneda==2
+            endif
+        endif
         while rec_fac->(!eof() .and. fecha==xfecha .and. recibo==xrecibo)
             if rec_fac->banco=="810"
                 xformapago:= 3
@@ -74,9 +92,13 @@ function print_recibo(xrecibo,xfecha,cobdni)
                 endif
             endif
         
+            //esto esta siempre en pesos
             _tneto+= rec_fac->neto
             _tiva+= rec_fac->iva
             _texento+= rec_fac->exento
+            _ttotal+= rec_fac->neto+rec_fac->iva+rec_fac->exento
+
+            //esto esta en pesos en los creditos en pesos... y en dolares en los creditos en dolares
             totalabona+= rec_fac->total
 
             if !empty(rec_fac->codop)
@@ -123,6 +145,9 @@ function print_recibo(xrecibo,xfecha,cobdni)
                         else
                             _obs:= "CUOTA "+str(aCuotas[xpos,6],2)+"/"+str(mae_cred->cuotas,2)
                         endif
+                        if rec_fac->codop=="PPC" .and. aCuotas[xpos,5]<>0
+                            descu_ppc+= aCuotas[xpos,5]
+                        endif
                         dbuff += "['"+alltrim(rec_fac->codop)+"-"+alltrim(str(rec_fac->nrocred,10))+" "+_obs+"',"+alltrim(str(aCuotas[xpos,1]))+","+alltrim(str(aCuotas[xpos,2]))+","+alltrim(str(aCuotas[xpos,3]))+","+alltrim(str(aCuotas[xpos,4]))+","+alltrim(str(-aCuotas[xpos,5]))+","+alltrim(str(aCuotas[xpos,1]+aCuotas[xpos,2]+aCuotas[xpos,3]+aCuotas[xpos,4]-aCuotas[xpos,5]))+",'"+__seguro+"'],"+rc
                     endfor   
                 endif
@@ -136,7 +161,16 @@ function print_recibo(xrecibo,xfecha,cobdni)
         buff += dbuff
         buff += tbuff
 
-        buff += "$total = '$"+alltrim(str(totalabona,16,2))+"';"+rc
+        if descu_ppc<>0
+            buff += "$descu_ppc1 = '(*) Beneficio Premio Cuota Puntual Ref.Liq. "+alltrim(mae_cred->factura)+"';"+rc
+            buff += "$descu_ppc2 = '    Total del Premio Otorgado en este comprobante: $"+alltrim(str(descu_ppc,16,2))+"';"+rc
+        endif
+
+        if enDolares
+            buff += "$total = '$"+alltrim(str(_ttotal,16,2))+"';"+rc
+        else
+            buff += "$total = '$"+alltrim(str(totalabona,16,2))+"';"+rc
+        endif
         do case
         case xformapago==2
             buff += "$formapago = 'Efectivo';"+rc
@@ -146,11 +180,29 @@ function print_recibo(xrecibo,xfecha,cobdni)
             buff += "$formapago = 'Dep/Transf Bco Roela"+if(tienemail,""," (Sin Mail)")+"';"+rc
         endcase
 
-        r1:= r2:= r3:= ""
-        GetNumLet(totalabona,2,75,75,75,'*',@r1,@r2,@r3,'')
-        buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
-        buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
-        buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
+        buff += "$enDolares = "+iif(enDolares,"true","false")+";"+rc
+
+        if enDolares
+            aMon:= GetMoneda(xrecibo,xfecha) //{benpun,tp,td,fpp,fpd,fpb} //nuevo para los recibos en dolares
+            r1:= r2:= r3:= ""
+            GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+            buff += "$pesos = "+alltrim(str(aMon[4]))+";"+rc
+            buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
+            buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
+            buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
+            d1:= d2:= d3:= ""
+            GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+            buff += "$dolares = "+alltrim(str(aMon[5]))+";"+rc
+            buff += "$dolares1 = 'USD"+alltrim(d1)+"';"+rc
+            buff += "$dolares2 = 'USD"+alltrim(d2)+"';"+rc
+            buff += "$dolares3 = 'USD"+alltrim(d3)+"';"+rc
+        else
+            r1:= r2:= r3:= ""
+            GetNumLet(totalabona,2,75,75,75,'*',@r1,@r2,@r3,'')
+            buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
+            buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
+            buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
+        endif
 
         if _tiva<0.01 .and. _tneto>0
             _tiva:= 0

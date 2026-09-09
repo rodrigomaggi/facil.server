@@ -51,6 +51,7 @@ _retgan:= 381
 _retiva:= 382
 _retibr:= 383
 _impucheq:= 458
+
 _deudfincc:= 12
 _intergan:= 477
 _ivadebito:= 222
@@ -61,6 +62,18 @@ _cargocc := 550
 _cargosuc:= 551
 _segurocc:= 552
 _segurosuc:= 552
+
+_deudfindol:= 2
+_intergandol:= 3  
+_ivadebitodol:= 4 
+_selladodol:= 5
+_cargodol:= 6
+_segurodol:= 7
+
+_recgastdol:= 8
+_intpunidol:= 30
+_descotordol:= 31 
+
 _recgastcc:= 422
 _recgastsu:= 423
 _intpunicc:= 65

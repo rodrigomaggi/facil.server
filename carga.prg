@@ -904,8 +904,8 @@ if Lastkey()==13 .and. salok
    if "^"+cod+"^"$"^NM ^LP ^LR ^RP ^RO ^"
       mae_cred->exento:= "S"
    endif
-   if cod=="HD "
-      replace mae_cred->cotiza with coti->cd
+   if mae_oper->moneda==2
+      replace mae_cred->cotiza with coti->vd
    endif
    if xSV=="S"
       replace mae_cred->seguro with xccs 
@@ -5729,7 +5729,7 @@ local agrilla:= {}
    fh:= fCreate("TKT.TXT")
    fWrite(fh,"~"+chr(27)+"!0"+"Facil S.A.  "+dtoc(myDate())+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
    fWrite(fh,"Prestamos Personales"+chr(13)+chr(10))
-   fWrite(fh,chr(27)+"!"+chr(1)+"Av. Olmos 20 2§ SubSuelo - (0351) 4218991"+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
+   fWrite(fh,chr(27)+"!"+chr(1)+"Av. Olmos 20 2§ SubSuelo - Cel 351-5551330"+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
    fWrite(fh,"                                         "+chr(13)+chr(10))
    fWrite(fh,chr(27)+"!0"+"Requisitos:"+chr(27)+"!"+chr(2)+""+chr(13)+chr(10))
    fWrite(fh,"A) D.N.I.                                "+chr(13)+chr(10))
@@ -6033,7 +6033,7 @@ topeform:= 2
 For III:= 1 to topeform
 	? nExpande("Facil S.A.")
 	? nNegrita("  Av Olmos 20 SubSuelo Local A       |          Liquidaci¢n de Cr‚dito")
-	? nNegrita("C¢rdoba - Rep.Arg. - Tel 4218991     |          N§ "+mae_cred->factura)
+	? nNegrita("C¢rdoba - Rep.Arg. - Cel 351-5551330 |          N§ "+mae_cred->factura)
 	? nNegrita("                                     |          Fecha: "+dtoc(mae_cred->fecalta)+" "+ntot(mae_cred->horaalta))
 	? nNegrita("   IVA RESPONSABLE INSCRIPTO         |          CUIT: 30-69429167-4")
 	? nNegrita("                                     |          Ing.Brutos: 27003881-6")

@@ -19,10 +19,10 @@ use caj_cred index caj_cre1 new shared
 use ctrlcart index ctrlcar1,ctrlcar2,ctrlcar3 new shared
 use defunc index defunc1 new shared
 use mae_cli new shared
-dbgotop()
+mae_cli->(dbgotop())
 
-while !eof()
-   if day(fecnac)==day(date()) .and. month(fecnac)==month(date())
+while mae_cli->(!eof())
+   if day(mae_cli->fecnac)==day(date()) .and. month(mae_cli->fecnac)==month(date())
       xmail:= getmail(mae_cli->email)
       if !empty(xmail) 
         //ver que no este fallecido
@@ -84,7 +84,7 @@ while !eof()
          endif
       endif	       
    endif
-   dbskip()
+   mae_cli->(dbskip())
 enddo
 select ctrlproc
 if dbseek("CUMPLE         ",.f.)
@@ -149,9 +149,9 @@ return alltrim(x)
 
 
 procedure str2html(x)
-x:= strtran(x,"¥","&Ntilde;")
-x:= strtran(x,"¤","&Ntilde;")
-x:= strtran(x,"ñ","&Ntilde;")
-x:= strtran(x,"š","&Uuml;")
+x:= strtran(x,"ï¿½","&Ntilde;")
+x:= strtran(x,"ï¿½","&Ntilde;")
+x:= strtran(x,"ï¿½","&Ntilde;")
+x:= strtran(x,"ï¿½","&Uuml;")
 return x
 

@@ -1158,6 +1158,9 @@ Local I,ADatos:= {},punitAux:= 0,tDias:= tPunit:= tSaldo:= carta:= saldCuot:= 0
                 replace rec_fac->pesos   with xp
                 replace rec_fac->dolar   with xd
                 replace rec_fac->bonos   with xb
+				if enDolares(mae_cred->codop)
+					replace rec_fac->cotiza  with coti->vd
+				endif
                 /////
                 //agregar punitorios
                 if xpuni<>0
@@ -3489,9 +3492,9 @@ EndText
 					endif
 				endif
 				if xtopebonos==nil
-					aFP:= FormaPago(xpesos+abonaseg+tarje+gastotarj+dtarje,xdolar,.t.,xCancela=="S",.f.,caj_cred->abogado,,xBonos,smora,if(smora .or. xcarmora .or. !empty(caj_cred->fec3),nil,nil),concer,if(str(statusacta(),1)$"23",0.5,nil),cod$"^HD ^H1 ")
+					aFP:= FormaPago(xpesos+abonaseg+tarje+gastotarj+dtarje,xdolar,.t.,xCancela=="S",.f.,caj_cred->abogado,,xBonos,smora,if(smora .or. xcarmora .or. !empty(caj_cred->fec3),nil,nil),concer,if(str(statusacta(),1)$"23",0.5,nil),enDolares(cod))
 				else
-					aFP:= FormaPago(xpesos+abonaseg+tarje+gastotarj+dtarje,xdolar,.t.,xCancela=="S",.f.,caj_cred->abogado,,xBonos,smora,xtopebonos,concer,xtopebonos,cod$"^HD ^H1 ^")
+					aFP:= FormaPago(xpesos+abonaseg+tarje+gastotarj+dtarje,xdolar,.t.,xCancela=="S",.f.,caj_cred->abogado,,xBonos,smora,xtopebonos,concer,xtopebonos,enDolares(cod))
 				endif
 			else
 				//ver si cancela
@@ -3537,9 +3540,9 @@ EndText
 					topeb:= (100 * teb / (xpesos+tarje+gastotarj))/100
 				endif
 				if abs((abona+descu)-(tSaldo+gasto))<=0.01 .and. xPSaldoTarj<=0 .and. xDSaldoTarj<=0
-					aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.f.,.t.,.f.,0,,xbonos,,topeb,concer,if(str(statusacta(),1)$"23",0.5,nil),cod$"^HD ^H1 ^")
+					aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.f.,.t.,.f.,0,,xbonos,,topeb,concer,if(str(statusacta(),1)$"23",0.5,nil),enDolares(cod))
 				else
-					aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.f.,.f.,.f.,0,,xbonos,,topeb,concer,if(str(statusacta(),1)$"23",0.5,nil),cod$"^HD ^H1 ^")
+					aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.f.,.f.,.f.,0,,xbonos,,topeb,concer,if(str(statusacta(),1)$"23",0.5,nil),enDolares(cod))
 				endif
 			endif
 			if LastKey()==27 .or. Empty(aFP)
@@ -3567,7 +3570,7 @@ EndText
 					loop
 				endif
 			endif
-			aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.t.,xcancela=="S",.t.,caj_cred->abogado,,xBonos,,,concer,if(str(statusacta(),1)$"23",0.5,nil),cod$"^HD ^H1 ^")
+			aFP:= FormaPago(xpesos+tarje+gastotarj+dtarje+abonaseg,xdolar,.t.,xcancela=="S",.t.,caj_cred->abogado,,xBonos,,,concer,if(str(statusacta(),1)$"23",0.5,nil),enDolares(cod))
 		endif
 		aNaipes:= {}
 		aTeams:= {}
@@ -3908,6 +3911,9 @@ EndText
 						replace rec_fac->pesos   with xp
 						replace rec_fac->dolar   with xd
 						replace rec_fac->bonos   with xb
+						if enDolares(mae_cred->codop)
+							replace rec_fac->cotiza  with coti->vd
+						endif
 						do case
 						case xformapago==3
 							replace rec_fac->banco with "810" //macro
@@ -4437,7 +4443,20 @@ EndText
 			replace rec_fac->ctrldesc with descauto
 			replace rec_fac->gca     with gascanant
 			replace rec_fac->userid  with nu
+			if enDolares(mae_cred->codop)
+				replace rec_fac->cotiza  with coti->vd
+			endif
 			replace rec_fac->numtira with prntira(aFP,rec_fac->recibo,rec_fac->fecha)        
+
+			totalxbanco:= 0
+			if xformapago>=3 //es por banco
+				if mae_oper->moneda==2
+					totalxbanco:= aFP[3]
+				else
+					totalxbanco:= totalgeneral
+				endif
+			endif
+
 			num_de_tira:= rec_fac->numtira
 			do case
 			case xformapago==3
@@ -4518,7 +4537,7 @@ EndText
 			endif
 
 			//grabar banco
-			if xformapago>=3 .and. totalgeneral>0
+			if totalxbanco>0
 				rabo:= 0
 				if en_AJC(cod,cre)
 					if !(str(caj_cred->abogado,1)$"0456" .or. (caj_cred->abogado==30))
@@ -4526,7 +4545,7 @@ EndText
 					endif
 				endif
 
-				aID:= grabarbanco(xformapago,__recibo,cobdni,totalgeneral,rabo) //3 Macro 4 Roela
+				aID:= grabarbanco(xformapago,__recibo,cobdni,totalxbanco,rabo) //3 Macro 4 Roela
 				rec_fac->(dbgoto(_recno_rf))
 				rec_Fac->(nrlock())
 				rec_fac->id1:= aID[1]
@@ -9233,6 +9252,14 @@ while .t.
 enddo
 Return
 
+function enDolares(x)
+local enDolares:= .f.
+		if mae_oper->(cmpReturn(x,,1,.f.))
+			enDolares:= mae_oper->moneda==2
+		endif
+	return enDolares
+
+
 Function ReciboFE(num_rec,xabog,escancelacion,xformapago) //activo y extrajudicial
 local cmd:= ""
 local aDatos:= {}
@@ -9252,6 +9279,7 @@ local rta:= .f.
 local _tneto:= 0
 local _texento:= 0
 local _ntarj:= ""
+local enDolares:= .f.
 
 comillas:= '"'
 
@@ -9273,6 +9301,9 @@ if num_rec==nil
     xabog:= 0
 endif
 if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
+	if !empty(rec_fac->codop)
+		enDolares:= enDolares(rec_fac->codop)
+	endif
 	if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
 		// una parte es con credito
 		// recibo de credito
@@ -9546,6 +9577,10 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 
 	EndIf
 
+
+	//hasta aca es credito
+
+	/* se anula el bloque de tarjetas
 	if cta_tarj->(cmpReturn(Num_Rec,,3,.f.))
 
 		__auxdni:= cta_tarj->titular
@@ -9661,6 +9696,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			endif
 		endif
 	endif
+	*/  //se anula el bloque de tarjetas
 
 	if xtotal==0
 		dbuff += '"AJUSTE 1 CENTAVO" => "'+alltrim(str(0.01,12,2))+'",'+rc
@@ -9685,6 +9721,12 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	buff += "$pesos1 = '$"+alltrim(r1)+"';"+rc
 	buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
 	buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
+
+	if enDolares
+		//esta en dolares hay que pasar a pesos y con esto toda la factura pasa a pesos
+		_tneto:= _tneto*coti->vd  
+		_texento:= _texento*coti->vd  
+	endif
 
 	_tiva:= round(round(_tneto/1.21,2)*.21,2)
 	if _tiva<0.01 .and. _tneto>0
@@ -10732,7 +10774,7 @@ else
 endif
 
 
-if xcod$"^HD ^H1 ^"
+if enDolares(xcod)
    xB:= aMon[6]+aMon[9] <> 0
    xP:= aMon[4] <> 0
    xD:= aMon[5] <> 0
@@ -10740,85 +10782,85 @@ if xcod$"^HD ^H1 ^"
    GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
    GetNumLet(aMon[6]+aMon[9],2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
 else
-if !xsinleyenda
-   if xrecendolar
-      do case
-      case xmoneda=='Pesos '
-         if dPagosTarj<>0 .and. abs(dPagosTarj-aMon[5])<0.01
-            xB:= .f.
-            xP:= .f.
-            xD:= .t.
-            GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-         else
-            xB:= .f.
-            xP:= tabona <> 0
-            xD:= .f.
-            GetNumLet(tabona,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-         endif
-      case xmoneda=='Bonos '
-         xB:= tabona-(PagosTarj+dPagosTarj) <> 0
-         xP:= PagosTarj+dPagosTarj <> 0
-         xD:= .f.
-         GetNumLet(tabona-(PagosTarj+dPagosTarj),2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
-         GetNumLet(PagosTarj+dPagosTarj,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-      otherwise
-         /*
-         xB:= .f.
-         xP:= PagosTarj+dPagosTarj <> 0
-         xD:= tabona-(PagosTarj+dPagosTarj) <> 0
-         GetNumLet(PagosTarj+dPagosTarj,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-         GetNumLet(tabona-(PagosTarj+dPagosTarj),2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-         */
-         if concer
-            if aMon[5]>0 .and. abs((aMon[2]+aMon[3]+aMon[8])-aMon[5])<=0.01
-               xB:= .f.
-               xP:= .f.
-               xD:= .t.
-               GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-               xMon:= 'USD '
-            else
-               xB:= .f.
-               xP:= tabona <> 0
-               xD:= .f.
-               GetNumLet(tabona,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-               xMon:= ' $  '
-            endif
-         else
-            xB:= .f.
-            xP:= .f.
-            xD:= .t.
-            GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-            xMon:= 'USD '
-         endif
-      endcase
-   else
-      //aca cambiar
-      xP:= aMon[4] <> 0
-      xD:= aMon[5] <> 0
-      xB:= aMon[6]+aMon[9] <> 0
-      GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-      GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-      GetNumLet(aMon[6]+aMon[9],2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
-   endif
-else
-   //aca cambiar
-   xP:= aMon[4] <> 0
-   xD:= aMon[5] <> 0
-   xB:= aMon[6]+aMon[9] <> 0
-   GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
-   GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
-   GetNumLet(aMon[6]+aMon[9],2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
-   do case
-   case xP .and. !xD .and. !xB
-      xMon:= " $  "
-   case !xP .and. xD .and. !xB
-      xMon:= "USD "
-   case !xP .and. !xD .and. xB
-      xMon:= "BON "
-   otherwise
-      xMon:= "    "
-   endcase
-endif
+	if !xsinleyenda
+		if xrecendolar
+			do case
+			case xmoneda=='Pesos '
+				if dPagosTarj<>0 .and. abs(dPagosTarj-aMon[5])<0.01
+					xB:= .f.
+					xP:= .f.
+					xD:= .t.
+					GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+				else
+					xB:= .f.
+					xP:= tabona <> 0
+					xD:= .f.
+					GetNumLet(tabona,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+				endif
+			case xmoneda=='Bonos '
+				xB:= tabona-(PagosTarj+dPagosTarj) <> 0
+				xP:= PagosTarj+dPagosTarj <> 0
+				xD:= .f.
+				GetNumLet(tabona-(PagosTarj+dPagosTarj),2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
+				GetNumLet(PagosTarj+dPagosTarj,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+			otherwise
+				/*
+				xB:= .f.
+				xP:= PagosTarj+dPagosTarj <> 0
+				xD:= tabona-(PagosTarj+dPagosTarj) <> 0
+				GetNumLet(PagosTarj+dPagosTarj,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+				GetNumLet(tabona-(PagosTarj+dPagosTarj),2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+				*/
+				if concer
+					if aMon[5]>0 .and. abs((aMon[2]+aMon[3]+aMon[8])-aMon[5])<=0.01
+					xB:= .f.
+					xP:= .f.
+					xD:= .t.
+					GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+					xMon:= 'USD '
+					else
+					xB:= .f.
+					xP:= tabona <> 0
+					xD:= .f.
+					GetNumLet(tabona,2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+					xMon:= ' $  '
+					endif
+				else
+					xB:= .f.
+					xP:= .f.
+					xD:= .t.
+					GetNumLet(tabona,2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+					xMon:= 'USD '
+				endif
+			endcase
+		else
+			//aca cambiar
+			xP:= aMon[4] <> 0
+			xD:= aMon[5] <> 0
+			xB:= aMon[6]+aMon[9] <> 0
+			GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+			GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+			GetNumLet(aMon[6]+aMon[9],2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
+		endif
+	else
+		//aca cambiar
+		xP:= aMon[4] <> 0
+		xD:= aMon[5] <> 0
+		xB:= aMon[6]+aMon[9] <> 0
+		GetNumLet(aMon[4],2,65,72,72,'*',@r1,@r2,@r3,'Pesos ')
+		GetNumLet(aMon[5],2,65,72,72,'*',@d1,@d2,@d3,'Dolares ')
+		GetNumLet(aMon[6]+aMon[9],2,65,72,72,'*',@b1,@b2,@b3,'Bonos ')
+		do case
+		case xP .and. !xD .and. !xB
+			xMon:= " $  "
+		case !xP .and. xD .and. !xB
+			xMon:= "USD "
+		case !xP .and. !xD .and. xB
+			xMon:= "BON "
+		otherwise
+			xMon:= "    "
+		endcase
+	endif
 endif
 
 if val(__GESUC)==1
@@ -10870,14 +10912,14 @@ For III:= 1 to copi
       ?
    endif
    ?
-   if xcod$"^HD ^H1 ^"
+   if enDolares(xcod)
       ? space(13),"Valores expresados en dolares."
    else
       ?
    endif      
    ?
    if xrecendolar
-      if !xcod$"^HD ^H1 ^" .and. (!cervu .and. (!xsinleyenda .and. (dPagosTarj<>0 .or. (xmoneda=='Dolares ' .and. concer .and. !(aMon[5]>0 .and. abs(aMon[3]-aMon[5])<=0.01)))))
+      if !enDolares(xcod) .and. (!cervu .and. (!xsinleyenda .and. (dPagosTarj<>0 .or. (xmoneda=='Dolares ' .and. concer .and. !(aMon[5]>0 .and. abs(aMon[3]-aMon[5])<=0.01)))))
          x:= 8
          rec_pen->(ndbappend())
          rec_pen->fecha:= myDate()
@@ -10977,7 +11019,7 @@ For III:= 1 to copi
    benpun:=0
    benpun:= aMon[1]
    ? "       ",Str(num_de_tira,10)
-   if xrecendolar .and. !xcod$"^HD ^H1 ^"
+   if xrecendolar .and. !enDolares(xcod)
       ?? Space(61-pcol())
       ?? xmon+Str(tAbona,10,2)
       if !xsinleyenda
@@ -11008,16 +11050,16 @@ For III:= 1 to copi
       if aMon[6]+aMon[9]<>0
          ? Space(45),"               BON",Str(aMon[6]+aMon[9],10,2)
       endif
-      if xcod$"^HD ^H1 ^"
+      if enDolares(xcod)
          xcamdolar:= round(aMon[3]-aMon[5],2)
-	 xcotdolar:= coti->vd
+	 	 xcotdolar:= coti->vd
          if xcamdolar>0.01
-	    ? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
-	    ?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
+	    	? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
+	    	?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
             ? nNegrita("       CAMBIO: $"+(str(xcamdolar*xcotdolar,10,2))+" x "+(str(xcotdolar,7,4))+" = u$s"+(str(xcamdolar,10,2)))
          endif	    
-	 ? nNegrita("       TOTAL DE U$S RECIBIDOS......... u$s"+(str(aMon[5],10,2)))
-	 ? nNegrita("       TOTAL DE U$S ACREDITADOS....... u$s"+(str(aMon[3],10,2)))
+	 	 ? nNegrita("       TOTAL DE U$S RECIBIDOS......... u$s"+(str(aMon[5],10,2)))
+	 	 ? nNegrita("       TOTAL DE U$S ACREDITADOS....... u$s"+(str(aMon[3],10,2)))
       endif
    endif
    if mae_cred->PROPIO=='S' .and. !Empty(aDatos)
@@ -11717,7 +11759,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
 
    tAbona-= tAnticipo
 
-   if !xcod$"^HD ^H1 ^"
+   if !enDolares(xcod)
       if xrecendolar
          GetNumLet(tabona,2,65,72,72,'*',@r1,@r2,@r3,xMoneda)
       else
@@ -11759,7 +11801,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
    if xmorator
       ?? " *M*"
    endif
-   if xcod$"^HD ^H1 ^"
+   if enDolares(xcod)
       ? Space(9),r1
       ? Space(2),r2
    else   
@@ -11834,7 +11876,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
       ? "ESTE IMPORTE ABONADO NO INCLUYE GASTOS NI HONORARIOS"
       ? "DEL ABOGADO NI DEL MARTILLERO"
    endif
-   if xcod$"^HD ^H1 ^"
+   if enDolares(xcod)
       ? space(13),"Valores expresados en dolares."
    endif      
    if xrecendolar
@@ -11848,12 +11890,12 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
          setcomp(.f.)
       endif
    endif
-   if xcod$"^HD ^H1 ^"
+   if enDolares(xcod)
          xcamdolar:= round(aMon[3]-aMon[5],2)
-	 xcotdolar:= coti->vd
+	 	 xcotdolar:= coti->vd
          if xcamdolar>0.01
-	    ? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
-	    ?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
+	    	? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
+	    	?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
             ? nNegrita("       CAMBIO: $"+(str(xcamdolar*xcotdolar,10,2))+" x "+(str(xcotdolar,7,4))+" = u$s"+(str(xcamdolar,10,2)))
          endif	    
 	 ? nNegrita("       TOTAL DE U$S RECIBIDOS......... u$s"+(str(aMon[5],10,2)))
@@ -11867,7 +11909,7 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
    bdifcambio:= 0
    xdifcambio:= 0
    ?
-   if xrecendolar .and. !xcod$"^HD ^H1 ^"
+   if xrecendolar .and. !enDolares(xcod)
       ? Space(32),space(10),Space(18),Str(tAbona,10,2)
       if xAbo==0 .and. mae_oper->moneda==2 .and. concer .and. !(aMon[5]>0 .and. abs(aMon[3]-aMon[5])<=0.01)
          ? nComprime("RECIBI PESOS POR DEUDA EN DOLARES DE ACUERDO LO REGLAMENTADO EN DECRETO 214/2002 ART.8.-")

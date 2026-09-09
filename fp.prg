@@ -134,12 +134,12 @@ While .t.
    if eshipo
       cotvdxp:= coti->vd //antes cd 2/6/9
    endif
-   nRecu(5,5,18,60)
+   nRecu(5,5,18,70)
    topeLecop:= 0
    topeBono:= 0
    topeBono:= tBonos+tPesos+cambio(tDolar,"DXP","+","V",exj,0)
-   @ 6,30 Say "Total en Pesos: "+Str(topeBono,12,2)
-   @ 8,30 Say "Total en Dolar: "+Str(tDolar+cambio(tPesos,"DXP","-","C",exj,0)+cambio(tBonos,"DXB","-","C",exj,0),12,2)
+   @ 6,40 Say "Total en Pesos: "+Str(topeBono,12,2)
+   @ 8,40 Say "Total en Dolar: "+Str(tDolar+cambio(tPesos,"DXP","-","C",exj,0)+cambio(tBonos,"DXB","-","C",exj,0),12,2)
    //@ 9,30 Say "Total en Bonos: "+Str(tBonos+cambio(tDolar,"DXB","+","V",exj,0,.t.)+cambio(tPesos,"BXP","-","C",exj,0),10,2) //x
    //@10,30 Say "Total en Lecop: "+Str(tBonos+cambio(tDolar,"DXL","+","V",exj,0,.t.)+cambio(tPesos,"LXP","-","C",exj,0),10,2) //x
    if porctope<>1
@@ -721,6 +721,7 @@ if exj
       endcase
    endif
 else
+   //cambio(dDolar,"DXP","+","V",exj,@dxp)
    if cv=="V"
       do case
       case m=="DXP"

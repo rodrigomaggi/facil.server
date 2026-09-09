@@ -782,6 +782,7 @@ if lastkey()<>27
 	   confdat->capauto:= xmaximo
 	   confdat->capuserid:= n_userid()
 	   confdat->mens_mail:= xmensmail
+      confdat->email:= auxmail
 	   confdat->(dbunlock())
       confdat->(dbcommit())
       mailconfirm()
@@ -6412,6 +6413,9 @@ if rlock()
             if !filtroconf()
                replace confdat->status with "C"
             endif
+         endif
+         if confdat->dni<>0 .and. mae_cli->(cmpreturn(confdat->dni,,1,.f.))
+            confdat->email:= mae_cli->email
          endif
          mailconfirm()
       endif
