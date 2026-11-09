@@ -1589,6 +1589,7 @@ if !(Autorizado("SUPER") .OR. Autorizado("AUDITOR") .OR. Autorizado("SUPLENTE"))
    Error(n_WhoAmi(),"USUARIO NO AUTORIZADO")
    Return
 endif
+xConP:= 'N'
 dComercio:= 99999
 dProveedor:= 99999
 While .t.
@@ -1601,6 +1602,8 @@ While .t.
    @ 15,11 Say "CORTE POR FECHA DE PRESENTACION [S/N]:" Color nGetColor(6) Get Dcorte Picture "!" valid dcorte$"SN"
    @ 16,11 Say "DETALLADO ..................... [S/N]:" Color nGetColor(6) Get Detalla Picture "!" valid detalla$"SN"
    @ 17,11 Say "[R]etenciones/[S]in Ret./[A]mbos?     " Color nGetColor(6) Get xModoRet Picture "!" valid xModoRet$"RSA"
+   @ 18,11 Say "CON P [S/N]:" Color nGetColor(6) Get xConP Picture "!" valid xConP$"SN"
+   
    Read
    if lastkey()==27
       exit
@@ -1655,13 +1658,13 @@ endif
 
 
    if xModoRet=="R" .and. Detalla=="S"
-	startprn(.f.,1)
+	   startprn(.f.,1)
    else
         Startprn(,1)
    endif
    if !PrDev()
-	addproceso("SUBD. PAGOS COM","SUBDIARIO PAGOS A COMERCIOS "+dtoc(dfecpago1)+"-"+dtoc(dfecpago2)+" "+alltrim(str(dcomercio))+"- CORTE FEC PRES."+dcorte+" - DETALLADO "+detalla+" RETENCIONES "+xModoRet)
-	_xp:= procesos->(recno())
+	   addproceso("SUBD. PAGOS COM","SUBDIARIO PAGOS A COMERCIOS "+dtoc(dfecpago1)+"-"+dtoc(dfecpago2)+" "+alltrim(str(dcomercio))+"- CORTE FEC PRES."+dcorte+" - DETALLADO "+detalla+" RETENCIONES "+xModoRet)
+	   _xp:= procesos->(recno())
    else
         _xp:= 0
    endif
@@ -1815,11 +1818,19 @@ endif
       cambioch->(dbseek(dtos(dfecpago1),.t.))
       while cambioch->(!eof() .and. fecha<=dfecpago2)
          if !cambioch->anulada .and. ((cambioch->rete<>0 .and. left(cambioch->compr,1)=="A") .or. (cambioch->retib<>0))
-            setComp(.t.)
-            ? cambioch->fecha,cambioch->compr,cambioch->nombre,cambioch->cuit,cambioch->ingbru,cambioch->rete,cambioch->retib
-            setComp(.f.)
-		    totrete+= cambioch->rete
-		    totretib+= cambioch->retib
+            if xConP=="S"
+               _ok:= .t.
+            else
+               //aqui las que son facturas las p no tienen cae
+               _ok:= !empty(cambioch->cae)
+            endif
+            if _ok
+               setComp(.t.)
+               ? cambioch->fecha,cambioch->compr,cambioch->nombre,cambioch->cuit,cambioch->ingbru,cambioch->rete,cambioch->retib
+               setComp(.f.)
+		         totrete+= cambioch->rete
+		         totretib+= cambioch->retib
+            endif
 		 endif
          cambioch->(dbskip())
       enddo

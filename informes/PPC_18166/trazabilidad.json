@@ -1,0 +1,20 @@
+{
+  "extraccion": "2026-11-04",
+  "bases": "/srv/sistema",
+  "fuentes": {
+    "/srv/vol2/sistema/cobranza.prg": "9581fda86633a44650d775da484a3dd13acb910481e89c3ab01e6cf5f95aff7a",
+    "/srv/vol2/sistema/consulta.prg": "c388fa1224d397817b80c4023cbb5805bda7bd670676dd36f9eec206a3ddb5b5",
+    "/srv/vol2/sistema/carga.prg": "46d0cf7930bbac6ed933bb50dfd8a6d062656880473610d51a6ec2ace9763f09",
+    "/srv/vol2/sistema/jj.hbl": "e9ec8a4cb130cfd5c4836a000d00555f43e10498042314a1eafac7114c8d30e7"
+  },
+  "controles": {
+    "recibos": 8,
+    "filas_cta_cte": 18,
+    "filas_impupago": 9,
+    "total_cobrado": "778342.00",
+    "punitorio_cargado": "117903.72",
+    "punitorio_cobrado": "69161.40",
+    "saldo_movimientos": "597641.72"
+  },
+  "nota": "Los hash corresponden a los fuentes actuales, no a ejecutables históricos."
+}

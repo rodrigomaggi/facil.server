@@ -3785,9 +3785,9 @@ Procedure InfMovVarios()
       ? "Caja Administracion: ",fec1
       setcomp(.t.)
       ? "------------------------------------------------------------------------------------"
-      ? "COMPROB.     DETALLE     FECHA          TOTAL        PESOS      DOLARES        EUROS"
+      ? "COMPROB.     DETALLE     FECHA            TOTAL          PESOS      DOLARES        EUROS"
       ? "------------------------------------------------------------------------------------"
-      // 123456789012 1234567890 12345678 123456789012 123456789012 123456789012 123456789012
+      // 123456789012 1234567890 12345678 12345678901234 12345678901234 123456789012 123456789012
       ? "             SALDO ANT.",saladm->fecha,saladm->saldo,saladm->psaldo,saladm->dsaldo,saladm->esaldo
       setcomp(.f.)
       salp:= saladm->psaldo
@@ -3804,7 +3804,7 @@ Procedure InfMovVarios()
             if sucursal<>0
                if ingegr=="I"
                   setcomp(.t.)
-                  ? str(id,12),"MOV.A CAJA",fecha,str(-(pesos+valep+cheques+dolar+euros+valed+bonos+lecop+valeb),12,2),str(-(pesos+valep+cheques),12,2),str(-(dolar+valed),12,2),str(-(euros),12,2)
+                  ? str(id,12),"MOV.A CAJA",fecha,str(-(pesos+valep+cheques+dolar+euros+valed+bonos+lecop+valeb),14,2),str(-(pesos+valep+cheques),14,2),str(-(dolar+valed),12,2),str(-(euros),12,2)
                   setcomp(.f.)
                   salp-= pesos+valep+cheques
                   sald-= dolar+valed
@@ -3813,7 +3813,7 @@ Procedure InfMovVarios()
                   salbn-= lecop
                else
                   setcomp(.t.)
-                  ? str(id,12),"MOV.DE CAJ",fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+                  ? str(id,12),"MOV.DE CAJ",fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,14,2),str(pesos+valep+cheques,14,2),str(dolar+valed,12,2),str(euros,12,2)
                   setcomp(.f.)
                   salp+= pesos+valep+cheques
                   sald+= dolar+valed
@@ -3833,7 +3833,7 @@ Procedure InfMovVarios()
                      xmov:= "APORTE FON"
                endcase
                setcomp(.t.)
-               ? str(id,12),xmov,fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+               ? str(id,12),xmov,fecha,str(pesos+valep+cheques+dolar+valed+bonos+lecop+valeb,14,2),str(pesos+valep+cheques,14,2),str(dolar+valed,12,2),str(euros,12,2)
                setcomp(.f.)
                salp+= pesos+valep+cheques
                sald+= dolar+valed
@@ -3852,41 +3852,41 @@ Procedure InfMovVarios()
             titMovCaj(@h,fec1)
             setcomp(.t.)
             if depext=="E"
-               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(monto,12,2)
+               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(monto,14,2)
                do case
                   case moneda=="D"
-                     ?? "",Str(0,12,2),Str(monto,12,2),Str(0,12)
+                     ?? "",Str(0,14,2),Str(monto,12,2),Str(0,12)
                      sald+= monto
                   case moneda=="E"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(monto,12)
+                     ?? "",Str(0,14,2),Str(0,12,2),Str(monto,12)
                      sale+= monto
                   case moneda=="B"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(monto,12,2),Str(0,12)
+                     ?? "",Str(0,144,2),Str(0,12,2),Str(0,12,2),Str(monto,12,2),Str(0,12)
                      salb+= monto
                   case moneda=="N"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12),Str(monto,12,2)
+                     ?? "",Str(0,14,2),Str(0,12,2),Str(0,12,2),Str(0,12),Str(monto,12,2)
                      salbn+= monto
-                     otherwise
-                     ?? "",Str(monto,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12)
+                  otherwise
+                     ?? "",Str(monto,14,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12)
                      salp+= monto
                endcase
             else
-               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(-monto,12,2)
+               ? str(id,12),depext+str(id,5)+"/"+left(bco,3),fecha,str(-monto,14,2)
                do case
                   case moneda=="D"
-                     ?? "",Str(0,12,2),Str(-monto,12,2),Str(0,12,2)
+                     ?? "",Str(0,14,2),Str(-monto,12,2),Str(0,12,2)
                      sald-= monto
                   case moneda=="B"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(-monto,12,2),Str(0,12,2)
+                     ?? "",Str(0,14,2),Str(0,12,2),Str(0,12,2),Str(-monto,12,2),Str(0,12,2)
                      salb-= monto
                   case moneda=="N"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(-monto,12,2)
+                     ?? "",Str(0,14,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(-monto,12,2)
                      salbn-= monto
                   case moneda=="E"
-                     ?? "",Str(0,12,2),Str(0,12,2),Str(-monto,12,2)
+                     ?? "",Str(0,14,2),Str(0,12,2),Str(-monto,12,2)
                      sale-= monto
-                     otherwise
-                     ?? "",Str(-monto,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+                  otherwise
+                     ?? "",Str(-monto,14,2),Str(0,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
                      salp-= monto
                endcase
             endif
@@ -3904,12 +3904,12 @@ Procedure InfMovVarios()
                titMovCaj(@h,fec1)
                setcomp(.t.)
                if plazofij->moneda=="D"
-                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
-                  ?? "",Str(0,12,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,14,2)
+                  ?? "",Str(0,14,2),Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2)
                   sald-= plazofij->importe
                else
-                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,12,2)
-                  ?? "",Str(-plazofij->importe,12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->vto)+"  ",plazofij->fecha,str(-plazofij->importe,14,2)
+                  ?? "",Str(-plazofij->importe,14,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
                   salp-= plazofij->importe
                endif
                setcomp(.f.)
@@ -3923,12 +3923,12 @@ Procedure InfMovVarios()
                titMovCaj(@h,fec1)
                setcomp(.t.)
                if plazofij->moneda=="D"
-                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
-                  ?? "",Str(0,12,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),14,2)
+                  ?? "",Str(0,14,2),Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2)
                   sald+= plazofij->(importe+intgan-retgan)
                else
-                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),12,2)
-                  ?? "",Str(plazofij->(importe+intgan-retgan),12,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
+                  ? "PF"+str(plazofij->id,10),dtoc(plazofij->fecha)+"  ",plazofij->feccob,str(plazofij->(importe+intgan-retgan),14,2)
+                  ?? "",Str(plazofij->(importe+intgan-retgan),14,2),Str(0,12,2),Str(0,12,2),Str(0,12,2)
                   salp+= plazofij->(importe+intgan-retgan)
                endif
                setcomp(.f.)
@@ -3939,7 +3939,7 @@ Procedure InfMovVarios()
 
       titMovCaj(@h,fec1)
       setcomp(.t.)
-      ? "             SALDO ACT.",fec1,str(salp+sald+sale+salb+salbn,12,2),str(salp,12,2),str(sald,12,2),str(sale,12,2)
+      ? "             SALDO ACT.",fec1,str(salp+sald+sale+salb+salbn,14,2),str(salp,14,2),str(sald,12,2),str(sale,12,2)
       setcomp(.f.)
       //fin ver caja de matilde
    endif
@@ -3953,11 +3953,11 @@ Procedure InfMovVarios()
       if destino<>0
          if ingegr=="I"
             setcomp(.t.)
-            ? str(id,12),"De "+str(destino,2)+" a "+str(sucursal,2),fecha,str((pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb),12,2),str((pesos+valep+cheques),12,2),str((dolar+valed),12,2),str(euros,12,2)
+            ? str(id,12),"De "+str(destino,2)+" a "+str(sucursal,2),fecha,str((pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb),14,2),str((pesos+valep+cheques),14,2),str((dolar+valed),12,2),str(euros,12,2)
             setcomp(.f.)
          else
             setcomp(.t.)
-            ? str(id,12),"De "+str(sucursal,2)+" a "+str(destino,2),fecha,str(pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb,12,2),str(pesos+valep+cheques,12,2),str(dolar+valed,12,2),str(euros,12,2)
+            ? str(id,12),"De "+str(sucursal,2)+" a "+str(destino,2),fecha,str(pesos+valep+cheques+euros+dolar+valed+bonos+lecop+valeb,14,2),str(pesos+valep+cheques,14,2),str(dolar+valed,12,2),str(euros,12,2)
             setcomp(.f.)
          endif
       endif 
@@ -4198,9 +4198,9 @@ Procedure InfMovVarios()
          work()
       Enddo
       ? Replicate("-",80)
-      ? "                       PESOS    DOLARES      EUROS"
-      ? "TOTAL DE INGRESO:",Str(totip,10,2),Str(totid,10,2),Str(totie,10,2)
-      ? "         EGRESOS:",Str(totep,10,2),Str(toted,10,2),Str(totee,10,2)
+      ? "                           PESOS    DOLARES      EUROS"
+      ? "TOTAL DE INGRESO:",Str(totip,14,2),Str(totid,10,2),Str(totie,10,2)
+      ? "         EGRESOS:",Str(totep,14,2),Str(toted,10,2),Str(totee,10,2)
       ? Replicate("-",80)
    endif
    /// fin cambio de moneda
@@ -4220,10 +4220,10 @@ Procedure InfMovVarios()
          if recibocp->moneda==2
             xtotcpd+= recibocp->(interes+capital-((pinteres+pcapital)/dolar))
             xtotcpp+= recibocp->(pinteres+pcapital)
-            ? recibocp->fecha,recibocp->recibo,"U$S"+Alltrim(str(recibocp->(interes+capital-((pinteres+pcapital)/dolar)),10,2)),"$"+alltrim(str(recibocp->pinteres+pcapital,10,2))
+            ? recibocp->fecha,recibocp->recibo,"U$S"+Alltrim(str(recibocp->(interes+capital-((pinteres+pcapital)/dolar)),14,2)),"$"+alltrim(str(recibocp->pinteres+pcapital,14,2))
          else
             xtotcpp+= recibocp->(interes+capital)
-            ? recibocp->fecha,recibocp->recibo,"$"+alltrim(str(recibocp->interes+capital,10,2))
+            ? recibocp->fecha,recibocp->recibo,"$"+alltrim(str(recibocp->interes+capital,14,2))
             if !empty(recibocp->cheque)
                ?? " CH:",recibocp->cheque
                xcheques+= recibocp->(interes+capital)
@@ -4243,7 +4243,7 @@ Procedure InfMovVarios()
                ? "Creditos Prendarios"
                ? "  Fecha  Recibos       Cta Oper.    Importe"
             endif
-            ? ctactecp->fecha,ctactecp->recibo,ctactecp->cuota,ctactecp->codint,str(ctactecp->(haber-debe),10,2)
+            ? ctactecp->fecha,ctactecp->recibo,ctactecp->cuota,ctactecp->codint,str(ctactecp->(haber-debe),14,2)
             xtotcpp+= ctactecp->(haber-debe)
          endif
          ctactecp->(dbSkip())
@@ -4251,9 +4251,9 @@ Procedure InfMovVarios()
       EndDo
    endif     
    if xtotcpp+xtotcpd<>0
-      ? "Total Creditos Prendarios: $",str(xtotcpp,10,2),"U$S",str(xtotcpd,10,2)
+      ? "Total Creditos Prendarios: $",str(xtotcpp,14,2),"U$S",str(xtotcpd,14,2)
       if xcheques<>0
-         ? "Con cheques:",str(xcheques,10,2)      
+         ? "Con cheques:",str(xcheques,14,2)      
       endif
    endif
    /// fin ver mutos de rotagraf

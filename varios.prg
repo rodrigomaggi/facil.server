@@ -2981,7 +2981,7 @@ While .t.
    xImporte:= 0
    nRecu(5,5,10,70)
    @ 7,6 Say "Cadete:" Get xCadete Picture "@!"
-   @ 8,6 Say "Importe:" Get xImporte Picture "9999999.99" valid xImporte>0
+   @ 8,6 Say "Importe:" Get xImporte Picture "999999999.99" valid xImporte>0
    Read
    if lastkey()==27
       exit
@@ -3007,7 +3007,7 @@ While .t.
       fWrite(fh,"VALE N§: "+Str(movvales->id,10)+" CAJA: "+str(movvales->caja,2)+chr(13)+chr(10))
       fWrite(fh,"Fecha:"+dtoc(movvales->fecha)+" "+movvales->hora+""+chr(13)+chr(10))
       fWrite(fh,"Para: "+Alltrim(movvales->Cadete)+""+chr(13)+chr(10))
-      fWrite(fh,"Importe: $"+Alltrim(Str(movvales->Importe,10,2))+""+chr(13)+chr(10))
+      fWrite(fh,"Monto: $"+Alltrim(Str(movvales->Importe,12,2))+""+chr(13)+chr(10))
       fWrite(fh,"Cargado Por: "+n_whoami(movvales->cajero)+""+chr(13)+chr(10))
 		/*
       fWrite(fh,""+chr(13)+chr(10))
@@ -5311,7 +5311,7 @@ while .t.
    cheq_ter->nro_op:= 0 
 
    if cheq_ter->dev_che
-      opago->ingchqde   :=  -xImporte
+      opago->ingchqdev   :=  -xImporte
    else
       opago->ingefec    :=  -xImporte
    endif
@@ -5337,19 +5337,19 @@ while .t.
          ?? " (Cheque Devuelto)"
       endif
       ? "                     Pago a cuenta"
-      ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-      ? "  Pagos anteriores:",Str(xImporte,14,2)
-      ? "     Pago a Cuenta:",Str(-xImporte,14,2)
-      ? "             Saldo:",str(cheq_ter->importe_ch)
+      ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+      ? "  Pagos anteriores:",Str(xImporte,16,2)
+      ? "     Pago a Cuenta:",Str(-xImporte,16,2)
+      ? "             Saldo:",str(cheq_ter->importe_ch,16,2)
       ?
       ? "Composicion del Egreso:"
-      ? "      Cheques Egresados por valor de:",str(0,14,2)
+      ? "      Cheques Egresados por valor de:",str(0,16,2)
       ?
       ? "Composicion del Ingreso:"
       if cheq_ter->dev_che
-         ? "        Cobro en Efectivo:",str(-xImporte,14,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(-xImporte,16,2)," (por cheque devuelto)"
       else
-         ? "        Cobro en Efectivo:",str(-xImporte,14,2)
+         ? "        Cobro en Efectivo:",str(-xImporte,16,2)
       endif
       ?
       ?
@@ -5369,15 +5369,15 @@ while .t.
       ?
       ? "Composicion de Ingreso de Caja:"
       if cheq_ter->dev_che
-         ? "        Cobro en Efectivo:",str(-ximporte,14,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(-ximporte,16,2)," (por cheque devuelto)"
       else
-         ? "        Cobro en Efectivo:",str(-ximporte,14,2)
+         ? "        Cobro en Efectivo:",str(-ximporte,16,2)
       endif
       ?
-      ? "                    Total:",str(-ximporte,14,2)
+      ? "                    Total:",str(-ximporte,16,2)
       ?
       ? "Composicion de Egreso de Caja.:"
-      ? "      Cheques Egresados por valor de:",str(0,14,2)
+      ? "      Cheques Egresados por valor de:",str(0,16,2)
       eject
    EndPrn(1,.f.)
    dbunlockall()
@@ -5586,10 +5586,10 @@ while .t.
             endif
             if xPAC<>0 .or. cheq_Ter->PagoACta>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
 	       if round(cheq_Ter->(importe_ch-PagoACta),2)<=0.01
 	          xegresoch+= cheq_Ter->importe_ch
 	       endif
@@ -5600,26 +5600,26 @@ while .t.
       endif
       ?
       ? "Composicion del Egreso:"
-      ? "      Cheques Egresados por valor de:",str(xegresoch,12,2)
+      ? "      Cheques Egresados por valor de:",str(xegresoch,16,2)
       ?
       ? "Composicion del Ingreso:"
       if xingchqdev<>0
-         ? "        Cobro en Efectivo:",str(xingchqdev,12,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(xingchqdev,16,2)," (por cheque devuelto)"
       endif
       if nGasto<>0
-         ? "      Rec.Gastos Cheq.Dev:",str(nGasto,12,2)
+         ? "      Rec.Gastos Cheq.Dev:",str(nGasto,16,2)
       endif
       if xingefec<>0
-         ? "        Cobro en Efectivo:",str(xingefec  ,12,2)
+         ? "        Cobro en Efectivo:",str(xingefec  ,16,2)
       endif
       if xingbono<>0
-         ? "           Cobro en Bonos:",str(xingbono  ,12,2)
+         ? "           Cobro en Bonos:",str(xingbono  ,16,2)
       endif
       if xingbanco<>0
-         ? "        Deposito en Banco:",str(xingbanco ,12,2)
+         ? "        Deposito en Banco:",str(xingbanco ,16,2)
       endif
       if xingotros<>0
-         ? "                    Otros:",str(xingotros ,12,2)
+         ? "                    Otros:",str(xingotros ,16,2)
       endif
       ?
       ?
@@ -5639,22 +5639,22 @@ while .t.
       ?
       ? "Composicion de Ingreso de Caja:"
       if xingchqdev<>0
-         ? "        Cobro en Efectivo:",str(xingchqdev,12,2)," (por cheque devuelto)"
+         ? "        Cobro en Efectivo:",str(xingchqdev,16,2)," (por cheque devuelto)"
       endif
       if nGasto<>0
-         ? "      Rec.Gastos Cheq.Dev:",str(nGasto,12,2)
+         ? "      Rec.Gastos Cheq.Dev:",str(nGasto,16,2)
       endif
       if xingefec<>0
-         ? "        Cobro en Efectivo:",str(xingefec  ,12,2)
+         ? "        Cobro en Efectivo:",str(xingefec  ,16,2)
       endif
       if xingbono<>0
-         ? "           Cobro en Bonos:",str(xingbono  ,12,2)
+         ? "           Cobro en Bonos:",str(xingbono  ,16,2)
       endif
       ?
-      ? "                    Total:",str(xingefec+xingbono+nGasto+xingchqdev  ,12,2)
+      ? "                    Total:",str(xingefec+xingbono+nGasto+xingchqdev  ,16,2)
       ?
       ? "Composicion de Egreso de Caja.:"
-      ? "      Cheques Egresados por valor de:",str(xegresoch,12,2)
+      ? "      Cheques Egresados por valor de:",str(xegresoch,16,2)
       eject
       EndPrn(1,.f.)
    else
@@ -6278,10 +6278,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,12,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          end for
       endif
@@ -6649,10 +6649,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,12,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          endfor
       endif
@@ -7001,10 +7001,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,12,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          endfor
       endif
@@ -7327,10 +7327,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,12,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          end for
       endif
@@ -7591,10 +7591,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,12,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          end for
       endif
@@ -8493,10 +8493,10 @@ while .t.
                   endif
                   if xPAC<>0
                      ? "                     Pago a cuenta"
-                     ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-                     ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-                     ? "     Pago a Cuenta:",Str(xPAC,12,2)
-                     ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+                     ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+                     ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+                     ? "     Pago a Cuenta:",Str(xPAC,16,2)
+                     ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
                   endif
                endfor
             endif
@@ -8508,7 +8508,7 @@ while .t.
             endif
             ?
             ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
-            ? "Gastos:",Str(nGasto,12,2)
+            ? "Gastos:",Str(nGasto,16,2)
             ?
             ? "     Tira N§",Str(opago->numtira,10)
             ?
@@ -8677,10 +8677,10 @@ while .t.
                endif
                if xPAC<>0
                   ? "                     Pago a cuenta"
-                  ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-                  ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-                  ? "     Pago a Cuenta:",Str(xPAC,12,2)
-                  ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+                  ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+                  ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+                  ? "     Pago a Cuenta:",Str(xPAC,16,2)
+                  ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
                endif
             endfor
          endif
@@ -8692,7 +8692,7 @@ while .t.
          endif
          ?
          ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
-         ? "Gastos:",Str(nGasto,10,2)
+         ? "Gastos:",Str(nGasto,16,2)
          ?
          ? "     Tira N§",Str(opago->numtira,10)
          ?
@@ -8980,10 +8980,10 @@ while .t.
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,12,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),12,2)
+               ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,16,2)
+               ? "     Pago a Cuenta:",Str(xPAC,16,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),16,2)
             endif
          endfor
       endif
@@ -9027,15 +9027,15 @@ while .t.
          ? '---------------------------------------------------------'
          ? '*                                                       *' 
          ? '*Pase a Caja 2             Nro',str(xid,5),'   Fecha:',cambioch->date,'*'
-         ? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),12,2),'     V.',cambioch->fecha,'                 *'
+         ? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),16,2),' V.',cambioch->fecha,'                 *'
          if opago->dolar<>0
-            ? '*Dolar: '+str(opago->dolar,12,2)+'                                   *' 
+            ? '*Dolar: '+str(opago->dolar,16,2)+'                               *' 
          endif
          if opago->bonos<>0
-            ? '*Bonos: '+str(opago->bonos,12,2)+'                                   *' 
+            ? '*Bonos: '+str(opago->bonos,16,2)+'                               *' 
          endif
          if opago->lecop<>0
-            ? '*Lecop: '+str(opago->lecop,12,2)+'                                   *' 
+            ? '*Lecop: '+str(opago->lecop,16,2)+'                               *' 
          endif
          ? '*                                                       *' 
          ? '---------------------------------------------------------'
@@ -13561,10 +13561,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
 
       endfor
@@ -13612,15 +13612,15 @@ while .t.
 	? '---------------------------------------------------------'
 	? '*                                                       *' 
 	? '*Pase a Caja 2             Nro',str(xop,5),'   Fecha:',xfecha,'*'
-	? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),12,2),'      V.',cambioch->fecha,'                 *'
+	? '*Total:',str(opago->(efectivo+chterc+chprop+recgas),16,2),'  V.',cambioch->fecha,'                 *'
 	if opago->dolar<>0
-	? '*Dolar: '+str(opago->dolar,12,2)+'                                    *' 
+	? '*Dolar: '+str(opago->dolar,16,2)+'                                *' 
 	endif
 	if opago->bonos<>0
-		? '*Bonos: '+str(opago->bonos,12,2)+'                                    *' 
+		? '*Bonos: '+str(opago->bonos,16,2)+'                                *' 
 	endif
 	if opago->lecop<>0
-		? '*Lecop: '+str(opago->lecop,12,2)+'                                    *' 
+		? '*Lecop: '+str(opago->lecop,16,2)+'                                *' 
 	endif
 	? '*                                                       *' 
 	? '---------------------------------------------------------'
@@ -13638,24 +13638,24 @@ while .t.
    tipogas->(cmpreturn(xtipo,,1,.f.))
    ? "(Codigo Interno de Gasto:",str(xtipo,5),alltrim(tipogas->descrip)+")"
    ?
-   ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
+   ? "Forma de Pago:   Efectivo:",str(nEfec,16,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
-   ? "          Cheques Propios:",str(nchprop,12,2)
-   ? "      Cheques de Terceros:",str(nchterc,12,2)
-   ? "                 Subtotal:",str(nEfec+nchprop+nchterc+nDescuento,12,2)
-   ? "               Descuentos:",str(nDescuento,12,2)
-   ? "                    Total:",str(nEfec+nchprop+nchterc,12,2)
+   ? "          Cheques Propios:",str(nchprop,16,2)
+   ? "      Cheques de Terceros:",str(nchterc,16,2)
+   ? "                 Subtotal:",str(nEfec+nchprop+nchterc+nDescuento,16,2)
+   ? "               Descuentos:",str(nDescuento,16,2)
+   ? "                    Total:",str(nEfec+nchprop+nchterc,16,2)
    ?
    if nchterc<>0
       ? "Detalle de Cheques de Terceros:"
@@ -13689,10 +13689,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
       endfor
    endif
@@ -13728,24 +13728,24 @@ while .t.
    ?
    ? "En concepto de pago de Ch.Devuelto:",alltrim(cCh),"y gastos varios."
    ?
-   ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
+   ? "Forma de Pago:   Efectivo:",str(nEfec,16,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
    ?
    cheq_ter->(cmpreturn(cCh,,2,.f.))
    nGasto:= nEfec-cheq_ter->importe_ch
    ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
-   ? "Gastos:",Str(nGasto,10,2)
+   ? "Gastos:",Str(nGasto,16,2)
    ?
    ? "     Tira N§",Str(opago->numtira,10)
    ?
@@ -13830,22 +13830,22 @@ while .t.
    endif
    ///
    ?
-   ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
+   ? "Forma de Pago:   Efectivo:",str(nEfec,16,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
-   ? "          Cheques Propios:",str(nchprop,12,2)
-   ? "      Cheques de Terceros:",str(nchterc,12,2)
-   ? "                    Total:",str(nEfec+nchprop+nchterc,12,2)
+   ? "          Cheques Propios:",str(nchprop,16,2)
+   ? "      Cheques de Terceros:",str(nchterc,16,2)
+   ? "                    Total:",str(nEfec+nchprop+nchterc,16,2)
    ?
    if nchterc<>0
       ? "Detalle de Cheques de Terceros:"
@@ -13879,10 +13879,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
       endfor
    endif
@@ -13919,8 +13919,8 @@ while .t.
    ? "En concepto:",alltrim(xconc)
    ? "Comprobante:",xcomp
    ?
-   ? "Total Cheques de Terceros:",str(nchterc,12,2)
-   ? "Recupero de Gastos.......:",str(nGasto,12,2)
+   ? "Total Cheques de Terceros:",str(nchterc,16,2)
+   ? "Recupero de Gastos.......:",str(nGasto,16,2)
    ?
    xegresoch:= 0
    if nchterc<>0
@@ -13955,41 +13955,41 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
             if round(cheq_Ter->(importe_ch-ximpopa-ximpo),2)<=0.01
-	       xegresoch+= cheq_Ter->importe_ch
-	    endif
+	            xegresoch+= cheq_Ter->importe_ch
+	         endif
          else
-	    xegresoch+= cheq_Ter->importe_ch
+	         xegresoch+= cheq_Ter->importe_ch
          endif
       endfor
    endif
    ///
    ?
    ? "Composicion del Egreso:"
-   ? "      Cheques Egresados por valor de:",str(xegresoch,12,2)
+   ? "      Cheques Egresados por valor de:",str(xegresoch,16,2)
    ?
    ? "Composicion del Ingreso:"
    if xingchqdev<>0
-      ? "        Cobro en Efectivo:",str(xingchqdev,12,2)," (por cheque devuelto)"
+      ? "        Cobro en Efectivo:",str(xingchqdev,16,2)," (por cheque devuelto)"
    endif
    if nGasto<>0
-      ? "      Rec.Gastos Cheq.Dev:",str(nGasto,12,2)
+      ? "      Rec.Gastos Cheq.Dev:",str(nGasto,16,2)
    endif
    if xingefec<>0
-      ? "        Cobro en Efectivo:",str(xingefec  ,12,2)
+      ? "        Cobro en Efectivo:",str(xingefec  ,16,2)
    endif
    if xingbono<>0
-      ? "           Cobro en Bonos:",str(xingbono  ,12,2)
+      ? "           Cobro en Bonos:",str(xingbono  ,16,2)
    endif
    if xingbanco<>0
-      ? "        Deposito en Banco:",str(xingbanco ,12,2)
+      ? "        Deposito en Banco:",str(xingbanco ,16,2)
    endif
    if xingotros<>0
-      ? "                    Otros:",str(xingotros ,12,2)
+      ? "                    Otros:",str(xingotros ,16,2)
    endif
    ?
    ? "     Tira N§",Str(opago->numtira,10)
@@ -14009,22 +14009,22 @@ while .t.
    ?
    ? "Composicion de Ingreso de Caja:"
    if xingchqdev<>0
-      ? "        Cobro en Efectivo:",str(xingchqdev,12,2)," (por cheque devuelto)"
+      ? "        Cobro en Efectivo:",str(xingchqdev,16,2)," (por cheque devuelto)"
    endif
    if nGasto<>0
-      ? "      Rec.Gastos Cheq.Dev:",str(nGasto,12,2)
+      ? "      Rec.Gastos Cheq.Dev:",str(nGasto,16,2)
    endif
    if xingefec<>0
-      ? "        Cobro en Efectivo:",str(xingefec  ,12,2)
+      ? "        Cobro en Efectivo:",str(xingefec  ,16,2)
    endif
    if xingbono<>0
-      ? "           Cobro en Bonos:",str(xingbono  ,12,2)
+      ? "           Cobro en Bonos:",str(xingbono  ,16,2)
    endif
    ?
-   ? "                    Total:",str(xingefec+xingbono+nGasto+xingchqdev  ,12,2)
+   ? "                    Total:",str(xingefec+xingbono+nGasto+xingchqdev  ,16,2)
    ?
    ? "Composicion de Egreso de Caja.:"
-   ? "      Cheques Egresados por valor de:",str(xegresoch,12,2)
+   ? "      Cheques Egresados por valor de:",str(xegresoch,16,2)
    eject
   case xcodint==6
    ? nExpande(empresa)
@@ -14054,20 +14054,20 @@ while .t.
    ?
    ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
-   ? "          Cheques Propios:",str(nchprop,12,2)
-   ? "      Cheques de Terceros:",str(nchterc,12,2)
-   ? "                    Total:",str(nEfec+nchprop+nchterc,12,2)
+   ? "          Cheques Propios:",str(nchprop,16,2)
+   ? "      Cheques de Terceros:",str(nchterc,16,2)
+   ? "                    Total:",str(nEfec+nchprop+nchterc,16,2)
    ?
    if nchterc<>0
       ? "Detalle de Cheques de Terceros:"
@@ -14101,10 +14101,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
       endfor
    endif
@@ -14139,28 +14139,28 @@ while .t.
    ?
    ? "En concepto de pago de Factura:",alltrim(cFact),"/",alltrim(xconc)
    ?
-   ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
+   ? "Forma de Pago:   Efectivo:",str(nEfec,16,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
    nAnticipo:= opago->Anticipo
    nRete:= opago->reten
    tiporete:= opago->tret
-   ? "          Cheques Propios:",str(nchprop,12,2)
-   ? "      Cheques de Terceros:",str(nchterc,12,2)
-   ? "         Saldo en Cta.Cte:",str(nSaldo,12,2) //falta vto
-   ? "                Anticipos:",str(nAnticipo,12,2)
+   ? "          Cheques Propios:",str(nchprop,16,2)
+   ? "      Cheques de Terceros:",str(nchterc,16,2)
+   ? "         Saldo en Cta.Cte:",str(nSaldo,16,2) //falta vto
+   ? "                Anticipos:",str(nAnticipo,16,2)
    if nRete<>0
-      ? "                Retencion:",str(nRete,12,2)
+      ? "                Retencion:",str(nRete,16,2)
       if tiporete=="S"
          ?? " (Servicios)"
       else
@@ -14168,7 +14168,7 @@ while .t.
       endif
    endif
 
-   ? "                    Total:",str(nEfec+nchprop+nchterc+nSaldo+nAnticipo+nRete,12,2)
+   ? "                    Total:",str(nEfec+nchprop+nchterc+nSaldo+nAnticipo+nRete,16,2)
    ?
    if nchterc<>0
       ? "Detalle de Cheques de Terceros:"
@@ -14202,10 +14202,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
       endfor
    endif
@@ -14272,30 +14272,30 @@ while .t.
    ?
    ? "Forma de Pago:   Efectivo:",str(nEfec,12,2)
    if !empty(opago->pesos)
-      ? "                         -> En Pesos:",str(opago->pesos,10,2)
+      ? "                         -> En Pesos:",str(opago->pesos,16,2)
    endif
    if !empty(opago->dolar)
-      ? "                         -> En Dolar:",str(opago->dolar,10,2)
+      ? "                         -> En Dolar:",str(opago->dolar,16,2)
    endif
    if !empty(opago->bonos)
-      ? "                         -> En LECOR:",str(opago->bonos,10,2)
+      ? "                         -> En LECOR:",str(opago->bonos,16,2)
    endif
    if !empty(opago->lecop)
-      ? "                         -> En LECOP:",str(opago->lecop,10,2)
+      ? "                         -> En LECOP:",str(opago->lecop,16,2)
    endif
-   ? "                 Anticipo:",str(__anti,12,2)
+   ? "                 Anticipo:",str(__anti,16,2)
    if nRete<>0
-      ? "                Retencion:",str(nRete,12,2)
+      ? "                Retencion:",str(nRete,16,2)
       if tiporete=="S"
          ?? " (Servicios)"
       else
          ?? " (Bienes)"
       endif
    endif
-   ? "                Descuento:",str(__descu,12,2)
-   ? "          Cheques Propios:",str(nchprop,12,2)
-   ? "      Cheques de Terceros:",str(nchterc,12,2)
-   ? "                    Total:",str(nEfec+nchprop+nchterc+nSaldo+__descu+__anti+nRete,12,2)
+   ? "                Descuento:",str(__descu,16,2)
+   ? "          Cheques Propios:",str(nchprop,16,2)
+   ? "      Cheques de Terceros:",str(nchterc,16,2)
+   ? "                    Total:",str(nEfec+nchprop+nchterc+nSaldo+__descu+__anti+nRete,16,2)
    ?
    if nchterc<>0
       ? "Detalle de Cheques de Terceros:"
@@ -14329,10 +14329,10 @@ while .t.
 	 if aCH[nChq,5]
 	    ximpopa:= aCH[nChq,4]
             ? "                     Pago a cuenta"
-            ? "    Importe Cheque:",str(cheq_ter->importe_ch)
-            ? "  Pagos anteriores:",Str(ximpopa,10,2)
-            ? "     Pago a Cuenta:",Str(ximpo,10,2)
-            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),10,2)
+            ? "    Importe Cheque:",str(cheq_ter->importe_ch,16,2)
+            ? "  Pagos anteriores:",Str(ximpopa,16,2)
+            ? "     Pago a Cuenta:",Str(ximpo,16,2)
+            ? "             Saldo:",Str(cheq_Ter->(importe_ch-ximpopa-ximpo),16,2)
          endif
       endfor
    endif

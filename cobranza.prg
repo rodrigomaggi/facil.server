@@ -269,8 +269,8 @@ while .t.
 
 	_col:= 18
 	
-	@ 2,1 say "S/G COD  CRED.MORA   VTO   CUOTA SEGURO   VENCIDO "+padl(tmes(mydate()),8)+" "+padl(tmes(lstday(mydate())+1),7)+" VTO FUTURO SALDO TOT.      ABONA"
-		    // 123 123 123456 12 12/12/12 01/12 123.11 123456789 12345678 12345678 1234567890 1234567890 1234567890
+	@ 2,1 say "S/G COD  CRED.MORA   VTO   CUOTA   SEGURO    VENCIDO "+padl(tmes(mydate()),10)+" "+padl(tmes(lstday(mydate())+1),10)+" VTO FUTURO SALDO TOT.      ABONA"
+		    // 123 123 123456 12 12/12/12 01/12 12123.11 1234567890 1234567890 1234567890 1234567890 1234567890 1234567890
     for c:= 1 to len(aCred)
 		mae_cred->(dbgoto(aCred[c,1]))
 		cod:= mae_cred->codop
@@ -406,7 +406,7 @@ while .t.
 				endif			
 			endif
 		endif
-		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,6,0)+" "+str(saldovenc,9,0)+" "+str(saldomes,8,0)+" "+str(saldoprox,7,0)+" "+str(saldofutu,10,0)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
+		@ c+2,_col+1 say dtoc(vtopc)+" "+str(ctapc,2)+"/"+str(mae_cred->cuotas)+" "+str(saldoseguro,8,2)+" "+str(saldovenc,10,2)+" "+str(saldomes,10,2)+" "+str(saldoprox,10,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
 		_col2:= col()+1
 		@ c+2,_col2 get (&campo) Picture "9999999.99" valid (&campo)>=0 .and. round((&campo),2)<=round((&tope),2) .and. vertotal(&campo,ant,&credito,&minimo) when {|| ant:= &campo, soloactivos==&esactivo}
 		if essolic
@@ -425,11 +425,11 @@ while .t.
     endfor
     hayalgo:= .f.
     if tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu>0
-		@ len(aCred)+4,_col+1 say "TOTAL SOLICIT: "+str(tsaldoseguro,6,0)+" "+str(tsaldovenc,8,0)+" "+str(tsaldomes,8,0)+" "+str(tsaldoprox,8,0)+" "+str(tsaldofutu,10,0)+" "+str(tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu-tsaldoseguro,10,2)
+		@ len(aCred)+4,_col+1 say "TOTAL SOLICIT: "+str(tsaldoseguro,8,2)+" "+str(tsaldovenc,10,2)+" "+str(tsaldomes,10,2)+" "+str(tsaldoprox,10,2)+" "+str(tsaldofutu,10,2)+" "+str(tsaldovenc+tsaldomes+tsaldoprox+tsaldofutu-tsaldoseguro,10,2)
 		hayalgo:= .t.
 	endif
     if gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu>0
-		@ len(aCred)+5,_col+1 say "TOTAL GARANTE: "+str(tsaldoseguro,6,0)+" "+str(gsaldovenc,8,0)+" "+str(gsaldomes,8,0)+" "+str(gsaldoprox,8,0)+" "+str(gsaldofutu,10,0)+" "+str(gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu-gsaldoseguro,10,2)
+		@ len(aCred)+5,_col+1 say "TOTAL GARANTE: "+str(tsaldoseguro,8,2)+" "+str(gsaldovenc,10,2)+" "+str(gsaldomes,10,2)+" "+str(gsaldoprox,10,2)+" "+str(gsaldofutu,10,2)+" "+str(gsaldovenc+gsaldomes+gsaldoprox+gsaldofutu-gsaldoseguro,10,2)
 		hayalgo:= .t.
 		rentar:= 7
 	else
@@ -794,13 +794,21 @@ while .t.
 						aAdd(aImpu,{mae_cred->(recno()),aClone(aRta)})
 					
 						_icap+= aRta[1]
-						_iint+= aRta[2]
+						auxint:= aRta[2]
+						if auxint<>0
+							if mae_cred->exento=="S"
+					    		//si es exento el interes lo paso al capital
+			    				_icap+= auxint
+					    		auxint:= 0
+        					endif     
+						endif
+						_iint+= auxint
 						_ipun+= aRta[3]
 						_igas+= aRta[4]
 						auxdes:= aRta[5]
-						if auxdes>=aRta[2]+aRta[3]+aRta[4]
-							_idescgr+= aRta[2]+aRta[3]+aRta[4]
-							_idescex+= auxdes-(aRta[2]+aRta[3]+aRta[4])
+						if auxdes>=auxint+aRta[3]+aRta[4]
+							_idescgr+= auxint+aRta[3]+aRta[4]
+							_idescex+= auxdes-(auxint+aRta[3]+aRta[4])
 						else
 							_idescgr+= auxdes
 						endif
@@ -1727,7 +1735,7 @@ pierdepuntualidad:= ""
 			endif
 		endif
 		
-		@ c+2,34 say str(saldoseguro,6,0)+" "+str(saldovenc,8,2)+" "+str(saldomes,8,2)+" "+str(saldoprox,8,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
+		@ c+2,34 say str(saldoseguro,8,2)+" "+str(saldovenc,10,2)+" "+str(saldomes,10,2)+" "+str(saldoprox,10,2)+" "+str(saldofutu,10,2)+" "+str(saldovenc+saldomes+saldoprox+saldofutu-saldoseguro,10,2) color xcolor
 
     endfor
 

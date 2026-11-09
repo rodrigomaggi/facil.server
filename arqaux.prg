@@ -1880,12 +1880,12 @@ if conacum
    __ESaldoAnt:= ESaldo
    set filter to
    set relation to
-   ? nExpande("SALDO ANTERIOR: "+str(__SaldoAnt,10,2)+" $"+str(__PSaldoAnt,10,2)+" U$S"+str(__DSaldoAnt,10,2)+" EURO"+str(__ESaldoAnt,10,2))
+   ? nExpande("SALDO ANTERIOR: "+str(__SaldoAnt,14,2)+" $"+str(__PSaldoAnt,14,2)+" U$S"+str(__DSaldoAnt,10,2)+" EURO"+str(__ESaldoAnt,10,2))
 else
-   ? nExpande("SALDO ANTERIOR: "+str(__SaldoAnt,10,2)+" $"+str(__PSaldoAnt,10,2)+" U$S"+str(__DSaldoAnt,10,2)+" EURO"+str(__ESaldoAnt,10,2))
+   ? nExpande("SALDO ANTERIOR: "+str(__SaldoAnt,14,2)+" $"+str(__PSaldoAnt,14,2)+" U$S"+str(__DSaldoAnt,10,2)+" EURO"+str(__ESaldoAnt,10,2))
 endif
 ?
-? nExpande("SALDO ACTUAL..: "+str(__Saldo,10,2)+" $"+str(__PSaldo,10,2)+" U$S"+str(__DSaldo,10,2)+" EURO"+str(__ESaldo,10,2))
+? nExpande("SALDO ACTUAL..: "+str(__Saldo,14,2)+" $"+str(__PSaldo,14,2)+" U$S"+str(__DSaldo,10,2)+" EURO"+str(__ESaldo,10,2))
 eject
 //if vistaprevia
 //    endprn(1,.f.,,,,pLaser,.t.)

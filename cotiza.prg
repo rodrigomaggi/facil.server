@@ -301,9 +301,11 @@ While .t.
 				_alic:= 0
 				totcomis:= round(totcomis,2) //2/7/2019 agregado
 				totiva:= round(totcomis*nII(),2)
-				if totComis>3000 .and. !iibbexento(@_alic) //antes 1000 5/6/2019
-					totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
-				endif
+            if internet_conectado()
+               if totComis>3000 .and. !iibbexento(@_alic) //antes 1000 5/6/2019
+                  totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
+               endif
+            endif
 				totrete:= 0
 				/* 22/09/2021 pedido por contador
 				if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
@@ -313,6 +315,25 @@ While .t.
 					endif
 				endif
 				*/
+            //vuelvo a activar por pedido del contador 18 sep 2026
+            if internet_conectado()
+               if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
+                  if tipoiva<=2
+                     //totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_coti,2) //0.06
+                     totrete:= round(totComis*paramret->porrg_coti,2) //0.06
+                  else
+                     //if tipoiva==5 //monotrib                     
+                     //   totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_comt,2) //0.28
+                     //else
+                        totrete:= 0
+                     //endif
+                  endif
+                  if totrete<paramret->minrg_coti
+                     totrete:= 0
+                  endif
+               endif
+            endif
+
 				CambioCh->(ndbAppend())
 				CambioCh->Date:= date()
 				CambioCh->Fecha:= nFecha
@@ -1229,7 +1250,7 @@ setcomp(.t.)
 ? '   interpelaci¢n con cualquiera de los firmantes y la previa excusi¢n de sus bienes. Todos los  pagos  deber n  hacerse  en'
 ? '   efectivo. Los pagos en cheques u otros valores solo se imputaran una vez acreditados. Los pagos ser n  imputados  en  el'
 ? '   siguiente orden: primero a gastos (si los hubiere), segundo a intereses  y  tercero  a  capital.  Lo  acordado  en  esta'
-? '   cl£usula en nada obsta el derecho de ejercer, en cualquier momento, las acciones que le asistan  contra  los  firmantes,'
+? '   cl usula en nada obsta el derecho de ejercer, en cualquier momento, las acciones que le asistan  contra  los  firmantes,'
 ? '   pero en ning£n caso Facil S.A. ser  responsable del resultado de estas acciones. Las  esperas  que  la  empresa  pudiera'
 ? '   conceder a los firmantes no perjudican el derecho de la empresa contra el avalista de los Documentos  Descontados  (art.'
 ? '   32/34 del Decreto Ley 5965/63 y art. 55 del Decreto 4776/63). El interes punitorio se establece en el  5%  mensusal  mas'
@@ -1239,7 +1260,7 @@ if prow()>55
 endif
 ?
 ? '3) FACIL S.A. podr  examinar la documentaci¢n contable y/o pedir documentacion o facturas respaldatorias del Deudor  a  los'
-? '   fines de comprobar el cumplimiento de la obligaci¢n que asume en la presente cl£usula.'
+? '   fines de comprobar el cumplimiento de la obligaci¢n que asume en la presente cl usula.'
 if prow()>53
     eject
 endif
@@ -1254,7 +1275,7 @@ if prow()>51
     eject
 endif
 ? //51  
-? '5) Correr‚n a cargo del Deudor los impuestos y tasas que graven el descuento. Ser n tambi‚n a cargo del  Deudor  todos  los'
+? '5) Correr n a cargo del Deudor los impuestos y tasas que graven el descuento. Ser n tambi‚n a cargo del  Deudor  todos  los'
 ? '   gastos que se originen en la eventual cobranza judicial o extrajudicial de los Documentos  Descontados,  sea  contra  el'
 ? '   Deudor o los Firmantes, incluy‚ndose en tal concepto los honorarios de los letrados u otros profesionales de la empresa,'
 ? '   los cables y llamadas telef¢nicas, fotocopias, franqueo, vi ticos de personal y en general todos aquellos que la empresa'
@@ -1433,6 +1454,9 @@ else
 endif
 
 _comp_int:= comp_int(cambioch->compr,.f.)
+
+buff += "$ret_iibb = "+alltrim(str(tretib))+";"
+buff += "$ret_gan = "+alltrim(str(trete))+";"
 
 buff += "$escotiza = 'S';"
 buff += "$enconcepto = 'CESION DE VALORES';"
@@ -2098,7 +2122,7 @@ if h==1 .or. prow()>60
    SetComp(.t.)
    ? "-------------------------------------------------------------------------------------"
    ? "                                                   CHEQUES        CHEQUES            "
-   ? "Nø     CLIENTE                                   SIN ENTRAR    EN ESTA CARGA    TOTAL"
+   ? "N|     CLIENTE                                   SIN ENTRAR    EN ESTA CARGA    TOTAL"
    ? "-------------------------------------------------------------------------------------"
    SetComp(.f.)
 endif
@@ -2114,7 +2138,7 @@ if h==1 .or. prow()>60
    ? "Listado de cheques ya egresados:",date(),"              Hoja",str(h++,3)
    ? "-------------------------------------------------------------------------------------"
    SetComp(.t.)
-   ? "CHEQUE Nø  BANCO               VENCIM.   IMPORTE   EGRESO  DEPOSITO EN                    OBS."
+   ? "CHEQUE N|  BANCO               VENCIM.   IMPORTE   EGRESO  DEPOSITO EN                    OBS."
 //    1234567890 123 123456789012345 12345678 56789012 12345678  123 123456789012345
    SetComp(.f.)
    ? "-------------------------------------------------------------------------------------"
@@ -2316,7 +2340,7 @@ if h==1 .or. prow()>60
    SetComp(.t.)
    ? "--------------------------------------------------------------------------"
    ? "                                                   CHEQUES        CHEQUES "
-   ? "Nø     CLIENTE                                     VENCIDOS       A VENCER"
+   ? "N|     CLIENTE                                     VENCIDOS       A VENCER"
    ? "--------------------------------------------------------------------------"
    SetComp(.f.)
 endif
@@ -2876,7 +2900,7 @@ if xmail
    vBody+= '<TH>IMPORTE</TH><TH>VENCIM.</TH><TH>TASA MENSUAL</TH><TH>GASTOS</TH><TH>DIAS</TH><TH>NETO</TH><TH>DIFERENCIA</TH></TR>'
 else
    StartPrn(.f.,1)
-   ? "Fecha de operaci¢n:",nFecha
+   ? "Fecha de operacion:",nFecha
    ? "     IMPORTE  VENCIM. TASA MENSUAL       GASTOS    DIAS         NETO   DIFERENCIA"
    // 123456789012 12345678 123456789012 123456789012 1234567 123456789012 123456789012
 endif
@@ -2940,9 +2964,11 @@ else
 	_alic:= 0
 	totcomis:= round(tot4,2) //2/7/2019 agregado
 	totiva:= round(totcomis*nII(),2)
-	if totComis>3000 .and. !iibbexento(@_alic) //antes 1000 5/6/2019
-		totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
-	endif
+   if internet_conectado()
+      if totComis>3000 .and. !iibbexento(@_alic) //antes 1000 5/6/2019
+         totingbru:= round((totComis-3000)*_alic,2) //antes 0.035 ahora se saca de alic.dbf
+      endif
+   endif
 	totrete:= 0
 	/* 22/09/2021 pedido por contador
 	if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
@@ -2952,6 +2978,24 @@ else
 		endif
 	endif     
 	*/
+   if internet_conectado()
+      if totComis>paramret->basrg_coti .and. left(dPrefijo,1)=="A" //1200
+         if tipoiva<=2
+            //totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_coti,2) //0.06
+            totrete:= round(totComis*paramret->porrg_coti,2) //0.06
+         else
+            //if tipoiva==5 //monotrib                     
+            //   totrete:= round((totComis-paramret->basrg_coti)*paramret->porrg_comt,2) //0.28
+            //else
+               totrete:= 0
+            //endif
+         endif
+         if totrete<paramret->minrg_coti
+            totrete:= 0
+         endif
+      endif
+   endif
+
   
 	? " IVA: ",str(totiva,14,2)
 	? "IIBB: ",str(totingbru,14,2)
@@ -3245,7 +3289,7 @@ local aTipos:= {;
 "3 - DNI                     ",;
 "4 - Cedula de Identidad     ",;
 "5 - Pasaporte               ",;
-"6 - Certificado de Migraci¢n";
+"6 - Certificado de Migracion";
 }
 xtipodoc:= Confirm("Tipos de Doc.",aTipos,3,42,"M",,xtipodoc)
 return rangos(xtipodoc,1,6)
@@ -3253,7 +3297,7 @@ return rangos(xtipodoc,1,6)
 Function ayuBarrio2(X)
 
 if empty(x)
-   if ayuda2("CODIGO BARRIO","Str(CODIGO)+'|'+DESCRIP",,"BARRIOS",{{"Nombre:",2},{"C¢digo:",1}})
+   if ayuda2("CODIGO BARRIO","Str(CODIGO)+'|'+DESCRIP",,"BARRIOS",{{"Nombre:",2},{"Codigo:",1}})
       X:= Barrios->Codigo
       return .t.
    else

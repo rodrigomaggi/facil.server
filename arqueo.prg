@@ -165,27 +165,27 @@ endif
 //controlar primero si hay vales pendientes
 startprn(,1)
 ? "Listado de vales sin confirmar"
-? "Fecha    Numero     Cajero          Cadete                  Importe"
-? "-------------------------------------------------------------------"
+? "Fecha    Numero     Cajero          Cadete                      Importe"
+? "-----------------------------------------------------------------------"
 xtotvales:= 0
 movvales->(dbsetorder(3))
 movvales->(dbseek(str(_caja,1),.t.))
 while movvales->(!eof() .and. caja==_caja .and. empty(fecrend))
    if empty(movvales->cajerorend) .and. movvales->fecha<=pfecha
-      ? movvales->fecha,movvales->id,padr(n_whoami(movvales->cajero),15),movvales->cadete,str(movvales->importe,10,2)
+      ? movvales->fecha,movvales->id,padr(n_whoami(movvales->cajero),15),movvales->cadete,str(movvales->importe,14,2)
       xtotvales+= movvales->importe
    endif
    movvales->(dbskip())
 enddo
 movvales->(dbsetorder(1))
-? Space(56),str(xtotvales,10,2)
+? Space(56),str(xtotvales,14,2)
 eject
 endprn()
 //obtener total de cobro express
 totcobexp:= 0
 
 aAdd(aStru,{"OBS","C",20,0})
-aAdd(aStru,{"VALOR","N",10,2})
+aAdd(aStru,{"VALOR","N",14,2})
 aAdd(aStru,{"MONEDA","C",1,0})
 vdbfaux:= getnomdbfaux("VAL",".DBF")
 dbCreate(vdbfaux,aStru)
@@ -359,8 +359,8 @@ totcobexp:= arqueos->cobexp
 
 aAdd(aStru,{"OBS","C",20,0})
 aAdd(aStru,{"OBS2","C",20,0})
-aAdd(aStru,{"VALOR","N",10,2})
-aAdd(aStru,{"VALOR2","N",10,2})
+aAdd(aStru,{"VALOR","N",14,2})
+aAdd(aStru,{"VALOR2","N",14,2})
 aAdd(aStru,{"MONEDA","C",1,0})
 aAdd(aStru,{"MONEDA2","C",1,0})
 aAdd(aStru,{"REG","N",7,0})
@@ -786,7 +786,7 @@ if arqueos->(dbSeek(xid,.f.))
    ? "CAJA:",alltrim(str(_caja))
    ? "ARQUEO:",str(arqueos->id,10),"               FECHA:",arqueos->fecha,arqueos->hora
    ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
-   ? "MONEDA     UNIDAD   CANTIDAD      TOTAL"
+   ? "MONEDA     UNIDAD   CANTIDAD          TOTAL"
    ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    xtotg:= 0
    xtotp:= 0
@@ -820,7 +820,7 @@ if arqueos->(dbSeek(xid,.f.))
          dbskip()
       enddo
       if xtot>0
-         ? "TOTAL "+padR(gmoneda(xmoneda),10)+"            ",str(xtot,12,2)
+         ? "TOTAL "+padR(gmoneda(xmoneda),10)+"            ",str(xtot,14,2)
          ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
       endif
    enddo
@@ -850,36 +850,36 @@ if arqueos->(dbSeek(xid,.f.))
       dbSkip()
    enddo
    if totvales[1]<>0
-      ? "TOTAL VALES $               ",str(totvales[1],10,2)
+      ? "TOTAL VALES $               ",str(totvales[1],14,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
    if totvales[2]<>0
-      ? "TOTAL VALES U$S             ",str(totvales[2],10,2)
+      ? "TOTAL VALES U$S             ",str(totvales[2],14,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
    if totvales[3]<>0
-      ? "TOTAL VALES BONOS           ",str(totvales[3],10,2)
+      ? "TOTAL VALES BONOS           ",str(totvales[3],14,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
    if totvales[4]<>0
-      ? "TOTAL VALES BONOS NAC.      ",str(totvales[4],10,2)
+      ? "TOTAL VALES BONOS NAC.      ",str(totvales[4],14,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
    if totvales[5]<>0
-      ? "TOTAL VALES EUROS           ",str(totvales[5],10,2)
+      ? "TOTAL VALES EUROS           ",str(totvales[5],14,2)
       ? "컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴"
    endif
-   ? "TOTAL GENERAL $             ",str(xtotp,12,2)
-   ? "TOTAL GENERAL U$S           ",str(xtotd,12,2)
-   ? "TOTAL GENERAL EUROS         ",str(xtote,12,2)
-   ? "TOTAL GENERAL               ",str(xtotg,12,2)
+   ? "TOTAL GENERAL $             ",str(xtotp,14,2)
+   ? "TOTAL GENERAL U$S           ",str(xtotd,14,2)
+   ? "TOTAL GENERAL EUROS         ",str(xtote,14,2)
+   ? "TOTAL GENERAL               ",str(xtotg,14,2)
    ?
    ? "CANTIDAD DE PAGARES..:",arqueos->pagares
    ? "CANTIDAD DE PRENDAS..:",arqueos->pren
    ? "CANTIDAD DE HIPOTECAS:",arqueos->hipo
    ?
    //? "TOTAL DE COBRO EXPRESS      ",str(arqueos->cobexp,10,2)
-   ? "TOTAL DE FACIL S.A.         ",str(xtotp-arqueos->cobexp,12,2)
+   ? "TOTAL DE FACIL S.A.         ",str(xtotp-arqueos->cobexp,14,2)
    ?
    ?
    ?

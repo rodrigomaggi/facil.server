@@ -3240,32 +3240,32 @@ Function LstReci(xIVA)
    auxu:={;
       {"CODOP","C",3 ,0},;
       {"NROCRED","N",10,0},;
-      {"CAPITAL","N",10,2},;
-      {"INTERES","N",10,2},;
-      {"GASTOS","N",10,2},;
-      {"PUNIT" ,"N",10,2},;
-      {"DESCUEN","N",10,2},;
-      {"TOTAL"  ,"N",10,2},;
+      {"CAPITAL","N",12,2},;
+      {"INTERES","N",12,2},;
+      {"GASTOS","N",12,2},;
+      {"PUNIT" ,"N",12,2},;
+      {"DESCUEN","N",12,2},;
+      {"TOTAL"  ,"N",12,2},;
       {"FECALT","D",8 ,0},;
       {"RECIBO","C",14,0},;
       {"RECIBO2","C",14,0},;
       {"CUOTAINI","N",2,0},;
       {"CUOTAFIN","N",2,0},;
-      {"TCAPITAL","N",10,2},;
-      {"TINTERES","N",10,2},;
-      {"TGASTOS","N",10,2},;
-      {"TPUNIT","N",10,2},;
-      {"TDESCUEN","N",10,2},;
-      {"TTOTAL","N",10,2},;
-      {"TANTIC","N",10,2},;
-      {"TACTA" ,"N",10,2},;
-      {"CTPESOS","N",10,2},;
-      {"CTDOLAR","N",10,2},;
-      {"CTBONOS","N",10,2},;
-      {"CTLECOP","N",10,2},;
+      {"TCAPITAL","N",12,2},;
+      {"TINTERES","N",12,2},;
+      {"TGASTOS","N",12,2},;
+      {"TPUNIT","N",12,2},;
+      {"TDESCUEN","N",12,2},;
+      {"TTOTAL","N",12,2},;
+      {"TANTIC","N",12,2},;
+      {"TACTA" ,"N",12,2},;
+      {"CTPESOS","N",12,2},;
+      {"CTDOLAR","N",12,2},;
+      {"CTBONOS","N",12,2},;
+      {"CTLECOP","N",12,2},;
       {"TITULAR","N",8,0},;
       {"ABOGADO","N",2,0},;
-      {"CTRLCTA","N",10,2},;
+      {"CTRLCTA","N",12,2},;
       {"FISCAL","C",14,0},;
       {"BANCO","C",3,0},;
       {"USERID","C",8 ,0}}
@@ -4003,7 +4003,7 @@ Function LstReci(xIVA)
             else
                _xaux:= ""
             endif
-            ? PadR(CodOp+' '+Str(NroCred)+_xaux,19),__recibo,Str(Capital,8,0),Str(Interes,9,0),Str(Gastos,8,0),Str(Punit,8,0),Str(Descuen,8,0),Str(tActa,7,2),Str(Total+tACta,10,2)
+            ? PadR(CodOp+' '+Str(NroCred)+_xaux,19),__recibo,Str(Capital,10,0),Str(Interes,10,0),Str(Gastos,10,0),Str(Punit,10,0),Str(Descuen,10,0),Str(tActa,7,0),Str(Total+tACta,12,2)
             _bco:= " "
             if banco=="810"
                _bco:= "M"
@@ -4041,6 +4041,7 @@ Function LstReci(xIVA)
             endif
             pCre:= CodOp+str(nrocred)
             mae_cred->(cmpreturn(pCre,,3,.f.))
+            /*
             if xiva<>"M"
                if !left(recibo,2)=="B3"
                   ?? "",vencimcuot(cuotaIni)
@@ -4049,6 +4050,7 @@ Function LstReci(xIVA)
                   endif
                endif
             endif
+            */
             SetComp(.f.)
             if !ld
                cSTot1+= Gastos
@@ -4098,7 +4100,7 @@ Function LstReci(xIVA)
                   __recibo:= left(__recibo,1)+substr(__recibo,3)+" "
                endif
             endif
-            ? tarjetas->ntarj,__Recibo,Str(tTotal-(tInteres+tGastos+tPunit-tDescuen),8,0),Str(tInteres,9,0),Str(tGastos,8,0),str(tPunit,8,0),str(tDescuen,8,0),Str(tAntic,7,0),Str(tTotal+tAntic,10,2)
+            ? tarjetas->ntarj,__Recibo,Str(tTotal-(tInteres+tGastos+tPunit-tDescuen),10,0),Str(tInteres,10,0),Str(tGastos,10,0),str(tPunit,10,0),str(tDescuen,10,0),Str(tAntic,7,0),Str(tTotal+tAntic,12,2)
             _bco:= " "
             if banco=="810"
                _bco:= "M"
@@ -4235,23 +4237,23 @@ Function LstReci(xIVA)
       EndDo
       ? Replicate('-',80)
       SetComp(.t.)
-      ? "Subtotal Creditos ->  "+Space(6),Str(cSTot5,10,1),Str(cSTot6,9,1),Str(cSTot1,8,1),Str(cSTot2,8,1),Str(cSTot3,8,1),Str(0,7,1),Str(cSTot4,12,2)
-      ? "Subtotal Tarjetas ->  "+Space(6),Str(tSTot4-(tStotI+tStot1+tStot2-tStot3),10,1),Str(tStotI,9,1),Str(tSTot1,8,1),Str(tSTot2,8,1),Str(tSTot3,8,1),Str(0,7,1),Str(tSTot4,12,2)
-      ? "Subtotal Imp y Ser->  "+Space(6),Str(0,10,1),Str(0,9,1),Str(0,8,1),Str(0,8,1),Str(0,8,1),Str(stotAnti,7,1),Str(stotAnti,12,2)
-      ? "Subtotal a Cuenta ->  "+Space(6),Str(0,10,1),Str(0,9,1),Str(0,8,1),Str(0,8,1),Str(0,8,1),Str(stotACta,7,1),Str(stotACta,12,2)
-      ? "Subtotal Sucursal ->  "+Space(6),Str(cSTot5+(tSTot4-(tStot1+tStot2-tStot3)),10,2),Str(cSTot6,9,1),Str(cSTot1+tSTot1,8,1),Str(cSTot2+tSTot2,8,1),Str(cSTot3+tSTot3,8,1),Str(stotACta+stotAnti,7,1),Str(stotACta+stotAnti+cSTot4+tSTot4,12,2)
-      ? "Subtotal Pesos ->",str(tspesos,12,2)
+      ? "Subtotal Creditos ->  "+Space(6),Str(cSTot5,11,1),Str(cSTot6,11,1),Str(cSTot1,10,1),Str(cSTot2,10,1),Str(cSTot3,10,1),Str(0,7,1),Str(cSTot4,12,2)
+      ? "Subtotal Tarjetas ->  "+Space(6),Str(tSTot4-(tStotI+tStot1+tStot2-tStot3),11,1),Str(tStotI,11,1),Str(tSTot1,10,1),Str(tSTot2,10,1),Str(tSTot3,10,1),Str(0,7,1),Str(tSTot4,12,2)
+      ? "Subtotal Imp y Ser->  "+Space(6),Str(0,11,1),Str(0,11,1),Str(0,10,1),Str(0,10,1),Str(0,10,1),Str(stotAnti,7,1),Str(stotAnti,12,2)
+      ? "Subtotal a Cuenta ->  "+Space(6),Str(0,11,1),Str(0,11,1),Str(0,10,1),Str(0,10,1),Str(0,10,1),Str(stotACta,7,1),Str(stotACta,12,2)
+      ? "Subtotal Sucursal ->  "+Space(6),Str(cSTot5+(tSTot4-(tStot1+tStot2-tStot3)),11,1),Str(cSTot6,11,1),Str(cSTot1+tSTot1,10,1),Str(cSTot2+tSTot2,10,1),Str(cSTot3+tSTot3,10,1),Str(stotACta+stotAnti,7,1),Str(stotACta+stotAnti+cSTot4+tSTot4,12,2)
+      ? "Subtotal Pesos ->",str(tspesos,14,2)
       if tsdolar<>0
-         ? "Subtotal Dolar ->",str(tsdolar,12,2)
+         ? "Subtotal Dolar ->",str(tsdolar,14,2)
       endif
       if tsdifcot<>0
-         ? "Subtotal Cambio->",str(tsdifcot,12,2)
+         ? "Subtotal Cambio->",str(tsdifcot,14,2)
       endif
       if dtsdifcot<>0
-         ? "ST. Cambio a Ct->",str(dtsdifcot,12,2)
+         ? "ST. Cambio a Ct->",str(dtsdifcot,14,2)
       endif
       if tsbolso<>0
-         ? "Subtotal Bolsos->",str(tsbolso ,12,2)
+         ? "Subtotal Bolsos->",str(tsbolso ,14,2)
       endif
       SetComp(.f.)
       tTot1+= tSTot1
@@ -4272,45 +4274,45 @@ Function LstReci(xIVA)
    if xiva<>"M"
    ? Replicate('-',80)
    SetComp(.t.)
-   ? "Total Creditos ----> "+Space(6),Str(cTot5,11,2),Str(cTot6,10,2),Str(cTot1,9,2),Str(cTot2,9,2),Str(cTot3,9,2),Str(0,7,2),Str(cTot4,11,2)
-   ? "Total Tarjetas ----> "+Space(6),Str(tTot4-(tTot1+tTot2-tTot3),11,2),Str(0,10,2),Str(tTot1,9,2),Str(tTot2,9,2),Str(tTot3,9,2),Str(0,7,2),Str(tTot4,11,2)
-   ? "Total Imp y Ser----> "+Space(6),Str(0,11,2),Str(0,10,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(totAnti,7,2),Str(totAnti,11,2)
-   ? "Total a Cuenta ----> "+Space(6),Str(0,11,2),Str(0,10,2),Str(0,9,2),Str(0,9,2),Str(0,9,2),Str(totACta,7,2),Str(totACta,11,2)
-   ? "Total General  ----> "+Space(6),Str(cTot5+(tTot4-(tTot1+tTot2-tTot3)),11,2),Str(cTot6,10,2),Str(cTot1+tTot1,9,2),Str(cTot2+tTot2,9,2),Str(cTot3+tTot3,9,2),Str(totACta+totAnti,7,2),Str(totACta+totanti+cTot4+tTot4,11,2)
-   ? "Total Pesos ->",str(tpesos,11,2)
-   ? "Total Dolar ->",str(tdolar,11,2)
-   ? "Total Cambio->",str(tdifcot,11,2)
-   ? "T.Camb.A Cta->",str(dtdifcot,11,2)
-   ? "Total Bolsos->",str(tbolso ,11,2)
+   ? "Total Creditos ----> "+Space(6),Str(cTot5,11,1),Str(cTot6,11,1),Str(cTot1,10,1),Str(cTot2,10,1),Str(cTot3,10,1),Str(0,7,1),Str(cTot4,12,2)
+   ? "Total Tarjetas ----> "+Space(6),Str(tTot4-(tTot1+tTot2-tTot3),11,1),Str(0,11,1),Str(tTot1,10,1),Str(tTot2,10,1),Str(tTot3,10,1),Str(0,7,1),Str(tTot4,12,2)
+   ? "Total Imp y Ser----> "+Space(6),Str(0,11,1),Str(0,11,1),Str(0,10,1),Str(0,10,1),Str(0,10,1),Str(totAnti,7,1),Str(totAnti,12,2)
+   ? "Total a Cuenta ----> "+Space(6),Str(0,11,1),Str(0,11,1),Str(0,10,1),Str(0,10,1),Str(0,10,1),Str(totACta,7,1),Str(totACta,12,2)
+   ? "Total General  ----> "+Space(6),Str(cTot5+(tTot4-(tTot1+tTot2-tTot3)),11,1),Str(cTot6,11,1),Str(cTot1+tTot1,10,1),Str(cTot2+tTot2,10,1),Str(cTot3+tTot3,10,1),Str(totACta+totAnti,7,1),Str(totACta+totanti+cTot4+tTot4,12,2)
+   ? "Total Pesos ->",str(tpesos,12,2)
+   ? "Total Dolar ->",str(tdolar,12,2)
+   ? "Total Cambio->",str(tdifcot,12,2)
+   ? "T.Camb.A Cta->",str(dtdifcot,12,2)
+   ? "Total Bolsos->",str(tbolso ,12,2)
    SetComp(.f.)
    ?
    ? Replicate('=',80)
    SetComp(.t.)
-   ? "Total Creditos ACT->  "+Space(6),Str(cASTot5,11,2),Str(cASTot6,10,2),Str(cASTot1,9,2),Str(cASTot2,9,2),Str(cASTot3,9,2),Str(0,7,2),Str(cASTot4,11,2)
-   ? "Total Tarjetas ACT->  "+Space(6),Str(tASTot4-(tASTot1+tASTot2-tASTot3),11,2),Str(0,10,2),Str(tASTot1,9,2),Str(tASTot2,9,2),Str(tASTot3,9,2),Str(0,7,2),Str(tASTot4,11,2)
-   ? "Total Creditos EXJ->  "+Space(6),Str(cESTot5,11,2),Str(cESTot6,10,2),Str(cESTot1,9,2),Str(cESTot2,9,2),Str(cESTot3,9,2),Str(0,7,2),Str(cESTot4,11,2)
-   ? "Total Tarjetas EXJ->  "+Space(6),Str(tESTot4-(tESTot1+tESTot2-tESTot3),11,2),Str(0,10,2),Str(tESTot1,9,2),Str(tESTot2,9,2),Str(tESTot3,9,2),Str(0,7,2),Str(tESTot4,11,2)
-   ? "Total Creditos JUD->  "+Space(6),Str(cLSTot5,11,2),Str(cLSTot6,10,2),Str(cLSTot1,9,2),Str(cLSTot2,9,2),Str(cLSTot3,9,2),Str(0,7,2),Str(cLSTot4,11,2)
-   ? "Total Tarjetas JUD->  "+Space(6),Str(tLSTot4-(tLSTot1+tLSTot2-tLSTot3),11,2),Str(0,10,2),Str(tLSTot1,9,2),Str(tLSTot2,9,2),Str(tLSTot3,9,2),Str(0,7,2),Str(tLSTot4,11,2)
+   ? "Total Creditos ACT->  "+Space(6),Str(cASTot5,11,1),Str(cASTot6,11,1),Str(cASTot1,10,1),Str(cASTot2,10,1),Str(cASTot3,10,1),Str(0,7,1),Str(cASTot4,12,2)
+   ? "Total Tarjetas ACT->  "+Space(6),Str(tASTot4-(tASTot1+tASTot2-tASTot3),11,1),Str(0,11,1),Str(tASTot1,10,1),Str(tASTot2,10,1),Str(tASTot3,10,1),Str(0,7,1),Str(tASTot4,12,2)
+   ? "Total Creditos EXJ->  "+Space(6),Str(cESTot5,11,1),Str(cESTot6,11,1),Str(cESTot1,10,1),Str(cESTot2,10,1),Str(cESTot3,10,1),Str(0,7,1),Str(cESTot4,12,2)
+   ? "Total Tarjetas EXJ->  "+Space(6),Str(tESTot4-(tESTot1+tESTot2-tESTot3),11,1),Str(0,11,1),Str(tESTot1,10,1),Str(tESTot2,10,1),Str(tESTot3,10,1),Str(0,7,1),Str(tESTot4,12,2)
+   ? "Total Creditos JUD->  "+Space(6),Str(cLSTot5,11,1),Str(cLSTot6,11,1),Str(cLSTot1,10,1),Str(cLSTot2,10,1),Str(cLSTot3,10,1),Str(0,7,1),Str(cLSTot4,12,2)
+   ? "Total Tarjetas JUD->  "+Space(6),Str(tLSTot4-(tLSTot1+tLSTot2-tLSTot3),11,1),Str(0,11,1),Str(tLSTot1,10,1),Str(tLSTot2,10,1),Str(tLSTot3,10,1),Str(0,7,1),Str(tLSTot4,12,2)
 
-   ? "Creditos Cart.Act ",Str(cASTot4-totseguro,11,2)
-   ? "Creditos Legales  ",Str(cESTot4+cLSTot4,11,2)
+   ? "Creditos Cart.Act ",Str(cASTot4-totseguro,12,2)
+   ? "Creditos Legales  ",Str(cESTot4+cLSTot4,12,2)
    for auxabo:= 1 to len(totabog)
    if totabog[auxabo,3]<>0
       abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
       ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,3],11,2))
    endif
    endfor
-   ? "Tarjetas Cart.Act ",Str(tASTot4,11,2)
-   ? "Tarjetas ExtraJud ",Str(tESTot4,11,2)
-   ? "Tarjetas Abogado  ",Str(tLSTot4,11,2)
+   ? "Tarjetas Cart.Act ",Str(tASTot4,12,2)
+   ? "Tarjetas ExtraJud ",Str(tESTot4,12,2)
+   ? "Tarjetas Abogado  ",Str(tLSTot4,12,2)
    for auxabo:= 1 to len(totabog)
    if totabog[auxabo,4]<>0 .and. !str(totabog[auxabo,1],1)$"045"
       abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
-      ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,4],11,2))
+      ?? "|"+left(abogado->nombre,8)+":",alltrim(str(totabog[auxabo,4],12,2))
    endif
    endfor
-   /// aÃ±adir cobranza por primer cuota del credito
+   /// a¤adir cobranza por primer cuota del credito
    segcred:= 0
    mae_cred->(dbsetorder(4))
    mae_cred->(dbseek(dtos(max(xfec1,ctod("13/03/2013"))),.t.))
@@ -4320,28 +4322,28 @@ Function LstReci(xIVA)
    enddo
    ///
    SetComp(.t.)
-   ? "Total Cobranza de Seguros:",Str(totseguro,11,2),"Anticipo Seguro:",str(segcred,11,2),"Total:",str(totseguro+segcred,11,2)
+   ? "Total Cobranza de Seguros:",Str(totseguro,12,2),"Anticipo Seguro:",str(segcred,12,2),"Total:",str(totseguro+segcred,12,2)
    SetComp(.f.)
    ?
-   ? "ABOGADO                             TOTAL    CREDITO    TARJETA  ACU.MENS."
+   ? "ABOGADO                               TOTAL      CREDITO      TARJETA    ACU.MENS."
    xtot1:= xtot2:= xtot3:= xtot4:= 0
    for auxabo:= 1 to len(totabog)
    abogado->(cmpreturn(totabog[auxabo,1],,1,.f.))
    ? abogado->nombre,;
-      str(totabog[auxabo,2],11,2),;
-      str(totabog[auxabo,3],11,2),;
-      str(totabog[auxabo,4],11,2),;
-      str(totabog[auxabo,5],11,2)
+      str(totabog[auxabo,2],12,2),;
+      str(totabog[auxabo,3],12,2),;
+      str(totabog[auxabo,4],12,2),;
+      str(totabog[auxabo,5],12,2)
    xtot1+= totabog[auxabo,2]
    xtot2+= totabog[auxabo,3]
    xtot3+= totabog[auxabo,4]
    xtot4+= totabog[auxabo,5]
    endfor
    ? padr("Total:",30),;
-      str(xtot1,11,2),;
-      str(xtot2,11,2),;
-      str(xtot3,11,2),;
-      str(xtot4,11,2)
+      str(xtot1,12,2),;
+      str(xtot2,12,2),;
+      str(xtot3,12,2),;
+      str(xtot4,12,2)
      
    totb2:= totb3:= totb4:= totb5:= 0     
    acub2:= acub3:= acub4:= acub5:= 0     
@@ -4381,12 +4383,12 @@ Function LstReci(xIVA)
    ? "TOTAL 870:",str(_tot_mp,15,2)
 
    ? "Cobros Creditos en Dolares"
-   ? "Capital...:",str(dCapital,10,2)
-   ? "Interes...:",str(dInteres,10,2)
-   ? "Gastos....:",str(dGastos,10,2)
-   ? "Punitorios:",str(dPunit,10,2)
-   ? "Descuentos:",str(dDescuen,10,2)
-   ? "Acuenta...:",str(dtActa,10,2)
+   ? "Capital...:",str(dCapital,12,2)
+   ? "Interes...:",str(dInteres,12,2)
+   ? "Gastos....:",str(dGastos,12,2)
+   ? "Punitorios:",str(dPunit,12,2)
+   ? "Descuentos:",str(dDescuen,12,2)
+   ? "Acuenta...:",str(dtActa,12,2)
 
    //honorarios a cuenta
    ximptot:= 0
@@ -4495,7 +4497,7 @@ Procedure EncaReci3(nomsuc,Fec1,Fec2,hoja,cambiosuc)
          setcomp(.t.)
          ?empresa,"",direcc,"",telef,'    Periodo:',fec1,'-',fec2,'       Hoja:'+str(hoja,2)
          ?replicate("-",116)
-         ?"Num.Credito         Recibo      Capital   Interes   Gastos  Punitor.  Descu.  Antic.      Total"
+         ?"Num.Credito         Recibo        Capital    Interes     Gastos   Punitor.     Descu.  Antic.        Total"
          ?"  Tarjeta "
          ?replicate("-",116)
       else
@@ -4503,7 +4505,7 @@ Procedure EncaReci3(nomsuc,Fec1,Fec2,hoja,cambiosuc)
          setcomp(.t.)
          ?empresa,"",direcc,"",telef,'    Periodo:',fec1,'-',fec2,'       Hoja:'+str(hoja,2)
          ?replicate("-",116)
-         ?"Num.Credito         Recibo      Capital   Interes   Gastos  Punitor.  Descu.  Antic.      Total   Cuotas  Vencimiento"
+         ?"Num.Credito         Recibo        Capital    Interes     Gastos   Punitor.     Descu.  Antic.        Total   Cuotas"
          ?"  Tarjeta "
          ?replicate("-",116)
          setcomp(.f.)

@@ -3172,7 +3172,7 @@ if h==1 .or. prow()>60
    if h>1
       eject
    endif
-   ? nExpande(empresa),"                    Hoja N╨",Str(h,3)
+   ? nExpande(empresa),"                    Hoja NЬ",Str(h,3)
    ?
    ? "Dr.:",abogado->(cmpreturn(xabog,{|| nombre},1,.f.))
    ?
@@ -3227,10 +3227,10 @@ _ce:= xtotalpe
 
 paso:= 1
 While .t.
-   nRecu(5,5,11,70)
-   @ 6,6 Say "        Pesos:" Get _pesos   Picture "9999999.99" valid _pesos>=0
-   @ 7,6 Say "      Dolares:" Get _dolares Picture "9999999.99" valid _dolares>=0
-   @ 8,6 Say "        Euros:" Get _euros   Picture "9999999.99" valid _euros>=0
+   nRecu(5,5,11,70)                                 
+   @ 6,6 Say "        Pesos:" Get _pesos   Picture "99999999999.99" valid _pesos>=0
+   @ 7,6 Say "      Dolares:" Get _dolares Picture "99999999999.99" valid _dolares>=0
+   @ 8,6 Say "        Euros:" Get _euros   Picture "99999999999.99" valid _euros>=0
    //@10,6 Say "Cobro express:" Get _ce Picture "9999999.99" valid _ce>=0
    read
    if lastkey()==27
@@ -3370,17 +3370,17 @@ While .t.
       endif
    
       fh:= fCreate(__tiraaux)
-      fWrite(fh,"ARQUEO PARCIAL N╨: "+Str(arqcaj->id,10)+chr(13)+chr(10))
+      fWrite(fh,"ARQUEO PARCIAL NЬ: "+Str(arqcaj->id,10)+chr(13)+chr(10))
       fWrite(fh,"Fecha:"+dtoc(arqcaj->fecha)+" "+arqcaj->hora+""+chr(13)+chr(10))
-      fWrite(fh,"Arqueo  Pesos: "+Str(arqcaj->Pesos,10,2)+""+chr(13)+chr(10))
+      fWrite(fh,"Arqueo  Pesos: "+Str(arqcaj->Pesos,12,2)+""+chr(13)+chr(10))
 		if arqcaj->Dolares<>0
-	      fWrite(fh,"      Dolares: "+Str(arqcaj->Dolares,10,2)+""+chr(13)+chr(10))
+	      fWrite(fh,"      Dolares: "+Str(arqcaj->Dolares,12,2)+""+chr(13)+chr(10))
 		endif
 		if arqcaj->Euros<>0
-	      fWrite(fh,"        Euros: "+Str(arqcaj->Euros,10,2)+""+chr(13)+chr(10))
+	      fWrite(fh,"        Euros: "+Str(arqcaj->Euros,12,2)+""+chr(13)+chr(10))
 		endif
 		if arqcaj->Vales<>0
-	      fWrite(fh,"        Vales: "+Str(arqcaj->Vales,10,2)+""+chr(13)+chr(10))
+	      fWrite(fh,"        Vales: "+Str(arqcaj->Vales,12,2)+""+chr(13)+chr(10))
 		endif
       //fWrite(fh,"Cobro Express: "+Str(arqcaj->Cobroexp,10,2)+""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
@@ -3403,7 +3403,7 @@ While .t.
          else
             xxx+= " Sob. Dolares: "
          endif
-         fWrite(fh,xxx+Str(abs(arqcaj->DifDolares),10,2)+""+chr(13)+chr(10))
+         fWrite(fh,xxx+Str(abs(arqcaj->DifDolares),12,2)+""+chr(13)+chr(10))
       endif
       if arqcaj->DifEuros<>0
          xxx:= "("+alltrim(str(xide))+")"
@@ -3412,7 +3412,7 @@ While .t.
          else
             xxx+= " Sob. Euros: "
          endif             
-         fWrite(fh,xxx+Str(abs(arqcaj->DifEuros),10,2)+""+chr(13)+chr(10))
+         fWrite(fh,xxx+Str(abs(arqcaj->DifEuros),12,2)+""+chr(13)+chr(10))
       endif
       fWrite(fh,""+chr(13)+chr(10))
       fWrite(fh,""+chr(13)+chr(10))
@@ -5235,14 +5235,14 @@ While .t.
       ?
       if ldisc
          SetComp(.t.)
-         ? "ддддддддддддддддддддддддддддддддддддддбддддддддддбддддддддддбддддддддддддддддддддддддддддддддддддддбддддддддддбдддддддддд"
-         ? "INGRESOS                         PESOSЁ   DOLARESЁ     EUROSЁEGRESOS                          PESOSЁ   DOLARESЁ     EUROS"
-         ? "ддддддддддддддддддддддддддддддддддддддеддддддддддеддддддддддеддддддддддддддддддддддддддддддддддддддеддддддддддедддддддддд"
+         ? "ддддддддддддддддддддддддддддддддддддддддддбддддддддддбддддддддддбддддддддддддддддддддддддддддддддддддддддддбддддддддддбдддддддддд"
+         ? "INGRESOS                             PESOSЁ   DOLARESЁ     EUROSЁEGRESOS                              PESOSЁ   DOLARESЁ     EUROS"
+         ? "ддддддддддддддддддддддддддддддддддддддддддеддддддддддеддддддддддеддддддддддддддддддддддддддддддддддддддддддеддддддддддедддддддддд"
       else
          SetComp(.t.)
-         ? "ддддддддддддддддддддддддддддддддддддддбдддддддддддддддддддддддддддддддддддддд"
-         ? "INGRESOS                       IMPORTEЁEGRESOS                        IMPORTE"
-         ? "ддддддддддддддддддддддддддддддддддддддедддддддддддддддддддддддддддддддддддддд"
+         ? "ддддддддддддддддддддддддддддддддддддддддддбдддддддддддддддддддддддддддддддддддддддддд"
+         ? "INGRESOS                           IMPORTEЁEGRESOS                            IMPORTE"
+         ? "ддддддддддддддддддддддддддддддддддддддддддедддддддддддддддддддддддддддддддддддддддддд"
       endif
    endif     
    xreng:= 1
@@ -5256,9 +5256,9 @@ While .t.
          if xreng<=len(aIng)
 	    if !pautom
                if ldisc
-                  ? padr(aIng[xreng,1],25),str(aIng[xreng,2]-(aIng[xreng,3]+aIng[xreng,4]+aIng[xreng,5]+aIng[xreng,6]),12,2)+"Ё"+str(aIng[xreng,3],10,2)+"Ё"+str(aIng[xreng,6],10,2)+"Ё"
+                  ? padr(aIng[xreng,1],25),str(aIng[xreng,2]-(aIng[xreng,3]+aIng[xreng,4]+aIng[xreng,5]+aIng[xreng,6]),14,2)+"Ё"+str(aIng[xreng,3],12,2)+"Ё"+str(aIng[xreng,6],12,2)+"Ё"
                else
-                  ? padr(aIng[xreng,1],25),str(aIng[xreng,2],12,2)+"Ё"
+                  ? padr(aIng[xreng,1],25),str(aIng[xreng,2],14,2)+"Ё"
                endif
 	    else 
 	       //aca guardar en archivo
@@ -5292,9 +5292,9 @@ While .t.
          if xreng<=len(aEgr)
 	    if !pautom
                if ldisc
-                  ?? padr(aEgr[xreng,1],25),str(aEgr[xreng,2]-(aEgr[xreng,3]+aEgr[xreng,4]+aEgr[xreng,5]+aEgr[xreng,6]),12,2)+"Ё"+str(aEgr[xreng,3],10,2)+"Ё"+str(aEgr[xreng,6],10,2)
+                  ?? padr(aEgr[xreng,1],25),str(aEgr[xreng,2]-(aEgr[xreng,3]+aEgr[xreng,4]+aEgr[xreng,5]+aEgr[xreng,6]),14,2)+"Ё"+str(aEgr[xreng,3],12,2)+"Ё"+str(aEgr[xreng,6],12,2)
                else
-                  ?? padr(aEgr[xreng,1],25),str(aEgr[xreng,2],12,2)
+                  ?? padr(aEgr[xreng,1],25),str(aEgr[xreng,2],14,2)
                endif
 	    else
 	       //aca guardar en archivo
@@ -5339,20 +5339,20 @@ While .t.
    tsalant:= salCaj->Saldo
    tsalact:= tsalant+ting-tegr
    if !pautom
-      ? padl("Total Ingresos:",25),str(ting,12,2)+"Ё"
-      ?? padl("Total Egresos:",25),str(tegr,12,2)
-      ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-      ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+      ? padl("Total Ingresos:",25),str(ting,14,2)+"Ё"
+      ?? padl("Total Egresos:",25),str(tegr,14,2)
+      ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+      ?? padl("Saldo Actual:",25),str(tsalact,14,2)
    else
    endif      
    tsalant:= salCaj->PSaldo
    tsalact:= tsalant+tPing-tPegr
    if !pautom
       ? "                    ********** PESOS ***********"
-      ? padl("Total Ingresos:",25),str(tPing,12,2)+"Ё"
-      ?? padl("Total Egresos:",25),str(tPegr,12,2)
-      ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-      ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+      ? padl("Total Ingresos:",25),str(tPing,14,2)+"Ё"
+      ?? padl("Total Egresos:",25),str(tPegr,14,2)
+      ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+      ?? padl("Saldo Actual:",25),str(tsalact,14,2)
    else
    endif          
   //mostrar los vales del dia
@@ -5428,10 +5428,10 @@ While .t.
    tsalact:= tsalant+tDing-tDegr
    if !pautom
       ? "                    ********** DOLAR ***********"
-      ? padl("Total Ingresos:",25),str(tDing,12,2)+"Ё"
-      ?? padl("Total Egresos:",25),str(tDegr,12,2)
-      ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-      ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+      ? padl("Total Ingresos:",25),str(tDing,14,2)+"Ё"
+      ?? padl("Total Egresos:",25),str(tDegr,14,2)
+      ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+      ?? padl("Saldo Actual:",25),str(tsalact,14,2)
    else
       if tsalact<>_dolares
 	 arqcaj->difdolares:= tsalact-_dolares
@@ -5441,10 +5441,10 @@ While .t.
    tsalact:= tsalant+tEing-tEegr
    if !pautom
       ? "                    ********** EUROS ***********"
-      ? padl("Total Ingresos:",25),str(tEing,12,2)+"Ё"
-      ?? padl("Total Egresos:",25),str(tEegr,12,2)
-      ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-      ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+      ? padl("Total Ingresos:",25),str(tEing,14,2)+"Ё"
+      ?? padl("Total Egresos:",25),str(tEegr,14,2)
+      ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+      ?? padl("Saldo Actual:",25),str(tsalact,14,2)
    else
       if tsalact<>_euros
 		arqcaj->difeuros:= tsalact-_euros
@@ -5463,11 +5463,11 @@ While .t.
    if xcaja==1
       //////////////////
       if !pautom
-         ? "ддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд"
+         ? "ддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд"
          ? nNegrita("CAJA ADMINISTRACION")
-         ? "ддддддддддддддддддддддддддддддддддддддбдддддддддддддддддддддддддддддддддддддд"
-         ? "INGRESOS                       IMPORTEЁEGRESOS                        IMPORTE"
-         ? "ддддддддддддддддддддддддддддддддддддддедддддддддддддддддддддддддддддддддддддд"
+         ? "ддддддддддддддддддддддддддддддддддддддддддбдддддддддддддддддддддддддддддддддддддддддд"
+         ? "INGRESOS                           IMPORTEЁEGRESOS                         IMPORTE"
+         ? "ддддддддддддддддддддддддддддддддддддддддддедддддддддддддддддддддддддддддддддддддддддд"
       endif	 
       xreng:= 1
       ting:= tegr:= 0
@@ -5479,7 +5479,7 @@ While .t.
       While xreng<=max(len(aIng2),len(aEgr2))
          if xreng<=len(aIng2)
 			if !pautom
-               ? padr(aIng2[xreng,1],25),str(aIng2[xreng,2],12,2)+"Ё"
+               ? padr(aIng2[xreng,1],25),str(aIng2[xreng,2],14,2)+"Ё"
 			endif   
             ting+= aIng2[xreng,2]
             tping+= aIng2[xreng,2]-(aIng2[xreng,3]+aIng2[xreng,4]+aIng2[xreng,5]+aIng2[xreng,6])
@@ -5488,14 +5488,14 @@ While .t.
             tbNing+= aIng2[xreng,5]
             teing+= aIng2[xreng,6]
          else
-			if !pautom
-               ? space(25+1+12)+"Ё"
-			endif   
+            if !pautom
+                  ? space(25+1+14)+"Ё"
+            endif   
          endif
          if xreng<=len(aEgr2)
-			if !pautom
-               ?? padr(aEgr2[xreng,1],25),str(aEgr2[xreng,2],12,2)
-			endif   
+            if !pautom
+                  ?? padr(aEgr2[xreng,1],25),str(aEgr2[xreng,2],14,2)
+            endif   
             tegr+= aEgr2[xreng,2]
             tpegr+= aegr2[xreng,2]-(aegr2[xreng,3]+aegr2[xreng,4]+aegr2[xreng,5]+aegr2[xreng,6])
             tdegr+= aegr2[xreng,3]
@@ -5512,37 +5512,37 @@ While .t.
       tsalant:= salAdm->Saldo
       tsalact:= tsalant+ting-tegr
       if !pautom
-         ? padl("Total Ingresos:",25),str(ting,12,2)+"Ё"
-         ?? padl("Total Egresos:",25),str(tegr,12,2)
-         ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-         ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+         ? padl("Total Ingresos:",25),str(ting,14,2)+"Ё"
+         ?? padl("Total Egresos:",25),str(tegr,14,2)
+         ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+         ?? padl("Saldo Actual:",25),str(tsalact,14,2)
       endif	 
       tsalant:= salAdm->PSaldo
       tsalact:= tsalant+tPing-tPegr
       if !pautom
          ? "                    ********** PESOS ***********"
-         ? padl("Total Ingresos:",25),str(tPing,12,2)+"Ё"
-         ?? padl("Total Egresos:",25),str(tPegr,12,2)
-         ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-         ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+         ? padl("Total Ingresos:",25),str(tPing,14,2)+"Ё"
+         ?? padl("Total Egresos:",25),str(tPegr,14,2)
+         ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+         ?? padl("Saldo Actual:",25),str(tsalact,14,2)
       endif	 
       tsalant:= salAdm->DSaldo
       tsalact:= tsalant+tDing-tDegr
       if !pautom
          ? "                    ********** DOLAR ***********"
-         ? padl("Total Ingresos:",25),str(tDing,12,2)+"Ё"
-         ?? padl("Total Egresos:",25),str(tDegr,12,2)
-         ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-         ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+         ? padl("Total Ingresos:",25),str(tDing,14,2)+"Ё"
+         ?? padl("Total Egresos:",25),str(tDegr,14,2)
+         ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+         ?? padl("Saldo Actual:",25),str(tsalact,14,2)
       endif	 
       tsalant:= salAdm->ESaldo
       tsalact:= tsalant+teing-teegr
       if !pautom
          ? "                    ********** EUROS ***********"
-         ? padl("Total Ingresos:",25),str(teing,12,2)+"Ё"
-         ?? padl("Total Egresos:",25),str(teegr,12,2)
-         ? padl("Saldo Anterior:",25),str(tsalant,12,2)+"Ё"
-         ?? padl("Saldo Actual:",25),str(tsalact,12,2)
+         ? padl("Total Ingresos:",25),str(teing,14,2)+"Ё"
+         ?? padl("Total Egresos:",25),str(teegr,14,2)
+         ? padl("Saldo Anterior:",25),str(tsalant,14,2)+"Ё"
+         ?? padl("Saldo Actual:",25),str(tsalact,14,2)
       endif	 
       tsalant:= salAdm->BSaldo
       tsalact:= tsalant+tBing-tBegr

@@ -1636,7 +1636,7 @@ function factura_contador()
 		buff:= "<?php"+rc
 		
 		if !empty(xcomp)
-			xtc:= librovta->tc
+			xtc:= librocta->tc
 			xnombre:= librocta->nombre
 			xdomicilio:= librocta->domicilio
 			if librocta->td=="2"

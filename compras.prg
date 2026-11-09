@@ -607,25 +607,25 @@ While .t.
       enddo
       Setcomp(.f.)
       ?
-      ? "Forma de Pago:   Efectivo:",str(nEfec*xsigno,12,2)
+      ? "Forma de Pago:   Efectivo:",str(nEfec*xsigno,14,2)
       if !empty(opago->pesos)
-         ? "                         -> En Pesos:",str(opago->pesos,10,2)
+         ? "                         -> En Pesos:",str(opago->pesos,14,2)
       endif
       if !empty(opago->dolar)
-         ? "                         -> En Dolar:",str(opago->dolar,10,2)
+         ? "                         -> En Dolar:",str(opago->dolar,14,2)
       endif
       if !empty(opago->bonos)
-         ? "                         -> En LECOR:",str(opago->bonos,10,2)
+         ? "                         -> En LECOR:",str(opago->bonos,14,2)
       endif
       if !empty(opago->lecop)
-         ? "                         -> En LECOP:",str(opago->lecop,10,2)
+         ? "                         -> En LECOP:",str(opago->lecop,14,2)
       endif
-      ? "                 Anticipo:",str(nAnti*xsigno,12,2)
-      ? "                Descuento:",str(nDesc*xsigno,12,2)
-      ? "          Cheques Propios:",str(nchprop,12,2)
-      ? "      Cheques de Terceros:",str(nchterc,12,2)
+      ? "                 Anticipo:",str(nAnti*xsigno,14,2)
+      ? "                Descuento:",str(nDesc*xsigno,14,2)
+      ? "          Cheques Propios:",str(nchprop,14,2)
+      ? "      Cheques de Terceros:",str(nchterc,14,2)
       if nRete<>0
-         ? "                Retencion:",str(nRete,12,2)
+         ? "                Retencion:",str(nRete,14,2)
          if tiporete=="S"
             ?? " (Servicios)"
          else
@@ -633,9 +633,9 @@ While .t.
   	 endif
       endif
       if nRetIIBB<>0
-         ? "                Retencion:",str(nRetIIBB,12,2)
+         ? "                Retencion:",str(nRetIIBB,14,2)
       endif
-      ? "                    Total:",str((nEfec*xsigno)+(nAnti*xsigno)+(nDesc*xsigno)+nchprop+nchterc+nRete+nRetIIBB,12,2)
+      ? "                    Total:",str((nEfec*xsigno)+(nAnti*xsigno)+(nDesc*xsigno)+nchprop+nchterc+nRete+nRetIIBB,14,2)
       ?
       if nchterc<>0
          ? "Detalle de Cheques de Terceros:"
@@ -651,16 +651,16 @@ While .t.
             if cheq_Ter->pagoacta<>0
                xpac:= xImpo
             endif
-            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,10,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(cheq_ter->nrofactura)
+            ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,str(cheq_Ter->importe_ch,14,2),cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(cheq_ter->nrofactura)
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
             endif
             if xPAC<>0
                ? "                     Pago a cuenta"
-               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,10,2)
-               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,10,2)
-               ? "     Pago a Cuenta:",Str(xPAC,10,2)
-               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),10,2)
+               ? "    Importe Cheque:",Str(cheq_Ter->importe_ch,14,2)
+               ? "  Pagos anteriores:",Str(cheq_Ter->PagoACta-xPAC,14,2)
+               ? "     Pago a Cuenta:",Str(xPAC,14,2)
+               ? "             Saldo:",Str(cheq_Ter->(importe_ch-PagoACta),14,2)
             endif
          endfor
       endif

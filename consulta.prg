@@ -216,6 +216,7 @@ while .t.
 				dbskip()
 			enddo
 		endif
+		set filter to
 	endif
 	eject
 	endprn()
