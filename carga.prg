@@ -2005,6 +2005,25 @@ if !rta
 endif
 return rta
 
+Function CalcTasasCred()
+local _tasa:= 0
+local _tnm := 0
+local _tna := 0
+local _cft := 0
+local _tea := 0
+
+if mae_cred->capital > 0 .and. mae_cred->cuotas > 0
+   //0.345 es la suma de 21,0% iva + 8,0% iibb + 5,5% mun
+   //0.2565 = 1 - (1 / 1.345)
+   _tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
+   _tnm := (_tasa-(_tasa*0.2565))*100
+   _tna := _tnm*12
+   _cft := _tasa*100*12
+   _tea := (((1+(_tnm/100))^12)-1)*100
+endif
+
+Return { _tasa, _tnm, _tna, _cft, _tea }
+
 Procedure AnexoDatosPers(cod,numcre,sg,lpdf)
 local aTD:= {"L.E.",;
              "L.C.",;
@@ -2015,17 +2034,17 @@ local aTD:= {"L.E.",;
 
 local xdni:= 0
 local xgar:= 0
-local _tasa:= 0
+local aTasas:= {}
 local _tna:= 0
-local _tnm:= 0
 local _cft:= 0
+local _tea:= 0
 
 ifnil(@lpdf,.f.)
 
-_tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
-_tnm:= (_tasa-(_tasa*0.2565))*100
-_tna:= _tnm*12
-_cft:= _tasa*100*12
+aTasas:= CalcTasasCred()
+_tna:= aTasas[3]
+_cft:= aTasas[4]
+_tea:= aTasas[5]
 
 xdni:= mae_cred->codsolic
 xgar:= mae_cred->codgara
@@ -2152,8 +2171,9 @@ Eject
 ? "   que goza conforme con el Art. 36 de la Ley 24240 (Ley de Defensa al Con-"
 ? "   sumidor) y subsiguiente, prestando entera conformidad a todos los t‚rmi-"
 ? "   nos subscriptos en el presente contrato."
-? "   La tasa nominal anual T.N.A. es de "+str(_tna,6,2)+"% siendo el C.F.T.A. equivalente"
-? "   a "+str(_cft,6,2)+"%."
+? "   Se informa Tasa Nominal Anual (T.N.A.) sin impuestos del "+alltrim(str(_tna,9,2))+"%,"
+? "   Tasa Efectiva Anual (T.E.A.) sin impuestos del "+alltrim(str(_tea,9,2))+"% y Costo"
+? "   Financiero Total Anual (C.F.T.A.) con impuestos del "+alltrim(str(_cft,9,2))+"%."
 ? "   El "+xdeu+" y/o sus CODEUDORES suscriben por este  cr‚dito  un "+nNegrita("PAGARE  SIN")
 ? "   "+nNegrita("PROTESTO")+" por la suma de pesos "+nNegrita(alltrim(str(mae_cred->(cuotas*impcuota),11,2)))+".- que se conforma por el capital"
 ? "   recibido m s sus intereses financieros; lo cual se constituye en princi-"
@@ -2664,7 +2684,7 @@ mae_cli->(cmpreturn(mae_cred->codsolic,,1,.f.))
 ? "                      Su credito ("+mae_cred->(codop+"-"+strzero(nrocred,6))+") debe ser pa-"
 ? "     gado en nuestras oficinas sito en la Av. Olmos 20 S.S"
 ? "     en "+strzero(mae_cred->cuotas,2)+" cuotas iguales y consecutivas de $"+alltrim(str(mae_cred->impcuota,10,2))+".-"
-? "     venciendo la primera el dia "+dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1)+"."
+? "     venciendo la primera el dia "+dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1)+"."
 ?
 ? "                      Sin otro particular."
 ?
@@ -2692,9 +2712,10 @@ local xvto1:= ctod("")
 local xvtou:= ctod("")
 local xdocu:= 0
 local strFec:= ""
-local _tnm:= 0
+local aTasas:= {}
 local _tna:= 0
 local _cft:= 0
+local _tea:= 0
 local aTD:= {"L.E.",;
              "L.C.",;
              "DNI ",;
@@ -2706,17 +2727,12 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
 
     mae_cli->(cmpreturn(mae_cred->codsolic,,1,.f.))
 
-    xvto1:= FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1
+    xvto1:= FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1
 
-    //0.345 es la suma de 21,0% iva
-    //			   8,0% iibb
-    //			   5,5% mun
-    //                    34,5% --- 0.2565 = 1-(1/(1.345)
-
-    _tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
-    _tnm:= (_tasa-(_tasa*0.2565))*100
-    _tna:= _tnm*12
-    _cft:= _tasa*100*12
+    aTasas:= CalcTasasCred()
+    _tna:= aTasas[3]
+    _cft:= aTasas[4]
+    _tea:= aTasas[5]
 
     StartPrn(.f.,1)
 
@@ -2788,21 +2804,27 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
 	    ? ''
 	    ? '  '+nNegrita('SEGUNDA:')+' el mutuario se obliga a devolver al mutuante el importe recibido mas sus intereses e impuestos en '+str(mae_cred->cuotas,3)+' cuotas'
 	    ? '  iguales, mensuales y consecutivas de '+nNegrita(padr(alltrim(c1),80,"-"))
-	    ? '  cada una de ellas venciendo la primera el dia '+dtoc(xvto1)+' y las restantes el mismo dia de cada  mes  subsiguiente,  si'
-	    ? '  alguna fecha de vencimiento fuera un dia no habil, la misma se trasladara al primer dia habil inmediato anterior,  se'
-	    ? '  pacta un interes compensatorio a una tasa nominal anual del '+str(_tna,5,2)+'% (no incluye impuestos nacionales, provinciales  ni'
-	    ? '  municipales) lo que genera una tasa de Costo Financiero Total Anual (CFTA) de '+str(_cft,5,2)+'% los que se amortizar n  mediante'
-	    ? '  costo metodo directo en forma proporcional capital e interes. '+nNegrita('TERCERA:')+' los pagos deber n ser realizados en  la  calle'
-	    ? '  Avda Olmos 20 SS local A y B de la ciudad de C¢rdoba, en horario comercial o lo que se indique en futuro. '+nNegrita('CUARTA:')+'  la'
-	    ? '  falta de pago de una sola cuota pactada en tiempo y forma genera la mora de pleno derecho, caducando todos los plazos'
-	    ? '  conferidos para el pago de las cuotas restantes, sin necesidad de  interpelaci¢n  judicial  o  extrajudicial  alguna,'
-	    ? '  debiendo devolver la totalidad del saldo adeudado, como si se tratare de deuda vencida, devengando en tal supuesto la'
-	    ? '  tasa  compensatoria mas una punitoria del 50% (cincuenta por ciento) adicional de la tasa  de  interes  compensatorio'
-	    ? '  detallado en la clausula segunda sobre la totalidad de lo adeudado. Las partes acuerdan en los terminos del  articulo'
-	    ? '  770 del codigo civil y comercial de la Nacion, que ambos intereses ser n capitalizables cada seis meses. '+nNegrita('QUINTA:')+'  los'
-	    ? '  pagos parciales o a cuenta que haga el mutuario, no implica en ning£n caso quita, espera ni novacion, y se  aplicar n'
-	    ? '  primero al pago de gastos, honorarios profesionales, y en forma proporcional a intereses  y  capital,  de  acuerdo  a'
-	    ? '  sistema de amortizacion con metodo directo de intereses sobre capital.'
+	    if VtoDia1() //vencimiento dia 1 (creditos desde FECHA_VTO_DIA1, ver consulta.prg)
+		? '  cada una de ellas venciendo la primera el d¡a '+dtoc(xvto1)+' y las restantes el d¡a 1 (uno) de cada mes subsiguiente.'
+		? '  No se cobrar n intereses punitorios por los pagos efectuados hasta el d¡a 10 (diez) del mes de vencimiento'
+		? '  inclusive o, si ‚ste fuera inh bil, hasta el d¡a h bil inmediato anterior. Se'
+	    else
+		? '  cada una de ellas venciendo la primera el dia '+dtoc(xvto1)+' y las restantes el mismo dia de cada  mes  subsiguiente,  si'
+		? '  alguna fecha de vencimiento fuera un d¡a no h bil, la misma se trasladar  al primer d¡a h bil inmediato anterior. Se'
+	    endif
+	    ? '  pacta un inter‚s compensatorio a una Tasa Nominal Anual (TNA) del '+alltrim(str(_tna,9,2))+'% y una Tasa Efectiva Anual (TEA) del'
+	    ? '  '+alltrim(str(_tea,9,2))+'% (ambas sin incluir impuestos nacionales, provinciales ni municipales), generando un Costo Financiero Total'
+	    ? '  Anual (CFTA) con impuestos del '+alltrim(str(_cft,9,2))+'%, los que se amortizar n mediante el sistema directo en forma proporcional de'
+	    ? '  capital e intereses. '+nNegrita('TERCERA:')+' los pagos deber n ser realizados en Avda. Olmos 20 SS local A y B de la ciudad de'
+	    ? '  C¢rdoba, en horario comercial o en el domicilio que se indique en el futuro. '+nNegrita('CUARTA:')+' la falta de pago de una sola'
+	    ? '  cuota pactada en tiempo y forma genera la mora de pleno derecho, caducando todos los plazos conferidos para el pago'
+	    ? '  de las cuotas restantes, sin necesidad de interpelaci¢n judicial o extrajudicial alguna, debiendo devolver'
+	    ? '  la totalidad del saldo adeudado como si se tratare de deuda vencida, devengando en tal supuesto la tasa'
+	    ? '  compensatoria m s una punitoria del 50% (cincuenta por ciento) adicional de la tasa de inter‚s compensatorio'
+	    ? '  detallada en la cl usula segunda sobre lo adeudado. Las partes acuerdan, en los t‚rminos del art¡culo 770 del'
+	    ? '  C¢digo Civil y Comercial de la Naci¢n, que ambos intereses ser n capitalizables cada seis meses. '+nNegrita('QUINTA:')+' los'
+	    ? '  pagos parciales o a cuenta que haga el mutuario no implican en ning£n caso quita, espera ni novaci¢n, y se'
+	    ? '  aplicar n primero a gastos, honorarios profesionales, y en forma proporcional a intereses y capital (m‚todo directo).'
 	    ? '  Se firman dos ejemplares de un solo tenor y a un solo efecto, en la Ciudad de C¢rdoba a '+str(day(mae_cred->fecalta),3)+' d¡as del mes de '+alltrim(tMes(mae_cred->fecalta))
 	    ? '  de '+str(year(mae_cred->fecalta),4)+'.-'
 	    ?
@@ -2846,12 +2868,12 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
     SetLPI(8)
     SetCourier(.t.,15)
     setitalico(.t.)
-    ? '  El librador declara, que este pagar‚ es librado en el marco de un pr‚stamo de consumo por un capital de $'+padr(alltrim(str(xtotal,10,2)),10,"-")
-    ? '  con mas un interes equivalente a la tasa nominal anual de '+str(_tna,6,2)+'% (sin impuestos) a pagar en '+str(mae_cred->cuotas,2)+' cuotas mensuales  y'
-    ? '  consecutivas de $'+padr(alltrim(str(mae_cred->impcuota,10,2)),10,'-')+' cada una de ellas, venciendo la primera el d¡a '+dtoc(xvto1)+' y las restantes en igual d¡a de'
-    ? '  los meses subsiguientes, operatoria que tiene un costo financiero total anual de '+str(_cft,6,2)+'% CFTA, siendo el sistema de'
-    ? '  amortizaci¢n pactado mediante el metodo directo y que ha sido informado debidamente de todos los detalles  relativo'
-    ? '  al pr‚stamo recibido.'
+    ? '  El librador declara que este pagar‚ es librado en el marco de un pr‚stamo de consumo por un capital de $'+padr(alltrim(str(xtotal,10,2)),10,"-")
+    ? '  con m s un inter‚s compensatorio equivalente a una Tasa Nominal Anual (TNA) del '+alltrim(str(_tna,9,2))+'% y una Tasa Efectiva'
+    ? '  Anual (TEA) del '+alltrim(str(_tea,9,2))+'% (ambas sin impuestos), a pagar en '+str(mae_cred->cuotas,2)+' cuotas mensuales y consecutivas de $'+padr(alltrim(str(mae_cred->impcuota,10,2)),10,'-')
+    ? '  cada una de ellas, venciendo la primera el d¡a '+dtoc(xvto1)+' y las restantes en igual d¡a de los meses subsiguientes,'
+    ? '  con un Costo Financiero Total Anual (CFTA) con impuestos del '+alltrim(str(_cft,9,2))+'%, siendo el sistema de amortizaci¢n pactado'
+    ? '  el m‚todo directo proporcional de capital e intereses, debidamente informado conforme el Art. 36 de la Ley 24.240.'
     setitalico(.f.) 
     ? 
     ?
@@ -2874,9 +2896,10 @@ Procedure Print_LiqCE(cod,numcre,aDetaDeb,xRetEfe)
 local xvto1:= ctod("")
 local xvtou:= ctod("")
 local strFec:= ""
-local _tnm:= 0
+local aTasas:= {}
 local _tna:= 0
 local _cft:= 0
+local _tea:= 0
 local xtotal:= 0
 local r1:= ""
 local r2:= ""
@@ -2892,12 +2915,12 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
 
    mae_cli->(cmpreturn(mae_cred->codsolic,,1,.f.))
 
-   xvto1:= FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1
+   xvto1:= FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1
 
-   _tasa:= mae_cred->(((impcuota*cuotas/capital)-1)/cuotas)
-   _tnm:= (_tasa-(_tasa*0.2565))*100
-   _tna:= _tnm*12
-   _cft:= _tasa*100*12
+   aTasas:= CalcTasasCred()
+   _tna:= aTasas[3]
+   _cft:= aTasas[4]
+   _tea:= aTasas[5]
 
 
    For _c := 1 to 2
@@ -2959,8 +2982,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
       ? nExpande("Sistema de Amortizacion:")
       ?
       ? "  Capital: "+nNegrita("$"+alltrim(str(mae_cred->capital,15,2)))+" Interes: "+nNegrita("$"+alltrim(str(mae_cred->((impcuota*cuotas)-capital),15,2)))+" Sellados: "+nNegrita("$"+alltrim(str(mae_cred->sellado,15,2)))
-      ? "  Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))+".-"
-      ? "  CFTA: "+nNegrita("%"+alltrim(str(_cft,7,2)))+".- TNA: "+nNegrita("%"+alltrim(str(_tna,7,2)))+" (mas impuestos).-"
+      ? "  Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1))+".-"
+      ? "  TNA (s/imp.): "+nNegrita(alltrim(str(_tna,9,2))+"%")+" .- TEA (s/imp.): "+nNegrita(alltrim(str(_tea,9,2))+"%")+" .- CFTA (c/imp.): "+nNegrita(alltrim(str(_cft,9,2))+"%")
       ?
       setcomp(.t.)
       do case
@@ -3725,6 +3748,10 @@ Return
 
 
 Procedure Print_Sol(cod,numcre,lpdf)
+local aTasas:= {}
+local _tna:= 0
+local _cft:= 0
+local _tea:= 0
 local aTD:= {"L.E.",;
              "L.C.",;
              "DNI ",;
@@ -3747,6 +3774,10 @@ local aEstCiv:= {;
 ifnil(@lpdf,.f.)
 
 if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
+   aTasas:= CalcTasasCred()
+   _tna:= aTasas[3]
+   _cft:= aTasas[4]
+   _tea:= aTasas[5]
    xvende:= getvendedor()
 
    if __rpv
@@ -4545,7 +4576,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
    otherwise
       ? "        Recibi de "+empresa+" la suma de Pesos "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+".-"
    endcase
-   ? "        Liquidacion de Credito N§"+nNegrita(alltrim(cod)+"/"+alltrim(str(numcre,10)))+".- Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))+".-"
+   ? "        Liquidacion de Credito N§"+nNegrita(alltrim(cod)+"/"+alltrim(str(numcre,10)))+".- Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1))+".-"
+   ? "        TNA (sin imp.): "+nNegrita(alltrim(str(_tna,9,2))+"%")+" .- TEA (sin imp.): "+nNegrita(alltrim(str(_tea,9,2))+"%")+" .- CFTA (con imp.): "+nNegrita(alltrim(str(_cft,9,2))+"%")+" .- Amort.: Metodo Directo.-"
    do case
    case mae_cred->coddev==1
       ? "        Sistema de Amortizaci¢n:"
@@ -4571,12 +4603,11 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
       ? "        Lugar y fecha: Cordoba, ",str(day(mae_Cred->fecAlta),2),"de",tmes(month(mae_Cred->fecAlta)),"de",str(year(mae_Cred->fecAlta),4)
       ?
       ?
-      ?
    endcase
    SetComp(.f.)
    SetLPI()
    ? "    ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿"
-   ? "    ³                              ³ Acepto vencimiento dia "+alltrim(str(mae_cred->diavenc2))+" de cada mes."
+   ? "    ³                              ³ Acepto vencimiento dia "+alltrim(str(DiaVtoDoc()))+" de cada mes."
    ? "    ³                              ³"
    ? "    ³                              ³"
    ? "    ÀÄ´SOLICITANTEÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ"
@@ -5306,7 +5337,8 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
       otherwise
          ? "        Recibi de "+empresa+" la suma de Pesos "+nNegrita(alltrim(str(mae_Cred->capital,10,2)))+".-"
       endcase
-      ? "        Liquidacion de Credito N§"+nNegrita(alltrim(cod)+"/"+alltrim(str(numcre,10)))+".- Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))+".-"
+      ? "        Liquidacion de Credito N§"+nNegrita(alltrim(cod)+"/"+alltrim(str(numcre,10)))+".- Cuotas: "+nNegrita(str(mae_cred->cuotas,2))+".- Monto Cuota: "+nNegrita(alltrim(str(mae_cred->impcuota,10,2)))+".- 1er Vencimiento: "+nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1))+".-"
+      ? "        TNA (sin imp.): "+nNegrita(alltrim(str(_tna,9,2))+"%")+" .- TEA (sin imp.): "+nNegrita(alltrim(str(_tea,9,2))+"%")+" .- CFTA (con imp.): "+nNegrita(alltrim(str(_cft,9,2))+"%")+" .- Amort.: Metodo Directo.-"
       do case
       case mae_cred->coddev==1
          ? "        Sistema de Amortizaci¢n:"
@@ -5332,12 +5364,11 @@ if mae_cred->(cmpreturn(cod+str(numcre,10),,3,.f.))
          ? "        Lugar y fecha: Cordoba, ",str(day(mae_Cred->fecAlta),2),"de",tmes(month(mae_Cred->fecAlta)),"de",str(year(mae_Cred->fecAlta),4)
          ?
          ?
-         ?
       endcase
       SetComp(.f.)
       SetLPI()
       ? "    ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿"
-      ? "    ³                              ³ Acepto vencimiento dia "+alltrim(str(mae_cred->diavenc2))+" de cada mes."
+      ? "    ³                              ³ Acepto vencimiento dia "+alltrim(str(DiaVtoDoc()))+" de cada mes."
       ? "    ³                              ³"
       ? "    ³                              ³"
       ? "    ÀÄ´GARANTEÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ"
@@ -6012,6 +6043,11 @@ Return
 
 *********************
 Function Print_Fact(cod,numcre,xuserauto,lpdf)
+local aTasas:= {}
+local _tna:= 0
+local _cft:= 0
+local _tea:= 0
+local cTasas:= ""
 
 ifnil(@lpdf,.f.)
 
@@ -6020,6 +6056,10 @@ if !mae_cred->(cmpReturn(cod+Str(numcre,10),,3,.f.))
 			"NO REGISTRADO","VERIFIQUE")
 	Return
 endif
+aTasas:= CalcTasasCred()
+_tna:= aTasas[3]
+_cft:= aTasas[4]
+_tea:= aTasas[5]
 xmoneda:= "$"
 if mae_oper->moneda==2
 	xmoneda:= "USD"
@@ -6068,13 +6108,15 @@ For III:= 1 to topeform
 	? "Datos de Liquidaci¢n:"
 	?
 	? "Capital:",nNegrita(xmoneda+Str(Mae_Cred->Capital,10,2)),"Intereses Devengados:",nNegrita(AllTrim(Str(Mae_Cred->((ImpCuota*Cuotas)-Capital),10,2)))
-	? "Monto Cta:",nNegrita(AllTrim(Str(Mae_Cred->ImpCuota,10,2))),"Can.Cuotas:",nNegrita(Str(Mae_Cred->Cuotas,2)),"Monto Doc.:",nNegrita(AllTrim(Str(Mae_Cred->(ImpCuota*Cuotas),10,2))),"1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))
-	? "                                                    Ultimo Vto:",nNegrita(dtoc(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)+mae_cred->diavenc2-1))
+	? "Monto Cta:",nNegrita(AllTrim(Str(Mae_Cred->ImpCuota,10,2))),"Can.Cuotas:",nNegrita(Str(Mae_Cred->Cuotas,2)),"Monto Doc.:",nNegrita(AllTrim(Str(Mae_Cred->(ImpCuota*Cuotas),10,2))),"1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1))
+	cTasas:= "TNA (s/imp): "+alltrim(str(_tna,9,2))+"% | TEA (s/imp): "+alltrim(str(_tea,9,2))+"%"
+	? nNegrita(cTasas)+space(max(1,52-len(cTasas)))+"Ultimo Vto:",nNegrita(dtoc(incMonth(FstDay(Mae_Cred->FecVto),mae_cred->cuotas-1)+DiaVtoDoc()-1))
+	? "CFTA (c/imp): "+nNegrita(alltrim(str(_cft,9,2))+"%")+" | Sistema de Amortizacion: "+nNegrita("Metodo Directo")
 	/*
    ? "Cargos por otorgamiento:",nNegrita(alltrim(str(mae_cred->Cargos,10,2)))
 	if mae_cred->seguro>0
 		? "Seguro de Vida: "+nNegrita(alltrim(str(mae_cred->seguro,10,2))),"por",nNegrita(Str(Mae_Cred->Cuotas,2)),"cuotas."
-		// 1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+mae_cred->diavenc2-1))
+		// 1§Vto:",nNegrita(dtoc(FstDay(Mae_Cred->FecVto)+DiaVtoDoc()-1))
 	endif
    */
 	?

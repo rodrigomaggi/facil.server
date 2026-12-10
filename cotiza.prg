@@ -130,6 +130,8 @@ cl2:= "Librador"
 aCtrl:= {}
 aUIF:= {}
 aInfo:= {}
+aAlertados:= {} //personas ya alertadas en la carga actual
+aAviso8:= {}    //personas ya avisadas por cantidad de cheques
 
 aCtrlCtas:= {}
 
@@ -198,6 +200,8 @@ While .t.
 	select cotaux
 	if op==4 .or. op==1
 		zap
+		aAlertados:= {}
+		aAviso8:= {}
 		for i:= 1 to 100
 			ndbappend()
 		endfor
@@ -856,21 +860,66 @@ MenDesde()
 Cheq_Ter->(DbSetOrder(7))
 Cheq_Ter->(DbSeek(Str(vCliente,8),.F.))
 While !Cheq_Ter->(Eof()) .And. Cheq_Ter->Cli2 == vCliente
-   If Cheq_Ter->Dev_Che
-     ErrorN("Cheque Devuelto:"+Cheq_Ter->NroCheque+" Banco:"+CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.)),"Motivo:"+Cheq_Ter->Comentario )
+   If Cheq_Ter->Dev_Che .and. !DevRecuperado()
+     ErrorN("Cheque Devuelto:"+Cheq_Ter->NroCheque+" Banco:"+Cheq_Ter->CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.)),"Motivo:"+Cheq_Ter->Comentario )
    EndIf
    Cheq_Ter->(DbSkip())
 EndDo
 MenHasta()
 Return(.T.)
 
+//cartel rojo de alerta de cheques: .t. = ver cheques, .f. = continuar (o Esc)
+Function AlertaDevueltos(nDev,nOtros,nImpOtros,cNombre)
+local scr, oc, rta:= 1
+local aLin:= {}, i, r1, r2
+local c1:= int((maxcol()-50)/2)
+local c2:= c1+50
+if nDev>0
+   aAdd(aLin,"TIENE "+alltrim(str(nDev))+" CHEQUE"+if(nDev==1," DEVUELTO","S DEVUELTOS"))
+endif
+if nOtros>0
+   aAdd(aLin,alltrim(str(nOtros))+" CHEQUE"+if(nOtros==1,"","S")+" DE OTROS (DEVUELTOS) TRAIDOS")
+endif
+cNombre:= left(alltrim(if(cNombre==nil,"",cNombre)),46)
+r1:= int(maxrow()/2)-4
+r2:= r1+len(aLin)+6
+Save Screen To scr
+oc:= SetColor("W+/R,N/W")
+Clear TypeAhead
+DispBox(r1,c1,r2,c2,space(9),"W+/R")
+DispBox(r1,c1,r2,c2,2,"GR+/R")
+@ r1+1,c1+1 Say padc("!!! ATENCION !!!",49) color "GR+/R"
+@ r1+2,c1+1 Say padc(cNombre,49) color "W+/R"
+for i:= 1 to len(aLin)
+   @ r1+3+i,c1+1 Say padc(aLin[i],49) color "W+/R"
+next
+@ r2-1,c1+11 Prompt " Ver cheques "
+@ r2-1,c1+28 Prompt " Continuar "
+Menu To rta
+SetColor(oc)
+Restore Screen From scr
+Return (rta==1)
+
+//cheque devuelto ya recuperado (5) o recuperado en abogado (7): no se alerta
+Function DevRecuperado()
+local xst:= chtStatus()
+Return (xst==5 .or. xst==7)
+
 Function ControlDevuelto(vCliente,vdni)
 local xpv
 local avenc:= {}
+local aDev:= {}
 local xxpos
 local totch:= 0
 local xxxok:= .f.
 local cdni:= vCliente
+local io:= cheq_ter->(indexord())
+local rn:= cheq_ter->(recno())
+local i
+local xchts
+local aOtros:= {}
+local xsub, xsubc, xoc, xot
+local mrn:= mae_cli->(recno())
 if vdni>0
    cdni:= vdni
 endif
@@ -883,19 +932,12 @@ if xxpos==0
 else
    aInfo[xxpos,2]:= 0
 endif
+//devueltos y a vencer como librador
 Cheq_Ter->(DbSetOrder(7))
 Cheq_Ter->(DbSeek(Str(vCliente,8),.F.))
 While !Cheq_Ter->(Eof()) .And. Cheq_Ter->Cli2 == vCliente
-   If Cheq_Ter->Dev_Che
-     if xpv
-        startprn(.t.,1)
-        xpv:= .f.
-        ? "Cheques Devueltos"
-     endif
-     ? "Ch."+Cheq_Ter->NroCheque+" $"+str(cheq_ter->importe_ch,10,2)+" Banco:"+CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.))
-     if !empty(cheq_ter->(comentario+observ))
-        ? "   ^- Motivo:"+alltrim(Cheq_Ter->Comentario)+" "+alltrim(cheq_ter->observ)
-     endif
+   If Cheq_Ter->Dev_Che .and. !DevRecuperado()
+      aAdd(aDev,{Cheq_Ter->(recno()),"LIBR"})
    EndIf
    if cheq_ter->vtocheque>=mydate()
       aAdd(aVenc,cheq_ter->(recno()))
@@ -903,18 +945,115 @@ While !Cheq_Ter->(Eof()) .And. Cheq_Ter->Cli2 == vCliente
    endif
    Cheq_Ter->(DbSkip())
 EndDo
+//devueltos como cliente (presentante)
+Cheq_Ter->(DbSetOrder(1))
+Cheq_Ter->(DbSeek(Str(vCliente,8),.F.))
+While !Cheq_Ter->(Eof()) .And. Cheq_Ter->Cliente == vCliente
+   If Cheq_Ter->Dev_Che .and. aScan(aDev,{|r| r[1]==Cheq_Ter->(recno())})==0 .and. !DevRecuperado()
+      aAdd(aDev,{Cheq_Ter->(recno()),"CLIE"})
+   EndIf
+   Cheq_Ter->(DbSkip())
+EndDo
 aInfo[xxpos,2]:= totch
+//cheques de otros libradores traidos por esta persona, agrupados por librador
+//(mismo criterio que egj: solo vivos = cartera, transito, devuelto, abogado)
+Cheq_Ter->(DbSetOrder(1))
+Cheq_Ter->(DbSeek(Str(vCliente,8),.F.))
+While !Cheq_Ter->(Eof()) .And. Cheq_Ter->Cliente == vCliente
+   if Cheq_Ter->Cli2<>0 .and. Cheq_Ter->Cli2<>vCliente
+      xchts:= chtStatus()
+      if str(xchts,1)$"1246"
+         aAdd(aOtros,{Cheq_Ter->(recno()),Cheq_Ter->Cli2,;
+              upper(Mae_Cli->(CmpReturn(Cheq_Ter->Cli2,{||Nombre},1,.F.))),Cheq_Ter->VtoCheque,xchts,Cheq_Ter->Importe_Ch})
+      endif
+   endif
+   Cheq_Ter->(DbSkip())
+EndDo
+//cartel de alerta unico: devueltos + cheques de otros traidos
+//ver cheques (por defecto) o continuar (Esc tambien continua)
+if !empty(aDev) .or. !empty(aOtros)
+   xot:= 0
+   aEval(aOtros,{|r| xot+= r[6]})
+   if !AlertaDevueltos(len(aDev),len(aOtros),xot,Mae_Cli->(CmpReturn(vCliente,{||Nombre},1,.F.)))
+      aDev:= {}
+      aOtros:= {}
+   endif
+endif
+if !empty(aDev)
+   startprn(.t.,1)
+   xpv:= .f.
+   ? "Cheques Devueltos (LIBR: como librador / CLIE: como cliente)"
+   for i:= 1 to len(aDev)
+      cheq_ter->(dbgoto(aDev[i,1]))
+      xchts:= chtStatus()
+      ? aDev[i,2]+" "+if(xchts>=1 .and. xchts<=len(aStatus),aStatus[xchts],"DEV.")+" Ch."+Cheq_Ter->NroCheque+" $"+str(cheq_ter->importe_ch,10,2)+" Banco:"+Cheq_Ter->CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.))
+      if !empty(cheq_ter->(comentario+observ))
+         ? "   ^- Motivo:"+alltrim(Cheq_Ter->Comentario)+" "+alltrim(cheq_ter->observ)
+      endif
+   endfor
+endif
 if !xpv
    if !empty(aVenc)
       ? "Cheques a Vencer"
       for i:= 1 to len(aVenc)
          cheq_ter->(dbgoto(aVenc[i]))
-         ? "Ch:"+Cheq_Ter->NroCheque+" $"+str(cheq_ter->importe_ch,10,2)+" Banco:"+CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.)),"Vto:",cheq_Ter->vtocheque
+         ? "Ch:"+Cheq_Ter->NroCheque+" $"+str(cheq_ter->importe_ch,10,2)+" Banco:"+Cheq_Ter->CodBanco+"-"+Bancos->(CmpReturn(Cheq_Ter->CodBanco,{||DenomBanco},1,.F.)),"Cliente:"+Str(Cheq_Ter->Cliente,5)+"-"+Mae_Cli->(CmpReturn(Cheq_Ter->Cliente,{||Nombre},1,.F.)),"Vto:",cheq_Ter->vtocheque
          if !empty(cheq_ter->(comentario+observ))
             ? "   ^- Motivo:"+alltrim(Cheq_Ter->Comentario)+" "+alltrim(cheq_ter->observ)
          endif
       endfor
    endif
+endif
+if !empty(aOtros)
+   aOtros:= aSort(aOtros,,,{|a,b| a[3]+dtos(a[4])<=b[3]+dtos(b[4])})
+   if xpv
+      startprn(.t.,1)
+      xpv:= .f.
+   endif
+   ? "Cheques de otros traidos por "+alltrim(Mae_Cli->(CmpReturn(vCliente,{||Nombre},1,.F.)))+" agrupado por librador"
+   xsub:= 0
+   xsubc:= 0
+   for i:= 1 to len(aOtros)
+      cheq_ter->(dbgoto(aOtros[i,1]))
+      ? "  "+aStatus[aOtros[i,5]]+" Ch."+Cheq_Ter->NroCheque+" $"+str(cheq_ter->importe_ch,10,2)+" Vto:"+dtoc(cheq_ter->vtocheque)+" Banco:"+Cheq_Ter->CodBanco
+      if !empty(cheq_ter->observ) .and. !cheq_ter->visto .and. str(aOtros[i,5],1)$"124"
+         ?? " OBS:"+alltrim(cheq_ter->observ)
+      endif
+      xsub+= cheq_ter->importe_ch
+      xsubc++
+      if i==len(aOtros) .or. aOtros[i,2]<>aOtros[i+1,2]
+         //otros cheques vivos del librador (propios o traidos por terceros, sin esta persona)
+         xoc:= 0
+         xot:= 0
+         cheq_ter->(dbsetorder(1))
+         cheq_ter->(dbseek(str(aOtros[i,2],8),.f.))
+         while cheq_ter->(!eof() .and. cliente==aOtros[i,2])
+            if str(chtStatus(),1)$"1246"
+               xoc++
+               xot+= cheq_ter->importe_ch
+            endif
+            cheq_ter->(dbskip())
+         enddo
+         cheq_ter->(dbsetorder(7))
+         cheq_ter->(dbseek(str(aOtros[i,2],8),.f.))
+         while cheq_ter->(!eof() .and. cli2==aOtros[i,2])
+            if cheq_ter->cliente<>aOtros[i,2] .and. cheq_ter->cliente<>vCliente .and. str(chtStatus(),1)$"1246"
+               xoc++
+               xot+= cheq_ter->importe_ch
+            endif
+            cheq_ter->(dbskip())
+         enddo
+         Mae_Cli->(CmpReturn(aOtros[i,2],,1,.F.))
+         ? " = "+str(aOtros[i,2],8)+" "+alltrim(aOtros[i,3])+" Lim:"+alltrim(str(mae_cli->limiteche,10,0))+;
+           " Cant:"+alltrim(str(xsubc,10))+" $"+alltrim(str(xsub,15,2))+;
+           " O.Ch:"+alltrim(str(xoc,10))+" $"+alltrim(str(xot,15,2))
+         if !empty(mae_cli->obsche)
+            ? "   ^- Obs.librador: "+alltrim(mae_cli->obsche)
+         endif
+         xsub:= 0
+         xsubc:= 0
+      endif
+   endfor
 endif
 if !xpv
    verCreditos(vdni)
@@ -937,6 +1076,9 @@ else
       endprn()
    endif       
 endif
+cheq_ter->(dbsetorder(io))
+cheq_ter->(dbgoto(rn))
+mae_cli->(dbgoto(mrn))
 Return .t.
 
 Function verCreditos(xdni)
@@ -3011,6 +3153,12 @@ Return
 
 Function AyuCliCarga(x,TITU,Fila,Columna,Modo)
 local rta:= AyuCli(@x)
+local aRegObs:= {}
+local cLin
+local xcantch
+local xcant2
+local auxrn
+local i
 IfNil(@Modo,0)
 if titu=="Cliente"
    field->cliente:= x
@@ -3025,7 +3173,9 @@ if !rta
       field->cli2:= x
    endif
 endif
-if rta
+//las alertas se muestran una sola vez por persona en cada carga (cliente o librador)
+if rta .and. aScan(aAlertados,x)==0
+   aAdd(aAlertados,x)
    if !empty(mae_cli->obsche)
       Clear TypeAhead
       Error("Atencion:",alltrim(mae_cli->obsche))
@@ -3036,134 +3186,91 @@ if rta
    if buscauif(mae_cli->nombre,mae_cli->codigo)
       Error("Atencion cliente con problemas UIF",alltrim(uif->nombre),uif->(str(dni)+' '+str(cuit)))
    endif
-   
+   Keyboard(Chr(0))
+   Clear TypeAhead
+   ControlDevuelto(x,mae_cli->dni)
+   //cheques observados no vistos (como cliente y como librador)
+   chobs:= {}
+   chreg:= {}
+   cheq_ter->(dbsetorder(1)) //str(cliente,8)
+   cheq_ter->(dbseek(str(x,8),.f.))
+   while cheq_ter->(!eof() .and. cliente==x)
+      aAdd(aRegObs,cheq_ter->(recno()))
+      cheq_ter->(dbskip())
+   enddo
+   cheq_ter->(dbsetorder(7)) //str(cli2)
+   cheq_ter->(dbseek(str(x,8),.f.))
+   while cheq_ter->(!eof() .and. cli2==x)
+      if aScan(aRegObs,cheq_ter->(recno()))==0
+         aAdd(aRegObs,cheq_ter->(recno()))
+      endif
+      cheq_ter->(dbskip())
+   enddo
+   for i:= 1 to len(aRegObs)
+      cheq_ter->(dbgoto(aRegObs[i]))
+      If !empty(cheq_ter->observ) .and. !cheq_ter->visto
+         _chts:= chtstatus()
+         if str(_chts,1)$"124"
+            //solo cartera, transito y devueltos sin recuperar (igual que egj)
+            cLin:= cheq_ter->("Ch."+NroCheque+" $"+str(importe_ch,10,2)+" "+dtoc(vtocheque)+" "+observ)
+            aAdd(chobs,cLin)
+            aAdd(chreg,cheq_ter->(recno()))
+         endif
+      endif
+   endfor
+   if len(chobs)>0
+      Keyboard(Chr(0))
+      Clear TypeAhead
+      aSel:= nPickLst(chobs,5,5)
+      if len(aSel)>0
+         for i:= 1 to len(aSel)
+            cheq_ter->(dbGoto(chReg[aSel[i]]))
+            cheq_ter->(nrlock())
+            cheq_ter->visto:= .t.
+         endfor
+         cheq_ter->(dbunlockall())
+         cheq_ter->(dbcommitall())
+      endif
+   endif
 endif
-If Modo=1
-  Keyboard(Chr(0))
-  Clear TypeAhead
-  ControlDevuelto(x,mae_cli->dni)
-  //buscar que cantidad de cheques en cartera tenemos de este cliente y
-  //mas los que llevo cargados en este cotiza
-  //
-
-  /////////////////////////////////////////
-  chobs:= {}
-  chreg:= {}
-  
-  xcantch:= 0
-  cheq_ter->(dbsetorder(1)) //str(cliente,8)
-  cheq_ter->(dbseek(str(x,8),.f.))
-  while cheq_ter->(!eof() .and. cliente==x)
-     if (cheq_ter->cli2==0 .or. cheq_ter->cli2==cheq_ter->cliente) .and. empty(cheq_ter->egreso_che)
-        xcantch++
-     endif
-     If !empty(cheq_ter->observ) .and. !cheq_ter->visto
-        _chts:= chtstatus()
-        if str(_chts,1)$"1245"
-           //solo los en cartera
-           str:= cheq_ter->("Ch."+NroCheque+" $"+str(importe_ch,10,2)+" "+dtoc(vtocheque)+" "+observ)
-           aAdd(chobs,str)
-	   aAdd(chreg,cheq_ter->(recno()))
-	endif
-     endif
-     cheq_ter->(dbskip())
-  enddo
-  
-  cheq_ter->(dbsetorder(7)) //str(cli2)
-  cheq_ter->(dbseek(str(x,8),.f.))
-  while cheq_ter->(!eof() .and. cli2==x)
-     if cheq_ter->cli2<>cheq_ter->cliente .and. empty(cheq_ter->egreso_che)
-        xcantch++
-     endif
-     If !empty(cheq_ter->observ) .and. !cheq_ter->visto
-        _chts:= chtstatus()
-        if str(_chts,1)$"1245"
-           //solo los en cartera
-           str:= cheq_ter->("Ch."+NroCheque+" $"+str(importe_ch,10,2)+" "+dtoc(vtocheque)+" "+observ)
-           aAdd(chobs,str)
-	   aAdd(chreg,cheq_ter->(recno()))
-	endif
-     endif
-     cheq_ter->(dbskip())
-  enddo
-  xcant2:= 0
-  auxrn:= cotaux->(recno())
-  cotaux->(dbgotop())
-  while cotaux->(!eof())
-     if (cotaux->cliente==x .and. (cotaux->cli2==0 .or. cotaux->cli2==x)) .or. (cotaux->cliente<>cotaux->cli2 .and. cotaux->cli2==x)
-        xcant2++     
-     endif
-     cotaux->(dbskip())
-  enddo
-  cotaux->(dbgoto(auxrn))
-  if xcantch+xcant2>=8
-     infofin->(dbsetorder(1))
-     infofin->(dbseek(str(x,8),.f.,.t.))
-     Error("El librador tiene "+alltrim(str(xcantch,10))+" cheques en cartera",alltrim(str(xcant2,10))+" en esta carga","El ultimo informe se solicito el "+dtoc(infofin->fecha))
-     //InfoFinanc(x)  
-  endif     
-  if len(chobs)>0
-        //confirm("cheques observados",chobs,5,5,"M")
-     aSel:= nPickLst(chobs,5,5)
-     if len(aSel)>0
-        for i:= 1 to len(aSel)
-            cheq_ter->(dbGoto(chReg[aSel[i]]))
-	    cheq_ter->(nrlock())
-	    cheq_ter->visto:= .t.
-	endfor
-        cheq_ter->(dbunlockall())
-        cheq_ter->(dbcommitall())    
-     endif
-  endif
-else
-  chobs:= {}
-  chreg:= {}
-  
-  xcantch:= 0
-  cheq_ter->(dbsetorder(1)) //str(cliente,8)
-  cheq_ter->(dbseek(str(x,8),.f.))
-  while cheq_ter->(!eof() .and. cliente==x)
-     If !empty(cheq_ter->observ) .and. !cheq_ter->visto
-        _chts:= chtstatus()
-        if str(_chts,1)$"1245"
-           //solo los en cartera
-           str:= cheq_ter->("Ch."+NroCheque+" $"+str(importe_ch,10,2)+" "+dtoc(vtocheque)+" "+observ)
-           aAdd(chobs,str)
-	   aAdd(chreg,cheq_ter->(recno()))
-	endif
-     endif
-     cheq_ter->(dbskip())
-  enddo
-  
-  cheq_ter->(dbsetorder(7)) //str(cli2)
-  cheq_ter->(dbseek(str(x,8),.f.))
-  while cheq_ter->(!eof() .and. cli2==x)
-     If !empty(cheq_ter->observ) .and. !cheq_ter->visto
-        _chts:= chtstatus()
-        if str(_chts,1)$"1245"
-           //solo los en cartera
-           str:= cheq_ter->("Ch."+NroCheque+" $"+str(importe_ch,10,2)+" "+dtoc(vtocheque)+" "+observ)
-           aAdd(chobs,str)
-	   aAdd(chreg,cheq_ter->(recno()))
-	endif
-     endif
-     cheq_ter->(dbskip())
-  enddo
-  if len(chobs)>0
-     Keyboard(Chr(0))
-     Clear TypeAhead
-//     confirm("cheques observados",chobs,5,5,"M")
-     aSel:= nPickLst(chobs,5,5)
-     if len(aSel)>0
-        for i:= 1 to len(aSel)
-            cheq_ter->(dbGoto(chReg[aSel[i]]))
-	    cheq_ter->(nrlock())
-	    cheq_ter->visto:= .t.
-	endfor
-        cheq_ter->(dbunlockall())
-        cheq_ter->(dbcommitall())    
-     endif
-  endif
+//aviso de cantidad de cheques del librador: se evalua en cada fila hasta que
+//se alcanza el limite y a partir de ahi no se repite para esa persona
+If Modo=1 .and. rta .and. aScan(aAviso8,x)==0
+   xcantch:= 0
+   cheq_ter->(dbsetorder(1)) //str(cliente,8)
+   cheq_ter->(dbseek(str(x,8),.f.))
+   while cheq_ter->(!eof() .and. cliente==x)
+      if (cheq_ter->cli2==0 .or. cheq_ter->cli2==cheq_ter->cliente) .and. empty(cheq_ter->egreso_che)
+         xcantch++
+      endif
+      cheq_ter->(dbskip())
+   enddo
+   cheq_ter->(dbsetorder(7)) //str(cli2)
+   cheq_ter->(dbseek(str(x,8),.f.))
+   while cheq_ter->(!eof() .and. cli2==x)
+      if cheq_ter->cli2<>cheq_ter->cliente .and. empty(cheq_ter->egreso_che)
+         xcantch++
+      endif
+      cheq_ter->(dbskip())
+   enddo
+   xcant2:= 0
+   auxrn:= cotaux->(recno())
+   cotaux->(dbgotop())
+   while cotaux->(!eof())
+      if (cotaux->cliente==x .and. (cotaux->cli2==0 .or. cotaux->cli2==x)) .or. (cotaux->cliente<>cotaux->cli2 .and. cotaux->cli2==x)
+         xcant2++
+      endif
+      cotaux->(dbskip())
+   enddo
+   cotaux->(dbgoto(auxrn))
+   if xcantch+xcant2>=8
+      aAdd(aAviso8,x)
+      Keyboard(Chr(0))
+      Clear TypeAhead
+      infofin->(dbsetorder(1))
+      infofin->(dbseek(str(x,8),.f.,.t.))
+      Error("El librador tiene "+alltrim(str(xcantch,10))+" cheques en cartera",alltrim(str(xcant2,10))+" en esta carga","El ultimo informe se solicito el "+dtoc(infofin->fecha))
+   endif
 EndIf
 Return rta
 

@@ -5185,7 +5185,12 @@ while .t.
          While ctaban->(!Eof() .and. nroop==xid)
             ctaban->(nrlock())
             ctaban->fecconf:= myDate()
-            if ctaban->nroint==0
+            if ctaban->nroint==0 .and. alltrim(ctaban->codmov)$"DCT^ACT"
+               //deposito / anulacion de dep. de ch. de terceros: va por asiMovBco con debe o haber segun corresponda
+               xnota:= "CH.TERC. "+alltrim(ctaban->compid)+" O.P."+alltrim(str(xid))+"/"+alltrim(ctaban->detalle)
+               xxInterno:= asiMovBco(xnota,ctaban->ctabanc,ctaban->fecemis,ctaban->debe,ctaban->haber,xid,ctaban->fecacre,.t.)
+               CtaBan->NroInt := xxInterno
+            elseif ctaban->nroint==0
                //generar el asiento asiBco
                aParam:= {}
                aAdd(aParam,{"CHEQUE",ctaban->ctabanc,alltrim(ctaban->compid),ctaban->fecacre,ctaban->fecemis,ctaban->haber,xid,ctaban->detalle})
@@ -5716,7 +5721,7 @@ while .t.
    cheq_ter->(dbSeek(str(nOp,5),.f.))
    while cheq_Ter->(!Eof() .and. NRO_OP==nOp)
 
-      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),DEPOS_CTA,.f.,0}))
+      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),DEPOS_CTA," ",0,""}))
 
       cheq_Ter->(dbSkip())
    enddo
@@ -5726,7 +5731,7 @@ while .t.
    cheq_ter->(dbSeek(nOp,.f.))
    while cheq_Ter->(!Eof() .and. dev_NROOP==nOp)
 
-      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),"",.f.,0}))
+      cheq_Ter->(aAdd(aChTerc,{NROCHEQUE,IMPORTE_CH,RECNO(),chCli(),chCli(),""," ",0,""}))
 
       cheq_Ter->(dbSkip())
    enddo
@@ -5735,33 +5740,38 @@ while .t.
 
    chTerc(@nCHTerc,0,@aChTerc,2)
 
+   //acciones elegidas en la grilla: A=anular egreso, C=cambiar cuenta (con CTA.NUEVA)
    xcontcamb:= 0
-   for i:= 1 to len(aChTerc)
-      if aChTerc[i,7]
-         xcontcamb++
-      endif
-   end for
+   aResumen:= {}
    aCambios:= {}
-   if xcontcamb>0 
-      xopc:= confirm("Confirma operacion:",{"Si","No"})
-      if xopc==1
-         for i:= 1 to len(aChTerc)
-            if aChTerc[i,7]
-               cheq_Ter->(dbGoto(aChTerc[i,3]))
-               _auxcta:= cheq_Ter->depos_cta
-               nRecu(5,5,10,70)
-               @ 6,6 Say "Cheque: "+cheq_Ter->nrocheque+" $"+str(cheq_Ter->importe_ch)
-               @ 7,6 Say "Cuenta:" Get _auxcta Picture "999" valid alltrim(_auxcta)$"^810^840^EFE^ANU^" .and. _auxcta<>cheq_Ter->depos_cta
-               @ 8,6 Say "en cuenta escribir 810/840/EFE o ANU para anular el egreso"
-               Read
-               if lastkey()==13 .and. _auxcta<>"ANU"
-                  aAdd(aCambios,{cheq_ter->(recno()),_auxcta})
-               end if
-            endif
-         endfor
+   for i:= 1 to len(aChTerc)
+      do case
+      case aChTerc[i,7]=="A"
+         xcontcamb++
+         aAdd(aResumen,"Ch "+alltrim(aChTerc[i,1])+" $"+alltrim(str(aChTerc[i,2],12,2))+" : ANULA EGRESO")
+      case aChTerc[i,7]=="C"
+         if empty(aChTerc[i,9]) .or. alltrim(aChTerc[i,9])==alltrim(aChTerc[i,6])
+            aChTerc[i,7]:= " "
+            aAdd(aResumen,"Ch "+alltrim(aChTerc[i,1])+" : SIN CTA. NUEVA, SE IGNORA")
+         else
+            xcontcamb++
+            aAdd(aCambios,{aChTerc[i,3],aChTerc[i,9]})
+            aAdd(aResumen,"Ch "+alltrim(aChTerc[i,1])+" $"+alltrim(str(aChTerc[i,2],12,2))+" : CTA "+alltrim(aChTerc[i,6])+" -> "+alltrim(aChTerc[i,9]))
+         endif
+      endcase
+   end for
+   xopc:= 0
+   if xcontcamb>0
+      nRecu(4,5,21,74,"CAMBIOS A REALIZAR O.P. "+alltrim(str(nOp)))
+      for i:= 1 to min(len(aResumen),14)
+         @ 5+i,7 Say left(aResumen[i],66)
+      endfor
+      if len(aResumen)>14
+         @ 20,7 Say "... y "+alltrim(str(len(aResumen)-14))+" mas"
       endif
-   else 
-      xopc:= 0
+      xopc:= confirm("Confirma operacion:",{"Si","No"})
+   elseif len(aResumen)>0
+      Error("Ningun cambio valido (falta la cuenta nueva)")
    endif
    if xopc==1
       oPago->(nrlock())
@@ -5776,7 +5786,7 @@ while .t.
       xid:= nOp
       xFec:= oPago->fecha
       for i:= 1 to len(aChTerc)
-         if aChTerc[i,7]
+         if aChTerc[i,7]=="A" .or. aChTerc[i,7]=="C"
             cheq_Ter->(dbGoto(aChTerc[i,3]))
             cheq_ter->(nrlock())
             auxpos:= ascan(aCambios,{|x| x[1] == cheq_ter->(recno()) })
@@ -5934,11 +5944,14 @@ while .t.
       ?
       ? "Detalle de Cheques de Terceros:"
       for i:= 1 to len(aChTerc)
-         if !aChTerc[i,7]
+         if aChTerc[i,7]<>"A"
             cheq_Ter->(dbGoto(aChTerc[i,3]))
             ? "Ch:",cheq_ter->nrocheque,cheq_Ter->codbanco,cheq_Ter->vtocheque,cheq_Ter->importe_ch,cheq_ter->depos_cta,ncomprime(getbanco(cheq_ter->codbanco)),ncomprime(comp_int(cheq_ter->nrofactura,.t.))
             if cheq_ter->dev_che
                ?? " (Cheque Devuelto)"
+            endif
+            if aChTerc[i,7]=="C"
+               ?? " (cambio cta. "+alltrim(aChTerc[i,6])+" -> "+alltrim(cheq_ter->depos_cta)+")"
             endif
          endif
       endfor
@@ -9125,7 +9138,8 @@ if select("FCLI")==0
 endif
 
 if xmodo==2
-   aAdd(aStru, {"anula","L",1,0})
+   aAdd(aStru, {"accion","C",1,0})
+   aAdd(aStru, {"ctanue","C",10,0})
 endif
 aAdd(aStru, {"nrocheque","C",10,0})
 aAdd(aStru, {"registro" ,"N", 7,0})
@@ -9151,7 +9165,8 @@ For i:= 1 to len(aChTerc)
       chqtmp->cuenta    := aChTerc[i,6]
    endif
    if xmodo==2
-      chqtmp->anula    := aChTerc[i,7]
+      chqtmp->accion   := aChTerc[i,7]
+      chqtmp->ctanue   := aChTerc[i,9]
    endif
    if xmodo==3
       chqtmp->fondogar := aChTerc[i,9]
@@ -9167,7 +9182,7 @@ chqtmp->(dbGoTop())
 //            titulo                      campo
 
 if xmodo==2
-   aAdd(aDatos,{"ANULA"               ,"M","ANULA"            ,"!"         ,".T.","SN"            ,Nil   })
+   aAdd(aDatos,{"ACC"                 ,"M","ACCION"           ,"!"         ,".T.","chAccVal()"    ,Nil   })
    aAdd(aDatos,{"NROCHEQUE"           ,"V","NROCHEQUE"        ,"@!"        ,".T.",".T."           ,Nil   })
 else
    if xmodo==3
@@ -9181,6 +9196,7 @@ if xmodo==1
 endif
 if xmodo==2
    aAdd(aDatos,{"CUENTA"              ,"V","CUENTA"           ,"@!"        ,".T.",".T."                   ,Nil   })
+   aAdd(aDatos,{"CTA.NUEVA"           ,"M","CTANUE"           ,"@!"        ,"ACCION=='C'","chValCta()"    ,Nil   })
 endif
 aAdd(aDatos,{"IMPORTE"             ,"V","IMPORTE"          ,"999999999.99",".T.",".T."                   ,Nil   })
 if xmodo==3
@@ -9192,6 +9208,9 @@ else
 endif
 aAdd(aDatos,{"OBS."                ,"V","PadR(Alltrim(OBS1)+'/'+AllTrim(OBS2),50)"             ,"@!"        ,".T.",".T."                   ,Nil   })
 
+if xmodo==2
+   @ 3,1 Say "ACC: A=Anular egreso  C=Cambiar cuenta (cargar CTA.NUEVA, vacio=ayuda)  ESC=terminar"
+endif
 chqtmp->(abmTabla(5,,,,aDatos,0,{|| .f.}, ,{|| .f.} , , {|| verobs()}))
 nCHTerc:= 0
 aChTerc:= {}
@@ -9208,8 +9227,8 @@ while chqtmp->(!Eof())
          aAdd(aChTerc,{chqtmp->nrocheque,chqtmp->importe,chqtmp->registro,chqtmp->obs1,chqtmp->obs2,,,chqtmp->pagoacta,chqtmp->fondogar})
          nCHTerc+= chqtmp->fondogar
       case xmodo==2
-            aAdd(aChTerc,{chqtmp->nrocheque,chqtmp->importe,chqtmp->registro,chqtmp->obs1,chqtmp->obs2,chqtmp->cuenta,chqtmp->anula,chqtmp->pagoacta})
-            if !chqtmp->anula
+            aAdd(aChTerc,{chqtmp->nrocheque,chqtmp->importe,chqtmp->registro,chqtmp->obs1,chqtmp->obs2,chqtmp->cuenta,chqtmp->accion,chqtmp->pagoacta,chqtmp->ctanue})
+            if chqtmp->accion<>"A"
                if chqtmp->pagoacta<>0
                   nCHTerc+= chqtmp->pagoacta
                else
@@ -9245,6 +9264,36 @@ cheq_ter->(dbgoto(chrn))
 cheq_ter->(dbsetorder(chor))
 restore Screen From Scr
 Return .t. //nChTerc<=st
+
+Function chAccVal()
+//chTerc modo 2: " "=sin cambio, A=anula egreso, C=cambia cuenta
+local rta:= ACCION$" AC"
+if rta .and. ACCION=="C" .and. empty(CUENTA)
+   Error("Cheque devuelto: solo se puede anular")
+   rta:= .f.
+endif
+if rta .and. ACCION<>"C"
+   CHQTMP->CTANUE:= space(len(CHQTMP->CTANUE))
+endif
+Return rta
+
+Function chValCta()
+//chTerc modo 2: valida la cuenta nueva (EFE o cuenta de tab_banc, distinta de la actual)
+local rta
+if empty(CTANUE)
+   ayuBancos2(CTANUE)
+   Return .f.
+endif
+if alltrim(CTANUE)=="EFE"
+   rta:= .t.
+else
+   rta:= ayuBancos2(CTANUE)
+endif
+if rta .and. alltrim(CTANUE)==alltrim(CUENTA)
+   Error("La cuenta nueva es igual a la actual")
+   rta:= .f.
+endif
+Return rta
 
 Function valipac()
 local rta

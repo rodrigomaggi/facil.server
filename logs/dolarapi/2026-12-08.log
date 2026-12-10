@@ -1,0 +1,854 @@
+[2026-12-08T08:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:00:01-03:00] FIN codigo=0
+[2026-12-08T08:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:10:02-03:00] FIN codigo=0
+[2026-12-08T08:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:20:01-03:00] FIN codigo=0
+[2026-12-08T08:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:30:01-03:00] FIN codigo=0
+[2026-12-08T08:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:40:01-03:00] FIN codigo=0
+[2026-12-08T08:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T08:50:01-03:00] FIN codigo=0
+[2026-12-08T09:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T00:57:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:00:02-03:00] FIN codigo=0
+[2026-12-08T09:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:10:01-03:00] FIN codigo=0
+[2026-12-08T09:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:20:02-03:00] FIN codigo=0
+[2026-12-08T09:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:30:01-03:00] FIN codigo=0
+[2026-12-08T09:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:40:02-03:00] FIN codigo=0
+[2026-12-08T09:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T09:50:01-03:00] FIN codigo=0
+[2026-12-08T10:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T12:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:00:02-03:00] FIN codigo=0
+[2026-12-08T10:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:10:02-03:00] FIN codigo=0
+[2026-12-08T10:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:20:01-03:00] FIN codigo=0
+[2026-12-08T10:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:30:01-03:00] FIN codigo=0
+[2026-12-08T10:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:40:01-03:00] FIN codigo=0
+[2026-12-08T10:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T10:50:02-03:00] FIN codigo=0
+[2026-12-08T11:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T13:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:00:01-03:00] FIN codigo=0
+[2026-12-08T11:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:10:01-03:00] FIN codigo=0
+[2026-12-08T11:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:20:01-03:00] FIN codigo=0
+[2026-12-08T11:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:30:01-03:00] FIN codigo=0
+[2026-12-08T11:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:40:01-03:00] FIN codigo=0
+[2026-12-08T11:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T11:50:02-03:00] FIN codigo=0
+[2026-12-08T12:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T14:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:00:01-03:00] FIN codigo=0
+[2026-12-08T12:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:10:01-03:00] FIN codigo=0
+[2026-12-08T12:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:20:01-03:00] FIN codigo=0
+[2026-12-08T12:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:30:01-03:00] FIN codigo=0
+[2026-12-08T12:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:40:01-03:00] FIN codigo=0
+[2026-12-08T12:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T12:50:01-03:00] FIN codigo=0
+[2026-12-08T13:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T15:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:00:02-03:00] FIN codigo=0
+[2026-12-08T13:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:10:01-03:00] FIN codigo=0
+[2026-12-08T13:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:20:02-03:00] FIN codigo=0
+[2026-12-08T13:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:30:01-03:00] FIN codigo=0
+[2026-12-08T13:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:40:01-03:00] FIN codigo=0
+[2026-12-08T13:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T13:50:01-03:00] FIN codigo=0
+[2026-12-08T14:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T16:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:00:02-03:00] FIN codigo=0
+[2026-12-08T14:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:10:01-03:00] FIN codigo=0
+[2026-12-08T14:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:20:02-03:00] FIN codigo=0
+[2026-12-08T14:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:30:01-03:00] FIN codigo=0
+[2026-12-08T14:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:40:01-03:00] FIN codigo=0
+[2026-12-08T14:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T14:50:01-03:00] FIN codigo=0
+[2026-12-08T15:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T17:06:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:00:01-03:00] FIN codigo=0
+[2026-12-08T15:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:10:01-03:00] FIN codigo=0
+[2026-12-08T15:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:20:02-03:00] FIN codigo=0
+[2026-12-08T15:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:30:01-03:00] FIN codigo=0
+[2026-12-08T15:40:02-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:40:02-03:00] FIN codigo=0
+[2026-12-08T15:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T15:50:01-03:00] FIN codigo=0
+[2026-12-08T16:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T18:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:00:01-03:00] FIN codigo=0
+[2026-12-08T16:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:10:01-03:00] FIN codigo=0
+[2026-12-08T16:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:20:01-03:00] FIN codigo=0
+[2026-12-08T16:30:02-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:30:02-03:00] FIN codigo=0
+[2026-12-08T16:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:40:02-03:00] FIN codigo=0
+[2026-12-08T16:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T16:50:01-03:00] FIN codigo=0
+[2026-12-08T17:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T19:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:00:01-03:00] FIN codigo=0
+[2026-12-08T17:10:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:10:02-03:00] FIN codigo=0
+[2026-12-08T17:20:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:20:01-03:00] FIN codigo=0
+[2026-12-08T17:30:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:30:01-03:00] FIN codigo=0
+[2026-12-08T17:40:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:40:02-03:00] FIN codigo=0
+[2026-12-08T17:50:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T17:50:01-03:00] FIN codigo=0
+[2026-12-08T18:00:01-03:00] INICIO compra blue / venta blue + $10 en coti y cambio
+Blue compra: 1.640,00
+Blue venta: 1.660,00 + margen 10,00 = credito 1.670,00 ARS/USD
+Actualizacion de la API: 2026-12-08T20:01:00.000Z
+/srv/sistema/coti.dbf CD: 1.640,00 -> 1.640,00
+/srv/sistema/coti.dbf VD: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf EC_DXP: 1.640,00 -> 1.640,00
+/srv/sistema/cambio.dbf AV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf AV_DXP_CER: 1.670,00 -> 1.670,00
+/srv/sistema/cambio.dbf EV_DXP_CER: 1.670,00 -> 1.670,00
+Sin cambios; no se reescribieron las bases.
+[2026-12-08T18:00:01-03:00] FIN codigo=0

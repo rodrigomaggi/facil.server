@@ -96,7 +96,16 @@ function print_recibo(xrecibo,xfecha,cobdni)
             _tneto+= rec_fac->neto
             _tiva+= rec_fac->iva
             _texento+= rec_fac->exento
-            _ttotal+= rec_fac->neto+rec_fac->iva+rec_fac->exento
+            if enDolares .and. empty(rec_fac->fiscal) .and. !empty(rec_fac->provisorio)
+                // El provisorio no tiene importes fiscales: usar la cotizacion del cobro.
+                if rec_fac->cotiza<=0
+                    Error("Sin cotizacion registrada",alltrim(xrecibo))
+                    return nil
+                endif
+                _ttotal+= round(rec_fac->total*rec_fac->cotiza,2)
+            else
+                _ttotal+= rec_fac->neto+rec_fac->iva+rec_fac->exento
+            endif
 
             //esto esta en pesos en los creditos en pesos... y en dolares en los creditos en dolares
             totalabona+= rec_fac->total

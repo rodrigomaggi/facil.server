@@ -6593,6 +6593,42 @@ function mailconfirm()
    //fin de enviar el mail
 return
 
+//email del cliente en la pantalla de monto maximo autorizado (VERSICONFIRMA)
+Static Function VCMailIni(xdni)
+local xmail:= space(50)
+local nrec:= mae_cli->(recno())
+if mae_cli->(cmpreturn(xdni,,1,.f.))
+   xmail:= padr(alltrim(mae_cli->email),len(mae_cli->email))
+endif
+mae_cli->(dbGoto(nrec))
+Return xmail
+
+Static Function VCMailOk(xmail)
+Return alltrim(xmail)=="SIN MAIL" .or. empty(xmail) .or. (len(alltrim(xmail))>7 .and. "@"$xmail .and. "."$xmail)
+
+Static Function VCMailGraba(xdni,xmail)
+local nrec:= mae_cli->(recno())
+if !empty(xmail) .and. mae_cli->(cmpreturn(xdni,,1,.f.))
+   if upper(alltrim(xmail))<>upper(alltrim(mae_cli->email))
+      mae_cli->(nrlock())
+      if Select("MAILHIST")>0
+         mailhist->(ndbappend())
+         mailhist->fecha:= mydate()
+         mailhist->hora:= time()
+         mailhist->dni:= mae_cli->codigo
+         mailhist->mailant:= mae_cli->email
+         mailhist->mailnue:= alltrim(xmail)
+         mailhist->(dbunlock())
+         mailhist->(dbcommit())
+      endif
+      mae_cli->email:= alltrim(xmail)
+      mae_cli->(dbunlock())
+      mae_cli->(dbcommit())
+   endif
+endif
+mae_cli->(dbGoto(nrec))
+Return nil
+
 Function VERSICONFIRMA(XDNI,XCOM,XCOD,XCAP,XCTAS,VERCOMERCIO,datosaux,XCAPAUTO,xuserauto,xcapsol)
 local aConf:= {}
 local rta:= .t.
@@ -6609,6 +6645,7 @@ local usernew
 local ultinfo:= 0
 local ultconf:= 0
 local auxconf:= {}
+local xmailaux:= ""
 xcapsol:= 0
 xcom:= 0
 xcap:= 0
@@ -7023,10 +7060,13 @@ if xdni<>0
          n_ReLogin(userant)
          if xcargaauto
             xcapaux:= confdat->capauto
+            xmailaux:= VCMailIni(xdni)
             nRecu(5,5,10,70)
             @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999999" valid xcapaux >= 0 .or. xcapaux==-1
+            @ 7,6 Say "EMAIL CLIENTE..........:" get xmailaux Picture "@S38" valid VCMailOk(xmailaux)
             Read
             if lastkey()<>27
+               VCMailGraba(xdni,xmailaux)
                if (xcapaux>=0 .or. xcapaux==-1) .and. xcapaux<>confdat->capauto
                   confdat->(nrlock())
                   confdat->capauto:= xcapaux
@@ -7056,10 +7096,13 @@ if xdni<>0
       n_ReLogin(userant)
       if xcargaauto
          xcapaux:= -1
+         xmailaux:= VCMailIni(xdni)
          nRecu(5,5,10,70)
          @ 6,6 Say "MONTO MAXIMO AUTORIZADO:" get xcapaux Picture "9999999999" valid xcapaux >= 0
+         @ 7,6 Say "EMAIL CLIENTE..........:" get xmailaux Picture "@S38" valid VCMailOk(xmailaux)
          Read
          if lastkey()<>27
+            VCMailGraba(xdni,xmailaux)
             if xcapaux>=0
                confdat->(dbGoto(xrecauto))
                confdat->(nrlock())

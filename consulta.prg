@@ -9391,7 +9391,7 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 					if mae_cred->diavenc2==0
 						aDatos[x,2]:=VencimCuot(cta_cte->cuota)
 					else
-						aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+mae_cred->diavenc2-1 //vencimiento de cuota
+						aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+DiaVtoDoc()-1 //vencimiento de cuota (dia 1 desde FECHA_VTO_DIA1)
 					endif	      
 					aDatos[x,3]:=mae_cred->impcuota //Importe de cuota
 					aDatos[x,4]:=0 //Punitorios
@@ -10002,7 +10002,7 @@ if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
 		if mae_cred->diavenc2==0
             	    aDatos[x,2]:=VencimCuot(cta_cte->cuota)
 		else
-            	    aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+mae_cred->diavenc2-1 //vencimiento de cuota
+            	    aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+DiaVtoDoc()-1 //vencimiento de cuota (dia 1 desde FECHA_VTO_DIA1)
         	endif	      
         	aDatos[x,3]:=mae_cred->impcuota //Importe de cuota
         	aDatos[x,4]:=0 //Punitorios
@@ -10623,7 +10623,7 @@ if cta_cte->(cmpReturn(Num_Rec,,3,.f.))
 	    if mae_cred->diavenc2==0
                aDatos[x,2]:=VencimCuot(cta_cte->cuota)
 	    else
-               aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+mae_cred->diavenc2-1 //vencimiento de cuota
+               aDatos[x,2]:=fstday(VencimCuot(cta_cte->cuota))+DiaVtoDoc()-1 //vencimiento de cuota (dia 1 desde FECHA_VTO_DIA1)
             endif	      
             aDatos[x,3]:=mae_cred->impcuota //Importe de cuota
             aDatos[x,4]:=0 //Punitorios
@@ -14366,3 +14366,18 @@ while .t.
 enddo
 restore screen from scr
 Return nil
+
+//-----------------------------------------------------------------------------
+// Vencimiento dia 1 de cada mes (papeleria, recibos y facturas)
+// Los creditos con dia de vencimiento 7 dados de alta desde FECHA_VTO_DIA1
+// imprimen vencimiento el dia 1 de cada mes (sin punitorio hasta el dia 10
+// o dia habil anterior). Los anteriores se imprimen como estaban.
+// Solo afecta lo impreso: el calculo de mora/punitorios sigue igual (diavenc2).
+//-----------------------------------------------------------------------------
+#define FECHA_VTO_DIA1  stod("20261210")
+
+Function VtoDia1() //requiere mae_cred posicionado
+Return mae_cred->diavenc2==7 .and. mae_cred->fecalta>=FECHA_VTO_DIA1
+
+Function DiaVtoDoc() //dia de vencimiento a imprimir. Requiere mae_cred posicionado
+Return iif(VtoDia1(),1,mae_cred->diavenc2)
