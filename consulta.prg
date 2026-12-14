@@ -1410,7 +1410,10 @@ EndText
 			endif
 		endif
 		if _montobco<>0
-			@ 1,20 Say "Bco: "+_bco+" "+str(_montobco,15,2)
+			@ 1,20 Say "Bco: "+_bco+" "+alltrim(str(_montobco,15,2))
+			if enDolares(cod)
+				@ 0,20 Say "en U$S: "+alltrim(str(_montobco/coti->vd,15,2))
+			endif
 		endif
 	else
 		Cre:= Val(SubStr(pCre,4))
