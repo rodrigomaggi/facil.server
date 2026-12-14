@@ -1,0 +1,221 @@
+diff --git a/consulta.prg b/consulta.prg
+index 47e12b6..16abdd1 100644
+--- a/consulta.prg
++++ b/consulta.prg
+@@ -7901,6 +7901,11 @@ local _nomb:= ""
+ local _domi:= ""
+ local aLin:= {} //14/12/2026
+ local _cotrec:= 0
++local _usdcred:= 0
++local _eqpes:= 0
++local _equsd:= 0
++local _eqcot:= 0
++local _equivale:= ""
+ test:= .f.
+ 
+ ifnil(@xformapago,1)
+@@ -8107,14 +8112,22 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
+ 		    endif
+ 		    xexento-= _descuentos
+ 	
++		    _usdcred:= 0
+ 		    if enDolares(xcod) .and. round(xexento+xgravado,2)>0
+ 				//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+ 				//los pesos cobrados son el dato real: se reparten entre gravado y exento
+ 				//en proporcion y el exento absorbe los centavos (ver LinPesos)
++				_usdcred:= round(xexento+xgravado,2) //dolares acreditados al credito
+ 				aLin:= {{"",xgravado,"N"},{"",xexento,"E"}}
+ 				LinPesos(aLin,PesosCobCred(fecrec,num_rec,xcod,xcred,@_cotrec),_cotrec)
+ 				xgravado:= aLin[1,2]
+ 				xexento:= aLin[2,2]
++				//14/12/2026 para la leyenda de equivalencia al pie
++				_eqpes+= xgravado+xexento
++				_equsd+= _usdcred
++				if _eqcot==0
++					_eqcot:= _cotrec
++				endif
+ 		    endif
+ 		    xtotal+= xexento+xgravado
+ 		    _tneto+= xgravado
+@@ -8153,6 +8166,9 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
+ 				endif
+ 			endif
+ 			_as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+_ntarj+"-"+alltrim(mae_cli->nombre)
++			if _usdcred<>0
++				_as+= " (USD "+alltrim(str(_usdcred,16,2))+")" //14/12/2026 el pago en dolares, el importe va en pesos
++			endif
+ 			dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
+ 		endif
+ 	endif
+@@ -8289,6 +8305,12 @@ endif
+ 
+ xfactura:= ""
+ 
++//14/12/2026 creditos en dolares: cuantos dolares equivalen los pesos recibidos
++if _equsd<>0
++	_equivale:= TxtEquivale(_eqpes,_equsd,_eqcot)
++	dbuff += '"'+_equivale+'" => "",'+rc
++	buff += "$equivale = '"+_equivale+"';"+rc
++endif
+ dbuff += ");"+rc
+ 
+ buff += dbuff
+@@ -8513,6 +8535,11 @@ local aRec:= {}
+ local xposrec:= 0
+ local aLin:= {} //14/12/2026
+ local _cotrec:= 0
++local _usdcred:= 0
++local _eqpes:= 0
++local _equsd:= 0
++local _eqcot:= 0
++local _equivale:= ""
+ 
+ ifnil(@xformapago,1) //1 no identificado 2 efectivo 3 macro 4 roela
+ 
+@@ -8651,14 +8678,22 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
+ 		    endif
+ 		    xexento-= _descuentos
+ 	
++		    _usdcred:= 0
+ 		    if enDolares(xcod) .and. round(xexento+xgravado,2)>0
+ 				//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+ 				//los pesos cobrados son el dato real: se reparten entre gravado y exento
+ 				//en proporcion y el exento absorbe los centavos (ver LinPesos)
++				_usdcred:= round(xexento+xgravado,2) //dolares acreditados al credito
+ 				aLin:= {{"",xgravado,"N"},{"",xexento,"E"}}
+ 				LinPesos(aLin,PesosCobCred(fecrec,num_rec,xcod,xcred,@_cotrec),_cotrec)
+ 				xgravado:= aLin[1,2]
+ 				xexento:= aLin[2,2]
++				//14/12/2026 para la leyenda de equivalencia al pie
++				_eqpes+= xgravado+xexento
++				_equsd+= _usdcred
++				if _eqcot==0
++					_eqcot:= _cotrec
++				endif
+ 		    endif
+ 		    xtotal+= xexento+xgravado
+ 		    _tneto+= xgravado
+@@ -8702,6 +8737,9 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
+ 				endif
+ 			endif
+ 			_as:= ">>>"+alltrim(xcod)+"-"+alltrim(str(xcred,10))+_ntarj+"-"+alltrim(mae_cli->nombre)
++			if _usdcred<>0
++				_as+= " (USD "+alltrim(str(_usdcred,16,2))+")" //14/12/2026 el pago en dolares, el importe va en pesos
++			endif
+ 			dbuff += '"'+_as+'" => "'+alltrim(str(__monto,16,2))+'",'+rc
+ 		endif
+ 	endif
+@@ -8837,6 +8875,12 @@ endif
+ 
+ xfactura:= ""
+ 
++//14/12/2026 creditos en dolares: cuantos dolares equivalen los pesos recibidos
++if _equsd<>0
++	_equivale:= TxtEquivale(_eqpes,_equsd,_eqcot)
++	dbuff += '"'+_equivale+'" => "",'+rc
++	buff += "$equivale = '"+_equivale+"';"+rc
++endif
+ dbuff += ");"+rc
+ 
+ buff += dbuff
+@@ -9343,6 +9387,12 @@ if _base>0 .and. nPesos>0 .and. _ult>0
+ endif
+ return nil
+ 
++//14/12/2026 leyenda para el pie del recibo de un credito en dolares
++function TxtEquivale(nPesos,nUsd,nCot)
++return "LOS $ "+alltrim(transform(round(nPesos,2),"@E 999,999,999.99"))+;
++	" RECIBIDOS EQUIVALEN A USD "+alltrim(transform(round(nUsd,2),"@E 999,999,999.99"))+;
++	" (COTIZACION "+alltrim(transform(round(nCot,2),"@E 999,999.99"))+")"
++
+ function enDolares(x)
+ local enDolares:= .f.
+ 		if mae_oper->(cmpReturn(x,,1,.f.))
+@@ -9374,6 +9424,11 @@ local enDolares:= .f.
+ local aLin:= {} //lineas del detalle {texto,importe,tipo} 14/12/2026
+ local _cotrec:= 0
+ local _fecrf:= ctod('')
++local aUsd:= {}
++local _eqpes:= 0
++local _equsd:= 0
++local _eqcot:= 0
++local _equivale:= ""
+ 
+ comillas:= '"'
+ 
+@@ -9667,7 +9722,20 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
+ 			//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+ 			//los pesos cobrados son el dato real: se reparten entre las lineas
+ 			//en proporcion y la ultima absorbe los centavos (ver LinPesos)
++			aUsd:= {}
++			for x:= 1 to len(aLin)
++				aAdd(aUsd,aLin[x,2])
++			next
+ 			LinPesos(aLin,PesosCobCred(_fecrf,num_rec,xcod,xcred,@_cotrec),_cotrec)
++			//14/12/2026 cada linea dice el pago en dolares, el importe va en pesos
++			for x:= 1 to len(aLin)
++				if aLin[x,3]<>"S"
++					aLin[x,1]+= " (USD "+alltrim(str(aUsd[x],16,2))+")"
++					_eqpes+= aLin[x,2]
++					_equsd+= aUsd[x]
++				endif
++			next
++			_eqcot:= _cotrec
+ 			xtotal:= 0
+ 			_tneto:= 0
+ 			_texento:= 0
+@@ -9829,6 +9897,12 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
+ 		buff += "$totalfac = '$"+alltrim(str(xtotal+xtotalant,16,2))+"';"+rc
+ 		
+ 	endif
++	//14/12/2026 creditos en dolares: cuantos dolares equivalen los pesos recibidos
++	if _equsd<>0
++		_equivale:= TxtEquivale(_eqpes,_equsd,_eqcot)
++		dbuff += '"'+_equivale+'" => "",'+rc
++		buff += "$equivale = '"+_equivale+"';"+rc
++	endif
+ 	dbuff += ");"+rc
+ 
+ 	buff += dbuff
+@@ -11170,10 +11244,19 @@ For III:= 1 to copi
+       if enDolares(xcod)
+          xcamdolar:= round(aMon[3]-aMon[5],2)
+ 	 	 xcotdolar:= coti->vd
++         //14/12/2026 cotizacion grabada en el recibo y pesos cobrados de verdad
++         //(los pesos recibidos menos la parte que ya era en pesos)
++         if rec_fac->(cmpReturn(dtos(fecRec)+num_rec,,1,.f.)) .and. rec_fac->cotiza>0
++            xcotdolar:= rec_fac->cotiza
++         endif
++         xpesdolar:= round(aMon[4]-aMon[2],2)
++         if xpesdolar<=0
++            xpesdolar:= round(xcamdolar*xcotdolar,2)
++         endif
+          if xcamdolar>0.01
+ 	    	? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
+ 	    	?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
+-            ? nNegrita("       CAMBIO: $"+(str(xcamdolar*xcotdolar,10,2))+" x "+(str(xcotdolar,7,4))+" = u$s"+(str(xcamdolar,10,2)))
++            ? nNegrita("       CAMBIO: $"+(str(xpesdolar,12,2))+" RECIBIDOS = u$s"+(str(xcamdolar,10,2)))
+          endif	    
+ 	 	 ? nNegrita("       TOTAL DE U$S RECIBIDOS......... u$s"+(str(aMon[5],10,2)))
+ 	 	 ? nNegrita("       TOTAL DE U$S ACREDITADOS....... u$s"+(str(aMon[3],10,2)))
+@@ -12013,10 +12096,19 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
+    if enDolares(xcod)
+          xcamdolar:= round(aMon[3]-aMon[5],2)
+ 	 	 xcotdolar:= coti->vd
++         //14/12/2026 cotizacion grabada en el recibo y pesos cobrados de verdad
++         //(los pesos recibidos menos la parte que ya era en pesos)
++         if rec_fac->(cmpReturn(dtos(fecRec)+num_rec,,1,.f.)) .and. rec_fac->cotiza>0
++            xcotdolar:= rec_fac->cotiza
++         endif
++         xpesdolar:= round(aMon[4]-aMon[2],2)
++         if xpesdolar<=0
++            xpesdolar:= round(xcamdolar*xcotdolar,2)
++         endif
+          if xcamdolar>0.01
+ 	    	? nNegrita("       COTIZACION:"+alltrim(str(xcotdolar,10,4)))
+ 	    	?? Space(63-pcol()),nNegrita("CREDITO EN DOLARES") 
+-            ? nNegrita("       CAMBIO: $"+(str(xcamdolar*xcotdolar,10,2))+" x "+(str(xcotdolar,7,4))+" = u$s"+(str(xcamdolar,10,2)))
++            ? nNegrita("       CAMBIO: $"+(str(xpesdolar,12,2))+" RECIBIDOS = u$s"+(str(xcamdolar,10,2)))
+          endif	    
+ 	 ? nNegrita("       TOTAL DE U$S RECIBIDOS......... u$s"+(str(aMon[5],10,2)))
+ 	 ? nNegrita("       TOTAL DE U$S ACREDITADOS....... u$s"+(str(aMon[3],10,2)))
