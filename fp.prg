@@ -25,6 +25,8 @@ local DXL:= 0
 local auxi:= 0
 local xop:= 0
 local ok7
+local xpesdep:= 0 //14/12/2026
+local xtoldep:= 0
 ifnil(@lcer,.f.)
 ifnil(@porctope,0.50)
 ifnil(@porcdolar,1)
@@ -380,6 +382,19 @@ While .t.
       //@ 8,6 Say "BON"+Str(tBonos,8,2)+" "+Str(mBonos,10,2)
       //@ 9,6 Say "     LECOP: "+Str(mLecop,10,2)
       @13,6 Say "Cambios de Cotizacion: D x P:"+Str(dxp,12,2)
+      //14/12/2026 credito en dolares pagado en pesos (por ej. una transferencia):
+      //se puede cargar el importe exacto en pesos que entro. los dolares no cambian,
+      //solo se acepta una diferencia de hasta medio centavo de dolar por redondeo
+      if eshipo .and. round(mPesos,2)>0 .and. cotVDXP>0
+         xpesdep:= round(mPesos,2)
+         xtoldep:= round(cotVDXP*0.005,2)+0.01
+         @14,6 Say "Pesos recibidos:" Get xpesdep Picture "999999999.99" Valid abs(xpesdep-mPesos)<=xtoldep
+         Read
+         if lastkey()<>27
+            mPesos:= xpesdep
+            @ 7,6 Say " $ "+Str(tPesos,8,2)+" "+Str(mPesos,12,2)
+         endif
+      endif
       //@14,6 Say "                       B x P:"+Str(bxp,10,2)
       //@15,6 Say "                       L x P:"+Str(lxp,10,2)
       //@16,6 Say "                       D x B:"+Str(dxb,10,2)

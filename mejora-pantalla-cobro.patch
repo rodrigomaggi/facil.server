@@ -1,0 +1,57 @@
+diff --git a/fp.prg b/fp.prg
+index 0fd8059..65f3988 100755
+--- a/fp.prg
++++ b/fp.prg
+@@ -214,6 +214,12 @@ While .t.
+       @ 6,6 Say "U$S"+Str(tDolar,12,2) Get mDolar Picture "999999999.99"
+    endif
+    @ 7,6 Say " $ "+Str(tPesos,12,2)
++   //14/12/2026 credito en dolares: los pesos recibidos se cargan en la misma pantalla.
++   //solo se usan si U$S queda en 0 (por ej. una transferencia en pesos)
++   if eshipo
++      xpesdep:= round(tPesos+cambio(tDolar,"DXP","+","V",exj,0),2)
++      @ 9,6 Say "Pesos recibidos (U$S en 0):" Get xpesdep Picture "999999999.99" Valid xpesdep>=0 When round(mDolar,2)==0
++   endif
+    //@ 8,6 Say "BON"+Str(tBonos,8,2) Get mBonos Picture "9999999.99" Valid mBonos==0 When .f.
+    //@ 8,6 Say "NAC"+Str(tBonos,8,2) Get mLecop Picture "9999999.99" Valid mLecop>=0
+    ok7:= SetKey(K_F7,{|| cambiocot(tPesos,tDolar,tBonos,exj,porctope,lcer,xabog,porcdolar)})
+@@ -227,6 +233,13 @@ While .t.
+       restore Screen From Scr
+       Return
+    else
++      //14/12/2026 credito en dolares: si se cargan mas dolares que la deuda se pide confirmacion
++      //(evita cargar pesos en el campo de dolares por error)
++      if eshipo .and. round(mDolar-tDolar,2)>0.01
++         if confirm("U$S "+alltrim(str(mDolar,12,2))+" es mayor que la deuda U$S "+alltrim(str(tDolar,12,2))+". Confirma?",{"Si","No"},,,,,2)<>1
++            Loop
++         endif
++      endif
+       if !espago .and. tDolar>0 .and. mDolar<tDolar //.and. mBonos==0
+          xrecendolar:= .t.  //confirm("Recibo en",{"DOLAR","PESOS"})==1
+       else
+@@ -383,17 +396,17 @@ While .t.
+       //@ 9,6 Say "     LECOP: "+Str(mLecop,10,2)
+       @13,6 Say "Cambios de Cotizacion: D x P:"+Str(dxp,12,2)
+       //14/12/2026 credito en dolares pagado en pesos (por ej. una transferencia):
+-      //se puede cargar el importe exacto en pesos que entro. los dolares no cambian,
++      //con U$S en 0 mandan los pesos recibidos cargados en la pantalla. los dolares no cambian,
+       //solo se acepta una diferencia de hasta medio centavo de dolar por redondeo
+-      if eshipo .and. round(mPesos,2)>0 .and. cotVDXP>0
+-         xpesdep:= round(mPesos,2)
++      if eshipo .and. round(mDolar,2)==0 .and. round(mPesos,2)>0 .and. cotVDXP>0
+          xtoldep:= round(cotVDXP*0.005,2)+0.01
+-         @14,6 Say "Pesos recibidos:" Get xpesdep Picture "999999999.99" Valid abs(xpesdep-mPesos)<=xtoldep
+-         Read
+-         if lastkey()<>27
+-            mPesos:= xpesdep
+-            @ 7,6 Say " $ "+Str(tPesos,8,2)+" "+Str(mPesos,12,2)
++         if abs(xpesdep-mPesos)>xtoldep
++            @18,6 Say "Error!!! pesos fuera de tolerancia: $"+alltrim(str(mPesos,12,2))+" +/- "+alltrim(str(xtoldep,8,2))
++            nInkey(0)
++            Loop
+          endif
++         mPesos:= xpesdep
++         @ 7,6 Say " $ "+Str(tPesos,8,2)+" "+Str(mPesos,12,2)
+       endif
+       //@14,6 Say "                       B x P:"+Str(bxp,10,2)
+       //@15,6 Say "                       L x P:"+Str(lxp,10,2)

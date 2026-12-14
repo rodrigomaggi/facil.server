@@ -7899,6 +7899,8 @@ local _tc:= "C"
 local _td:= "2"
 local _nomb:= ""
 local _domi:= ""
+local aLin:= {} //14/12/2026
+local _cotrec:= 0
 test:= .f.
 
 ifnil(@xformapago,1)
@@ -8105,6 +8107,15 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
 		    endif
 		    xexento-= _descuentos
 	
+		    if enDolares(xcod) .and. round(xexento+xgravado,2)>0
+				//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+				//los pesos cobrados son el dato real: se reparten entre gravado y exento
+				//en proporcion y el exento absorbe los centavos (ver LinPesos)
+				aLin:= {{"",xgravado,"N"},{"",xexento,"E"}}
+				LinPesos(aLin,PesosCobCred(fecrec,num_rec,xcod,xcred,@_cotrec),_cotrec)
+				xgravado:= aLin[1,2]
+				xexento:= aLin[2,2]
+		    endif
 		    xtotal+= xexento+xgravado
 		    _tneto+= xgravado
 		    _texento+= xexento
@@ -8500,6 +8511,8 @@ local _nomb:= ""
 local _domi:= ""
 local aRec:= {}
 local xposrec:= 0
+local aLin:= {} //14/12/2026
+local _cotrec:= 0
 
 ifnil(@xformapago,1) //1 no identificado 2 efectivo 3 macro 4 roela
 
@@ -8638,6 +8651,15 @@ while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecr
 		    endif
 		    xexento-= _descuentos
 	
+		    if enDolares(xcod) .and. round(xexento+xgravado,2)>0
+				//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+				//los pesos cobrados son el dato real: se reparten entre gravado y exento
+				//en proporcion y el exento absorbe los centavos (ver LinPesos)
+				aLin:= {{"",xgravado,"N"},{"",xexento,"E"}}
+				LinPesos(aLin,PesosCobCred(fecrec,num_rec,xcod,xcred,@_cotrec),_cotrec)
+				xgravado:= aLin[1,2]
+				xexento:= aLin[2,2]
+		    endif
 		    xtotal+= xexento+xgravado
 		    _tneto+= xgravado
 	    	aRec[xposrec,3]+= xgravado
@@ -9256,6 +9278,71 @@ while .t.
 enddo
 Return
 
+//14/12/2026 creditos en dolares que se cobran en pesos (por ej. transferencia)
+//los pesos que entraron son el dato real y los dolares se derivan de ellos.
+//devuelve los pesos cobrados en el recibo para el credito, sin la parte que ya
+//se cobraba en pesos (totp: seguro, tarjeta, etc.), y en nCot la cotizacion
+//grabada al cobrar (rec_fac->cotiza), asi una reimpresion da lo mismo.
+//si el recibo no tiene pesos registrados para el credito devuelve 0
+function PesosCobCred(fecrec,num_rec,xcod,xcred,nCot)
+local _rr:= rec_fac->(recno())
+local _pesos:= 0
+local _cot:= 0
+nCot:= 0
+rec_fac->(cmpReturn(dtos(fecrec)+num_rec,,1,.f.))
+while rec_fac->(!eof() .and. alltrim(recibo)==alltrim(num_rec) .and. fecha==fecrec)
+	if rec_fac->codop==xcod .and. rec_fac->nrocred==xcred
+		_cot:= rec_fac->cotiza
+		if _cot<=0
+			_cot:= coti->vd //recibos viejos sin cotizacion grabada
+		endif
+		if nCot==0
+			nCot:= _cot
+		endif
+		_pesos+= rec_fac->pesos+(rec_fac->dolar*_cot)-rec_fac->totp
+	endif
+	rec_fac->(dbskip())
+enddo
+rec_fac->(dbgoto(_rr))
+if nCot==0
+	nCot:= coti->vd
+endif
+return max(round(_pesos,2),0)
+
+//14/12/2026 pasa a pesos las lineas de un recibo de credito en dolares
+//aLin: {texto,importe,tipo} tipo "S" (seguro) ya esta en pesos y no se toca
+//nPesos: pesos cobrados, se reparten en proporcion entre las lineas y la
+//ultima linea con importe absorbe los centavos para que la suma de exacto.
+//si no hay pesos cobrados (nPesos==0) se multiplica cada linea por nCot
+function LinPesos(aLin,nPesos,nCot)
+local x
+local _base:= 0
+local _suma:= 0
+local _ult:= 0
+for x:= 1 to len(aLin)
+	if aLin[x,3]<>"S"
+		_base+= aLin[x,2]
+		if round(aLin[x,2],2)<>0
+			_ult:= x
+		endif
+	endif
+next
+_base:= round(_base,2)
+for x:= 1 to len(aLin)
+	if aLin[x,3]<>"S"
+		if _base>0 .and. nPesos>0
+			aLin[x,2]:= round(aLin[x,2]*nPesos/_base,2)
+		else
+			aLin[x,2]:= round(aLin[x,2]*nCot,2)
+		endif
+		_suma+= aLin[x,2]
+	endif
+next
+if _base>0 .and. nPesos>0 .and. _ult>0
+	aLin[_ult,2]:= round(aLin[_ult,2]+(nPesos-_suma),2)
+endif
+return nil
+
 function enDolares(x)
 local enDolares:= .f.
 		if mae_oper->(cmpReturn(x,,1,.f.))
@@ -9284,6 +9371,9 @@ local _tneto:= 0
 local _texento:= 0
 local _ntarj:= ""
 local enDolares:= .f.
+local aLin:= {} //lineas del detalle {texto,importe,tipo} 14/12/2026
+local _cotrec:= 0
+local _fecrf:= ctod('')
 
 comillas:= '"'
 
@@ -9305,6 +9395,7 @@ if num_rec==nil
     xabog:= 0
 endif
 if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
+	_fecrf:= rec_fac->fecha
 	if !empty(rec_fac->codop)
 		enDolares:= enDolares(rec_fac->codop)
 	endif
@@ -9487,14 +9578,14 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 				__monto:= 0
 				if xcapital<>0
 					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					aAdd(aLin,{_as,xcapital,"E"})
 					_texento+= xcapital
 					__monto += xcapital
 				endif
 
 				if xipyo>0
 					_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					aAdd(aLin,{_as,xipyo,"N"})
 					_tneto+= xipyo
 					__monto += xipyo
 				else
@@ -9505,12 +9596,12 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 							//guardar el monto no descontado por exeder en xdescugral
 							xdescugral+= (-xipyo)-xcapital
 							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							aAdd(aLin,{_as,-xcapital,"E"})
 							_texento-= xcapital
 							__monto -= xcapital 
 						else
 							_as:= "CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							aAdd(aLin,{_as,xipyo,"E"})
 							_texento-= -xipyo
 							__monto -= -xipyo
 						endif
@@ -9524,14 +9615,14 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 				__monto:= 0
 				if xcapital<>0
 					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" CAPITAL"
-					dbuff += '"'+_as+'" => "'+alltrim(str(xcapital,16,2))+'",'+rc
+					aAdd(aLin,{_as,xcapital,"E"})
 					_texento+= xcapital
 					__monto += xcapital
 				endif
 				if xipyo>0
 					/*10/09/2021 SE PUSO A CUENTA*/
 					_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" INT, PUNITORIOS Y OTROS"
-					dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+					aAdd(aLin,{_as,xipyo,"N"})
 					_tneto+= xipyo
 					__monto += xipyo
 				else
@@ -9542,13 +9633,13 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 							xdescugral+= (-xipyo)-xcapital
 							/*10/09/2021 SE PUSO A CUENTA*/
 							_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							dbuff += '"'+_as+'" => "'+alltrim(str(-xcapital,16,2))+'",'+rc
+							aAdd(aLin,{_as,-xcapital,"E"})
 							_texento-= xcapital
 							__monto -= xcapital
 						else
 							/*10/09/2021 SE PUSO A CUENTA*/
 							_as:= "A CUENTA DE CUOTA "+Str(aDatos[x,1],2)+'/'+str(mae_cred->cuotas,2,0)+" VTO:"+dtoc(aDatos[x,2])+" DESCUENTO SOBRE CAPITAL"
-							dbuff += '"'+_as+'" => "'+alltrim(str(xipyo,16,2))+'",'+rc
+							aAdd(aLin,{_as,xipyo,"E"})
 							_texento-= -xipyo
 							__monto -= -xipyo
 						endif
@@ -9561,17 +9652,41 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 			endif
 	    EndFor
 		For x:= 1 to len(sseguro)
-			dbuff += '"'+sseguro[x,1]+'" => "'+alltrim(str(sseguro[x,2],16,2))+'",'+rc
+			aAdd(aLin,{sseguro[x,1],sseguro[x,2],"S"})
 			xtotal+= sSeguro[x,2]
 			_tneto+= sSeguro[x,2]
 		endfor
 
 		if xdescugral>0
 			//poner descuento general
-			dbuff += '"DESCUENTO GENERAL" => "'+alltrim(str(-xdescugral,16,2))+'",'+rc
+			aAdd(aLin,{"DESCUENTO GENERAL",-xdescugral,"D"})
 			_tneto-= xdescugral
 		endif
 
+		if enDolares
+			//14/12/2026 credito en dolares: el recibo electronico va en pesos.
+			//los pesos cobrados son el dato real: se reparten entre las lineas
+			//en proporcion y la ultima absorbe los centavos (ver LinPesos)
+			LinPesos(aLin,PesosCobCred(_fecrf,num_rec,xcod,xcred,@_cotrec),_cotrec)
+			xtotal:= 0
+			_tneto:= 0
+			_texento:= 0
+			for x:= 1 to len(aLin)
+				do case
+				case aLin[x,3]=="E"
+					_texento+= aLin[x,2]
+					xtotal+= aLin[x,2]
+				case aLin[x,3]=="D"
+					_tneto+= aLin[x,2] //el descuento general no resta del total (igual que en pesos)
+				otherwise
+					_tneto+= aLin[x,2]
+					xtotal+= aLin[x,2]
+				endcase
+			next
+		endif
+		for x:= 1 to len(aLin)
+			dbuff += '"'+aLin[x,1]+'" => "'+alltrim(str(aLin[x,2],16,2))+'",'+rc
+		next
 		if !empty(rec_fac->provisorio)
 			dbuff:= dbufaux
 		endif
@@ -9726,11 +9841,9 @@ if rec_fac->(cmpReturn(dtos(fecrec)+Num_Rec,,1,.f.))
 	buff += "$pesos2 = '$"+alltrim(r2)+"';"+rc
 	buff += "$pesos3 = '$"+alltrim(r3)+"';"+rc
 
-	if enDolares
-		//esta en dolares hay que pasar a pesos y con esto toda la factura pasa a pesos
-		_tneto:= _tneto*coti->vd  
-		_texento:= _texento*coti->vd  
-	endif
+	//14/12/2026 los creditos en dolares ya se pasaron a pesos linea por linea
+	//con los pesos cobrados (antes aca se multiplicaba neto y exento por coti->vd del dia
+	//y las lineas, el total y el importe en letras quedaban en dolares)
 
 	_tiva:= round(round(_tneto/1.21,2)*.21,2)
 	if _tiva<0.01 .and. _tneto>0
@@ -11692,6 +11805,9 @@ if ImpuPago->(cmpReturn(DtoS(myDate())+AllTrim(Num_Rec),,2,.f.))
       //recibo de varios creditos
       //abogado validar contra el primer credito
       xAbo:= Caj_Cred->Abogado
+      //14/12/2026 la moneda sale del primer credito, igual que en activos
+      //(antes xcod quedaba vacio y un credito en dolares se imprimia como pesos)
+      xcod:= aDatos2[1,1]
       if rAbo<>nil
          xAbo:= rAbo
       endif
